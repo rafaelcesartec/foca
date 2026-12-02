@@ -21,7 +21,7 @@ if (canais) {
 // A data de cada versão vem da API pública do GitHub; se ela falhar ou a Release não existir, a linha fica escondida.
 const dia = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "long" });
 for (const linha of document.querySelectorAll("[data-release]")) {
-  fetch(`https://api.github.com/repos/rafaelcesartec/foca-releases/releases/${linha.dataset.release}`)
+  fetch(`https://api.github.com/repos/rafaelcesartec/foca/releases/${linha.dataset.release}`)
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((r) => {
       // a Aurora reaproveita a mesma Release a cada mudança: a data que vale é a do arquivo

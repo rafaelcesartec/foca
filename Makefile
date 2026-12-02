@@ -118,8 +118,11 @@ VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' 
 # identificador (ADHOC_REQ) mantém as permissões do macOS depois de atualizar.
 # shortcut: sem a conta da Apple (US$ 99) não há notarização: na primeira abertura o macOS bloqueia e a pessoa libera em
 # Ajustes › Privacidade e Segurança (o site explica). Com a conta, assinar com Developer ID e notarizar o dmg aqui.
-# O código é privado (rafaelcesartec/foca); o que a pessoa baixa fica no REPO, público e só com versões.
-REPO = rafaelcesartec/foca-releases
+# As versões ficam nas Releases do próprio repositório do código.
+REPO = rafaelcesartec/foca
+# shortcut: os Foca 0.4.0 e as Aurora até o build 350 procuram atualização no repositório antigo, então cada versão sobe nos
+# dois; tirar o OLD_REPO e apagar o foca-releases quando a 0.4.1 estiver no ar há algumas semanas.
+OLD_REPO = rafaelcesartec/foca-releases
 REL = build/release.noindex
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
@@ -141,19 +144,21 @@ release:
 		'git add Info.plist' \
 		'git commit -m "Foca $(VERSION)"' \
 		'git tag v$(VERSION)' \
-		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' > $(REL)/publish.sh
+		'git push origin v$(VERSION)' \
+		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' \
+		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' > $(REL)/publish.sh
 	@echo "\n$(REL)/Foca.dmg pronto ($$(lipo -archs $(REL)/Foca.app/Contents/MacOS/Foca)). Para subir como teste, confira e rode 'make publish VERSION=$(VERSION)', que executa:\n"
 	@cat $(REL)/publish.sh
 
-# Executa os passos que o `make release` imprimiu: a tag no código (só neste Mac, o `make promote` envia) e a Release de
-# pré-lançamento com o dmg e o zip no repositório de versões. Só para a versão já montada.
+# Executa os passos que o `make release` imprimiu: a tag no código, enviada sozinha (a Release precisa dela no GitHub; a main
+# só vai no `make promote`), e a Release de pré-lançamento com o dmg e o zip. Só para a versão já montada.
 publish:
 	@test "$$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)" = "$(VERSION)" -a -f $(REL)/publish.sh \
 		|| { echo "rode antes: make release VERSION=$(VERSION)"; exit 1; }
 	sh $(REL)/publish.sh
 	@echo "\nFoca $(VERSION) no ar só para o canal de teste (uma vez: defaults write app.foca.Foca testChannel -bool true)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
-	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes, conserte e lance a versão seguinte."
+	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes (e --repo $(OLD_REPO)), git tag -d v$(VERSION), conserte e lance a versão seguinte."
 
 # Libera para todo mundo a versão que o `make publish` subiu: envia o código e a tag (o site publica o changelog) e tira a
 # marca de pré-lançamento. O envio vem antes: se ele falha, nada foi liberado.
@@ -162,6 +167,7 @@ promote:
 	@gh release view v$(VERSION) --repo $(REPO) >/dev/null || { echo "rode antes: make publish VERSION=$(VERSION)"; exit 1; }
 	git push origin HEAD v$(VERSION)
 	gh release edit v$(VERSION) --repo $(REPO) --prerelease=false --latest
+	gh release edit v$(VERSION) --repo $(OLD_REPO) --prerelease=false --latest
 
 # A Aurora para distribuir, em build/aurora.noindex: o FocaAurora.dmg (o que a pessoa baixa no site), o FocaAurora.zip (o que a
 # Aurora instalada baixa para se atualizar) e o FocaAurora.json (build, versão, commit, data e SHA-256 do zip, que ela lê).
@@ -191,10 +197,12 @@ aurora:
 		"$$(/usr/libexec/PlistBuddy -c 'Print :FocaBuildDate' "$$info")" "$$(shasum -a 256 $(AUR)/FocaAurora.zip | cut -d' ' -f1)" > $(AUR)/FocaAurora.json
 	@echo "\n$(AUR)/FocaAurora.dmg pronto ($$(lipo -archs "$(AUR)/Foca (Aurora).app/Contents/MacOS/Foca")): $$(cat $(AUR)/FocaAurora.json)"
 
-# Envia a Aurora que o `make aurora` montou para a Release fixa `aurora` (pré-lançamento, para nunca virar a `latest` do Foca):
-# os endereços não mudam, .../releases/download/aurora/FocaAurora.dmg (e .zip, .json). Se o build publicado já é este, não faz nada.
-# O json sobe por último: a Aurora instalada nunca lê um json que aponta para um zip que ainda não subiu.
-AURORA_URL = https://github.com/$(REPO)/releases/download/aurora
+# Envia a Aurora que o `make aurora` montou para a Release fixa `aurora-latest` (pré-lançamento, para nunca virar a `latest` do
+# Foca; não `aurora`, que é o nome da branch): os endereços não mudam, .../releases/download/aurora-latest/FocaAurora.dmg (e .zip,
+# .json). Se o build publicado já é este, não faz nada. O json sobe por último: a Aurora instalada nunca lê um json que aponta
+# para um zip que ainda não subiu. Sobe também na Release `aurora` do OLD_REPO, onde as Aurora antigas procuram.
+AURORA_TAG = aurora-latest
+AURORA_URL = https://github.com/$(REPO)/releases/download/$(AURORA_TAG)
 aurora-publish:
 	@test -f $(AUR)/FocaAurora.json || { echo "rode antes: make aurora"; exit 1; }
 	@grep -q '"commit": "'"$$(git rev-parse --short HEAD)"'"' $(AUR)/FocaAurora.json \
@@ -203,10 +211,12 @@ aurora-publish:
 		if [ "$$(curl -fsL $(AURORA_URL)/FocaAurora.json | build)" = "$$(build < $(AUR)/FocaAurora.json)" ]; then \
 			echo "A Aurora deste commit já está publicada."; exit 0; fi; \
 		set -e; \
-		gh release view aurora --repo $(REPO) >/dev/null 2>&1 || gh release create aurora --repo $(REPO) --target main --prerelease \
-			--title "Foca (Aurora)" --notes "Foca (Aurora): the latest from main, before it becomes a release. Download FocaAurora.dmg."; \
-		gh release upload aurora --repo $(REPO) --clobber $(AUR)/FocaAurora.dmg $(AUR)/FocaAurora.zip; \
-		gh release upload aurora --repo $(REPO) --clobber $(AUR)/FocaAurora.json; \
+		for target in "$(REPO) $(AURORA_TAG)" "$(OLD_REPO) aurora"; do set -- $$target; \
+			gh release view $$2 --repo $$1 >/dev/null 2>&1 || gh release create $$2 --repo $$1 --target main --prerelease \
+				--title "Foca (Aurora)" --notes "Foca (Aurora): the latest from main, before it becomes a release. Download FocaAurora.dmg."; \
+			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.dmg $(AUR)/FocaAurora.zip; \
+			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.json; \
+		done; \
 		echo "Aurora $$(build < $(AUR)/FocaAurora.json) publicada."
 
 clean:

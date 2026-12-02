@@ -77,7 +77,7 @@
   "privacy.p.2": "Foca 在你的 Mac 上完成录制、剪辑、字幕和导出。它没有账户，没有遥测，也没有使用统计。我们不会收到你的录制内容、屏幕、声音，也不知道你在应用里做了什么。",
   "privacy.p.3": "应用只在以下情况使用网络：",
   "privacy.p.4": "这些请求发往 GitHub，GitHub 会像对待任何访问其服务器的请求一样看到你的 IP 地址。Foca 不会附带任何标识符或个人数据。",
-  "privacy.li.1": "在 GitHub 上检查是否有新版本（<code>rafaelcesartec/foca-releases</code> 的 releases），打开时检查一次，之后每天一次；",
+  "privacy.li.1": "在 GitHub 上检查是否有新版本（<code>rafaelcesartec/foca</code> 的 releases），打开时检查一次，之后每天一次；",
   "privacy.li.2": "下载更新，仅在你要求时。",
   "privacy.p.5": "<code>foca</code> 命令在你的 Mac 上运行。如果你让 Claude Code 或 Codex 使用它，智能体会收到你发给它的内容，以及它为完成工作而读取的内容，比如字幕。这些内容之后如何处理，取决于该智能体的服务商及其隐私政策。",
   "privacy.h2.3": "AI 智能体和 foca 命令",

@@ -27,14 +27,14 @@ struct Release: Equatable, Sendable {
     private(set) var build: Int?
     private(set) var sha256: String?
 
-    /// Repositório público só de versões: os Foca já instalados procuram atualização aqui.
-    static let repository = "rafaelcesartec/foca-releases"
+    /// As Releases do repositório do código: os Foca instalados procuram atualização aqui.
+    static let repository = "rafaelcesartec/foca"
     static let latest = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
     /// O canal de teste lê a lista: a `latest` nunca devolve uma Release de pré-lançamento.
     // shortcut: só as 100 primeiras Releases (o máximo por página), paginar quando o repositório passar disso.
     static let all = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=100")!
-    /// A Aurora fica numa Release fixa, de tag `aurora`: o `make aurora-publish` troca os arquivos dela.
-    static let aurora = URL(string: "https://github.com/\(repository)/releases/download/aurora/FocaAurora.json")!
+    /// A Aurora fica numa Release fixa, de tag `aurora-latest` (`aurora` é o nome da branch): o `make aurora-publish` troca os arquivos dela.
+    static let aurora = URL(string: "https://github.com/\(repository)/releases/download/aurora-latest/FocaAurora.json")!
 
     private struct Payload: Decodable { let tag_name: String }
 
@@ -58,8 +58,8 @@ struct Release: Equatable, Sendable {
     }
 
     /// A maior versão da lista de `releases`, com as de pré-lançamento; lista vazia é erro.
-    // Pela versão e não pela ordem da lista: o `created_at` é o mesmo em todas as Releases do repositório de versões.
-    // Só as tags `v<número>`: a Release `aurora` mora no mesmo repositório e não é versão do Foca.
+    // Pela versão e não pela ordem da lista: a ordem do GitHub não é a das versões.
+    // Só as tags `v<número>`: a Release da Aurora mora no mesmo repositório e não é versão do Foca.
     static func newest(json: Data) throws -> Release {
         guard let newest = try decode([Payload].self, from: json)
             .filter({ $0.tag_name.hasPrefix("v") && $0.tag_name.dropFirst().first?.isNumber == true })

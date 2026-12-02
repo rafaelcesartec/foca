@@ -77,7 +77,7 @@
   "privacy.p.2": "Foca enregistre, monte, sous-titre et exporte tout sur votre Mac. Il n’y a ni compte, ni télémétrie, ni statistiques d’usage. Nous ne recevons ni vos enregistrements, ni votre écran, ni votre voix, ni ce que vous faites dans l’app.",
   "privacy.p.3": "L’app utilise Internet uniquement pour :",
   "privacy.p.4": "Ces requêtes vont à GitHub, qui voit votre adresse IP comme pour toute visite sur ses serveurs. Foca n’y ajoute aucun identifiant ni donnée personnelle.",
-  "privacy.li.1": "vérifier s’il y a une nouvelle version, sur GitHub (les releases de <code>rafaelcesartec/foca-releases</code>), à l’ouverture et une fois par jour ;",
+  "privacy.li.1": "vérifier s’il y a une nouvelle version, sur GitHub (les releases de <code>rafaelcesartec/foca</code>), à l’ouverture et une fois par jour ;",
   "privacy.li.2": "télécharger la mise à jour, quand vous le demandez.",
   "privacy.p.5": "La commande <code>foca</code> s’exécute sur votre Mac. Si vous demandez à Claude Code ou à Codex de l’utiliser, l’agent reçoit ce que vous lui envoyez et ce qu’il lit pour faire le travail, comme les sous-titres. Ce qu’il advient de ces données dépend du fournisseur de l’agent et de sa politique de confidentialité.",
   "privacy.h2.3": "Agents d’IA et la commande foca",

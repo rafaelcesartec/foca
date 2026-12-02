@@ -13,8 +13,8 @@
 
 ## Install
 
-- Download: [Foca.dmg](https://github.com/rafaelcesartec/foca-releases/releases/latest/download/Foca.dmg) (always the latest version). Open it and drag Foca to Applications.
-- Two channels: stable Foca, the version everyone uses, and Foca (Aurora), which gets new features first, straight from development, and may have bugs. Aurora is a separate app that can be installed next to Foca, with its own recordings and permissions: [FocaAurora.dmg](https://github.com/rafaelcesartec/foca-releases/releases/download/aurora/FocaAurora.dmg). Both need macOS 15 or newer and run on Apple Silicon and Intel.
+- Download: [Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg) (always the latest version). Open it and drag Foca to Applications.
+- Two channels: stable Foca, the version everyone uses, and Foca (Aurora), which gets new features first, straight from development, and may have bugs. Aurora is a separate app that can be installed next to Foca, with its own recordings and permissions: [FocaAurora.dmg](https://github.com/rafaelcesartec/foca/releases/download/aurora-latest/FocaAurora.dmg). Both need macOS 15 or newer and run on Apple Silicon and Intel.
 - First open: macOS says it could not verify the app (Foca is not notarized by Apple yet). Click Done, then open System Settings > Privacy & Security, click Open Anyway next to Foca and open it again. Only the first time; Foca updates itself after that.
 
 The site is also available in Portuguese (/pt-br/), Spanish (/es/), French (/fr/) and Simplified Chinese (/zh/).

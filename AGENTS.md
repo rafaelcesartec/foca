@@ -177,8 +177,8 @@ Aurora usa o mesmo azul do sistema que o Foca (sem cor de destaque própria: o v
 
 **A Aurora é também um canal público.** Quem quiser instala o `FocaAurora.dmg` ao lado do Foca e recebe a `main` antes de virar
 versão. Todo `git push` que leva à `main` mudança no app roda o `.githooks/pre-push`: `make aurora`
-(testes, build universal ad-hoc, `FocaAurora.dmg`, `.zip` e `.json`) e `make aurora-publish` (a Release fixa `aurora` de
-`rafaelcesartec/foca-releases`, com endereços que não mudam). Falhou, o push é barrado; `git push --no-verify` envia sem publicar.
+(testes, build universal ad-hoc, `FocaAurora.dmg`, `.zip` e `.json`) e `make aurora-publish` (a Release fixa `aurora-latest`
+de `rafaelcesartec/foca`, com endereços que não mudam; na transição, também a `aurora` do antigo `foca-releases`). Falhou, o push é barrado; `git push --no-verify` envia sem publicar.
 A Aurora instalada se atualiza pelo número do build (commits na `main`); o build local (`make run`, `build/FocaDev.app`) nunca
 se atualiza. Quem decide é a chave `FocaUpdates` que o Makefile põe no app (`stable`, `aurora` ou nenhuma).
 
@@ -186,7 +186,8 @@ se atualiza. Quem decide é a chave `FocaUpdates` que o Makefile põe no app (`s
 (`defaults write app.foca.Foca testChannel -bool true`, uma vez) e recebe o que o `make publish` sobe; os outros só veem a
 versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `publish` e o `promote`
 não dê `git push`: o changelog iria para o site antes da versão. Versão de teste com defeito é apagada
-(`gh release delete vX.Y.Z --repo rafaelcesartec/foca-releases --cleanup-tag --yes`) e a correção sai com o número seguinte.
+(o `make publish` imprime os comandos) e a correção sai com o número seguinte. As versões ficam nas Releases do
+`rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
 
 `make release VERSION=x.y.z` vem junto com a versão nova no topo de `site/public/changelog/index.html` e as chaves
 `changelog.vX-Y-Z.*` nos 5 `site/i18n/*.json` (New, Improved e Fixed, escritos para quem usa o app: sem commits, site, testes

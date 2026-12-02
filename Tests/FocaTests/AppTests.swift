@@ -620,20 +620,20 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
 
 @Test func releaseDoGitHubVemDaTag() throws {
     // Só os campos usados da resposta de /releases/latest; o resto vem junto e é ignorado.
-    let json = Data(#"{"url":"https://api.github.com/repos/rafaelcesartec/foca-releases/releases/1","tag_name":"v1.4.0","published_at":"2026-11-27T12:00:00Z","html_url":"https://github.com/rafaelcesartec/foca-releases/releases/tag/v1.4.0","body":"Novidades","assets":[]}"#.utf8)
+    let json = Data(#"{"url":"https://api.github.com/repos/rafaelcesartec/foca/releases/1","tag_name":"v1.4.0","published_at":"2026-11-27T12:00:00Z","html_url":"https://github.com/rafaelcesartec/foca/releases/tag/v1.4.0","body":"Novidades","assets":[]}"#.utf8)
     let release = try Release(json: json)
     #expect(release.version == "1.4.0")
-    #expect(release.asset("Foca.zip").absoluteString == "https://github.com/rafaelcesartec/foca-releases/releases/download/v1.4.0/Foca.zip")
+    #expect(release.asset("Foca.zip").absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/v1.4.0/Foca.zip")
     #expect(throws: (any Error).self) { try Release(json: Data("{}".utf8)) }
 }
 
 @Test func canalDeTesteEscolheAMaiorVersaoDaListaEmQualquerOrdem() throws {
     // /releases traz as de pré-lançamento e não vem em ordem de versão.
-    // A Release "aurora" mora no mesmo repositório e não conta: sem o filtro, "aurora" viraria a versão 0 ou passaria na frente.
-    let json = Data(#"[{"tag_name":"aurora","prerelease":true,"published_at":"2026-11-29T12:00:00Z"},{"tag_name":"v0.2.9","prerelease":false,"published_at":"2026-11-27T12:00:00Z"},{"tag_name":"v0.2.10","prerelease":true,"published_at":"2026-11-28T12:00:00Z"},{"tag_name":"v0.2.5","prerelease":false,"published_at":"2026-11-20T12:00:00Z"}]"#.utf8)
+    // A Release "aurora-latest" mora no mesmo repositório e não conta: sem o filtro, ela viraria a versão 0 ou passaria na frente.
+    let json = Data(#"[{"tag_name":"aurora-latest","prerelease":true,"published_at":"2026-11-29T12:00:00Z"},{"tag_name":"v0.2.9","prerelease":false,"published_at":"2026-11-27T12:00:00Z"},{"tag_name":"v0.2.10","prerelease":true,"published_at":"2026-11-28T12:00:00Z"},{"tag_name":"v0.2.5","prerelease":false,"published_at":"2026-11-20T12:00:00Z"}]"#.utf8)
     #expect(try Release.newest(json: json).version == "0.2.10")
     #expect(throws: (any Error).self) { try Release.newest(json: Data("[]".utf8)) }
-    #expect(throws: (any Error).self) { try Release.newest(json: Data(#"[{"tag_name":"aurora","published_at":"2026-11-29T12:00:00Z"}]"#.utf8)) }
+    #expect(throws: (any Error).self) { try Release.newest(json: Data(#"[{"tag_name":"aurora-latest","published_at":"2026-11-29T12:00:00Z"}]"#.utf8)) }
 }
 
 @Test func auroraLeOJsonComBuildESoma() throws {
@@ -643,12 +643,12 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
     #expect(build.build == 312)
     #expect(build.name == "0.2.5 (312)")  // o que aparece no aviso e é lembrado ao pular: muda a cada build
     #expect(build.sha256 == "ba78")
-    #expect(build.zip.absoluteString == "https://github.com/rafaelcesartec/foca-releases/releases/download/aurora/FocaAurora.zip")
+    #expect(build.zip.absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/aurora-latest/FocaAurora.zip")
     #expect(throws: (any Error).self) { try Release(aurora: Data(#"{"build": 312}"#.utf8)) }
     // No estável o nome é a versão, e o zip é o da tag.
     let stable = try Release(json: Data(#"{"tag_name":"v1.4.0","published_at":"2026-11-27T12:00:00Z"}"#.utf8))
     #expect(stable.name == "1.4.0")
-    #expect(stable.zip.absoluteString == "https://github.com/rafaelcesartec/foca-releases/releases/download/v1.4.0/Foca.zip")
+    #expect(stable.zip.absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/v1.4.0/Foca.zip")
 }
 
 @Test func auroraComparaPeloBuildEEstavelPelaVersao() {

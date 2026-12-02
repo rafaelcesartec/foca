@@ -77,7 +77,7 @@
   "privacy.p.2": "O Foca grava, edita, legenda e exporta tudo no seu Mac. Não tem conta, telemetria nem análise de uso. Nós não recebemos as suas gravações, a sua tela, a sua voz nem o que você faz no app.",
   "privacy.p.3": "O app usa a internet só para:",
   "privacy.p.4": "Esses pedidos vão para o GitHub, que vê o seu endereço IP como em qualquer visita aos servidores dele. O Foca não acrescenta nenhum identificador nem dado pessoal.",
-  "privacy.li.1": "ver se há uma versão nova, no GitHub (as releases de <code>rafaelcesartec/foca-releases</code>), ao abrir e uma vez por dia;",
+  "privacy.li.1": "ver se há uma versão nova, no GitHub (as releases de <code>rafaelcesartec/foca</code>), ao abrir e uma vez por dia;",
   "privacy.li.2": "baixar a atualização, quando você pede.",
   "privacy.p.5": "O comando <code>foca</code> roda no seu Mac. Se você pede ao Claude Code ou ao Codex que o use, o agente recebe o que você manda e o que ele lê para fazer o trabalho, como as legendas. O que acontece com isso depende do fornecedor do agente e da política de privacidade dele.",
   "privacy.h2.3": "Agentes de IA e o comando foca",

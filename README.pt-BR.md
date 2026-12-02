@@ -57,7 +57,11 @@ doações pagam, por exemplo, a conta de desenvolvedor da Apple que tira o passo
 
 ## Instalar
 
-[Baixe o Foca.dmg](https://github.com/rafaelcesartec/foca-releases/releases/latest/download/Foca.dmg) (sempre a última versão), abra e arraste o Foca para Aplicativos.
+[Baixe o Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg) (sempre a última versão), abra e arraste o Foca para Aplicativos. Ou, com o [Homebrew](https://brew.sh), que instala também o comando `foca`:
+
+```bash
+brew install --cask rafaelcesartec/foca/foca
+```
 
 O Foca ainda não é notarizado pela Apple, então na primeira vez o macOS bloqueia. Para abrir:
 

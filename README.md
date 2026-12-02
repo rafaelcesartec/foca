@@ -71,7 +71,11 @@ pay, for example, for the Apple developer account that removes the "Open Anyway"
 
 ## Install
 
-[Download Foca.dmg](https://github.com/rafaelcesartec/foca-releases/releases/latest/download/Foca.dmg) (always the latest version), open it and drag Foca to Applications.
+[Download Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg) (always the latest version), open it and drag Foca to Applications. Or, with [Homebrew](https://brew.sh), which also installs the `foca` command:
+
+```bash
+brew install --cask rafaelcesartec/foca/foca
+```
 
 Foca isn't notarized by Apple yet, so the first time macOS blocks it. To open it:
 
