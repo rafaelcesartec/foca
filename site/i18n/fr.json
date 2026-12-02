@@ -17,6 +17,7 @@
   "download.aurora.text": "Les nouveautés arrivent ici en premier, directement du développement, donc quelque chose peut casser de temps en temps. Aurora est une app à part, avec sa propre icône : vous pouvez garder les deux, avec enregistrements et autorisations séparés. Elle se met à jour toute seule à chaque changement.",
   "download.req": "Nécessite macOS 15 ou plus récent. Apple Silicon et Intel.",
   "download.brew": "Ou avec Homebrew, qui installe aussi la commande <code>foca</code> :",
+  "download.aurora.brew": "Ou avec Homebrew, qui installe aussi la commande <code>foca-aurora</code> :",
   "download.stable.date": "Version {v} du {data}",
   "download.aurora.date": "Mise à jour le {data}",
   "home.h1": "Enregistrez l’écran.<br class=\"quebra\"> La vidéo sort déjà montée.",

@@ -77,6 +77,8 @@ pay, for example, for the Apple developer account that removes the "Open Anyway"
 brew install --cask rafaelcesartec/foca/foca
 ```
 
+For Foca (Aurora), the development builds that get new features first: `brew install --cask rafaelcesartec/foca/foca-aurora` (with the `foca-aurora` command).
+
 Foca isn't notarized by Apple yet, so the first time macOS blocks it. To open it:
 
 1. Open Foca. macOS says it could not verify the app: click **Done** (or **OK**).

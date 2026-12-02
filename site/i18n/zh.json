@@ -17,6 +17,7 @@
   "download.aurora.text": "新功能会先在这里上线，直接取自开发中的最新版本，所以偶尔可能出问题。Aurora 是一个独立的 App，有自己的图标：两个可以同时安装，录制内容和权限互不影响。每次有改动，它都会自动更新。",
   "download.req": "需要 macOS 15 或更高版本。Apple 芯片或 Intel 均可。",
   "download.brew": "或者用 Homebrew 安装，它还会装上 <code>foca</code> 命令：",
+  "download.aurora.brew": "或者用 Homebrew 安装，它还会装上 <code>foca-aurora</code> 命令：",
   "download.stable.date": "版本 {v}，发布于 {data}",
   "download.aurora.date": "更新于 {data}",
   "home.h1": "录下屏幕，<br class=\"quebra\">视频出来就已剪好。",

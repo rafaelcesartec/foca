@@ -63,6 +63,8 @@ doações pagam, por exemplo, a conta de desenvolvedor da Apple que tira o passo
 brew install --cask rafaelcesartec/foca/foca
 ```
 
+Para a Foca (Aurora), os builds de desenvolvimento que recebem as novidades antes: `brew install --cask rafaelcesartec/foca/foca-aurora` (com o comando `foca-aurora`).
+
 O Foca ainda não é notarizado pela Apple, então na primeira vez o macOS bloqueia. Para abrir:
 
 1. Abra o Foca. O macOS avisa que não conseguiu verificar o app: clique em **Concluído** (ou **OK**).
