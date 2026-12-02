@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pagina.css?v=9">
+<link rel="stylesheet" href="/pagina.css?v=10">
 <style>
 /* Só desta página: o canal Aurora troca o fundo e as cores do topo, como a noite polar do ícone dela. */
 .baixar { padding-top: 0; }
@@ -101,6 +101,8 @@
         <p class="fine" data-i18n="download.req">Requires macOS 15 or newer. Apple Silicon and Intel.</p>
         <!-- {v} e {data} vêm da API do GitHub (canal.js); sem resposta, a linha continua escondida -->
         <p class="fine" data-release="latest" data-i18n="download.stable.date" hidden>Version {v}, released {data}</p>
+        <p class="brew" data-i18n="download.brew">Or with Homebrew, which also installs the <code>foca</code> command:</p>
+        <pre class="comando"><code>brew install --cask rafaelcesartec/foca/foca</code></pre>
       </div>
     </section>
 

@@ -16,6 +16,7 @@
   "download.stable.text": "A versão que todo mundo usa, e a certa se você estiver em dúvida. O Foca se atualiza sozinho quando sai uma versão nova.",
   "download.aurora.text": "As novidades chegam aqui primeiro, direto do desenvolvimento, então algo pode falhar de vez em quando. A Aurora é um app separado, com ícone próprio: dá para ter os dois instalados, com gravações e permissões separadas. Ela se atualiza sozinha a cada mudança.",
   "download.req": "Exige macOS 15 ou mais recente. Apple Silicon e Intel.",
+  "download.brew": "Ou pelo Homebrew, que instala também o comando <code>foca</code>:",
   "download.stable.date": "Versão {v}, de {data}",
   "download.aurora.date": "Atualizada em {data}",
   "home.h1": "Grave a tela.<br class=\"quebra\"> O vídeo já sai editado.",
