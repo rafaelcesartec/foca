@@ -1,0 +1,28 @@
+#!/bin/sh
+# Push que leva à main commits que mexem no app publica a Aurora antes de seguir (make aurora e make aurora-publish).
+# Só vale com `git config core.hooksPath .githooks`, que o `make app` deixa configurado.
+
+fail() {
+	printf '\n%s\n%s\n' "$1" "Push barrado. Para enviar sem publicar a Aurora: git push --no-verify" >&2
+	exit 1
+}
+
+files=$(make -s aurora-files) || fail "Não foi possível ler a lista de arquivos do app no Makefile."
+publish=
+# Uma linha por ref enviada: <ref local> <sha local> <ref remota> <sha remoto>; sha só de zeros é ref que não existe.
+while read -r local_ref local_sha remote_ref remote_sha; do
+	[ "$remote_ref" = refs/heads/main ] || continue
+	case $local_sha in *[!0]*) ;; *) continue ;; esac  # apagando a main
+	case $remote_sha in
+		# Commit remoto que este Mac não tem faz o diff falhar: publica, por garantia.
+		*[!0]*) git diff --quiet "$remote_sha" "$local_sha" -- $files 2>/dev/null && continue ;;
+	esac
+	publish=$local_sha
+done
+[ -n "$publish" ] || exit 0
+
+# O make aurora monta a árvore de trabalho, então ela tem de ser o commit enviado.
+[ "$publish" = "$(git rev-parse HEAD)" ] || fail "A Aurora é montada do commit em que você está, e o push leva outro à main: faça checkout dele antes."
+echo "Este push muda o app na main: montando e publicando a Aurora."
+make aurora && make aurora-publish \
+	|| fail "A Aurora não foi montada ou publicada (o erro está acima). Conserte e rode git push de novo."

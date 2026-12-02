@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://foca.rafaelcesar.com/sitemap.xml

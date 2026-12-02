@@ -1,0 +1,14 @@
+#!/bin/zsh
+# Um Codex de mentira para os testes do chat: fala o `codex exec --json`. O roteiro vem no pedido, o último argumento.
+prompt=${@[-1]}
+say() { print -r -- "$1" }
+say '{"type":"thread.started","thread_id":"falsa-codex-'$$'"}'
+case $prompt in
+  *roteiro:lento*|*roteiro:trava*)
+    say '{"type":"item.started","item":{"id":"c1","type":"command_execution","command":"foca info last"}}'
+    [[ $prompt == *roteiro:trava* ]] && { sleep 3600 & wait }
+    sleep 2
+    say '{"type":"item.completed","item":{"id":"c1","type":"command_execution","command":"foca info last","status":"completed","exit_code":0,"aggregated_output":"ok"}}' ;;
+esac
+say '{"type":"item.completed","item":{"id":"m1","type":"agent_message","text":"Pronto (Codex)."}}'
+say '{"type":"turn.completed"}'

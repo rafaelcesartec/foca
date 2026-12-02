@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="features.title">Features · Foca</title>
+<meta name="description" content="Everything Foca does: recording, automatic zoom, a smooth cursor, keys and captions, cuts, backgrounds, export and editing by your AI." data-i18n-attr="content:features.desc">
+<meta name="theme-color" content="#F5F8FA">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foca.rafaelcesar.com/features/">
+<meta property="og:title" content="Features · Foca" data-i18n-attr="content:features.title">
+<meta property="og:description" content="Everything Foca does: recording, automatic zoom, a smooth cursor, keys and captions, cuts, backgrounds, export and editing by your AI." data-i18n-attr="content:features.desc">
+<meta property="og:image" content="https://foca.rafaelcesar.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pagina.css?v=7">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+    <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
+      <a class="opt" href="/#como" data-i18n="nav.how">How it works</a>
+      <div class="menu">
+        <a class="menu-link" href="/features/" data-i18n="nav.features">Features</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-features"><span data-i18n="nav.features">Features</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="menu-panel" id="menu-features" hidden>
+          <a href="/features/#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span class="nome" data-i18n="features.g.record">Record</span><span class="linha" data-i18n="features.g.record.menu">Screen, window, camera, mic</span></a>
+          <a href="/features/#zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span class="nome" data-i18n="features.g.zoom">Zoom and cursor</span><span class="linha" data-i18n="features.g.zoom.menu">Zooms where you click</span></a>
+          <a href="/features/#keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span class="nome" data-i18n="features.g.keys">Keys, captions and voice</span><span class="linha" data-i18n="features.g.keys.menu">Shortcuts and words on screen</span></a>
+          <a href="/features/#edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span class="nome" data-i18n="features.g.edit">Cuts and format</span><span class="linha" data-i18n="features.g.edit.menu">Silences, clips, vertical</span></a>
+          <a href="/features/#look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span class="nome" data-i18n="features.g.look">Look and export</span><span class="linha" data-i18n="features.g.look.menu">Backgrounds, MP4 and GIF</span></a>
+          <a href="/features/#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span class="nome" data-i18n="features.g.ai">With your AI</span><span class="linha" data-i18n="features.g.ai.menu">Claude Code and Codex</span></a>
+          <a class="todos" href="/features/" data-i18n="menu.all">All features</a>
+        </div>
+      </div>
+      <a class="opt" href="/#ia" data-i18n="nav.ai">With your AI</a>
+      <a href="https://github.com/rafaelcesartec/foca">GitHub</a>
+      <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+    </nav>
+    <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
+    <a class="btn small" href="/download/" data-i18n="nav.install">Get Foca</a>
+    <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
+  </div>
+</header>
+
+<main>
+<!-- recursos: começo. Gerado por site/recursos.mjs a partir de docs/funcionalidades; não edite à mão -->
+  <div class="wrap">
+    <h1 data-i18n="features.h1">Everything Foca does.</h1>
+    <p class="lead" data-i18n="features.lead">Record once and the edit comes with it. Here is what each part does, from the first click to the exported file.</p>
+    <div class="recursos">
+      <nav class="indice" aria-label="Tools" data-i18n-attr="aria-label:features.nav">
+        <a href="#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span data-i18n="features.t.gravador.title">Recorder</span></a>
+        <a href="#editor"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#editor"/></svg><span data-i18n="features.t.editor.title">Video editor</span></a>
+        <a class="sub" href="#zoom"><span data-i18n="features.g.zoom">Zoom and cursor</span></a>
+        <a class="sub" href="#keys"><span data-i18n="features.g.keys">Keys, captions and voice</span></a>
+        <a class="sub" href="#edit"><span data-i18n="features.g.edit">Cuts and format</span></a>
+        <a class="sub" href="#look"><span data-i18n="features.g.look">Look and export</span></a>
+        <a href="#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span data-i18n="features.t.ia.title">With your AI</span></a>
+        <a href="#app"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#app"/></svg><span data-i18n="features.t.app.title">The app</span></a>
+      </nav>
+      <div class="ferramentas">
+        <section class="ferramenta" id="record">
+          <h2><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span data-i18n="features.t.gravador.title">Recorder</span></h2>
+          <div class="abertura" data-i18n="features.t.gravador.lead"><p>The recorder lives in the menu bar and starts with a shortcut. It records the screen, the camera, the microphone and the Mac’s audio separately, and notes where you clicked and what you typed for the editor to use later. Everything stays on your Mac.</p></div>
+          <article class="recurso" id="gravar-tela-ou-janela">
+            <h3 data-i18n="features.f.gravar-tela-ou-janela.title">Screen, window or just the camera</h3>
+            <p class="resumo" data-i18n="features.f.gravar-tela-ou-janela.summary">Record a whole display, a single window or only your camera, picking each one by its live preview.</p>
+            <blockquote class="dor" data-i18n="features.f.gravar-tela-ou-janela.pain"><p>I want to show only the browser, but I end up recording the whole screen, with notifications and tabs that shouldn’t be there. Picking the right window by name is a guess. And sometimes I just want to talk to the camera, with no screen at all.</p></blockquote>
+            <div class="faz" data-i18n="features.f.gravar-tela-ou-janela.what"><p>You choose what to record: a whole display, one app window or only the camera. The picker shows the current image of every display and every window, and a glowing border marks on the real screen what will be in the video.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.gravar-tela-ou-janela.how"><ul><li>In the seal in the menu bar, choose <strong>Screen</strong> or <strong>Window</strong>. With more than one display, or to pick the window, a grid opens with a preview of each option.</li><li>When you hover the <strong>Record</strong> button or a preview, the glowing border lights up around the chosen display or window.</li><li>When recording a window, Foca follows it if you drag it. In the video, it appears fitted to the size of the display, with the background around it.</li><li>Turn off the <strong>Mac</strong> switch to record only the camera. The switch only appears with a camera connected, and Foca never lets Mac and camera both be off.</li><li>Foca’s own windows stay out of the video, unless you turn on <strong>Show Foca windows in the recording</strong> in Settings.</li><li>Limit: Foca records a whole display or a window. It doesn’t record an area drawn by hand.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.gravar-tela-ou-janela.where"><ul><li><strong>In the app:</strong> right-click the seal in the menu bar. The <strong>Screen</strong> and <strong>Window</strong> buttons are on the <strong>Mac</strong> card. The option for Foca’s windows is in Settings › Recording.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="camera-microfone-e-som">
+            <h3 data-i18n="features.f.camera-microfone-e-som.title">Camera, microphone and Mac audio</h3>
+            <p class="resumo" data-i18n="features.f.camera-microfone-e-som.summary">Record the camera, your voice and the Mac’s audio together, each one apart, so you can fix one without spoiling the others.</p>
+            <blockquote class="dor" data-i18n="features.f.camera-microfone-e-som.pain"><p>I record a tutorial with music playing on the Mac and later find out the music is louder than my voice. Since it all came out mixed, there’s no way to fix it. I also want to be in the video without another app for the camera.</p></blockquote>
+            <div class="faz" data-i18n="features.f.camera-microfone-e-som.what"><p>Foca records the screen, the camera, the microphone and the Mac’s audio at the same time, each one separately. Later, in the editor, each has its own volume and can be turned off for the whole video or for just one clip.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.camera-microfone-e-som.how"><ul><li>In the menu bar panel, turn <strong>Camera</strong>, <strong>Microphone</strong> and <strong>Mac audio</strong> on or off, and choose which camera and which microphone to use.</li><li>The camera records in 1080p when the device allows it.</li><li>Camera and microphone start together with the screen, so they stay in sync.</li><li>The chosen device is remembered for the next recording, even with its switch off.</li><li>With no camera or no microphone connected, its card disappears from the panel.</li><li>macOS asks for camera and microphone permission the first time. They live in Permissions, and only screen recording is required.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.camera-microfone-e-som.where"><ul><li><strong>In the app:</strong> right-click the seal in the menu bar. The <strong>Camera</strong> and <strong>Microphone</strong> cards and the <strong>Mac audio</strong> switch are in the panel. Permissions are in <strong>Permissions…</strong>, in the same panel.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="controles-de-gravacao">
+            <h3 data-i18n="features.f.controles-de-gravacao.title">One shortcut to record</h3>
+            <p class="resumo" data-i18n="features.f.controles-de-gravacao.summary">Start, pause and stop with a shortcut or a click on the seal in the menu bar, without hunting for any window.</p>
+            <blockquote class="dor" data-i18n="features.f.controles-de-gravacao.pain"><p>When it’s time to record, I waste time opening the app, finding the button and hiding its window. Mid-recording, I want to pause for a sip of water and don’t know how without stopping everything.</p></blockquote>
+            <div class="faz" data-i18n="features.f.controles-de-gravacao.what"><p>One shortcut starts and stops recording from any app. Another pauses and resumes. The seal in the menu bar shows the time recorded and gathers the options to stop, pause and cancel.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.controles-de-gravacao.how"><ul><li><strong>⌥⇧⌘R</strong> starts and stops recording. <strong>⌥⇧⌘P</strong> pauses and resumes.</li><li>A click on the seal in the menu bar also records and stops. Right-clicking it opens the options.</li><li>While recording, the time appears next to the seal. When paused, the seal is dimmed.</li><li>The seal’s menu during a recording has <strong>Pause</strong> (or <strong>Resume</strong>), <strong>Stop</strong>, <strong>Hide camera preview</strong> (or <strong>Show camera preview</strong>) and <strong>Cancel Recording</strong>, which stops and deletes what was recorded.</li><li>In Home, the <strong>New Recording</strong> button opens the panel to choose what to record. The ⌘N shortcut, in the Foca window, records right away whatever you recorded last time.</li><li>Every shortcut, click or record button uses the last display or window chosen in the panel.</li><li>When you stop, the video opens in the editor.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.controles-de-gravacao.where"><ul><li><strong>In the app:</strong> the seal in the menu bar, the <strong>New Recording</strong> button in Home and the File › New Recording menu. The shortcuts appear in Settings › Recording.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="contagem-e-espelho">
+            <h3 data-i18n="features.f.contagem-e-espelho.title">Countdown and camera preview</h3>
+            <p class="resumo" data-i18n="features.f.contagem-e-espelho.summary">A countdown before you start and a camera preview to see yourself, with none of it ending up in the video.</p>
+            <blockquote class="dor" data-i18n="features.f.contagem-e-espelho.pain"><p>I hit record and the first seconds show me still arranging the window. With the camera on, I don’t know if I’m framed until I see the finished video.</p></blockquote>
+            <div class="faz" data-i18n="features.f.contagem-e-espelho.what"><p>Before recording, a countdown gives you time to get ready. While recording, a small circle with the live camera shows how you look. The preview is only for you and never ends up in the video.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.contagem-e-espelho.how"><ul><li>Choose the countdown: <strong>No countdown</strong>, <strong>3 seconds</strong> (the default) or <strong>5 seconds</strong>.</li><li>The countdown appears in the center of the display being recorded, on an external display too.</li><li>The preview appears when the camera is on. Show or hide it during the recording from the seal’s menu.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.contagem-e-espelho.where"><ul><li><strong>In the app:</strong> Settings › Recording › <strong>Countdown</strong> and <strong>Show the camera preview while recording</strong>. During a recording, right-click the seal in the menu bar › <strong>Hide camera preview</strong> (or <strong>Show camera preview</strong>).</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="gravacao-protegida">
+            <h3 data-i18n="features.f.gravacao-protegida.title">Protected recording</h3>
+            <p class="resumo" data-i18n="features.f.gravacao-protegida.summary">Foca warns you when the microphone is silent and recovers the recording if the app quits midway.</p>
+            <blockquote class="dor" data-i18n="features.f.gravacao-protegida.pain"><p>I recorded twenty minutes and only at the end noticed the microphone was muted. Another time the app quit midway and I lost everything. And once the disk filled up and the recording stopped without me knowing.</p></blockquote>
+            <div class="faz" data-i18n="features.f.gravacao-protegida.what"><p>Foca looks after the recording while you talk. It warns you right away if the microphone goes silent, saves what was recorded if something goes wrong and won’t start recording without disk space.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.gravacao-protegida.how"><ul><li>After 3 seconds with no sound from the chosen microphone, the menu bar shows <strong>No sound</strong> in place of the time. Paused time doesn’t count.</li><li>If Foca quits in the middle of a recording, the recording is recovered the next time you open the app and appears in Home.</li><li>If the recording stops on its own, what was recorded up to that point is saved, and Foca tells you why.</li><li>With less than 2 GB free on the recordings disk, Foca won’t start and explains how much space is missing.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.gravacao-protegida.where"><ul><li><strong>In the app:</strong> the <strong>No sound</strong> warning appears next to the seal in the menu bar. The recovered recording appears in Home, with a notice when you open Foca.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+        </section>
+        <section class="ferramenta" id="editor">
+          <h2><svg class="ico" aria-hidden="true"><use href="/recursos.svg#editor"/></svg><span data-i18n="features.t.editor.title">Video editor</span></h2>
+          <div class="abertura" data-i18n="features.t.editor.lead"><p>When you stop recording, the video opens in the editor with the zooms and the redrawn cursor ready. You cut, change the format, pick the look and export, without learning a professional editor. The original recording never changes.</p></div>
+          <h3 class="subgrupo" id="zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span data-i18n="features.g.zoom">Zoom and cursor</span></h3>
+          <article class="recurso" id="zoom-automatico">
+            <h4 data-i18n="features.f.zoom-automatico.title">Automatic zoom</h4>
+            <p class="resumo" data-i18n="features.f.zoom-automatico.summary">The video zooms in on its own on the buttons you click and the text you type, with no keyframes to draw.</p>
+            <blockquote class="dor" data-i18n="features.f.zoom-automatico.pain"><p>I recorded the whole screen of a big display and on a phone nobody can see the button I clicked. To zoom, I have to watch it all again, mark every moment and animate the zoom by hand. An hour of work for a ten minute video.</p></blockquote>
+            <div class="faz" data-i18n="features.f.zoom-automatico.what"><p>While you record, Foca notes where you clicked and what you typed. When the editor opens, the zooms are already on the timeline: the image zooms in on the clicked control and follows the text while you type. You can adjust, delete or create any zoom afterwards.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.zoom-automatico.how"><ul><li>A click on a control zooms in: a button, field, picker, menu, slider, checkbox or link. A stray click on empty space doesn’t.</li><li>A triple-click anywhere zooms in on purpose.</li><li>While you type, the image follows the text cursor and only moves when it gets close to the edge.</li><li>Dragging to select text zooms in on the middle of the selection.</li><li>It works in horizontal and vertical videos.</li><li>To adjust: drag a zoom on the track to move it, and its edges to change its length. Right-clicking a zoom opens its own <strong>Zoom level</strong> (from 1.25× to 4×), <strong>Choose focus</strong> and delete.</li><li>Double-click an empty spot on the track to create a zoom there. <strong>⌥⌘Z</strong> creates a zoom at the playhead, focused where the mouse was.</li><li>The track’s icon changes the <strong>Zoom level</strong> of every zoom (default 1.5×), <strong>Generate Again</strong> redoes the automatic ones and keeps the ones you adjusted, and <strong>Clear</strong> removes them all.</li><li>Limit: to know what you clicked and where the text is, Foca needs the Accessibility permission. Without it, every click counts and the zoom doesn’t follow your typing.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.zoom-automatico.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Mouse zoom</strong> track on the timeline and its icon on the left. The <strong>Add Zoom</strong> button is in the bar below the video.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca zoom &lt;recording&gt; add|generate|clear|scale</code>, and <code>foca zoom &lt;recording&gt; &lt;n&gt;</code> to change one zoom.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="cursor-redesenhado">
+            <h4 data-i18n="features.f.cursor-redesenhado.title">Smooth cursor</h4>
+            <p class="resumo" data-i18n="features.f.cursor-redesenhado.summary">The cursor is redrawn sharp at any size and glides instead of jittering, in the style you choose.</p>
+            <blockquote class="dor" data-i18n="features.f.cursor-redesenhado.pain"><p>In a video with zoom, the recorded cursor is blurry and small. My hand shakes, it jumps from side to side and viewers lose track of it. And when I stop moving, it just sits in the middle of the screen.</p></blockquote>
+            <div class="faz" data-i18n="features.f.cursor-redesenhado.what"><p>Foca doesn’t record the cursor into the image. It keeps the mouse’s path and draws the cursor again, sharp at any zoom. The movement comes out smooth, and the cursor can disappear when it’s idle or while you type.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.cursor-redesenhado.how"><ul><li>Choose the <strong>Style</strong>: <strong>System</strong>, <strong>Modern arrow</strong> (the default) or <strong>Dot</strong>.</li><li><strong>Size</strong> goes from 1× to 3× (default 1.5×). <strong>Smoothness</strong> controls how much the movement is smoothed (default 60%).</li><li><strong>Hide when idle</strong> and <strong>Hide while typing</strong> start on. While you type, the cursor disappears after two keys in a row and comes back when the mouse moves or clicks.</li><li><strong>Tilt when moving</strong> tilts the cursor toward the direction it moves and straightens it when it stops.</li><li>Turning off <strong>Show Cursor</strong> removes the cursor from the whole video and keeps your settings.</li><li>The recorded cursor changes shape as it does on the Mac: the hand over links, the text cursor in fields.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.cursor-redesenhado.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Cursor</strong> tab of the inspector.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; cursor.shape|cursor.size|cursor.smoothing|cursor.hideWhenIdle|cursor.hideWhileTyping|cursor.tilts|cursor.visible &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="efeitos-de-clique">
+            <h4 data-i18n="features.f.efeitos-de-clique.title">Click effects</h4>
+            <p class="resumo" data-i18n="features.f.efeitos-de-clique.summary">Ripples, a dot or sparks on every click, in the size and color you choose, so nobody misses a click.</p>
+            <blockquote class="dor" data-i18n="features.f.efeitos-de-clique.pain"><p>Viewers don’t notice when I clicked. The cursor just stops on the button and the screen changes, with no warning. On a double-click, nobody understands what happened.</p></blockquote>
+            <div class="faz" data-i18n="features.f.efeitos-de-clique.what"><p>Every click gets a short animation at the exact spot of the click. A double-click shows two, a triple-click shows three. The effect looks the same in the editor and in the exported video.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.efeitos-de-clique.how"><ul><li>Turn on <strong>Click effect</strong>.</li><li>Choose the drawing: <strong>Ripples</strong>, a ring that opens, <strong>Dot</strong>, a disc that grows and fades, or <strong>Sparks</strong>, eight sparks flying out from the center (the default).</li><li><strong>Effect size</strong> goes from 0.5× to 2×.</li><li>Choose the color from a grid of ten colors or in <strong>Other color</strong>.</li><li>The effect appears even with the cursor hidden.</li><li>The effects follow the zoom.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.efeitos-de-clique.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Cursor</strong> tab of the inspector, below the cursor settings.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; cursor.clickEffect|cursor.clickStyle|cursor.clickSize|cursor.clickColor &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="cursores-e-efeitos-proprios">
+            <h4 data-i18n="features.f.cursores-e-efeitos-proprios.title">Your own cursors and effects</h4>
+            <p class="resumo" data-i18n="features.f.cursores-e-efeitos-proprios.summary">Bring a folder of images for your own cursor, or an animation for the click, and use it in any recording.</p>
+            <blockquote class="dor" data-i18n="features.f.cursores-e-efeitos-proprios.pain"><p>My brand has its own cursor, or I want a click that looks like my channel. Recorders only offer their own drawings, and changing the cursor means editing frame by frame.</p></blockquote>
+            <div class="faz" data-i18n="features.f.cursores-e-efeitos-proprios.what"><p>You add cursors and click effects made by you or by your AI. They go into Foca’s library and appear next to the built-in drawings, ready for any video.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.cursores-e-efeitos-proprios.how"><ul><li><strong>Cursor:</strong> a folder with one PNG or SVG image per role, named after the CSS role (<code>default.svg</code> for the arrow, <code>pointer.svg</code> for the hand, <code>text.svg</code> for text). An optional <code>cursor.json</code> sets the click point and the height. Each role the pack brings replaces the recorded cursor, and the rest stays as recorded.</li><li><strong>Click effect:</strong> an animation with transparency in JPEG XL, WebP or animated PNG, or a folder of PNG frames that Foca puts together. An optional <code>click.json</code> sets the anchor point, the size and whether the animation can be tinted with the effect color.</li><li>Click the <strong>+</strong> and choose the folder or the files. An invalid pack shows a warning saying what’s missing, and nothing is installed.</li><li>The <strong>×</strong> that appears on hover removes the pack from the library. Videos that already use it keep their own copy.</li><li>Choosing a built-in drawing goes back to Foca’s cursor or effect.</li><li>Limit: the effect reads up to 120 frames, at most 512 px on the longest side. GIF, MP4 and Lottie aren’t supported.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.cursores-e-efeitos-proprios.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Cursor</strong> tab of the inspector. The cursor’s <strong>+</strong> is in <strong>Style</strong> and the effect’s is in the row of drawings under <strong>Click effect</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca cursor add &lt;folder&gt; [&lt;recording&gt;]</code> and <code>foca click add &lt;file-or-folder&gt; [&lt;recording&gt;]</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <h3 class="subgrupo" id="keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span data-i18n="features.g.keys">Keys, captions and voice</span></h3>
+          <article class="recurso" id="teclas-na-tela">
+            <h4 data-i18n="features.f.teclas-na-tela.title">Keys on screen</h4>
+            <p class="resumo" data-i18n="features.f.teclas-na-tela.summary">The shortcuts you press appear in the video, without the text you type, and you decide that after recording, with nothing to set up first.</p>
+            <blockquote class="dor" data-i18n="features.f.teclas-na-tela.pain"><p>I teach an app full of shortcuts and viewers get lost: something happens on screen and nobody knows which keys I pressed. Apps that show keys have to be turned on beforehand and sit on my screen while I record.</p></blockquote>
+            <div class="faz" data-i18n="features.f.teclas-na-tela.what"><p>Foca keeps your keystrokes while you record, without showing anything on your screen. In the editor, they appear in the video as pills, in the place and style you choose. Forgot you’d need them? Turn them on afterwards.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.teclas-na-tela.how"><ul><li>What shows is what’s a shortcut: a key with ⌘ or ⌃ (with ⇧ along, like ⇧⌘A and ⌃⇧C) and keys like Esc, Return, Tab, Backspace, Delete, Space, the arrows and F1–F20.</li><li>The text you type doesn’t show: the zoom already follows what you write. ⇧ just for a capital and ⌥ for an accent are text too.</li><li>Outside a text field, a single letter is an app shortcut and shows, like the K that pauses a video or the / that opens search.</li><li>The same key pressed several times in a row becomes a counter, like ⌫ ×10 or ⌘Z ×3, until the <strong>Merge repeats</strong> time passes.</li><li>Turn on <strong>Show Keys</strong> and set the <strong>Size</strong>, the <strong>Color</strong> and the <strong>Position</strong> on a grid of nine spots, with the <strong>Distance from edge</strong>.</li><li>Also adjust <strong>Merge repeats</strong>, the <strong>Time on screen</strong> and the <strong>Fade out</strong>.</li><li><strong>Show clicks in the pill</strong> also shows mouse clicks as a pill.</li><li>Up to three pills stack. When you change an option, the video shows a sample of the keys for a few seconds.</li><li>Limit: nothing is kept from password fields, and ⇧, ⌃, ⌥ or ⌘ pressed alone doesn’t show. Recordings made before this feature didn’t keep keystrokes and show nothing; those made without the Accessibility permission don’t know where you were typing and hide every letter without ⌘ or ⌃.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.teclas-na-tela.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Keys</strong> tab of the inspector.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; keystrokes.visible|keystrokes.position|keystrokes.size|keystrokes.lineBreakDelay &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="legendas-automaticas">
+            <h4 data-i18n="features.f.legendas-automaticas.title">Automatic captions</h4>
+            <p class="resumo" data-i18n="features.f.legendas-automaticas.summary">Your Mac writes the captions word by word, with no internet, with the spoken word highlighted.</p>
+            <blockquote class="dor" data-i18n="features.f.legendas-automaticas.pain"><p>Half of people watch with the sound off, so the video needs captions. Writing them by hand takes hours, and transcription services want me to upload the video to the cloud. After I cut the video, the captions fall out of sync.</p></blockquote>
+            <div class="faz" data-i18n="features.f.legendas-automaticas.what"><p>Foca transcribes your speech on the Mac itself, word by word, and puts the captions in the video. The captions follow your cuts on their own: a cut word leaves the sentence. Speech coming from the Mac’s audio, like a video you’re showing, gets its own captions, apart from yours.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.legendas-automaticas.how"><ul><li>When you open a recording with a microphone, Foca transcribes it right away. The captions are ready but off. Turn them on with the switch at the top of the <strong>Caption</strong> tab, next to how many captions the recording has.</li><li>Foca detects the language of the speech. To choose it, change the <strong>Spoken language</strong> (<strong>Detect</strong>, <strong>Portuguese</strong>, <strong>English</strong> or <strong>Spanish</strong>) and click <strong>Generate Captions</strong>. The trash can next to it deletes the captions.</li><li>Fix a sentence by clicking it on the track, or all of them at once in <strong>Edit All Captions…</strong>. Drag the edges of a sentence to change its timing. Double-clicking an empty spot on the track writes a new sentence.</li><li>Pick the <strong>Style</strong> from a thumbnail that shows a sample sentence: <strong>Classic</strong> (white letters with an outline) or <strong>Box</strong> (white letters in a dark box). <strong>Invert</strong> swaps the colors: black letters with a white outline or box.</li><li>Set the <strong>Size</strong>. <strong>Highlight the spoken word</strong> lights up each word in the <strong>Highlight color</strong>, in any style. In 9:16, the highlight starts on.</li><li>Drag the captions in the video to move them. <strong>Return the caption to its default position</strong> undoes that.</li><li>Export the captions as an .srt file, timed to the edited video, together with the video or on their own.</li><li>Clicking <strong>Generate Captions</strong> again replaces your corrections but keeps the style. ⌘Z undoes.</li><li>Limit: requires macOS 26 or newer. Transcription runs on the Mac, with no internet. The first time, macOS may download the language before starting.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.legendas-automaticas.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Caption</strong> tab of the inspector (show, generate, delete, style, size, highlight and position) and the <strong>Captions</strong> track, with its icon on the left to fix the sentences. The .srt comes out in <strong>Export</strong> › <strong>Files</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca transcript</code>, <code>foca caption</code>, <code>foca captions &lt;recording&gt; on|off|generate|clear|style</code> and <code>foca srt &lt;recording&gt; export &lt;language&gt; &lt;output.srt&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="voz-limpa">
+            <h4 data-i18n="features.f.voz-limpa.title">Clean voice</h4>
+            <p class="resumo" data-i18n="features.f.voz-limpa.summary">Background noise is taken out of your voice by default, with macOS’s own voice isolation.</p>
+            <blockquote class="dor" data-i18n="features.f.voz-limpa.pain"><p>I record at home and the fan, the air conditioning and the street noise all show up. Cleaning the audio needs a separate app I don’t know how to use.</p></blockquote>
+            <div class="faz" data-i18n="features.f.voz-limpa.what"><p>Foca removes background noise from the recorded voice with macOS voice isolation. It’s on in every recording. The original voice is still kept, and you can go back to it whenever you like.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.voz-limpa.how"><ul><li>The first time you open the recording, Foca prepares the clean voice. It takes about 3 seconds per minute of recording.</li><li>Turn off <strong>Remove noise</strong> to hear the original voice.</li><li>If macOS can’t clean it, the video keeps the original voice and Foca lets you know.</li><li>Limit: it only applies to the microphone. The Mac’s audio isn’t cleaned.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.voz-limpa.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Recording</strong> track’s icon › <strong>Remove noise</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca denoise &lt;recording&gt; on|off</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="volume-da-voz-e-do-som">
+            <h4 data-i18n="features.f.volume-da-voz-e-do-som.title">Voice and Mac audio volume</h4>
+            <p class="resumo" data-i18n="features.f.volume-da-voz-e-do-som.summary">Your voice and the Mac’s audio have separate volumes, for the whole video or one clip, with smooth fades in and out.</p>
+            <blockquote class="dor" data-i18n="features.f.volume-da-voz-e-do-som.pain"><p>The video I was showing played loud and drowned out my explanation. In one part, my voice came out quiet. Since the audio was mixed, turning one down turned the other down too.</p></blockquote>
+            <div class="faz" data-i18n="features.f.volume-da-voz-e-do-som.what"><p>Your voice and the Mac’s audio are recorded separately, so each has its own volume. The volume applies to the whole video or only to one clip. The start and end of the video can fade the sound in and out smoothly.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.volume-da-voz-e-do-som.how"><ul><li><strong>Voice volume</strong> and <strong>Screen audio volume</strong> apply to the whole video.</li><li>For one clip, click it (or right-click it) and set the volume in <strong>In this clip</strong>.</li><li>When some clips have their own volume, the track’s icon shows how many and offers to match them all to the track.</li><li><strong>Fade in</strong> and <strong>Fade out</strong>, from 0 to 5 seconds, bring the sound up at the start and down at the end of the video.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.volume-da-voz-e-do-som.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Recording</strong> track’s icon. For one clip, click or right-click it.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; audio.microphoneVolume|audio.systemVolume &lt;value&gt;</code> and <code>foca fade &lt;recording&gt; audio &lt;in&gt; &lt;out&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="aura-da-voz">
+            <h4 data-i18n="features.f.aura-da-voz.title">Voice orb</h4>
+            <p class="resumo" data-i18n="features.f.aura-da-voz.summary">With no camera, a liquid sphere that pulses with your voice sits over the screen, so the video keeps your presence.</p>
+            <blockquote class="dor" data-i18n="features.f.aura-da-voz.pain"><p>I record without a camera, or I don’t want my face in the video, and it has no presence: just the screen and a voice. Viewers don’t feel that someone is talking.</p></blockquote>
+            <div class="faz" data-i18n="features.f.aura-da-voz.what"><p>The orb is a liquid sphere that moves to the rhythm of your voice, in a corner of the screen, in place of the camera. It shows for the whole video, over the screen, and never on its own.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.aura-da-voz.how"><ul><li>In <strong>Appearance</strong>, choose <strong>Orb</strong>. The choice applies to the whole video and takes the camera out of it.</li><li>Pick the <strong>Position</strong> on the grid, the <strong>Size</strong> and the <strong>Orb colors</strong> from the ready-made gradients.</li><li>The orb moves out of the mouse’s way and shrinks during zoom, like the camera bubble.</li><li>In a clip where you turn the camera on by hand, it shows in place of the orb.</li><li>In 9:16 Split, the orb sits in the camera block, at the top or bottom.</li><li>Limit: needs a recording with a microphone. It doesn’t exist in a camera-only recording.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.aura-da-voz.where"><ul><li><strong>In the app:</strong> in the editor, the inspector’s <strong>Presenter</strong> tab › <strong>Appearance</strong> › <strong>Orb</strong>, and <strong>Orb colors</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; camera.look orb</code>, <code>camera.position</code>, <code>camera.size</code> and <code>camera.auraColors</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <h3 class="subgrupo" id="edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span data-i18n="features.g.edit">Cuts and format</span></h3>
+          <article class="recurso" id="cortar-silencios">
+            <h4 data-i18n="features.f.cortar-silencios.title">Cut the silences</h4>
+            <p class="resumo" data-i18n="features.f.cortar-silencios.summary">One click removes the pauses in your speech, but never the moments when you’re showing something on screen.</p>
+            <blockquote class="dor" data-i18n="features.f.cortar-silencios.pain"><p>I think before I speak, and the video fills up with pauses. Cutting them one by one on the timeline takes longer than the recording. Tools that cut everything on their own also remove the moments when I was clicking in silence.</p></blockquote>
+            <div class="faz" data-i18n="features.f.cortar-silencios.what"><p>Foca finds the long silences and cuts them all at once. By default, a pause where you click, type, move the mouse or the screen changes stays in the video, because that’s when you’re showing something.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.cortar-silencios.how"><ul><li>Choose the <strong>Minimum pause</strong>, from 0.4 to 3 seconds (default 0.8). Shorter silences stay.</li><li><strong>Keep when I interact with the screen</strong> starts on. When it’s off, Foca also cuts pauses with activity on screen.</li><li>Click <strong>Cut Silences</strong>. Foca tells you how many it cut and how much shorter the video got.</li><li>The cut applies to the whole video: screen, camera, Mac audio and microphone go together.</li><li>⌘Z undoes. The original recording never changes.</li><li>Limit: the cut isn’t automatic when the editor opens. You decide when to cut.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.cortar-silencios.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Silences</strong> tab of the inspector, the last icon in the column on the left.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca cut-silences &lt;recording&gt; [pause] [--ignore-activity]</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="linha-do-tempo">
+            <h4 data-i18n="features.f.linha-do-tempo.title">Timeline</h4>
+            <p class="resumo" data-i18n="features.f.linha-do-tempo.summary">Split, trim, reorder and duplicate clips on a timeline that opens already filled in, with undo for everything.</p>
+            <blockquote class="dor" data-i18n="features.f.linha-do-tempo.pain"><p>Regular video editors have dozens of tracks and menus to learn. I just want to remove a mistake from the middle, move a part somewhere else and move on. And I’m afraid of ruining the original recording.</p></blockquote>
+            <div class="faz" data-i18n="features.f.linha-do-tempo.what"><p>The editor opens with the recording, the zooms, the captions and the audio in a few tracks. You cut, trim, reorder and duplicate clips with the mouse or with shortcuts. Everything can be undone, and the recorded file is never changed.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.linha-do-tempo.how"><ul><li>The tracks are <strong>Recording</strong>, <strong>Mouse zoom</strong>, <strong>Captions</strong> and <strong>Audio</strong>. A track with no content doesn’t appear.</li><li><strong>⌘B</strong> splits the clip at the playhead. <strong>Q</strong> deletes what comes before the playhead in the clip and <strong>W</strong> what comes after.</li><li>Drag the ends of a clip to trim it. It can grow back over what was cut.</li><li>Drag a clip to change the order. <strong>⌘D</strong> duplicates the clip right after it.</li><li>Click with ⇧ or ⌘ to select several items. <strong>⌘A</strong> selects everything and <strong>Delete</strong> deletes the selection.</li><li><strong>Snapping</strong> (N) snaps items to each other’s edges. <strong>Skimming</strong> (S) shows the frame under the mouse.</li><li><strong>⌘Z</strong> undoes and <strong>⇧⌘Z</strong> redoes. <strong>⌥⌘C</strong> copies the current frame as an image. <strong>⇧⌘F</strong> shows the video full screen.</li><li>J, K and L play backward, stop and play forward. <strong>⌘/</strong> shows all the editor shortcuts.</li><li>Limit: Foca only edits what it recorded. It doesn’t import other videos.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.linha-do-tempo.where"><ul><li><strong>In the app:</strong> the timeline, below the video in the editor. Undo, Split, Snapping and the timeline zoom are in the bar right above it. The list of shortcuts is in <strong>Editor Shortcuts</strong> (⌘/).</li><li><strong>With the <code>foca</code> command:</strong> <code>foca split</code>, <code>foca trim</code>, <code>foca move</code>, <code>foca duplicate</code>, <code>foca keep</code>, <code>foca cut</code> and <code>foca delete</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="transicoes">
+            <h4 data-i18n="features.f.transicoes.title">Transitions</h4>
+            <p class="resumo" data-i18n="features.f.transicoes.summary">A hard cut, a dip to black or a dissolve at each edit point between clips, without making the video longer.</p>
+            <blockquote class="dor" data-i18n="features.f.transicoes.pain"><p>After I cut a piece out of the middle, the join is an abrupt jump that distracts. When I change topics, I’d like a visual pause, but I don’t want to learn how to animate transitions.</p></blockquote>
+            <div class="faz" data-i18n="features.f.transicoes.what"><p>Each edit point between two clips gets the transition you choose. The duration is split before and after the edit point, so the video doesn’t get longer.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.transicoes.how"><ul><li>Choose between <strong>Hard cut</strong> (the default), <strong>Dip to black</strong>, which fades out and back in on the next clip, and <strong>Dissolve</strong>, which blends one clip into the other.</li><li>Set the <strong>Duration</strong>, from 0.2 to 1 second (default 0.4).</li><li><strong>Use at all edit points</strong> copies the type and the duration to the video’s other edit points.</li><li>Limit: there is only an edit point where the video jumps from one point of the recording to another. The first clip, and a clip that carries straight on from the one before, have no transition. Dissolve can let a little of what was cut show through.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.transicoes.where"><ul><li><strong>In the app:</strong> in the editor, the transition button that appears at the edit point between two clips on the <strong>Recording</strong> track.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; 'keep[n].transition' &lt;type&gt;</code> and <code>'keep[n].transitionDuration'</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="velocidade">
+            <h4 data-i18n="features.f.velocidade.title">Speed</h4>
+            <p class="resumo" data-i18n="features.f.velocidade.summary">Speed through a loading wait or slow down a detail, from 0.1× to 20×, with the sound at the right pitch.</p>
+            <blockquote class="dor" data-i18n="features.f.velocidade.pain"><p>My video has two minutes of waiting for a build to finish. Cutting removes the context, but leaving it in makes viewers give up. Elsewhere, a quick mouse movement needed to be seen slowly.</p></blockquote>
+            <div class="faz" data-i18n="features.f.velocidade.what"><p>Each clip can play faster or slower, and so can the whole recording. The sound keeps its pitch, and the captions, the zoom and the cursor follow the content.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.velocidade.how"><ul><li>The speeds are 0.1×, 0.25×, 0.5×, 1×, 2×, 4×, 8× and 20×.</li><li>The track’s speed applies to every clip that hasn’t chosen its own.</li><li>A clip with its own speed keeps it. <strong>Use the track’s in all</strong> sets them all back to the track’s speed.</li><li>The edited video gets shorter or longer, and imported music moves along to stay at the same point of the content.</li><li>Limit: imported music doesn’t speed up. To silence a sped-up clip, turn its sound off in Sources per clip.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.velocidade.where"><ul><li><strong>In the app:</strong> for the whole video, the <strong>Recording</strong> track’s icon › <strong>Speed</strong>. For one clip, click it (or right-click it) › <strong>Speed</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca speed &lt;recording&gt; &lt;speed&gt;</code>, <code>foca speed &lt;recording&gt; &lt;clip&gt; &lt;speed&gt;</code> and <code>foca speed &lt;recording&gt; track</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="fontes-por-trecho">
+            <h4 data-i18n="features.f.fontes-por-trecho.title">Sources per clip</h4>
+            <p class="resumo" data-i18n="features.f.fontes-por-trecho.summary">Turn the screen, the camera, the Mac’s audio or the microphone on or off for the whole video or just one clip.</p>
+            <blockquote class="dor" data-i18n="features.f.fontes-por-trecho.pain"><p>At the start of the video I want to show only myself, without the screen. In one part, a notification sounded on the Mac and spoiled the explanation. In regular apps, that means several tracks, masks and cuts to adjust.</p></blockquote>
+            <div class="faz" data-i18n="features.f.fontes-por-trecho.what"><p>Screen, camera, Mac audio and microphone are recorded separately, and each one turns on or off for the whole track or just one clip. The clip wins over the track. The volume of your voice and of the Mac’s audio can also belong to that clip alone.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.fontes-por-trecho.how"><ul><li>In the <strong>Recording</strong> track’s icon, turn <strong>Screen</strong>, <strong>Camera</strong>, <strong>Screen audio</strong> and <strong>Microphone</strong> on or off for the whole video.</li><li>Click a clip (or right-click it) for the <strong>In this clip</strong> options: the same sources, plus its own volume and speed. With several clips selected, the change applies to all of them.</li><li>The <strong>V</strong> key turns the screen on and off in the selected clip.</li><li>Screen off with the camera on shows only you. Camera off shows only the screen. The switch is a short dissolve.</li><li>Screen and camera never disappear together: turning one off turns the other on.</li><li>With <strong>Hide</strong> or <strong>Orb</strong> in the Presenter, the camera leaves the whole video and its switch disappears from the track. In a clip, it still turns on.</li><li><strong>Follow Track</strong> returns the clip to the track’s rule. When clips differ, the track’s icon shows how many and offers <strong>Use the track’s in all</strong>.</li><li>A sound that is turned off fades in and out without a pop.</li><li>Limit: without recorded camera, the screen can’t be turned off.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.fontes-por-trecho.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Recording</strong> track’s icon for the whole video, and a click or right-click on a clip for that clip alone.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca source &lt;recording&gt; screen|camera|system|microphone on|off [start end…]</code> and <code>foca source &lt;recording&gt; &lt;source&gt; track</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="camera-automatica">
+            <h4 data-i18n="features.f.camera-automatica.title">Automatic camera</h4>
+            <p class="resumo" data-i18n="features.f.camera-automatica.summary">When the screen sits still and you’re just talking, the video shows only you. Move the mouse and the screen comes back.</p>
+            <blockquote class="dor" data-i18n="features.f.camera-automatica.pain"><p>There are parts where I stop using the computer to explain something looking at the camera. The still screen stays there, with my face in a little corner. Switching to the camera at those moments means watching everything and changing it by hand.</p></blockquote>
+            <div class="faz" data-i18n="features.f.camera-automatica.what"><p>Foca finds the moments when the screen sat still and shows only the camera in them. When you start moving again, the screen comes back.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.camera-automatica.how"><ul><li>A still screen is at least 15 seconds with no click, key, mouse movement, image change or Mac audio.</li><li>Your voice doesn’t count: talking to the camera is exactly when it should appear.</li><li>Touching the mouse for less than 1 second, with no click or key, doesn’t take the camera away.</li><li>The analysis runs on its own once, when the recording opens, and shows its progress.</li><li>It’s on in new recordings with a camera.</li><li>A clip with its own screen or camera choice wins over the rule. To show the screen at a still moment, turn the screen on in that clip alone.</li><li>Limit: it only acts with the screen and the camera on in the track and the presenter set to <strong>Default</strong> or <strong>Soft edge</strong>. It needs recorded camera and mouse movements.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.camera-automatica.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Presenter</strong> tab of the inspector › <strong>Auto camera</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca auto-camera &lt;recording&gt; on|off</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="proporcoes">
+            <h4 data-i18n="features.f.proporcoes.title">Aspect ratios</h4>
+            <p class="resumo" data-i18n="features.f.proporcoes.summary">Automatic, 16:9, 1:1, 4:5 or 9:16 in one click, keeping the cuts, zooms and captions of every version.</p>
+            <blockquote class="dor" data-i18n="features.f.proporcoes.pain"><p>I record once and need to post on YouTube, Instagram and Reels. Each place wants a format, and redoing the edit for each one takes the whole afternoon.</p></blockquote>
+            <div class="faz" data-i18n="features.f.proporcoes.what"><p>A button at the top of the video changes the aspect ratio. The screen fits into the new frame and the background fills what’s left. The cuts, zooms and captions stay the same, so you export the same edit in several formats.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.proporcoes.how"><ul><li><strong>Automatic</strong>: the size of the recorded display. In a window recording, the size of the display.</li><li><strong>16:9</strong>: YouTube and X.</li><li><strong>1:1</strong>: Instagram post.</li><li><strong>4:5</strong>: Instagram portrait.</li><li><strong>9:16</strong>: Reels, TikTok, Shorts and Stories, with layouts of its own for phones.</li><li>The button shows the final size of the video in pixels.</li><li>When exporting with the command, you can choose another aspect ratio just for that file, without changing the edit.</li><li>A new recording starts on Automatic.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.proporcoes.where"><ul><li><strong>In the app:</strong> in the editor, the aspect ratio button at the top of the video.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca aspect &lt;recording&gt; auto|16:9|1:1|4:5|9:16</code>, or <code>foca export … --aspect 9:16</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="formato-vertical">
+            <h4 data-i18n="features.f.formato-vertical.title">Vertical for phones</h4>
+            <p class="resumo" data-i18n="features.f.formato-vertical.summary">In 9:16, the screen follows the mouse and the camera follows your face, with the camera floating or splitting the frame.</p>
+            <blockquote class="dor" data-i18n="features.f.formato-vertical.pain"><p>A horizontal screen squeezed into a vertical video is tiny. Cropping just a piece of the screen loses what I click. And my camera ends up in the wrong place or cuts off my face.</p></blockquote>
+            <div class="faz" data-i18n="features.f.formato-vertical.what"><p>The 9:16 format has layouts of its own. The screen slides sideways behind the mouse and zooms in with the zooms. The camera follows your face and can float over the screen or take a block at the top or the bottom.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.formato-vertical.how"><ul><li>Choose the <strong>Layout</strong>: <strong>Floating</strong>, with you in a bubble over the screen, or <strong>Split</strong>, with the camera and the screen stacked.</li><li><strong>Fill</strong> makes the screen cover the area and slide behind the mouse. When it’s off, the whole screen fits in the middle, with the background around it.</li><li>In Split, put the camera at the <strong>Top</strong> or the <strong>Bottom</strong> and choose the <strong>Camera size</strong>, from 25% to 50% of the height.</li><li><strong>Follow face</strong> moves the camera crop to follow you.</li><li><strong>Vertical size</strong> sets the camera for the moments when only it appears: from the width of the video, over black, up to filling the frame.</li><li>The spoken word is already highlighted in the captions when you switch to vertical.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.formato-vertical.where"><ul><li><strong>In the app:</strong> in the editor, choose 9:16 on the aspect ratio button. The <strong>Layout</strong> button appears next to it. Camera at the top or bottom, size and face are in the <strong>Presenter</strong> tab of the inspector.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca aspect &lt;recording&gt; 9:16</code> and <code>foca set &lt;recording&gt; frame.verticalLayout|frame.fillsScreen|frame.cameraOnTop|frame.cameraShare &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="bolha-da-camera">
+            <h4 data-i18n="features.f.bolha-da-camera.title">A camera that moves out of the way</h4>
+            <p class="resumo" data-i18n="features.f.bolha-da-camera.summary">Your camera in a bubble, sharp or with a soft edge, that slides away when the mouse gets close and shrinks during zoom.</p>
+            <blockquote class="dor" data-i18n="features.f.bolha-da-camera.pain"><p>I record a tutorial with the camera in the corner and, right at the important moment, my face covers the button I’m showing. To fix it, I have to find every moment and move the camera by hand.</p></blockquote>
+            <div class="faz" data-i18n="features.f.bolha-da-camera.what"><p>The camera shows in a bubble over the video. When the mouse heads toward it, the bubble slides to the other end of the same column and comes back when you’re done. During a zoom, it can shrink so it doesn’t take up space.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.bolha-da-camera.how"><ul><li>In <strong>Appearance</strong>, choose <strong>Default</strong> (a sharp edge), <strong>Soft edge</strong> (the edge fades into the background) or <strong>Hide</strong> (no camera in the video). It applies to the whole video.</li><li>Pick the <strong>Position</strong> on a grid of nine, the <strong>Shape</strong> (<strong>Circle</strong>, <strong>Rounded square</strong> or <strong>Wide rectangle</strong>) and the <strong>Size</strong>.</li><li>In <strong>Crop</strong>, drag the corners of the rectangle over the camera image to keep only the part that matters. The crop applies to the bubble, to camera-only video and to 9:16 Split.</li><li><strong>Shrink during zoom</strong> shrinks the bubble while the video is zoomed in.</li><li><strong>Mirror</strong> flips the camera image.</li><li><strong>Follow face</strong> keeps you in the center of the bubble, without leaving the crop.</li><li>Moving out of the mouse’s way is automatic and has no setting. A bubble at the top moves down, and those in the middle and at the bottom move up. It is worked out once, so the bubble doesn’t flicker.</li><li>To turn the camera on or off for the whole video or for a clip, use the sources of the Recording track. A clip with the camera turned on by hand shows it even with <strong>Hide</strong>.</li><li>Limit: in 9:16 Split, the bubble gives way to the camera block.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.bolha-da-camera.where"><ul><li><strong>In the app:</strong> in the editor, the inspector’s <strong>Presenter</strong> tab › <strong>Appearance</strong>, <strong>Position</strong>, <strong>Shape</strong>, <strong>Size</strong> and <strong>Crop</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; camera.look|camera.position|camera.shape|camera.size|camera.crop|camera.mirror|camera.shrinkWhenZoomed|camera.followFace &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="musica-e-sons">
+            <h4 data-i18n="features.f.musica-e-sons.title">Music and sounds</h4>
+            <p class="resumo" data-i18n="features.f.musica-e-sons.summary">Add a soundtrack or a sound effect on tracks of their own, with volume, fades and the waveform in view.</p>
+            <blockquote class="dor" data-i18n="features.f.musica-e-sons.pain"><p>Background music makes a video lighter, but adding it means opening another editor. And when I cut a piece of the video, the music ends up out of place.</p></blockquote>
+            <div class="faz" data-i18n="features.f.musica-e-sons.what"><p>You bring music and effects onto audio tracks below the recording. Each clip has volume, fade in and fade out, and shows its waveform. When you cut or trim clips before it, the audio clip moves along to stay over the same content.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.musica-e-sons.how"><ul><li>Click <strong>Add Audio</strong> (⇧⌘I), drag a file onto the <strong>Audio</strong> track or double-click an empty spot on it.</li><li>Drag the clip to move it, even to another track. The edges trim the start and the end.</li><li>Click the clip for <strong>Volume</strong>, <strong>Fade in</strong> and <strong>Fade out</strong>. The dots at the ends also adjust the fades.</li><li>Several clips on different tracks play together.</li><li>The file is copied into the recording’s folder.</li><li>Limit: only audio goes in. A video file is refused. The music doesn’t speed up in clips with a changed speed.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.musica-e-sons.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Add Audio</strong> button in the bar above the timeline, and the <strong>Audio</strong> tracks.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca add-audio</code>, <code>foca media</code>, <code>foca fade</code> and <code>foca split &lt;recording&gt; &lt;second&gt; sounds[i]</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <h3 class="subgrupo" id="look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span data-i18n="features.g.look">Look and export</span></h3>
+          <article class="recurso" id="fundos">
+            <h4 data-i18n="features.f.fundos.title">Backgrounds</h4>
+            <p class="resumo" data-i18n="features.f.fundos.summary">Colors, gradients, your images and videos or the Mac’s wallpapers, even the animated ones, around the recording.</p>
+            <blockquote class="dor" data-i18n="features.f.fundos.pain"><p>A raw screen recording looks like a draft. To make it look good, I export, open another app, add a background and a margin and export again. And every video comes out with a different look.</p></blockquote>
+            <div class="faz" data-i18n="features.f.fundos.what"><p>Foca places the recording over a background you choose, right in the editor. Your colors, gradients, images and videos stay in a gallery for any video. The recorded screen keeps your real wallpaper: Foca’s background only fills the margin around it.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.fundos.how"><ul><li>Turn on the <strong>Background</strong> switch. A new recording starts with it off, and the video fills the frame.</li><li>Choose from the <strong>Images</strong>, <strong>Videos</strong> and <strong>Colors</strong> tabs.</li><li>In <strong>Colors</strong>, use Foca’s gradients and colors, <strong>Add Color</strong> with a hex code or <strong>Create Gradient</strong> with 2 to 5 colors and an angle.</li><li>In <strong>Images</strong>, use PNG, JPEG or HEIC, the <strong>Current Wallpaper</strong> or the Mac’s wallpapers. Those with versions for the time of day open so you can choose Dawn, Morning, Day, Afternoon, Sunset or Night.</li><li>In <strong>Videos</strong>, use MOV or MP4 and the Mac’s animated wallpapers already downloaded in System Settings. The background video loops, with no sound.</li><li>Drag images and videos from the Finder onto the panel. What you add stays in your gallery, and the × that appears on hover removes it.</li><li>The image or video is copied into the recording’s folder, so the background keeps working if the original file moves.</li><li>Limit: with the background off, the gallery is locked. In 9:16 without Fill, the background always shows.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.fundos.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Scene</strong> tab of the inspector, the first icon in the column on the left.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca background &lt;recording&gt; color|gradient|image|video|default</code> and <code>foca backgrounds</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="moldura">
+            <h4 data-i18n="features.f.moldura.title">Margin, corners and shadow</h4>
+            <p class="resumo" data-i18n="features.f.moldura.summary">Margin, rounded corners, shadow, a blurred background and a crop of the screen, all with sliders.</p>
+            <blockquote class="dor" data-i18n="features.f.moldura.pain"><p>I want the recording to float over the background, with rounded corners and a soft shadow, like in launch videos. I also want to hide the menu bar or the Dock that showed up at the edge. Doing that afterwards takes another app.</p></blockquote>
+            <div class="faz" data-i18n="features.f.moldura.what"><p>The Scene tab sets the recording’s frame: how much margin is left around it, the corner radius, the shadow strength, the background blur and the crop on each side of the recorded screen. What you see in the editor is what comes out in the video.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.moldura.how"><ul><li><strong>Margin</strong> adjusts all four sides together. Turn off <strong>Same margin on all 4 sides</strong> to change <strong>Top</strong>, <strong>Bottom</strong>, <strong>Left</strong> and <strong>Right</strong> separately.</li><li><strong>Background blur</strong> blurs only the background, never the recording.</li><li><strong>Shadow</strong> and <strong>Corners</strong> apply to the recording shown over the background.</li><li><strong>Crop</strong> trims each side of the recorded screen before it goes into the frame. <strong>Reset</strong> goes back to the whole screen. Zoom, cursor and clicks follow the cropped screen.</li><li>Double-clicking a control returns it to its default value.</li><li>With the <strong>Background</strong> switch off, blur, shadow and corners are locked, but keep their values for when you turn it back on.</li><li>Limit: cropping doesn’t exist in a camera-only recording.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.moldura.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Scene</strong> tab of the inspector, below the background gallery.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca set &lt;recording&gt; frame.spacing.top|frame.blur|frame.radius|frame.shadowStrength|frame.crop.left &lt;value&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="estilos-salvos">
+            <h4 data-i18n="features.f.estilos-salvos.title">Saved styles</h4>
+            <p class="resumo" data-i18n="features.f.estilos-salvos.summary">Save a video’s look once and apply it to others, or make it the look of every new recording.</p>
+            <blockquote class="dor" data-i18n="features.f.estilos-salvos.pain"><p>I got the background, the margin, the cursor and the camera just right for my channel. On the next video, I start all over and it never comes out the same.</p></blockquote>
+            <div class="faz" data-i18n="features.f.estilos-salvos.what"><p>A style keeps the video’s look: background, frame, cursor, keys, camera, captions and export. You apply it in one click to another video or choose a style for every new recording.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.estilos-salvos.how"><ul><li>Give it a name, like "YouTube", and click <strong>Save Current Look</strong>.</li><li><strong>Apply</strong> uses the style on the open video. ⌘Z undoes.</li><li>The <strong>Use for New Videos</strong> star makes the next recordings start with it.</li><li>Click the name to rename it. <strong>Update with Current Look</strong> replaces the style with what’s on screen.</li><li>Deleting a style doesn’t change the videos that already use that look.</li><li><strong>Foca Default</strong> goes back to the original look.</li><li>Limit: a style doesn’t turn the camera or the screen on or off. Cuts, zooms and caption text belong to each video.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.estilos-salvos.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Styles</strong> button at the top of the window, next to <strong>Export</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca styles</code> and <code>foca style &lt;recording&gt; &lt;style&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="exportar-video">
+            <h4 data-i18n="features.f.exportar-video.title">MP4 export</h4>
+            <p class="resumo" data-i18n="features.f.exportar-video.summary">Export from 720p to 4K, at 24, 30 or 60 fps, in H.264 or HEVC, with the progress on a card in the corner.</p>
+            <blockquote class="dor" data-i18n="features.f.exportar-video.pain"><p>When it’s time to export, a screen full of technical options I don’t understand shows up. The computer freezes until it’s done, and I don’t know how big the file will be.</p></blockquote>
+            <div class="faz" data-i18n="features.f.exportar-video.what"><p>Foca exports the video with everything you edited, in a few clear choices. It shows the size in pixels and an estimate of the file size before starting, and the progress on a card in the corner of the window.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.exportar-video.how"><ul><li>In <strong>Format</strong>, choose <strong>MP4</strong>.</li><li><strong>Resolution</strong>: <strong>Original</strong> (the size of the recording, in the chosen aspect ratio), <strong>HD</strong>, <strong>Full HD</strong>, <strong>Quad HD</strong> or <strong>4K</strong>.</li><li><strong>Frames per second</strong>: 24, 30 or 60 (default 60).</li><li><strong>Encoding</strong>: <strong>H.264</strong>, which opens anywhere, or <strong>HEVC</strong>, with a smaller file.</li><li>With captions, choose in <strong>Files</strong>: <strong>Video</strong>, <strong>Video + .srt</strong> or <strong>Only the .srt</strong>. Captions that are on in the editor are drawn into the video.</li><li>The export card shows the progress and has <strong>Cancel Export</strong>. At the end, it offers <strong>Open</strong>, <strong>Finder</strong> and <strong>Copy</strong> the path.</li><li>The recording shows as <strong>Exported</strong> in Home.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.exportar-video.where"><ul><li><strong>In the app:</strong> in the editor, the <strong>Export</strong> button at the top of the window (⌘E).</li><li><strong>With the <code>foca</code> command:</strong> <code>foca export &lt;recording&gt; &lt;output.mp4&gt; [--resolution] [--fps] [--codec] [--aspect] [--start --end]</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="exportar-gif">
+            <h4 data-i18n="features.f.exportar-gif.title">GIF export</h4>
+            <p class="resumo" data-i18n="features.f.exportar-gif.summary">A GIF that always fits in 10 MB, looping or playing once, from the part you choose.</p>
+            <blockquote class="dor" data-i18n="features.f.exportar-gif.pain"><p>I want a short GIF for a GitHub README or a post, but the file comes out huge and goes over the limit. I keep trying sizes and frame rates until it fits.</p></blockquote>
+            <div class="faz" data-i18n="features.f.exportar-gif.what"><p>Foca makes the GIF from a part of the edited video and picks the size and the frame rate on its own so it fits in 10 MB, GitHub’s limit. Before exporting, you see the duration, the size and the estimated file size.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.exportar-gif.how"><ul><li>In <strong>Export</strong>, choose <strong>GIF</strong> in <strong>Format</strong> and click <strong>Choose the clip</strong>.</li><li>A window appears on the timeline. Drag its ends to choose the part, from 1 to 20 seconds. The video plays only that piece, in a loop.</li><li>A bar right above the timeline shows the time, the resolution, the frame rate and the file size. If it doesn’t fit in 10 MB, it tells you to make it shorter.</li><li><strong>Loop forever</strong> starts on. When it’s off, the GIF plays once.</li><li>Foca tries 720p at 15 fps, then 720p at 10 fps and 480p at 10 fps, and keeps the first one that fits.</li><li>Limit: the GIF has no sound. Captions that are on are drawn into it.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.exportar-gif.where"><ul><li><strong>In the app:</strong> in the editor, <strong>Export</strong> › <strong>Format</strong> › <strong>GIF</strong> › <strong>Choose the clip</strong>, then <strong>Export GIF</strong> in the bar above the timeline.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca export &lt;recording&gt; &lt;output.gif&gt; [--start s --end s] [--loop on|off]</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+        </section>
+        <section class="ferramenta" id="ai">
+          <h2><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span data-i18n="features.t.ia.title">With your AI</span></h2>
+          <div class="abertura" data-i18n="features.t.ia.lead"><p>Foca has no AI of its own. Your agent uses the <code>foca</code> command to cut, caption, change the look and export, and you check every change in the editor.</p></div>
+          <article class="recurso" id="agentes-de-ia">
+            <h3 data-i18n="features.f.agentes-de-ia.title">Edit with your AI</h3>
+            <p class="resumo" data-i18n="features.f.agentes-de-ia.summary">Claude Code and Codex edit your recordings with the foca command, and you check everything in the editor.</p>
+            <blockquote class="dor" data-i18n="features.f.agentes-de-ia.pain"><p>Cutting stutters, repeats and restarted sentences means listening to the whole video carefully. I ask an AI to help and it tries to write code to edit video, burns a mountain of tokens and gets the cut times wrong.</p></blockquote>
+            <div class="faz" data-i18n="features.f.agentes-de-ia.what"><p>Foca has no AI of its own. It gives your agent, Claude Code or Codex, a <code>foca</code> command with the same tools as the editor. The agent reads the transcript word by word, the clicks and keys with their times, looks at any frame and makes the cuts at the exact point, without writing video code.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.agentes-de-ia.how"><ul><li>When it opens, Foca installs the <code>foca</code> command in the terminal and a guide (the skill) in Claude Code and Codex, so the agent knows how to use it.</li><li>Ask in plain words: "cut the silences", "remove the stutters", "make it vertical for Reels", "make a GIF from 0:12 to 0:20", "export in 1080p".</li><li>The agent cuts, reorders, adjusts zooms, fixes the captions, changes the background, creates a cursor or a click effect and changes any editor setting by name.</li><li>With the recording open in the editor, each change shows up right away and <strong>Undo</strong> reverses each step. The agent can open the recording, move the playhead and select the item it’s talking about.</li><li>Everything the agent changes has a control in the editor so you can adjust it by hand.</li><li>The agent uses your own account with it. Only what you send to the agent leaves your Mac.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.agentes-de-ia.where"><ul><li><strong>In the app:</strong> Settings › Agents › <strong>Foca skill for Claude Code and Codex</strong>: <strong>In all folders</strong>, <strong>Only in the recordings folder</strong> or <strong>Don’t Install</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca help</code> lists everything. The main ones are <code>foca transcript</code>, <code>foca cut</code>, <code>foca set</code>, <code>foca open</code> and <code>foca export</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+        </section>
+        <section class="ferramenta" id="app">
+          <h2><svg class="ico" aria-hidden="true"><use href="/recursos.svg#app"/></svg><span data-i18n="features.t.app.title">The app</span></h2>
+          <div class="abertura" data-i18n="features.t.app.lead"><p>What applies to every tool: the page with your recordings, the seal in the menu bar, updates and languages.</p></div>
+          <article class="recurso" id="biblioteca">
+            <h3 data-i18n="features.f.biblioteca.title">Your recordings</h3>
+            <p class="resumo" data-i18n="features.f.biblioteca.summary">All your recordings on one page, with titles, search, a date filter and a Trash.</p>
+            <blockquote class="dor" data-i18n="features.f.biblioteca.pain"><p>After a month of recording, I have dozens of files named by date and can’t find the video I need.</p></blockquote>
+            <div class="faz" data-i18n="features.f.biblioteca.what"><p>Home shows all your recordings as cards, with the thumbnail, the duration and whether they’ve been exported. You give them titles, search, filter by date and sort. The recordings live in a folder on your Mac that you choose.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.biblioteca.how"><ul><li><strong>Search Projects…</strong> (⌘F) searches by title or date.</li><li>Filter by <strong>All</strong>, <strong>Last 7 days</strong> or <strong>Last 30 days</strong>. Sort by <strong>Most recently edited</strong>, <strong>Most recently created</strong> or <strong>Name</strong>, and reverse the order.</li><li>Click a card’s title to rename it. The folder on disk keeps its name.</li><li><strong>Select</strong> marks several cards to move to the Trash together. Click with ⇧ to mark a range.</li><li><strong>Move to Trash</strong> asks for confirmation, which you can turn off. The recording goes to the Finder’s Trash and can be recovered from there.</li><li>The card’s <strong>…</strong> menu has <strong>Open</strong>, <strong>Rename</strong>, <strong>Show in Finder</strong> and <strong>Move to Trash</strong>.</li><li>Recordings live in Movies/Foca. When you change the folder, the recordings move with it.</li><li>Limit: to change the folder, finish the recording in progress and close the editor.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.biblioteca.where"><ul><li><strong>In the app:</strong> the Foca window › <strong>Home</strong>. The File menu has <strong>Search Projects</strong>, <strong>Open</strong>, <strong>Show in Finder</strong> and <strong>Move to Trash</strong>. The folder is in Settings › Recordings › <strong>Recordings folder</strong>.</li><li><strong>With the <code>foca</code> command:</strong> <code>foca list</code>, <code>foca info &lt;recording&gt;</code> and <code>foca rename &lt;recording&gt; &lt;title&gt;</code>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="barra-de-menus">
+            <h3 data-i18n="features.f.barra-de-menus.title">Always at hand</h3>
+            <p class="resumo" data-i18n="features.f.barra-de-menus.summary">Foca lives in the menu bar, opens with your Mac, can stay out of the Dock and frees memory when it’s idle.</p>
+            <blockquote class="dor" data-i18n="features.f.barra-de-menus.pain"><p>Heavy recorders stay open taking up memory and a spot in the Dock I don’t even use. When I need to record quickly, I have to remember to open the app first.</p></blockquote>
+            <div class="faz" data-i18n="features.f.barra-de-menus.what"><p>Foca sits in the menu bar, ready to record with a click or a shortcut. It can open on its own when the Mac starts and stay out of the Dock. When it’s idle with no window open, it frees the memory of the editor and the library.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.barra-de-menus.how"><ul><li><strong>Open Foca at login</strong> opens Foca straight into the menu bar.</li><li>With <strong>Show Foca in the Dock</strong> off, Foca stays only in the menu bar. With a window open, it appears in the Dock until the window closes.</li><li>Right-clicking the seal opens the panel with what to record, <strong>Home</strong>, <strong>Permissions…</strong>, <strong>Settings…</strong> and <strong>Quit Foca</strong>.</li><li>When it’s only in the menu bar, Foca lets go of the editor’s and the library’s cached data. Whichever opens next loads it again.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.barra-de-menus.where"><ul><li><strong>In the app:</strong> the seal in the menu bar. The options are in Settings › General.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="atualizacao-automatica">
+            <h3 data-i18n="features.f.atualizacao-automatica.title">One-click updates</h3>
+            <p class="resumo" data-i18n="features.f.atualizacao-automatica.summary">Foca tells you when there’s a new version and updates itself in one click, without interrupting a recording.</p>
+            <blockquote class="dor" data-i18n="features.f.atualizacao-automatica.pain"><p>To update an app downloaded outside the App Store, I have to remember to visit the site, download it again and drag it to Applications. Or I stay on an old version for months without knowing.</p></blockquote>
+            <div class="faz" data-i18n="features.f.atualizacao-automatica.what"><p>Foca checks for new versions on its own. When there is one, a discreet notice appears with <strong>Update</strong> and <strong>Not now</strong>. One click downloads, verifies and installs the new version.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.atualizacao-automatica.how"><ul><li>Foca checks when it opens and then once a day.</li><li>The notice shows the download progress. Before replacing the app, Foca checks the file’s checksum and signature.</li><li>While you’re recording or exporting, the install waits until it’s done.</li><li><strong>Not now</strong> hides the notice for that version. <strong>Check for Updates…</strong> checks right away and shows a skipped version again.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.atualizacao-automatica.where"><ul><li><strong>In the app:</strong> the notice appears in Home and in the menu bar panel. <strong>Check for Updates…</strong> is in the Foca menu.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+          <article class="recurso" id="idiomas">
+            <h3 data-i18n="features.f.idiomas.title">Five languages</h3>
+            <p class="resumo" data-i18n="features.f.idiomas.summary">Foca speaks Portuguese, English, Spanish, French and Simplified Chinese, and follows your Mac’s language.</p>
+            <blockquote class="dor" data-i18n="features.f.idiomas.pain"><p>Many video apps only exist in English, and technical terms get in the way of beginners. Sometimes I use my Mac in English but prefer an app in my own language.</p></blockquote>
+            <div class="faz" data-i18n="features.f.idiomas.what"><p>Foca’s whole interface exists in five languages. It uses the Mac’s language, and you can choose another one just for Foca.</p></div>
+            <details>
+              <summary data-i18n="features.details">How it works and where to find it</summary>
+              <div class="detalhes">
+                <div><p class="rotulo" data-i18n="features.how">How it works</p><div data-i18n="features.f.idiomas.how"><ul><li>The languages are English, 简体中文, Español, Português (Brasil) and Français.</li><li><strong>Automatic (Mac’s language)</strong> is the default. If the Mac is in a language Foca doesn’t have, it opens in English.</li><li>The language changes when Foca reopens. <strong>Reopen Now</strong> does it right away.</li><li>Limit: the interface language doesn’t change the language of the captions. Captions follow the speech in the recording.</li></ul></div></div>
+                <div><p class="rotulo" data-i18n="features.where">Where to find it</p><div data-i18n="features.f.idiomas.where"><ul><li><strong>In the app:</strong> Settings › General › <strong>Language</strong>.</li></ul></div></div>
+              </div>
+            </details>
+          </article>
+        </section>
+        <p class="fine" data-i18n="features.fine">Requires macOS 15 or newer. Automatic captions need macOS 26. How to install: <a href="/#install">see the FAQ</a>.</p>
+      </div>
+    </div>
+  </div>
+<!-- recursos: fim -->
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="marca">
+      <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+      <p data-i18n="footer.tagline">Record and skip the editing.</p>
+    </div>
+    <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/#como" data-i18n="nav.how">How it works</a><a href="/features/" data-i18n="nav.features">Features</a><a href="/#ia" data-i18n="nav.ai">With your AI</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a></div>
+      <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a></div>
+      <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
+    </nav>
+    <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>
+  </div>
+</footer>
+<script src="/seletor.js" defer></script>
+<script src="/menu.js" defer></script>
+</body>
+</html>

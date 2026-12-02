@@ -1,0 +1,9 @@
+{
+  "name": "Teste",
+  "author": "Foca",
+  "cursors": {
+    "default": { "file": "default.svg", "hotspot": [0.09, 0.06] },
+    "pointer": { "file": "pointer.svg", "hotspot": [0.5, 0.5] },
+    "text": { "file": "text.svg", "hotspot": [0.5, 0.5] }
+  }
+}

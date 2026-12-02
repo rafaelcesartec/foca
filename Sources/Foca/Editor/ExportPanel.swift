@@ -1,0 +1,302 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// O balão do botão Exportar da barra: formato e ajustes, com o resumo e o botão de exportar embaixo.
+struct ExportPanel: View {
+    let model: EditorModel
+    @AppStorage("editor.exportOutput") private var output = Output.video
+
+    /// O que sai de Exportar: o vídeo, o vídeo com o .srt ao lado, ou só o .srt (do idioma em uso).
+    enum Output: String { case video, both, captions }
+
+    private var job: ExportJob { model.exportJob }
+    private var settings: ExportSettings { model.edits.export }
+    private var language: String { model.edits.captions?.language ?? "" }
+    private var hasCaptions: Bool { model.edits.captions?.tracks[language]?.isEmpty == false }
+    private var isGIF: Bool { settings.format == .gif }
+    /// Sem frases no idioma em uso (ou no GIF), só há o vídeo para exportar.
+    private var what: Output { hasCaptions && !isGIF ? output : .video }
+    private var ready: Bool { model.video != nil && !model.isRebuilding && model.rebuildError == nil }
+
+    var body: some View {
+        // Mais alto que a tela, rola; senão o balão tem a altura do conteúdo.
+        ScrollView { content }
+            .softScrollEdge()
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: 340)
+            .frame(maxHeight: (NSScreen.main?.visibleFrame.height ?? 800) - 120)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Design.Space.lg) {
+            Text("Exportar").font(.headline)
+            VStack(alignment: .leading, spacing: Design.Space.lg) {
+                InspectorBlock(title: "Formato") {
+                    columns(2) {
+                        ExportTile(title: "MP4", icon: "film", selected: !isGIF) {
+                            model.gifWindow = nil  // o modo do GIF é só do GIF
+                            model.change { $0.export.format = .mp4 }
+                        }
+                        ExportTile(title: "GIF", icon: "photo.stack", selected: isGIF) { model.change { $0.export.format = .gif } }
+                    }
+                }
+                if isGIF { gifSettings } else {
+                    if hasCaptions { files }
+                    if what != .captions { videoSettings }
+                }
+            }
+            .disabled(job.isRunning)
+
+            // No GIF o trecho, o tamanho, o fps e o peso ficam na barra do modo GIF: aqui só o que se escolhe.
+            if !isGIF, what != .captions, !summary.isEmpty {
+                Text(summary)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity)
+            }
+            status
+            footer
+        }
+        .padding(Design.Space.xl)
+    }
+
+    private func columns(_ count: Int, @ViewBuilder _ tiles: () -> some View) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Design.Space.sm), count: count), spacing: Design.Space.sm) { tiles() }
+    }
+
+    // MARK: Seções
+
+    private var files: some View {
+        InspectorBlock(title: "Arquivos") {
+            columns(3) {
+                ExportTile(title: "Vídeo", selected: what == .video, help: "Só o .mp4") { output = .video }
+                ExportTile(title: "Vídeo + .srt", selected: what == .both, help: "O .mp4 e o arquivo de legenda ao lado") { output = .both }
+                ExportTile(title: "Só o .srt", selected: what == .captions,
+                           help: "O arquivo de legenda em \(Transcriber.name(of: language)), sem o vídeo") { output = .captions }
+            }
+            Text("A legenda ligada no editor já sai desenhada no vídeo; o .srt é o arquivo à parte.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var videoSettings: some View {
+        InspectorBlock(title: "Resolução") {
+            resolutionTile(.original)
+            columns(2) {
+                ForEach(ExportSettings.Resolution.allCases.filter { $0 != .original }, id: \.self) { resolutionTile($0) }
+            }
+        }
+        InspectorBlock(title: "Quadros por segundo") {
+            columns(3) {
+                ForEach(ExportSettings.fpsChoices, id: \.self) { fps in
+                    ExportTile(title: LocalizedStringResource(stringLiteral: "\(fps)"), selected: settings.fps == fps) { model.change { $0.export.fps = fps } }
+                }
+            }
+        }
+        InspectorBlock(title: "Codificação") {
+            columns(2) {
+                ExportTile(title: "H.264", detail: String(localized: "abre em qualquer lugar"), selected: settings.codec == .h264) { model.change { $0.export.codec = .h264 } }
+                ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc) { model.change { $0.export.codec = .hevc } }
+            }
+        }
+    }
+
+    private func resolutionTile(_ resolution: ExportSettings.Resolution) -> some View {
+        ExportTile(title: resolution.title, detail: sizeText(settings.with(resolution: resolution)),
+                   selected: settings.resolution == resolution) { model.change { $0.export.resolution = resolution } }
+    }
+
+    @ViewBuilder
+    private var gifSettings: some View {
+        InspectorSwitch(title: "Repetir sem parar", isOn: model.binding(\.export.gif.loops))
+        Text(model.edits.captions?.visible == true ? String(localized: "Sem som. A legenda ligada no editor sai desenhada.") : String(localized: "Sem som."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    // MARK: Estado e rodapé
+
+    @ViewBuilder
+    private var status: some View {
+        if let error = model.rebuildError {
+            Label(error, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+                .textSelection(.enabled)
+        } else if what != .captions, model.video == nil || model.isRebuilding {
+            Label("Preparando o vídeo…", systemImage: "hourglass").foregroundStyle(.secondary)
+        }
+    }
+
+    private var footer: some View {
+        VStack(spacing: Design.Space.md) {
+            if !job.isRunning, !(isGIF && model.gifWindow != nil) {  // no modo GIF, exportar é o botão da barra do modo
+                Button(action: chooseFileAndExport) {
+                    Label(buttonTitle, systemImage: choosesWindow ? "timeline.selection" : "square.and.arrow.down").frame(maxWidth: .infinity)
+                }
+                .controlSize(.large)
+                .prominentButtonStyle()
+                .clickable()
+                .keyboardShortcut(.defaultAction)
+                .disabled(what != .captions && !ready)
+            }
+        }
+    }
+
+    /// O GIF sai de um trecho escolhido na linha do tempo: fora do modo, o botão principal leva a ele.
+    private var choosesWindow: Bool { isGIF && model.gifWindow == nil }
+
+    private var buttonTitle: LocalizedStringResource {
+        if what == .captions { return "Exportar legenda" }
+        if choosesWindow { return "Escolher o trecho" }
+        if job.finished != nil { return "Exportar de novo" }
+        return isGIF ? "Exportar GIF" : "Exportar vídeo"
+    }
+
+    // MARK: Tamanhos
+
+    /// O peso estimado do que sai, em bytes.
+    private var estimatedBytes: Double? {
+        model.video.map { Exporter.estimatedBytes(settings, size: $0.outputSize(settings), duration: model.duration) }
+    }
+
+    /// "1920 × 1080"; sem o vídeo ainda, nada.
+    private func sizeText(_ settings: ExportSettings) -> String? {
+        model.video.map { video in
+            let size = video.outputSize(settings)
+            return "\(Int(size.width)) × \(Int(size.height))"
+        }
+    }
+
+    /// "1920 × 1080 · 60 fps · 0:17 · cerca de 26 MB"
+    private var summary: String {
+        guard let size = sizeText(settings) else { return "" }
+        let bytes = estimatedBytes ?? 0
+        // `.file`: MB até 1000, depois GB ("cerca de 2,9 GB" em vez de "2.935 MB").
+        return String(localized: "\(size) · \(settings.fps) fps · \(Format.elapsed(model.duration)) · cerca de \(Int64(bytes).formatted(.byteCount(style: .file)))")
+    }
+
+    // MARK: Exportar
+
+    // O painel de salvar pode fechar o balão ao abrir: o que vale depois dele é lido antes.
+    private func chooseFileAndExport() {
+        if what == .captions { return exportCaptions() }
+        if isGIF {
+            if model.gifWindow == nil { model.startGIFWindow(); model.exporting = false } else { model.exportGIFWindow() }
+            return
+        }
+        guard let video = model.video else { return }
+        let model = self.model, job = self.job, settings = self.settings, language = self.language
+        let cues = what == .both ? model.edits.srtCues(language: language) : []  // a da versão de agora
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.mpeg4Movie]
+        panel.nameFieldStringValue = "\(model.exportTitle).\(settings.format.rawValue)"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        // A legenda é gravada depois que o vídeo termina (uma exportação cancelada não deixa .srt solto).
+        job.start(video, settings: settings, to: url, project: model.project) {
+            guard !cues.isEmpty else { return }
+            let file = url.deletingPathExtension().appendingPathExtension(language).appendingPathExtension("srt")
+            do { try SRT.format(cues).write(to: file, atomically: true, encoding: .utf8) } catch {
+                model.report(String(localized: "O vídeo foi exportado, mas não foi possível salvar a legenda: \(error.localizedDescription)"))
+            }
+        }
+        model.exporting = false  // a exportação segue em segundo plano; o andamento fica no cartão do canto da janela
+    }
+
+    private func exportCaptions() {
+        let model = self.model, language = self.language
+        let cues = model.edits.srtCues(language: language)
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = UTType(filenameExtension: "srt").map { [$0] } ?? []
+        panel.nameFieldStringValue = "\(model.exportTitle).\(language).srt"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try SRT.format(cues).write(to: url, atomically: true, encoding: .utf8)
+            model.exporting = false
+        } catch {
+            model.report(String(localized: "Não foi possível salvar a legenda: \(error.localizedDescription)"))
+        }
+    }
+}
+
+extension ExportSettings.Resolution {
+    var title: LocalizedStringResource {
+        switch self {
+        case .original: "Original"
+        case .p720: "HD"
+        case .p1080: "Full HD"
+        case .p1440: "Quad HD"
+        case .p2160: "4K"
+        }
+    }
+}
+
+private extension ExportSettings {
+    func with(resolution: Resolution) -> ExportSettings {
+        var copy = self
+        (copy.format, copy.resolution) = (.mp4, resolution)
+        return copy
+    }
+}
+
+/// A dica da casa só quando há explicação a mais.
+private struct HelpIfAny: ViewModifier {
+    let help: LocalizedStringResource?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let help { content.tooltip(help) } else { content }
+    }
+}
+
+/// Um cartão de escolha do balão, no jeito das abas da Cena: o escolhido vira destaque.
+private struct ExportTile: View {
+    let title: LocalizedStringResource
+    var detail: String?
+    var icon: String?
+    let selected: Bool
+    var help: LocalizedStringResource?
+    let action: () -> Void
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(title: LocalizedStringResource, detail: String? = nil, icon: String? = nil, selected: Bool, help: LocalizedStringResource? = nil, action: @escaping () -> Void) {
+        (self.title, self.detail, self.icon, self.selected, self.help, self.action) = (title, detail, icon, selected, help, action)
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 1) {
+                HStack(spacing: 5) {
+                    if let icon { Image(systemName: icon) }
+                    Text(title)
+                }
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(selected ? Color.accentColor : .primary)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 10))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 32)
+            .padding(.vertical, 3)
+            .background(selected ? AnyShapeStyle(Color.accentColor.opacity(0.15)) : AnyShapeStyle(hovering ? Design.Surface.cardHover : Design.Surface.card),
+                        in: Design.shape(12))
+            .contentShape(Design.shape(12))
+        }
+        .buttonStyle(PressScale())
+        .onHover { hovering = $0 }
+        .clickable()
+        .opacity(isEnabled ? 1 : 0.4)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .modifier(HelpIfAny(help: help))
+    }
+}

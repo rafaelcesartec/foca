@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="changelog.title">Changelog · Foca</title>
+<meta name="description" content="Every update to Foca: what is new, improved and fixed in each version." data-i18n-attr="content:changelog.desc">
+<meta name="theme-color" content="#F5F8FA">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foca.rafaelcesar.com/changelog/">
+<meta property="og:title" content="Changelog · Foca" data-i18n-attr="content:changelog.title">
+<meta property="og:description" content="Every update to Foca: what is new, improved and fixed in each version." data-i18n-attr="content:changelog.desc">
+<meta property="og:image" content="https://foca.rafaelcesar.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pagina.css?v=7">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+    <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
+      <a class="opt" href="/#como" data-i18n="nav.how">How it works</a>
+      <div class="menu">
+        <a class="menu-link" href="/features/" data-i18n="nav.features">Features</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-features"><span data-i18n="nav.features">Features</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="menu-panel" id="menu-features" hidden>
+          <a href="/features/#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span class="nome" data-i18n="features.g.record">Record</span><span class="linha" data-i18n="features.g.record.menu">Screen, window, camera, mic</span></a>
+          <a href="/features/#zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span class="nome" data-i18n="features.g.zoom">Zoom and cursor</span><span class="linha" data-i18n="features.g.zoom.menu">Zooms where you click</span></a>
+          <a href="/features/#keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span class="nome" data-i18n="features.g.keys">Keys, captions and voice</span><span class="linha" data-i18n="features.g.keys.menu">Shortcuts and words on screen</span></a>
+          <a href="/features/#edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span class="nome" data-i18n="features.g.edit">Cuts and format</span><span class="linha" data-i18n="features.g.edit.menu">Silences, clips, vertical</span></a>
+          <a href="/features/#look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span class="nome" data-i18n="features.g.look">Look and export</span><span class="linha" data-i18n="features.g.look.menu">Backgrounds, MP4 and GIF</span></a>
+          <a href="/features/#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span class="nome" data-i18n="features.g.ai">With your AI</span><span class="linha" data-i18n="features.g.ai.menu">Claude Code and Codex</span></a>
+          <a class="todos" href="/features/" data-i18n="menu.all">All features</a>
+        </div>
+      </div>
+      <a class="opt" href="/#ia" data-i18n="nav.ai">With your AI</a>
+      <a href="https://github.com/rafaelcesartec/foca">GitHub</a>
+      <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+    </nav>
+    <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
+    <a class="btn small" href="/download/" data-i18n="nav.install">Get Foca</a>
+    <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="changelog.h1">Changelog</h1>
+    <p class="lead" data-i18n="changelog.lead">Every update to Foca.</p>
+
+    <section class="versao" id="v0.3.1">
+      <div class="quem">
+        <p class="num">v0.3.1</p>
+        <time class="data" datetime="2026-12-02" data-i18n="changelog.v0-3-1.date">December 2, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-3-1.title">More transitions</h2>
+        <p class="lead" data-i18n="changelog.v0-3-1.lead">Five new effects between clips and a fix in the caption track.</p>
+        <h3 data-i18n="changelog.new">New</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-1.new.1">Five new transitions: White, Slide, Wipe, Zoom and Blur.</li>
+        </ul>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-1.improved.1">Transitions have short names (Cut, Dissolve, Black…) and the duration is picked with three buttons: 0.3, 0.5 or 1 second.</li>
+          <li data-i18n="changelog.v0-3-1.improved.2">Timeline tracks are a little shorter, so more fits on screen.</li>
+        </ul>
+        <h3 data-i18n="changelog.fixed">Fixed</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-1.fixed.1">The caption track now accepts a new caption where one had all its words cut.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.3.0">
+      <div class="quem">
+        <p class="num">v0.3.0</p>
+        <time class="data" datetime="2026-12-01" data-i18n="changelog.v0-3-0.date">December 1, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-3-0.title">A new timeline</h2>
+        <p class="lead" data-i18n="changelog.v0-3-0.lead">Editing is more direct: each item&#x27;s options in the inspector, less text and more done in one click.</p>
+        <h3 data-i18n="changelog.new">New</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-0.new.1">One click on a timeline item selects it and moves the playhead there, and its options show in the inspector. Right-click opens a menu with the actions and their shortcuts; the same actions are in the Video menu.</li>
+          <li data-i18n="changelog.v0-3-0.new.2">Mark a stretch by dragging on the waveform, or with I and O, and cut it with X.</li>
+          <li data-i18n="changelog.v0-3-0.new.3">Cut by Text…: delete words from the transcript to cut the video there.</li>
+          <li data-i18n="changelog.v0-3-0.new.4">Sound and Zoom tabs in the inspector, to adjust the whole video.</li>
+          <li data-i18n="changelog.v0-3-0.new.5">The presenter has four looks (Default, Soft edge, Hide and Orb), nine positions, three shapes, and you can crop the camera image.</li>
+          <li data-i18n="changelog.v0-3-0.new.6">Auto camera: when the screen stays still for 15 seconds, the video shows just the camera.</li>
+          <li data-i18n="changelog.v0-3-0.new.7">Caption styles, ready-made and your own, with colors, font, all caps and a highlight box.</li>
+          <li data-i18n="changelog.v0-3-0.new.8">Duplicate makes another edit of the same recording, without copying it.</li>
+          <li data-i18n="changelog.v0-3-0.new.9">Settings › Appearance: Light, Dark or System.</li>
+        </ul>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-0.improved.1">One click on an empty spot in the zoom, caption and audio tracks adds one there. A zoom block shows the magnifier, the zoom level and whether it was made automatically.</li>
+          <li data-i18n="changelog.v0-3-0.improved.2">Taller tracks with an icon instead of a name, and a pointer that changes with what&#x27;s under it: a hand on what you click, an open hand on what you drag, arrows on dividers.</li>
+          <li data-i18n="changelog.v0-3-0.improved.3">Transitions are picked from tiles that play the effect when you hover over them.</li>
+          <li data-i18n="changelog.v0-3-0.improved.4">Silences shows how many will be cut before cutting, and one click on a mark keeps that silence.</li>
+          <li data-i18n="changelog.v0-3-0.improved.5">Keys on screen shows only shortcuts and special keys, and the same key pressed again turns into a counter.</li>
+          <li data-i18n="changelog.v0-3-0.improved.6">When recording, the microphone and camera start on the system&#x27;s, the countdown glow goes around the screen being recorded, and the menu bar panel closes when you click outside it.</li>
+          <li data-i18n="changelog.v0-3-0.improved.7">Undo and Redo dim when there is nothing left to undo or redo.</li>
+        </ul>
+        <h3 data-i18n="changelog.fixed">Fixed</h3>
+        <ul>
+          <li data-i18n="changelog.v0-3-0.fixed.1">The editor no longer quits on its own when you delete a selected clip.</li>
+          <li data-i18n="changelog.v0-3-0.fixed.2">The current wallpaper no longer disappears from Scene right after the editor opens.</li>
+          <li data-i18n="changelog.v0-3-0.fixed.3">The pointer no longer flickers over buttons and timeline items.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.5">
+      <div class="quem">
+        <p class="num">v0.2.5</p>
+        <time class="data" datetime="2026-11-29" data-i18n="changelog.v0-2-5.date">November 29, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-5.title">Steadier offline access</h2>
+        <p class="lead" data-i18n="changelog.v0-2-5.lead">A small update to how Foca works without internet.</p>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-5.improved.1">Foca still works for up to 7 days without internet. Setting the Mac's clock back no longer stretches that time.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.4">
+      <div class="quem">
+        <p class="num">v0.2.4</p>
+        <time class="data" datetime="2026-11-29" data-i18n="changelog.v0-2-4.date">November 29, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-4.title">Ready for yearly plans</h2>
+        <p class="lead" data-i18n="changelog.v0-2-4.lead">A small update to your account settings.</p>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-4.improved.1">Settings › Account shows a yearly plan as Yearly, with the date it is paid until.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.3">
+      <div class="quem">
+        <p class="num">v0.2.3</p>
+        <time class="data" datetime="2026-11-29" data-i18n="changelog.v0-2-3.date">November 29, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-3.title">Clear about early access</h2>
+        <p class="lead" data-i18n="changelog.v0-2-3.lead">A small update to the sign-in screen.</p>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-3.improved.1">The sign-in screen says that Foca is free during early access and that we let you know before the free period ends.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.2">
+      <div class="quem">
+        <p class="num">v0.2.2</p>
+        <time class="data" datetime="2026-11-28" data-i18n="changelog.v0-2-2.date">November 28, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-2.title">Download it like any Mac app</h2>
+        <p class="lead" data-i18n="changelog.v0-2-2.lead">Foca now comes as a DMG from the website, and early access is free.</p>
+        <h3 data-i18n="changelog.new">New</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-2.new.1">Download <strong>Foca.dmg</strong> from the website, open it and drag Foca to Applications. No Terminal needed.</li>
+        </ul>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-2.improved.1"><code>foca --version</code> shows just the version number.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.1">
+      <div class="quem">
+        <p class="num">v0.2.1</p>
+        <time class="data" datetime="2026-11-28" data-i18n="changelog.v0-2-1.date">November 28, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-1.title">See which Foca you have</h2>
+        <p class="lead" data-i18n="changelog.v0-2-1.lead">A small update for the <code>foca</code> command.</p>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-1.improved.1"><code>foca --version</code> (or <code>-v</code>) shows the version you have, instead of opening the app.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="versao" id="v0.2.0">
+      <div class="quem">
+        <p class="num">v0.2.0</p>
+        <time class="data" datetime="2026-11-28" data-i18n="changelog.v0-2-0.date">November 28, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-2-0.title">Make it yours: backgrounds, cursors, keys and sign-in</h2>
+        <p class="lead" data-i18n="changelog.v0-2-0.lead">Foca now has a Scene panel for the look of your video, keys on screen, a voice aura, GIF export and five languages. You also sign in to use it.</p>
+        <h3 data-i18n="changelog.new">New</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-0.new.1">Sign in with Google or an email code.</li>
+          <li data-i18n="changelog.v0-2-0.new.2">A Scene panel for the look of your video: colors, gradients, your own images and videos, and Mac wallpapers, even the animated ones, with margin, rounded corners and shadow. Keep the ones you like in a gallery.</li>
+          <li data-i18n="changelog.v0-2-0.new.3">Keys on screen: shortcuts and typed keys show up in the video as you press them. Choose which keys, where they go, their size and colors.</li>
+          <li data-i18n="changelog.v0-2-0.new.4">Click effects (ripple, dot or burst) and a cursor that tilts as it moves and hides while you type. Add your own cursors and click effects from a folder of images.</li>
+          <li data-i18n="changelog.v0-2-0.new.5">A voice aura: your camera glows with your voice, or an orb pulses over the screen when you have no camera.</li>
+          <li data-i18n="changelog.v0-2-0.new.6">GIF export that always fits in 10 MB, looping or playing once.</li>
+          <li data-i18n="changelog.v0-2-0.new.7">Speed for a clip or the whole recording, from 0.1x to 20x.</li>
+          <li data-i18n="changelog.v0-2-0.new.8">Automatic camera: when your screen sits still for 4 seconds, the video switches to just you.</li>
+          <li data-i18n="changelog.v0-2-0.new.9">Background noise is removed from your voice, on by default, and captions can be saved as an .srt file.</li>
+          <li data-i18n="changelog.v0-2-0.new.10">Foca in five languages: English, Español, Français, Português and 简体中文.</li>
+          <li data-i18n="changelog.v0-2-0.new.11">Install with Homebrew or one line in the Terminal. Foca tells you when there is a new version and updates in one click.</li>
+          <li data-i18n="changelog.v0-2-0.new.12">A bigger <code>foca</code> command: Claude Code and Codex can now change any editor setting and add backgrounds, cursors and click effects. Foca sets itself up for both.</li>
+        </ul>
+        <h3 data-i18n="changelog.improved">Improved</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-0.improved.1">The recording keeps your real wallpaper. Foca’s backgrounds only fill the margin around it.</li>
+          <li data-i18n="changelog.v0-2-0.improved.2">Zoom also works in vertical videos and when you select text by dragging.</li>
+          <li data-i18n="changelog.v0-2-0.improved.3">If Foca quits in the middle of a recording, the recording is recovered the next time you open it.</li>
+          <li data-i18n="changelog.v0-2-0.improved.4">The menu bar warns you when your microphone has been silent for a few seconds.</li>
+          <li data-i18n="changelog.v0-2-0.improved.5">The camera records in 1080p, and the countdown also shows on external displays.</li>
+          <li data-i18n="changelog.v0-2-0.improved.6">A simpler editor with three tracks, and a lighter one: opening, cutting and scrolling the timeline use less time and memory.</li>
+          <li data-i18n="changelog.v0-2-0.improved.7">Exports show in a card in the corner, with progress and a Cancel button.</li>
+          <li data-i18n="changelog.v0-2-0.improved.8">Foca stays light in the menu bar: when it sits idle with no window open, it frees up memory by itself.</li>
+        </ul>
+        <h3 data-i18n="changelog.fixed">Fixed</h3>
+        <ul>
+          <li data-i18n="changelog.v0-2-0.fixed.1">The camera no longer flickers at the start of a recording.</li>
+          <li data-i18n="changelog.v0-2-0.fixed.2">The cursor stays steady while the video plays.</li>
+          <li data-i18n="changelog.v0-2-0.fixed.3">The light border that shows what will be recorded now appears on the right display when you switch screens.</li>
+          <li data-i18n="changelog.v0-2-0.fixed.4">Cancelling an export, or dragging on the timeline, no longer closes the app.</li>
+          <li data-i18n="changelog.v0-2-0.fixed.5">Full screen works again when Foca is hidden from the Dock.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="versao" id="v0.1.0">
+      <div class="quem">
+        <p class="num">v0.1.0</p>
+        <time class="data" datetime="2026-11-18" data-i18n="changelog.v0-1-0.date">November 18, 2026</time>
+      </div>
+      <div class="corpo">
+        <h2 data-i18n="changelog.v0-1-0.title">The first Foca</h2>
+        <p class="lead" data-i18n="changelog.v0-1-0.lead">Record your Mac once and the edit is already done: zoom where you click, a smooth cursor, captions and cuts.</p>
+        <h3 data-i18n="changelog.new">New</h3>
+        <ul>
+          <li data-i18n="changelog.v0-1-0.new.1">Record the whole screen or one window, with your camera, microphone and the Mac’s sound. Start and stop with ⌥⇧⌘R or from the menu bar.</li>
+          <li data-i18n="changelog.v0-1-0.new.2">Automatic zoom on the buttons and fields you click, following the text as you type.</li>
+          <li data-i18n="changelog.v0-1-0.new.3">A redrawn cursor that moves smoothly, with a ring on every click.</li>
+          <li data-i18n="changelog.v0-1-0.new.4">Captions written on your Mac from your voice, word by word. Needs macOS 26 or newer.</li>
+          <li data-i18n="changelog.v0-1-0.new.5">One click cuts the silences, but never what you are showing on screen.</li>
+          <li data-i18n="changelog.v0-1-0.new.6">An editor with a timeline: split, trim, reorder and duplicate clips, with a transition at each join.</li>
+          <li data-i18n="changelog.v0-1-0.new.7">Formats for every place: 16:9, 1:1, 4:5 and 9:16, with the camera following your face in vertical.</li>
+          <li data-i18n="changelog.v0-1-0.new.8">Backgrounds, margin and rounded corners around the recording, and export to MP4.</li>
+          <li data-i18n="changelog.v0-1-0.new.9">The <code>foca</code> command, so Claude Code and Codex can edit your recordings for you.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="marca">
+      <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+      <p data-i18n="footer.tagline">Record and skip the editing.</p>
+    </div>
+    <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/#como" data-i18n="nav.how">How it works</a><a href="/features/" data-i18n="nav.features">Features</a><a href="/#ia" data-i18n="nav.ai">With your AI</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a></div>
+      <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a></div>
+      <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
+    </nav>
+    <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>
+  </div>
+</footer>
+<script src="/seletor.js" defer></script>
+<script src="/menu.js" defer></script>
+</body>
+</html>

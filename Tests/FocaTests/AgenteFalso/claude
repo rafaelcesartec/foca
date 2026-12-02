@@ -1,0 +1,91 @@
+#!/bin/zsh
+# Um Claude Code de mentira para os testes do chat: fala o stream-json do `claude -p --input-format stream-json`.
+# O roteiro vem no texto do pedido ("roteiro:trava"). Sem roteiro, responde normal.
+#   normal   pensa, roda um passo e responde
+#   lento    trabalha por uns segundos lendo a entrada (mensagens mandadas no meio são lidas)
+#   longo    escreve 5 mil palavras aos poucos
+#   trava    recebe e não dá mais nenhum sinal
+#   nada     nem lê o pedido: fica mudo desde o começo
+#   morre    começa um passo e sai no meio, sem resultado
+#   surdo    recebe e ignora o Parar (INT e TERM)
+#   limite   o limite do plano acabou
+#   provedor o provedor falha depois de tentar de novo
+#   login    sem conta (não chega a ler o pedido)
+#   aprova   pede permissão para um comando e conta o que a pessoa respondeu
+setopt no_nomatch
+session="falsa-$$"
+resume=""
+for (( i = 1; i <= $#; i++ )); do
+  [[ ${@[i]} == --resume ]] && resume=${@[i+1]}
+done
+if [[ $resume == sumida* ]]; then
+  print -u2 "No conversation found with session ID: $resume"
+  print -r -- '{"type":"result","subtype":"error_during_execution","is_error":true,"errors":["No conversation found with session ID: '$resume'"]}'
+  exit 1
+fi
+[[ -n $resume ]] && session=$resume
+say() { print -r -- "$1" }
+init() { say '{"type":"system","subtype":"init","session_id":"'$session'"}' }
+echoed() { say '{"type":"user","isReplay":true,"uuid":"'$1'","message":{"role":"user","content":"(eco)"}}' }
+step() { say '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"'$1'","name":"Bash","input":{"command":"'$2'"}}]}}' }
+stepdone() { say '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"'$1'","content":"ok","is_error":false}]}}' }
+text() { say '{"type":"assistant","message":{"content":[{"type":"text","text":"'$1'"}]}}' }
+delta() { say '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"'$1'"}}}' }
+result() { say '{"type":"result","subtype":"success","is_error":false,"result":"ok","model_usage_since_last_result":{"x":{"costUSD":0.001}}}' }
+failure() { say '{"type":"result","subtype":"error_during_execution","is_error":true,"result":"'$1'"}' }
+uuid_of() { local l=$1; l=${l#*\"uuid\":\"}; print -r -- ${l%%\"*} }
+
+init
+while IFS= read -r line; do
+  [[ $line == *'"type":"user"'* ]] || continue
+  id=$(uuid_of "$line")
+  case $line in
+    *roteiro:nada*) sleep 3600 & wait; exit 0 ;;
+    *roteiro:login*) failure "Not logged in · Please run /login"; exit 1 ;;
+  esac
+  echoed $id
+  case $line in
+    *roteiro:trava*) sleep 3600 & wait ;;
+    *roteiro:surdo*) trap '' INT TERM; step t1 "foca info last"; while true; do sleep 1; done ;;
+    *roteiro:morre*) step t1 "foca cut last 1 2"; print -u2 "falha de segmentação"; exit 3 ;;
+    *roteiro:limite*)
+      say '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"five_hour":{"utilization":1.0,"resetsAt":'$(( $(date +%s) + 3600 ))'}}}}'
+      failure "Claude AI usage limit reached|$(( $(date +%s) + 3600 ))" ;;
+    *roteiro:provedor*)
+      say '{"type":"system","subtype":"api_retry","attempt":1,"max_retries":10,"retry_delay_ms":500,"error_status":529}'
+      sleep 0.3
+      failure "API Error: 529 Overloaded" ;;
+    *roteiro:aprova*)
+      step t1 "rm rascunho.txt"
+      say '{"type":"control_request","request_id":"pede1","request":{"subtype":"can_use_tool","tool_name":"Bash","tool_use_id":"t1","input":{"command":"rm rascunho.txt"},"permission_suggestions":[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"rm rascunho.txt"}],"behavior":"allow","destination":"localSettings"}]}}'
+      while IFS= read -r answer; do
+        [[ $answer == *control_response* ]] || continue
+        if [[ $answer == *'"behavior":"allow"'* ]]; then stepdone t1; text "Apaguei."; else text "Não apaguei: você negou."; fi
+        break
+      done
+      result ;;
+    *roteiro:lento*)
+      step t1 "foca transcript last"
+      for n in {1..25}; do
+        if IFS= read -r -t 0.2 more && [[ $more == *'"type":"user"'* ]]; then echoed $(uuid_of "$more"); fi
+      done
+      stepdone t1; text "Terminei devagar."; result ;;
+    *roteiro:longo*)
+      w=0; full=""
+      for p in {1..84}; do
+        for l in {1..5}; do
+          line_text=""
+          for k in {1..12}; do (( w++ )); line_text+="palavra$w "; done
+          delta "$line_text"; delta "\\n"; full+="$line_text\\n"
+          (( w % 60 == 0 )) && sleep 0.04
+        done
+        delta "\\n"; full+="\\n"
+      done
+      text "$full"; result ;;
+    *)
+      say '{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"Olhar a gravação primeiro."}]}}'
+      step t1 "foca info last"; stepdone t1
+      text "Pronto."; result ;;
+  esac
+done
+exit 0

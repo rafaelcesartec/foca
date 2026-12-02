@@ -1,0 +1,11 @@
+# Cabeçalhos dos arquivos estáticos (os arquivos soltos). As páginas passam pelo middleware, que põe os
+# mesmos cabeçalhos gerais (functions/_middleware.js), porque este arquivo não vale para resposta de Function.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+
+# as fontes não mudam de conteúdo com o mesmo nome: um ano de cache (trocar o nome do arquivo se trocar a fonte)
+/fontes/*
+  Cache-Control: public, max-age=31536000, immutable
+

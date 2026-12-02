@@ -1,0 +1,276 @@
+import SwiftUI
+
+/// Em cima da linha do tempo, de ponta a ponta, como nos editores de vídeo: tempo e ferramentas de edição à esquerda,
+/// tocar no meio, e à direita som, velocidade, repetir, tela cheia e os modos da linha do tempo (ímã, prévia, zoom). Os controles saíram de
+/// cima do vídeo para não atrapalhar a visibilidade; só na tela cheia do vídeo, sem esta barra, eles voltam para lá
+/// (`VideoControls`). Andar por quadro e ir ao início ou ao fim ficam nos atalhos e no menu.
+struct TransportBar: View {
+    let model: EditorModel
+
+    var body: some View {
+        // Numa janela estreita some primeiro a régua do volume (fica o mudo), depois a do zoom da linha do tempo, o
+        // ajustar à janela e por fim o ímã e a prévia; todos seguem no menu Vídeo e nos atalhos.
+        ViewThatFits(in: .horizontal) {
+            bar(squeeze: 0)
+            bar(squeeze: 1)
+            bar(squeeze: 2)
+            bar(squeeze: 3)
+            bar(squeeze: 4)
+        }
+        .font(.system(size: 13, weight: .medium))
+        .labelStyle(.iconOnly)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
+        .frame(height: 38)  // os botões têm 28: 5 pontos em cima e embaixo, sem espremer
+    }
+
+    private func bar(squeeze: Int) -> some View {
+        CenteredBar {
+            // Três grupos de ações, como no CapCut: desfazer; cortar e apagar; acrescentar.
+            HStack(spacing: 2) {
+                TimeLabel(clock: model.clock, duration: model.duration)
+                    .padding(.trailing, 6)
+                Button("Desfazer", systemImage: "arrow.uturn.backward") { model.undo() }
+                    .chromeButton()
+                    .disabled(!model.canUndo)  // depois do estilo: antes, ele não via o desativado e desenhava aceso
+                    .clickable()
+                    .tooltip(model.undoTitle, shortcut: EditorShortcut.undo.label)
+                Button("Refazer", systemImage: "arrow.uturn.forward") { model.redo() }
+                    .chromeButton()
+                    .disabled(!model.canRedo)
+                    .clickable()
+                    .tooltip(model.redoTitle, shortcut: EditorShortcut.redo.label)
+                separator
+                Button("Dividir", systemImage: "scissors") { model.splitAtPlayhead() }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip(EditorShortcut.split.title, shortcut: EditorShortcut.split.label)
+                Button { model.trimAtPlayhead(keepAfter: true) } label: {
+                    Label { Text(EditorShortcut.trimStart.title) } icon: { TrimIcon() }
+                }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip(EditorShortcut.trimStart.title, shortcut: EditorShortcut.trimStart.label)
+                Button { model.trimAtPlayhead(keepAfter: false) } label: {
+                    Label { Text(EditorShortcut.trimEnd.title) } icon: { TrimIcon().scaleEffect(x: -1) }
+                }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip(EditorShortcut.trimEnd.title, shortcut: EditorShortcut.trimEnd.label)
+                Button("Apagar", systemImage: "trash") { model.deleteSelection() }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip("Apagar", shortcut: EditorShortcut.delete.label)
+                    .unavailable(model.selected.isEmpty && !model.hasRange)
+                separator
+                Button { model.addZoomAtPlayhead() } label: {
+                    Label { Text("Adicionar zoom") } icon: { AddZoomIcon() }
+                }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip(EditorShortcut.addZoom.title, shortcut: EditorShortcut.addZoom.label)
+                Button("Adicionar áudio", systemImage: "music.note") { model.chooseMedia(.audio) }
+                    .chromeButton()
+                    .clickable()
+                    .tooltip("Adicionar áudio", shortcut: EditorShortcut.importAudio.label)
+                // No fim do grupo, onde aparecer e sumir não empurra nenhum botão.
+                if model.isRebuilding || model.importingMedia {
+                    ProgressView()
+                        .controlSize(.small)
+                        .padding(.leading, 8)
+                        .tooltip(model.importingMedia ? "Importando…" : "Montando o vídeo")
+                }
+            }
+
+            PlayButton(model: model)
+
+            HStack(spacing: 2) {
+                VolumeControl(model: model, slider: squeeze < 1)
+                RateButton(model: model)
+                LoopButton(model: model)
+                FullScreenButton(model: model)
+                // Ímã e prévia são modos da linha do tempo, não ações de edição: ficam com o zoom dela.
+                if squeeze < 4 {
+                    separator
+                    // O catálogo de ícones da Apple não tem ímã: a ferradura é desenhada aqui.
+                    Button { model.snapping.toggle() } label: {
+                        Label { Text("Ímã") } icon: { MagnetIcon() }
+                    }
+                    .chromeButton(active: model.snapping)
+                    .accessibilityAddTraits(model.snapping ? .isSelected : [])
+                    .clickable()
+                    .tooltip(model.snapping ? "Ímã ligado" : "Ímã desligado", shortcut: EditorShortcut.snapping.label)
+                    Button("Prévia ao passar o mouse", systemImage: "arrow.left.and.line.vertical.and.arrow.right") { model.skimming.toggle() }
+                        .chromeButton(active: model.skimming)
+                        .accessibilityAddTraits(model.skimming ? .isSelected : [])
+                        .clickable()
+                        .tooltip(model.skimming ? "Prévia ao passar o mouse ligada" : "Prévia ao passar o mouse desligada", shortcut: EditorShortcut.skimming.label)
+                }
+                if squeeze < 3 {
+                    if squeeze < 2 {
+                        Slider(value: Binding(get: { zoomPosition }, set: { model.setTimelineZoom(zoom(at: $0)) }), in: 0...1)
+                            .controlSize(.mini)
+                            .frame(width: 84)
+                            .padding(.horizontal, 2)
+                            .disabled(model.timelineMaxZoom <= 1)
+                            .grabbable()
+                            .tooltip("Zoom da linha do tempo", shortcut: String(localized: "⌘ + roda"))
+                    }
+                    Button("Ajustar à janela", systemImage: "arrow.left.and.right.square") { model.setTimelineZoom(1) }
+                        .chromeButton()
+                        .disabled(model.timelineZoom <= 1)
+                        .clickable()
+                        .tooltip(EditorShortcut.fitTimeline.title, shortcut: EditorShortcut.fitTimeline.label)
+                }
+            }
+        }
+    }
+
+    private var separator: some View {
+        Rectangle()
+            .fill(Design.Surface.divider)
+            .frame(width: 1, height: 16)
+            .padding(.horizontal, 6)
+    }
+
+    // A régua do zoom é logarítmica: cada pedaço dela multiplica o zoom pelo mesmo tanto.
+    private var zoomPosition: Double {
+        model.timelineMaxZoom > 1 ? log(model.timelineZoom) / log(model.timelineMaxZoom) : 0
+    }
+
+    private func zoom(at position: Double) -> Double { pow(max(model.timelineMaxZoom, 1), position) }
+}
+
+/// Botão que liga e desliga: aceso em pílula quando ligado.
+@MainActor func toggleButton(_ title: LocalizedStringResource, _ symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
+    Button(title, systemImage: symbol, action: action)
+        .chromeButton(active: on)
+        .accessibilityAddTraits(on ? .isSelected : [])
+}
+
+/// Lê o relógio (décimos); fica separado para só ele redesenhar.
+struct TimeLabel: View {
+    let clock: PlayheadClock
+    let duration: Double
+    var chip = true  // com fundo rebaixado, como na barra de reprodução
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Text(formatTime(clock.skim ?? Double(clock.tenths) / 10)).foregroundStyle(.primary)
+            Text("/ \(formatTime(duration))").foregroundStyle(.secondary)
+        }
+        .font(.caption.weight(.medium).monospacedDigit())
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(chip ? Design.Surface.well : .clear, in: Design.shape(Design.Radius.clip))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Esquerda, centro e direita: o centro fica no meio da barra enquanto os lados deixam; faltando largura ele sai do
+/// meio em vez de se sobrepor a um lado. A barra só "cabe" quando os três cabem lado a lado.
+private struct CenteredBar: Layout {
+    private static let gap = 8.0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let needed = sizes.reduce(0) { $0 + $1.width } + 2 * Self.gap
+        return CGSize(width: max(proposal.width ?? 0, needed), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let middle = min(max(bounds.midX, bounds.minX + sizes[0].width + Self.gap + sizes[1].width / 2),
+                         bounds.maxX - sizes[2].width - Self.gap - sizes[1].width / 2)
+        for (index, x, anchor) in [(0, bounds.minX, UnitPoint.leading), (1, middle, .center), (2, bounds.maxX, .trailing)] {
+            subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: anchor, proposal: ProposedViewSize(sizes[index]))
+        }
+    }
+}
+
+/// Um bloco de zoom novo: o bloco da faixa Zoom com a lupa da aba Zoom dentro e um "+" no canto. A lupa com "+" sozinha
+/// se lia como ampliar a linha do tempo, e as setas diagonais são a tela cheia.
+private struct AddZoomIcon: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 3.5)
+            .strokeBorder(.foreground, lineWidth: 1.6)
+            .frame(width: 16, height: 12)
+            .overlay {
+                Image(systemName: "magnifyingglass").font(.system(size: 7.5, weight: .bold))
+            }
+            .mask {
+                Rectangle().overlay(alignment: .topTrailing) {
+                    Circle().frame(width: 10, height: 10).offset(x: 4, y: -4).blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: "plus").font(.system(size: 8, weight: .heavy)).offset(x: 3, y: -3.5)
+            }
+            .frame(width: 17, height: 17)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Apagar antes da agulha: a agulha no meio, o lado que some apagado com um × por cima e o que fica cheio (espelhado,
+/// depois). Desenhado porque nenhum ícone da Apple diz isso sem se confundir com a tecla ⌫ ou com a prévia ao passar o mouse.
+private struct TrimIcon: View {
+    var body: some View {
+        Canvas { context, size in
+            let s = min(size.width, size.height)
+            let left = (size.width - s) / 2, top = (size.height - s) / 2, mid = left + s / 2, line = s * 0.1
+            var needle = Path()
+            needle.move(to: CGPoint(x: mid, y: top + s * 0.1))
+            needle.addLine(to: CGPoint(x: mid, y: top + s))
+            context.stroke(needle, with: .foreground, style: StrokeStyle(lineWidth: line, lineCap: .round))
+            var head = Path()
+            head.move(to: CGPoint(x: mid - s * 0.17, y: top))
+            head.addLine(to: CGPoint(x: mid + s * 0.17, y: top))
+            head.addLine(to: CGPoint(x: mid, y: top + s * 0.2))
+            head.closeSubpath()
+            context.fill(head, with: .foreground)
+            let gone = CGRect(x: left, y: top + s * 0.3, width: s * 0.4, height: s * 0.6)
+            let kept = CGRect(x: mid + s * 0.1, y: gone.minY, width: s * 0.4, height: gone.height)
+            context.fill(Path(roundedRect: kept, cornerRadius: s * 0.08), with: .foreground)
+            var faded = context
+            faded.opacity = 0.32
+            faded.fill(Path(roundedRect: gone, cornerRadius: s * 0.08), with: .foreground)
+            let c = CGPoint(x: gone.midX, y: gone.midY), r = s * 0.17
+            var cross = Path()
+            cross.move(to: CGPoint(x: c.x - r, y: c.y - r))
+            cross.addLine(to: CGPoint(x: c.x + r, y: c.y + r))
+            cross.move(to: CGPoint(x: c.x + r, y: c.y - r))
+            cross.addLine(to: CGPoint(x: c.x - r, y: c.y + r))
+            context.stroke(cross, with: .foreground, style: StrokeStyle(lineWidth: s * 0.12, lineCap: .round))
+        }
+        .frame(width: 17, height: 17)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ímã em ferradura, no tamanho e na cor dos ícones do sistema ao lado: a curva embaixo, as duas pontas em cima,
+/// separadas do corpo por um traço, como no 🧲.
+private struct MagnetIcon: View {
+    var body: some View {
+        Canvas { context, size in
+            let s = min(size.width, size.height)
+            let line = s * 0.2, inset = s * 0.18 + line / 2
+            let left = (size.width - s) / 2 + inset, right = (size.width + s) / 2 - inset
+            let top = (size.height - s) / 2 + s * 0.12, radius = (right - left) / 2
+            let bottom = (size.height + s) / 2 - s * 0.1 - line / 2 - radius
+            var horseshoe = Path()
+            horseshoe.move(to: CGPoint(x: left, y: top))
+            horseshoe.addLine(to: CGPoint(x: left, y: bottom))
+            horseshoe.addArc(center: CGPoint(x: (left + right) / 2, y: bottom), radius: radius,
+                             startAngle: .degrees(180), endAngle: .degrees(0), clockwise: true)
+            horseshoe.addLine(to: CGPoint(x: right, y: top))
+            context.stroke(horseshoe, with: .foreground, lineWidth: line)
+            // O traço que separa as pontas do corpo.
+            let cut = top + s * 0.24
+            context.blendMode = .clear
+            context.fill(Path(CGRect(x: left - line, y: cut, width: right - left + 2 * line, height: max(1, s * 0.07))), with: .color(.black))
+        }
+        .frame(width: 17, height: 17)
+        .accessibilityHidden(true)
+    }
+}

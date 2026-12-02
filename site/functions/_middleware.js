@@ -1,0 +1,69 @@
+// Idiomas: o HTML em inglês de public/ é a fonte; aqui o texto é trocado pelo de i18n/<idioma>.json (data-i18n, data-i18n-attr).
+// Só roda em páginas (ver ehPagina e public/_routes.json); os arquivos soltos passam direto.
+import en from "../i18n/en.json";
+import ptBr from "../i18n/pt-br.json";
+import es from "../i18n/es.json";
+import fr from "../i18n/fr.json";
+import zh from "../i18n/zh.json";
+import { HTML_LANG, SITE, escolher, ehPagina, hreflangs, montar, prefixar, separar } from "./_lib/idioma.js";
+
+const TEXTOS = { en, "pt-br": ptBr, es, fr, zh };
+const VARY = "Accept-Language, Cookie";
+
+export async function onRequest({ request, env, next }) {
+  const url = new URL(request.url);
+  const { idioma, caminho } = separar(url.pathname);
+  // HEAD também: robô e leitor de link perguntam com HEAD antes de ler, e a página traduzida não existe como arquivo.
+  if (!["GET", "HEAD"].includes(request.method) || !ehPagina(caminho)) return next();
+
+  if (idioma) {
+    if (!url.pathname.endsWith("/")) return redirecionar(`${url.pathname}/${url.search}`, 308);
+    const original = await env.ASSETS.fetch(new Request(new URL(caminho, url)));
+    if (!original.ok || !original.headers.get("content-type")?.includes("text/html")) return original;
+    return comVary(traduzir(original, idioma, caminho));
+  }
+
+  const destino = escolher(request.headers.get("accept-language") ?? "", request.headers.get("cookie") ?? "");
+  const resposta = await next();
+  if (destino !== "en" && resposta.status < 400) return redirecionar(montar(caminho, destino) + url.search, 302);
+  if (!resposta.ok || !resposta.headers.get("content-type")?.includes("text/html")) return resposta;
+  return comVary(new HTMLRewriter().on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) }).transform(resposta));
+}
+
+const doIdioma = (idioma) => (chave) => TEXTOS[idioma][chave] ?? en[chave]; // chave que falta cai no inglês
+
+function traduzir(resposta, idioma, caminho) {
+  const texto = doIdioma(idioma);
+  const links = (html) => html.replace(/href="([^"]*)"/g, (_, h) => `href="${prefixar(h, idioma)}"`);
+  return new HTMLRewriter()
+    .on("html", { element: (e) => e.setAttribute("lang", HTML_LANG[idioma]) })
+    .on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) })
+    .on('meta[property="og:url"]', { element: (e) => e.setAttribute("content", SITE + montar(caminho, idioma)) })
+    .on("[data-i18n]", { element: (e) => e.setInnerContent(links(texto(e.getAttribute("data-i18n"))), { html: true }) })
+    .on("[data-i18n-attr]", {
+      element(e) {
+        for (const par of e.getAttribute("data-i18n-attr").split(",")) {
+          const [atributo, chave] = par.split(":");
+          e.setAttribute(atributo, texto(chave));
+        }
+      },
+    })
+    .on("a[href]:not([data-lang])", { element: (e) => e.setAttribute("href", prefixar(e.getAttribute("href"), idioma)) })
+    .transform(resposta);
+}
+
+function comVary(resposta) {
+  const r = new Response(resposta.body, resposta);
+  r.headers.set("Vary", VARY);
+  // os mesmos cabeçalhos gerais de public/_headers, que não vale para resposta de Function
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  r.headers.set("Strict-Transport-Security", "max-age=31536000");
+  r.headers.set("X-Frame-Options", "SAMEORIGIN");
+  r.headers.delete("ETag"); // o corpo mudou, então o ETag do arquivo original não vale mais
+  return r;
+}
+
+function redirecionar(para, status) {
+  return new Response(null, { status, headers: { Location: para, Vary: VARY } });
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#1B1F29"/><defs>
+    <!-- em unidades do desenho: corpo e nadadeira pegam a mesma cor em cada altura, e a emenda some -->
+    <linearGradient id="pelo" gradientUnits="userSpaceOnUse" x1="0" y1="26" x2="0" y2="82">
+      <stop offset="0" stop-color="#F6F8FC"/>
+      <stop offset="1" stop-color="#C3CEDF"/>
+    </linearGradient>
+    <!-- a ponta da nadadeira escurece aos poucos; na raiz é transparente -->
+    <linearGradient id="pata" gradientUnits="userSpaceOnUse" x1="62" y1="70" x2="80" y2="81">
+      <stop offset="0" stop-color="#9DADC6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#9DADC6" stop-opacity="0.9"/>
+    </linearGradient>
+    <!-- a dobra onde a nadadeira encosta no corpo: sombra que some para cima -->
+    <linearGradient id="dobra" gradientUnits="userSpaceOnUse" x1="64.6" y1="69.3" x2="66" y2="66">
+      <stop offset="0" stop-color="#3A4E78" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#3A4E78" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bola" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FF7A6E"/>
+      <stop offset="0.55" stop-color="#FF453A"/>
+      <stop offset="1" stop-color="#D92B22"/>
+    </radialGradient>
+    <filter id="sombra" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="1.5"/></filter>
+    <filter id="contato" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="0.5"/></filter>
+  </defs>
+
+  <!-- Desenho em grade de 100 unidades, escalado para a tela de 1024 px do Icon Composer -->
+  <g transform="scale(10.24) translate(0 3)">
+    <!-- sombra no chão: uma larga e macia, e a de contato, mais curta, debaixo do corpo -->
+    <ellipse cx="48" cy="81.6" rx="33" ry="2.6" fill="#000" opacity="0.35" filter="url(#sombra)"/>
+    <ellipse cx="50" cy="81.2" rx="24" ry="1.1" fill="#000" opacity="0.35" filter="url(#contato)"/>
+    <!-- corpo: a cauda erguida à esquerda equilibra a bola à direita -->
+    <path fill="url(#pelo)" d="M26 70 C34 77 46 79 57 78 C65 77 71 73 72 66 C73 59 69 54 69 48 C69 44 71 42 74 39 L79.5 32.5 C81.5 29.5 78.5 26.5 75.5 27.5 C72.5 28.5 70.5 28 67.5 27 C61.5 25 55.5 29 54.5 36 C53.5 43 52 49 47 55 C42 61 36 64 30 64 C26 64 23 61 21 57 C19.5 53.2 16.4 50.7 13.4 50.8 C12.4 50.8 12 51.6 12.5 52.5 C13.9 55 15.4 57 16 59 C13.6 60.1 11.4 62.2 10.3 65 C9.9 66 10.4 66.6 11.4 66.9 C16 68 21.5 68.3 26 70 Z"/>
+    <!-- nadadeira da frente: mesma cor do corpo (a emenda some), com a dobra em cima e a ponta mais escura, apoiada no chão -->
+    <path fill="url(#dobra)" d="M57.8 68 C62.3 66.6 66.6 68.6 70.6 72 C67 66.6 61.3 64.4 57.8 68 Z"/>
+    <path fill="url(#pelo)" d="M58.5 67.5 C62.5 66.5 66.5 68.5 70 71.5 C73 74 76 76.3 78.6 77.6 C81 78.8 81 81.2 78.2 81.4 C71.5 81.9 63.5 81.2 58 77.8 C55.8 76.4 55.5 70 58.5 67.5 Z"/>
+    <path fill="url(#pata)" d="M58.5 67.5 C62.5 66.5 66.5 68.5 70 71.5 C73 74 76 76.3 78.6 77.6 C81 78.8 81 81.2 78.2 81.4 C71.5 81.9 63.5 81.2 58 77.8 C55.8 76.4 55.5 70 58.5 67.5 Z"/>
+    <circle cx="66.5" cy="33.5" r="1.7" fill="#14161C"/>
+    <!-- a bola é o botão de gravar -->
+    <circle cx="82" cy="20" r="7.5" fill="url(#bola)"/>
+  </g>
+  <!-- acabamento da borda, como o macOS dá ao ícone do app: luz em cima, sombra embaixo e um brilho leve no canto -->
+  <defs>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.60"/>
+      <stop offset="0.3" stop-color="#FFF" stop-opacity="0.14"/>
+      <stop offset="0.72" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="0.28" cy="0.06" r="0.85">
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#luz)"/>
+  <rect x="9" y="9" width="1006" height="1006" rx="221" fill="none" stroke="url(#borda)" stroke-width="18"/>
+</svg>

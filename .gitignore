@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+build/
+.swiftpm/
+xcuserdata/
+# Instaladores baixados
+*.dmg
+# Cópias de trabalho dos agentes
+.claude/
+.reanimate/
+# Cache local do wrangler (site/)
+.wrangler/
+
+# Segredos locais do wrangler (site/)
+.dev.vars
+*.env
+!example.env

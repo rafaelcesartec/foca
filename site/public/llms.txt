@@ -1,0 +1,20 @@
+# Foca
+
+> Foca is a screen recorder for macOS 15 or newer. You record once and the video comes out already edited: zoom where you click, a smooth cursor, keys on screen, captions written on the Mac, cuts on the silences, and vertical 9:16 with the camera following your face. Claude Code and Codex edit the recordings through the `foca` command. Everything runs on the Mac, with no cloud, no account and no telemetry. Foca is free and open source under the MIT license.
+
+## Pages
+
+- [Home](https://foca.rafaelcesar.com/): what Foca does and how to get it
+- [Features](https://foca.rafaelcesar.com/features/): every feature by tool (recorder, video editor, with your AI, the app), with the problem it solves, how it works and where to find it
+- [Download](https://foca.rafaelcesar.com/download/): pick a channel, stable Foca or Foca (Aurora)
+- [Changelog](https://foca.rafaelcesar.com/changelog/): every release
+- [Privacy](https://foca.rafaelcesar.com/privacy/)
+- [Source code](https://github.com/rafaelcesartec/foca): MIT license ([LICENSE](https://github.com/rafaelcesartec/foca/blob/main/LICENSE)); donations through [GitHub Sponsors](https://github.com/sponsors/rafaelcesartec)
+
+## Install
+
+- Download: [Foca.dmg](https://github.com/rafaelcesartec/foca-releases/releases/latest/download/Foca.dmg) (always the latest version). Open it and drag Foca to Applications.
+- Two channels: stable Foca, the version everyone uses, and Foca (Aurora), which gets new features first, straight from development, and may have bugs. Aurora is a separate app that can be installed next to Foca, with its own recordings and permissions: [FocaAurora.dmg](https://github.com/rafaelcesartec/foca-releases/releases/download/aurora/FocaAurora.dmg). Both need macOS 15 or newer and run on Apple Silicon and Intel.
+- First open: macOS says it could not verify the app (Foca is not notarized by Apple yet). Click Done, then open System Settings > Privacy & Security, click Open Anyway next to Foca and open it again. Only the first time; Foca updates itself after that.
+
+The site is also available in Portuguese (/pt-br/), Spanish (/es/), French (/fr/) and Simplified Chinese (/zh/).

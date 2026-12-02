@@ -1,0 +1,566 @@
+import AppKit
+import AVFoundation
+import Observation
+import os
+import SwiftUI
+
+private let log = Logger(subsystem: "app.foca.Foca", category: "app")
+
+enum AppWindow {
+    case home, permissions, settings
+    case editor(URL)
+}
+
+/// Estado e ações do app que não pertencem a uma janela só: gravar, parar, abrir janelas.
+@MainActor @Observable
+final class AppModel {
+    let session = RecordingSession()
+    let updater = Updater()
+    private(set) var sources = CaptureSources()
+    private(set) var hotKeyActive = false
+    /// Muda quando a biblioteca em disco muda; a janela da biblioteca recarrega.
+    private(set) var libraryRevision = 0
+    /// O projeto aberto na janela; nil é a página Início. Um só de cada vez: o editor de um projeto não fica vivo atrás de outro.
+    var openProject: URL?
+    /// A página Início mostra os Ajustes no lugar dos projetos (o item Ajustes da barra lateral).
+    var showsSettingsAtHome = false
+
+    // `openWindow` só existe dentro de views; elas o entregam aqui assim que aparecem.
+    @ObservationIgnored var openWindow: OpenWindowAction?
+    @ObservationIgnored private var hotKey: HotKey?
+    @ObservationIgnored private var pauseKey: HotKey?
+    @ObservationIgnored private let countdownOverlay = CountdownOverlay()
+    @ObservationIgnored private let targetHighlight = TargetHighlight()
+    @ObservationIgnored private let cameraMirror = CameraMirror()
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+    @ObservationIgnored private var relaunch: Task<Void, Never>?
+    @ObservationIgnored private var statusItem: StatusItem?
+    @ObservationIgnored private var shownInterruption: String?
+    @ObservationIgnored private var currentTarget = CaptureTarget.display(CGMainDisplayID())
+    @ObservationIgnored private var sourcesLoaded = false
+    @ObservationIgnored private var starting = false
+    @ObservationIgnored private var didLaunchCheck = false
+
+    init() {
+        Settings.migrate()
+        hotKey = HotKey(keyCode: HotKey.record.keyCode, modifiers: HotKey.record.modifiers) { [weak self] in
+            self?.toggle()
+        }
+        hotKeyActive = hotKey != nil
+        pauseKey = HotKey(keyCode: HotKey.pause.keyCode, modifiers: HotKey.pause.modifiers) { [weak self] in
+            self?.togglePause(viaMouse: false)
+        }
+        // Gravando (ou salvando) ou exportando, o app não pode ser trocado: o atualizador espera.
+        updater.isBusy = { [weak self] in self?.session.state != .idle || ExportJob.running > 0 }
+        updater.start()
+        session.willStartCamera = { [cameraMirror] in cameraMirror.prepare($0) }
+        observeState()
+        answerOpenRequests()
+        Task.detached(priority: .utility) { AgentSetup.apply() }  // a skill e o comando nos agentes, refeitos a cada abertura
+        recoverInterrupted()
+        // Com o Dock desligado, o ícone ainda aparece enquanto houver uma janela aberta: abrir ou fechar uma recalcula.
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in  // depois do fechamento, a janela já sumiu
+                    self?.applyDockVisibility()
+                    if name == NSWindow.willCloseNotification { self?.lightenIfNoWindow() }
+                }
+            }
+        }
+        // O NSApp ainda não terminou de abrir aqui; a política e o ícone na barra valem depois.
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                self.applyDockVisibility()
+                let item = StatusItem(model: self)
+                self.statusItem = item
+                // Na primeira vez, as opções aparecem sozinhas: o clique na foca grava o que foi escolhido aqui.
+                if self.savedTarget == nil, CGPreflightScreenCaptureAccess() { item.showPanel() }
+            }
+        }
+    }
+
+    /// Liga ou desliga o Foca no Dock (e no ⌘Tab) quando não há janela aberta, sem fechar nenhuma.
+    func setShowsInDock(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: SettingsKey.showsInDock)
+        applyDockVisibility()
+    }
+
+    /// Janela com título é do app (projeto, editor, ajustes); painéis e sobreposições não contam.
+    private var hasWindow: Bool {
+        NSApp.windows.contains { ($0.isVisible || $0.isMiniaturized) && $0.styleMask.contains(.titled) }
+    }
+
+    /// Só na barra de menus, o Foca fica leve: solta os caches do editor e da biblioteca. O próximo a abrir refaz.
+    private func lightenIfNoWindow() {
+        guard !hasWindow, session.state == .idle else { return }
+        RenderContext.releaseCaches()
+        Task {
+            await Thumbnails.shared.clear()
+            // O que foi solto continua contado no Foca até o macOS apertar; devolve já. Espera o SwiftUI desmontar o editor.
+            try? await Task.sleep(for: .seconds(1))
+            malloc_zone_pressure_relief(nil, 0)
+        }
+        relaunch?.cancel()
+        relaunch = Task {
+            while true {
+                try? await Task.sleep(for: Relaunch.idleDelay)
+                // Uma janela aberta no meio do caminho chama de novo ao fechar.
+                guard !Task.isCancelled, !hasWindow, session.state == .idle else { return }
+                if NSApp.windows.contains(where: { $0.isVisible && $0 is NSPanel }) { continue }  // o painel do ícone aberto
+                if Relaunch.footprint > Relaunch.heavy { Relaunch.now() }
+                return
+            }
+        }
+    }
+
+    private func applyDockVisibility() {
+        let always = UserDefaults.standard.object(forKey: SettingsKey.showsInDock) as? Bool ?? true
+        let policy: NSApplication.ActivationPolicy = always || hasWindow ? .regular : .accessory
+        guard NSApp.activationPolicy() != policy else { return }
+        // Sair do Dock desativa o app por um instante e o macOS manda as janelas dele para trás das de outros
+        // apps; ao reativar, só a da frente voltava. Guarda a ordem e traz todas de volta nela.
+        let windows = NSApp.orderedWindows.filter(\.isVisible)
+        let key = NSApp.keyWindow
+        NSApp.setActivationPolicy(policy)
+        guard !windows.isEmpty else { return }  // sem janelas, ativar só roubaria o foco do app da frente
+        DispatchQueue.main.async {
+            NSApp.activate()
+            windows.reversed().forEach { $0.orderFront(nil) }
+            key?.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    // MARK: Janelas
+
+    func show(_ window: AppWindow) {
+        NSApp.activate()
+        switch window {
+        case .home, .settings:
+            // Os Ajustes moram no Início, na mesma janela: o projeto aberto fecha (o editor salva ao sair).
+            openProject = nil
+            if case .settings = window { showsSettingsAtHome = true } else { showsSettingsAtHome = false }
+            openWindow?(id: "main")
+        case .permissions: openWindow?(id: "permissions")
+        case .editor(let folder):
+            // O projeto já aberto (mesmo por link simbólico) só traz a janela; outro troca o aberto, que salva ao sair.
+            if !(openProject.map { EditorContext.same($0, folder.path) } ?? false) {
+                openProject = URL(filePath: folder.path, directoryHint: .isDirectory)
+            }
+            openWindow?(id: "main")
+        }
+    }
+
+    /// O `foca open` pede para abrir uma gravação no editor. Só responde quando já dá para abrir janela: antes disso
+    /// (o app acabou de abrir) o comando pede de novo.
+    private func answerOpenRequests() {
+        let center = DistributedNotificationCenter.default()
+        center.addObserver(forName: EditorContext.open, object: nil, queue: .main) { [weak self] note in
+            guard let token = note.object as? String, let folder = (note.userInfo as? [String: String])?["folder"] else { return }
+            MainActor.assumeIsolated {
+                guard let self, self.openWindow != nil else { return }
+                self.show(.editor(URL(filePath: folder)))
+                center.postNotificationName(EditorContext.reply, object: token, userInfo: ["context": "{}"], deliverImmediately: true)
+            }
+        }
+    }
+
+    /// Gravações que o app deixou pela metade (caiu, o Mac desligou) voltam para o Início ao abrir.
+    private func recoverInterrupted() {
+        Task.detached(priority: .utility) {
+            let count = await RecordingSession.recoverInterrupted()
+            guard count > 0 else { return }
+            await MainActor.run {
+                self.libraryRevision += 1
+                Dialogs.info(count == 1 ? "1 gravação interrompida foi recuperada. Ela está no Início."
+                                        : "\(count) gravações interrompidas foram recuperadas. Elas estão no Início.",
+                             title: "Gravação recuperada")
+            }
+        }
+    }
+
+    /// Roda uma vez por execução, quando a primeira janela aparece.
+    func launchCheck() {
+        guard !didLaunchCheck else { return }
+        didLaunchCheck = true
+        let screen = CGPreflightScreenCaptureAccess()
+        log.notice("Permissões ao abrir: tela=\(screen) acessibilidade=\(AXIsProcessTrusted())")
+        if !screen { show(.permissions) }
+    }
+
+    // MARK: Gravação
+
+    /// A última escolha de o que gravar, se ainda existe (a janela pode ter fechado, a tela desconectado).
+    var savedTarget: CaptureTarget? {
+        UserDefaults.standard.string(forKey: SettingsKey.lastTarget).flatMap(CaptureTarget.init(stored:)).flatMap {
+            isAvailable($0) ? $0 : nil
+        }
+    }
+
+    var lastTarget: CaptureTarget { savedTarget ?? .display(CGMainDisplayID()) }
+
+    /// "Nova gravação" da página Início: parado, abre o painel de escolher o que gravar (o do ícone da barra de menus);
+    /// em outro estado, o mesmo que o atalho (parar ou cancelar).
+    func newRecording() {
+        if session.state == .idle { statusItem?.showPanel() } else { toggle() }
+    }
+
+    func toggle() {
+        switch session.state {
+        case .idle: start(lastTarget)
+        case .recording: stop()
+        case .countingDown, .warmingUp: cancel()
+        case .finishing: break
+        }
+    }
+
+    /// Pausa ou continua a gravação. `viaMouse`: veio pelo menu da foca, não pelo atalho.
+    func togglePause(viaMouse: Bool) {
+        if session.isPaused { session.resume(viaMouse: viaMouse) } else { session.pause(viaMouse: viaMouse) }
+    }
+
+    func start(_ target: CaptureTarget) {
+        guard session.state == .idle, !starting else { return }
+        targetHighlight.hide()  // a borda é do Foca e não pode entrar no vídeo
+        starting = true
+        UserDefaults.standard.set(target.stored, forKey: SettingsKey.lastTarget)
+        Task {
+            defer { starting = false }
+            do {
+                if !sourcesLoaded { await refreshSources() }
+                let config = Settings.config(for: target, sources: sources, excludedWindows: [cameraMirror.windowID])
+                currentTarget = config.target  // com o Mac desligado, é a câmera: a contagem e o espelho vão para a tela principal
+                try await session.start(config)
+            } catch is CancellationError {
+                // Cancelar a contagem é escolha da pessoa, não erro: só volta ao estado parado.
+            } catch {
+                Dialogs.error(error, title: "Não foi possível gravar")
+            }
+        }
+    }
+
+    func stop() {
+        guard case .recording = session.state else { return }
+        Task {
+            do {
+                let project = try await session.stop()
+                libraryRevision += 1
+                show(.editor(project.folder))
+            } catch {
+                Dialogs.error(error, title: "Não foi possível salvar a gravação")
+            }
+        }
+    }
+
+    /// Liga ou desliga as janelas do Foca no vídeo: vale para a próxima gravação e para a que está rodando.
+    func setShowsFoca(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: SettingsKey.showsFoca)
+        Task { await session.setShowsOwnApp(on) }
+    }
+
+    var showsMirror: Bool { UserDefaults.standard.object(forKey: SettingsKey.showsMirror) as? Bool ?? Settings.defaultShowsMirror }
+
+    /// Liga ou desliga o espelho da câmera: some ou volta na hora se estiver gravando, e vale para as próximas.
+    func setShowsMirror(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: SettingsKey.showsMirror)
+        guard case .recording = session.state, let camera = session.cameraSession else { return }
+        if on { cameraMirror.show(camera, on: displayID(for: currentTarget)) } else { cameraMirror.hide() }
+    }
+
+    func cancel() {
+        session.cancel()
+    }
+
+    /// Antes de o app fechar (⌘Q, Sair do Foca) no meio de uma gravação: salva o que foi gravado, que aparece na
+    /// biblioteca. Sem isto os arquivos ficavam sem fechar e a gravação se perdia.
+    func finishBeforeQuit() async {
+        switch session.state {
+        case .recording: _ = try? await session.stop()
+        case .countingDown, .warmingUp: session.cancel()
+        case .finishing: while session.state == .finishing { try? await Task.sleep(for: .milliseconds(100)) }
+        case .idle: break
+        }
+    }
+
+    func refreshSources() async {
+        // Sem a permissão, carregar as fontes dispararia o pedido do sistema fora de hora.
+        guard CGPreflightScreenCaptureAccess() else { return }
+        if let loaded = try? await CaptureSources.load() {
+            sources = loaded
+            sourcesLoaded = true
+        }
+    }
+
+    // MARK: Pasta das gravações
+
+    /// Por que a pasta não pode mudar agora; nil se pode. As gravações são movidas, e uma aberta ou em andamento escreve nela.
+    private var recordingsFolderBlocker: String? {
+        if session.state != .idle { return String(localized: "Termine a gravação em andamento antes de trocar a pasta.") }
+        if openProject != nil { return String(localized: "Volte ao Início, para fechar o projeto aberto no editor, antes de trocar a pasta.") }
+        return nil
+    }
+
+    /// Pergunta a pasta nova e, se a atual tem gravações, leva todas para ela depois de a pessoa confirmar.
+    func chooseRecordingsFolder() async {
+        func blocked() -> Bool {
+            guard let reason = recordingsFolderBlocker else { return false }
+            Dialogs.error(FocaError.message(reason), title: "Não dá para trocar a pasta agora")
+            return true
+        }
+        guard !blocked() else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.directoryURL = Library.folder
+        panel.message = String(localized: "Escolha a pasta das gravações")
+        panel.prompt = String(localized: "Escolher")
+        NSApp.activate()
+        let old = Library.folder
+        guard panel.runModal() == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
+        let count = Library.movables(in: old).filter { $0.pathExtension == "foca" }.count
+        if count > 0, !Dialogs.confirmMove(count: count, to: new) { return }
+        do {
+            // Entre volumes diferentes, mover é copiar: sai do main para a janela não travar.
+            try await Task.detached { try Library.move(from: old, to: new) }.value
+        } catch {
+            Dialogs.error(error, title: "Não foi possível trocar a pasta")
+            return
+        }
+        UserDefaults.standard.set(new.path, forKey: SettingsKey.recordingsFolder)
+        Library.use(new)
+        // shortcut: o link da skill "só na pasta das gravações" que ficou na pasta antiga não é apagado.
+        AgentSetup.apply()
+        libraryRevision += 1
+    }
+
+    // MARK: Biblioteca
+
+    /// Move as gravações para o Lixo, com uma confirmação só (se a pessoa não desligou a pergunta). Uma que falha não
+    /// para as outras: o erro aparece uma vez, no fim. Devolve quantas foram.
+    @discardableResult
+    func trash(_ projects: [Project]) -> Int {
+        guard let first = projects.first,
+              Dialogs.confirmTrash(count: projects.count, name: first.displayTitle()) else { return 0 }
+        var failed = 0
+        var firstError: Error?
+        for project in projects {
+            do { try FileManager.default.trashItem(at: project.folder, resultingItemURL: nil) }
+            catch {
+                failed += 1
+                firstError = firstError ?? error
+            }
+        }
+        libraryRevision += 1
+        if let firstError {
+            Dialogs.error(firstError, title: projects.count == 1 ? "Não foi possível mover para o Lixo"
+                : failed == 1 ? "Não foi possível mover 1 projeto para o Lixo"
+                : "Não foi possível mover \(failed) projetos para o Lixo")
+        }
+        return projects.count - failed
+    }
+
+    /// Devolve se moveu.
+    @discardableResult
+    func trash(_ project: Project) -> Bool { trash([project]) == 1 }
+
+    /// Outra edição da mesma gravação, ao lado da original; nil se não deu (o erro já apareceu).
+    // shortcut: num disco que não é APFS a cópia é de verdade e demora sem mostrar progresso, mostrar quando alguém usar a biblioteca num disco assim.
+    func duplicate(_ project: Project) async -> Project? {
+        do {
+            let copy = try await Task.detached { try Library.duplicate(project) }.value
+            libraryRevision += 1
+            return copy
+        } catch {
+            Dialogs.error(error, title: "Não foi possível duplicar")
+            return nil
+        }
+    }
+
+    /// Dá um título à gravação; vazio volta a mostrar a data.
+    func rename(_ project: Project, to title: String) {
+        do {
+            try Library.rename(project, to: title)
+            libraryRevision += 1
+        } catch {
+            Dialogs.error(error, title: "Não foi possível renomear")
+        }
+    }
+
+    // MARK: Estado da sessão
+
+    private func observeState() {
+        withObservationTracking {
+            _ = session.state
+            _ = session.isPaused
+        } onChange: { [weak self] in
+            // onChange dispara antes da mudança; o Task só roda depois dela.
+            Task { @MainActor in
+                self?.stateChanged()
+                self?.observeState()
+            }
+        }
+    }
+
+    private func stateChanged() {
+        ticker?.cancel()
+        statusItem?.show(state: session.state, paused: session.isPaused)
+        switch session.state {
+        case .countingDown(let n) where n > 0:
+            cameraMirror.hide()
+            countdownOverlay.show(n, on: displayID(for: currentTarget))
+            showCountdownBorder()
+        case .warmingUp:
+            cameraMirror.hide()
+            countdownOverlay.show(nil, on: displayID(for: currentTarget))
+            showCountdownBorder()
+        case .countingDown:
+            cameraMirror.hide()
+            countdownOverlay.hide()  // 0: a captura vai ligar e o número não pode entrar no vídeo
+            targetHighlight.hide()
+        case .recording:
+            countdownOverlay.hide()
+            targetHighlight.hide()
+            if let camera = session.cameraSession, showsMirror {
+                cameraMirror.show(camera, on: displayID(for: currentTarget))
+            } else {
+                cameraMirror.hide()
+            }
+            let paused = session.isPaused
+            ticker = Task {
+                while !Task.isCancelled {
+                    statusItem?.show(elapsed: session.microphoneSilent ? String(localized: "Sem som") : Format.elapsed(session.elapsed(at: .now)))
+                    if paused { return }  // pausado, o tempo para
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            }
+        case .idle, .finishing:
+            countdownOverlay.hide()
+            targetHighlight.hide()
+            cameraMirror.hide()
+            if session.state == .idle { cameraMirror.release() }  // parando, a câmera ainda grava os últimos quadros
+            // A gravação parou sozinha (o stream caiu): sem o aviso, só pareceria que voltou ao normal.
+            if session.state == .idle, let message = session.interruption, message != shownInterruption {
+                shownInterruption = message
+                libraryRevision += 1
+                Dialogs.error(FocaError.message(message), title: "A gravação foi interrompida")
+            }
+        }
+    }
+
+    // MARK: Telas e janelas do sistema
+
+    private func isAvailable(_ target: CaptureTarget) -> Bool {
+        switch target {
+        case .display(let id): CGDisplayIsActive(id) != 0
+        case .window(let id): windowBounds(id) != nil
+        case .camera: !sources.cameras.isEmpty
+        }
+    }
+
+    private func displayID(for target: CaptureTarget) -> CGDirectDisplayID {
+        switch target {
+        case .display(let id):
+            return id
+        case .window(let id):
+            var count: UInt32 = 0
+            var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+            CGGetActiveDisplayList(16, &ids, &count)
+            let displays = ids.prefix(Int(count)).map { (id: $0, bounds: CGDisplayBounds($0)) }
+            return windowBounds(id).flatMap { Geometry.displayID(for: $0, in: displays) } ?? CGMainDisplayID()
+        case .camera:
+            return CGMainDisplayID()
+        }
+    }
+
+    // MARK: Borda de luz
+
+    /// Contorna de luz o que vai ser gravado (nil apaga). Some sozinha depois de `seconds`, se dado.
+    func highlight(_ target: CaptureTarget?, for seconds: Double? = nil) {
+        guard session.state == .idle, !starting else { return }  // começando, a borda é da contagem (`stateChanged`)
+        showBorder(target, for: seconds)
+    }
+
+    /// Na contagem, a luz dá a volta no que vai ser gravado e some antes do primeiro quadro. Acende uma vez só:
+    /// uma janela nova a cada número faria a borda piscar.
+    private func showCountdownBorder() {
+        if !targetHighlight.isShown { showBorder(currentTarget) }
+    }
+
+    private func showBorder(_ target: CaptureTarget?, for seconds: Double? = nil) {
+        guard let target, let rect = screenRect(of: target) else { return targetHighlight.hide() }
+        let isWindow = if case .window = target { true } else { false }
+        targetHighlight.show(rect, cornerRadius: isWindow ? 12 : 0, for: seconds)
+    }
+
+    /// Onde o alvo está na tela, em coordenadas do AppKit; nil se a tela ou a janela sumiu.
+    private func screenRect(of target: CaptureTarget) -> CGRect? {
+        let global: CGRect? = switch target {
+        case .display(let id): CGDisplayIsActive(id) != 0 ? CGDisplayBounds(id) : nil
+        case .window(let id): windowBounds(id)
+        case .camera: nil  // não há o que contornar na tela
+        }
+        guard let global, let primary = NSScreen.screens.first else { return nil }
+        return Geometry.appKitRect(fromGlobal: global, primaryHeight: primary.frame.height)
+    }
+
+    private func windowBounds(_ id: CGWindowID) -> CGRect? {
+        let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
+        return (info?.first?[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
+    }
+}
+
+@MainActor
+enum Dialogs {
+    static func error(_ error: Error, title: LocalizedStringResource) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: title)
+        // As nossas mensagens já são escritas para a pessoa; as do sistema vêm em inglês e técnicas.
+        alert.informativeText = error is FocaError
+            ? error.localizedDescription
+            : String(localized: "Tente de novo. Se continuar acontecendo, feche e abra o Foca.\n\nDetalhe: \(error.localizedDescription)")
+        NSApp.activate()
+        alert.runModal()
+    }
+
+    static func info(_ message: LocalizedStringResource, title: LocalizedStringResource) {
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = String(localized: title)
+        alert.informativeText = String(localized: message)
+        NSApp.activate()
+        alert.runModal()
+    }
+
+    /// "As N gravações vão junto para a nova pasta."
+    static func confirmMove(count: Int, to folder: URL) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = count == 1 ? String(localized: "A gravação vai junto para a nova pasta.") : String(localized: "As \(count) gravações vão junto para a nova pasta.")
+        alert.informativeText = String(localized: "Elas saem de \((Library.folder.path as NSString).abbreviatingWithTildeInPath) e vão para \((folder.path as NSString).abbreviatingWithTildeInPath).")
+        alert.addButton(withTitle: String(localized: "Mover"))
+        alert.addButton(withTitle: String(localized: "Cancelar")).keyEquivalent = "\u{1b}"  // Esc
+        NSApp.activate()
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// "Mover para o Lixo?" com a caixa "Não perguntar de novo"; a pergunta volta pelos Ajustes. Uma pergunta só para
+    /// `count` gravações; `name` é a da única.
+    static func confirmTrash(count: Int = 1, name: String, defaults: UserDefaults = .standard) -> Bool {
+        guard defaults.object(forKey: SettingsKey.confirmTrash) as? Bool ?? true else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = count == 1 ? String(localized: "Mover a gravação de \(name) para o Lixo?") : String(localized: "Mover \(count) projetos para o Lixo?")
+        alert.informativeText = count == 1
+            ? String(localized: "Ela sai dos projetos. Se mudar de ideia, dá para recuperá-la no Lixo do Finder.")
+            : String(localized: "Eles saem dos projetos. Se mudar de ideia, dá para recuperá-los no Lixo do Finder.")
+        alert.addButton(withTitle: String(localized: "Mover para o Lixo")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancelar")).keyEquivalent = "\u{1b}"  // Esc
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = String(localized: "Não perguntar de novo")
+        NSApp.activate()
+        let confirmed = alert.runModal() == .alertFirstButtonReturn
+        // Só vale se confirmou: marcar a caixa e cancelar não deve fazer a próxima apagar sem perguntar.
+        if confirmed, alert.suppressionButton?.state == .on { defaults.set(false, forKey: SettingsKey.confirmTrash) }
+        return confirmed
+    }
+}
