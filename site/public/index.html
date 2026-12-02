@@ -67,90 +67,81 @@ h2 + .lead { margin-top: 20px; }
 @keyframes entra { from { opacity: 0; translate: 0 12px; } }
 @keyframes assenta { from { scale: .98; } }
 
-/* toda seção segue o topo: título e texto centralizados, e o conteúdo embaixo (nunca título de um lado e conteúdo do outro).
-   Só duas larguras na página: a coluna do meio (--col: título, texto, lista, terminal, perguntas) e a largura toda (as
-   fileiras de quadros). Do título ao conteúdo, 48 px; entre blocos do conteúdo, 32 px. */
-main { --col: 720px; }
+/* toda seção segue o topo: título e texto centralizados e, embaixo, um objeto só, contido num cartão branco (nunca título
+   de um lado e conteúdo do outro, nem texto solto no fundo). Três larguras: o texto (--col), o cartão (--cartao) e a
+   fileira larga (--largo). Do título ao cartão, 48 px. */
+main { --col: 720px; --cartao: 880px; --largo: 1080px; --raio: 24px; }
 main section h2, main section .lead, .privado h2, .privado .lead { max-width: var(--col); margin-inline: auto; text-align: center; }
+/* o cartão da casa (o de Downloads e Recursos), com uma sombra leve para soltar do gelo */
+.coisa, .pontos, .pares, .codigo, .faq > div, .antes-depois figure { background: #fff; border: 1px solid var(--line); border-radius: var(--raio); box-shadow: 0 18px 40px -28px rgba(14, 42, 59, .3); overflow: hidden; }
+.pontos, .pares, .codigo, .faq > div { max-width: var(--cartao); margin: 48px auto 0; }
+.coisas, .antes-depois { max-width: var(--largo); margin: 48px auto 0; }
+
+/* antes e depois: dois vídeos reais lado a lado */
+.antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.antes-depois figure { margin: 0; }
+.antes-depois video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-3); }
+.antes-depois figcaption { padding: 14px 20px; color: var(--soft); font-size: 15px; }
+
+/* três coisas: um cartão para cada; o clipe real ocupa o topo do cartão e, sem ele (o quadro some no erro), fica o ícone */
+.coisas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.coisa { --p: 28px; padding: var(--p); }
+.quadro { aspect-ratio: 16 / 10; margin: calc(-1 * var(--p)) calc(-1 * var(--p)) 24px; background: var(--bg-3); }
+.quadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.coisa .ico { display: block; width: 48px; height: 48px; padding: 10px; border-radius: 12px; background: var(--bg-3); color: var(--ink); }
+.quadro + .ico { display: none; }
+.coisa h3 { font: 400 26px/1.2 var(--serif); margin: 20px 0 8px; }
+.quadro + .ico + h3 { margin-top: 0; }
+.coisa p { color: var(--soft); margin: 0; }
+
+/* um app só: quatro células num cartão, separadas por um fio (o fundo da grade é a cor do fio e cada célula é branca) */
+.pontos { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.pontos li { padding: 28px 32px; background: #fff; color: var(--soft); }
+.pontos strong { display: block; margin-bottom: 8px; font: 400 26px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.mais { display: block; width: fit-content; margin: 32px auto 0; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
+.mais:hover { text-decoration-thickness: 2px; }
 
 /* quem edita */
 .agentes { display: flex; align-items: center; justify-content: center; gap: 14px 30px; flex-wrap: wrap; margin-top: 32px; color: var(--soft); }
 .agente { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
 .agente img { height: 26px; width: auto; }
 
-/* pares: o que você diz e, embaixo, o comando */
-.pares { max-width: var(--col); margin: 48px auto 0; border-top: 1px solid var(--line); }
-.par { display: grid; gap: 12px; justify-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.par q { font: 400 clamp(24px, 2.6vw, 30px)/1.15 var(--serif); letter-spacing: -.01em; quotes: "\201C" "\201D"; }
-.par code { display: block; max-width: 100%; background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px 14px; font-size: 14.5px; overflow-wrap: anywhere; min-width: 0; }
+/* pares: o que você diz e o comando que roda, uma linha do cartão para cada */
+.par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; padding: 20px 32px; }
+.par + .par { border-top: 1px solid var(--line); }
+.par q { font: 400 clamp(21px, 2.2vw, 25px)/1.2 var(--serif); letter-spacing: -.01em; quotes: "\201C" "\201D"; }
+.par code { display: block; justify-self: end; max-width: 100%; min-width: 0; background: var(--bg); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px 14px; font-size: 14.5px; overflow-wrap: anywhere; }
 
-/* privacidade: o lugar da foto (/img/privacidade-*.webp); sem ela, a cor lisa da água */
-.privado { position: relative; margin-top: 112px; padding: 112px 0; background: var(--ink); color: #fff; overflow: hidden; }
+/* privacidade: o painel escuro da página, com a foto (/img/privacidade-*.webp); sem ela, a cor lisa da água */
+.privado { position: relative; width: min(var(--largo), 100% - 2 * var(--gutter)); margin: 112px auto 0; padding: 104px 0; border-radius: 28px; background: var(--ink); color: #fff; overflow: hidden; }
 .privado .foto { position: absolute; top: -22%; left: 0; width: 100%; height: 144%; will-change: transform; object-fit: cover; object-position: 50% 58%; filter: brightness(.6); }
 .privado .wrap { position: relative; }
 .privado .lead { color: #D5E4EC; margin-top: 20px; }
 .privado a { color: #fff; text-underline-offset: 3px; }
 
-/* perguntas */
-details { border-top: 1px solid var(--line); }
-details:last-child { border-bottom: 1px solid var(--line); }
+/* aberto: o comando de verdade para compilar e, embaixo, três fatos lado a lado, no mesmo cartão */
+.codigo { padding: 8px; }
+.terminal { margin: 0; padding: 28px 30px; border-radius: calc(var(--raio) - 8px); background: var(--ink); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; }
+.terminal code { font-size: inherit; }
+.terminal .p { color: var(--glacier); user-select: none; }
+.terminal .c { color: #8FA7B6; }
+.fatos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fatos li { padding: 20px 22px 14px; color: var(--soft); font-size: 15.5px; }
+.fatos li + li { border-left: 1px solid var(--line); }
+.botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.btn.github .estrelas { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--soft); }
+.btn.github .estrelas[hidden] { display: none; }
+
+/* perguntas: uma por linha do cartão; a do "Abrir Mesmo Assim" traz os passos com as imagens */
+details { padding: 0 32px; }
+details + details { border-top: 1px solid var(--line); }
 summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 0; font: 400 clamp(21px, 2.4vw, 25px)/1.25 var(--serif); position: relative; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; position: absolute; right: 4px; top: 50%; margin-top: -.6em; font: 400 28px/1.2 var(--sans); color: var(--seal); }
+summary::after { content: "+"; position: absolute; right: 0; top: 50%; margin-top: -.6em; font: 400 28px/1.2 var(--sans); color: var(--seal); }
 details[open] summary::after { content: "\2212"; }
 details p { color: var(--soft); padding: 0 40px 24px 0; max-width: 40em; }
 details code { background: var(--bg-3); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 details a { text-underline-offset: 3px; }
-
-@media (max-width: 860px) {
-  section { padding-top: 88px; }
-}
-@media (max-width: 560px) {
-  .hero { --faixa: 60cqw; --base: 18cqw; }
-  .hero .tela { width: 94cqw; }
-  .hero .frente { bottom: 0; background-image: url(/img/frente-1400.webp); background-size: cover; background-position: 34% 100%; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 34% 100%; mask-position: 34% 100%; }
-  .hero .quebra { display: inline; }
-  .hero h1 { font-size: clamp(36px, 10vw, 48px); }
-  .acoes { margin-top: 28px; }
-  .acoes .btn { width: 100%; }
-  .privado { padding: 80px 0; margin-top: 88px; }
-}
-
-/* antes e depois: dois vídeos reais lado a lado */
-.antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
-.antes-depois figure { margin: 0; }
-.antes-depois video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; background: var(--bg-3); }
-.antes-depois figcaption { margin-top: 12px; color: var(--soft); font-size: 15px; }
-
-/* três coisas: cada quadro tem o clipe real por cima do ícone; sem o clipe, o ícone sozinho no gelo */
-.coisas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin-top: 48px; }
-.quadro { aspect-ratio: 16 / 10; margin-bottom: 22px; border-radius: 16px; overflow: hidden; background: var(--bg-3); }
-.quadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* com o clipe, o ícone sai; sem ele (o quadro some no erro), o ícone abre o bloco */
-.coisa .ico { display: block; width: 28px; height: 28px; color: var(--ink); }
-.quadro + .ico { display: none; }
-.coisa:not(:has(.quadro)) { border-top: 1px solid var(--line); padding-top: 24px; }
-.coisa h3 { font: 400 26px/1.2 var(--serif); margin: 16px 0 8px; }
-.quadro + .ico + h3 { margin-top: 0; }
-.coisa p { color: var(--soft); margin: 0; }
-.mais { display: block; width: fit-content; margin: 32px auto 0; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
-.mais:hover { text-decoration-thickness: 2px; }
-
-/* aberto: o que é e o comando de verdade para compilar */
-.pontos { list-style: none; padding: 0; max-width: var(--col); margin: 48px auto 0; display: grid; gap: 12px; }
-.pontos li { position: relative; padding-left: 26px; color: var(--soft); }
-.pontos strong { color: var(--ink); }
-.pontos li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--glacier); }
-.botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
-.btn.github .estrelas { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--soft); }
-.btn.github .estrelas[hidden] { display: none; }
-.terminal { max-width: var(--col); margin: 32px auto 0; padding: 28px 30px; border-radius: 16px; background: var(--ink); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; box-shadow: 0 24px 48px rgba(14, 42, 59, .18); }
-.terminal code { font-size: inherit; }
-.terminal .p { color: var(--glacier); user-select: none; }
-.terminal .c { color: #8FA7B6; }
-
-/* perguntas: a do "Abrir Mesmo Assim" traz os passos com as imagens */
-.faq > div { max-width: var(--col); margin: 48px auto 0; }
 .faq .resposta { padding: 0 40px 28px 0; max-width: 40em; }
 .faq .resposta .abrir li { color: var(--soft); }
 
@@ -160,10 +151,27 @@ details a { text-underline-offset: 3px; }
 .fim h2 { max-width: 14em; }
 .fim .fine { margin: 0; }
 .fim .fine a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+
 @media (max-width: 860px) {
-  .coisas, .antes-depois { grid-template-columns: 1fr; }
+  section { padding-top: 88px; }
+  .coisas, .antes-depois, .pontos, .fatos, .par { grid-template-columns: 1fr; }
+  .par code { justify-self: start; }
+  .fatos li + li { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 560px) {
+  .hero { --faixa: 60cqw; --base: 18cqw; }
+  .hero .tela { width: 94cqw; }
+  .hero .frente { bottom: 0; background-image: url(/img/frente-1400.webp); background-size: cover; background-position: 34% 100%; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 34% 100%; mask-position: 34% 100%; }
+  .hero .quebra { display: inline; }
+  .hero h1 { font-size: clamp(36px, 10vw, 48px); }
+  .acoes { margin-top: 28px; }
+  .acoes .btn { width: 100%; }
+  main { --raio: 20px; }
+  .coisa { --p: 24px; }
+  .pontos li, .par { padding: 22px 24px; }
+  details { padding: 0 22px; }
+  summary, details p, .faq .resposta { padding-right: 28px; }
+  .privado { padding: 72px 0; margin-top: 88px; border-radius: 20px; }
   .fim .btn { width: 100%; }
   #baixar { padding-bottom: 88px; }
   .terminal { padding: 20px 22px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -253,10 +261,10 @@ details a { text-underline-offset: 3px; }
     <div class="wrap">
       <h2 data-i18n="home.all.h2">Record, edit, caption and finish. One app.</h2>
       <ul class="pontos">
-        <li data-i18n="home.all.1"><strong>Record:</strong> a display or a window, camera, microphone and the Mac’s audio, each recorded separately.</li>
-        <li data-i18n="home.all.2"><strong>Edit:</strong> what you recorded, with cuts, speed, transitions and music on a timeline that opens already filled in.</li>
-        <li data-i18n="home.all.3"><strong>Caption:</strong> your Mac writes word by word, without uploading the video anywhere (on macOS 26).</li>
-        <li data-i18n="home.all.4"><strong>Finish:</strong> backgrounds, margin and shadow, and the same video in 16:9, 1:1, 4:5 and 9:16, up to 4K or as a GIF of up to 10 MB.</li>
+        <li data-i18n="home.all.1"><strong>Record</strong> A display or a window, camera, microphone and the Mac’s audio, each recorded separately.</li>
+        <li data-i18n="home.all.2"><strong>Edit</strong> What you recorded, with cuts, speed, transitions and music on a timeline that opens already filled in.</li>
+        <li data-i18n="home.all.3"><strong>Caption</strong> Your Mac writes word by word, without uploading the video anywhere (on macOS 26).</li>
+        <li data-i18n="home.all.4"><strong>Finish</strong> Backgrounds, margin and shadow, and the same video in 16:9, 1:1, 4:5 and 9:16, up to 4K or as a GIF of up to 10 MB.</li>
       </ul>
       <a class="mais" href="/features/"><span data-i18n="menu.all">All features</span> →</a>
     </div>
@@ -291,25 +299,23 @@ details a { text-underline-offset: 3px; }
 
   <section id="aberto">
     <div class="wrap">
-      <div>
-        <h2 data-i18n="home.oss.h2">Open, for real.</h2>
-        <p class="lead" data-i18n="home.oss.lead">MIT license. Read the code, change what you want, build your own.</p>
-        <ul class="pontos">
+      <h2 data-i18n="home.oss.h2">Open, for real.</h2>
+      <p class="lead" data-i18n="home.oss.lead">MIT license. Read the code, change what you want, build your own.</p>
+      <div class="codigo">
+        <pre class="terminal" aria-label="Terminal"><code><span class="c" data-i18n="home.oss.term"># needs Xcode 26</span>
+<span class="p">$</span> git clone https://github.com/rafaelcesartec/foca
+<span class="p">$</span> cd foca
+<span class="p">$</span> make run</code></pre>
+        <ul class="fatos">
           <li data-i18n="home.oss.1">Native Swift, no dependencies: you can read all of the code.</li>
           <li data-i18n="home.oss.2">Issues and pull requests are welcome, in English or Portuguese.</li>
           <li data-i18n="home.oss.3">Donations pay for Apple’s developer account, which ends the “Open Anyway” step.</li>
         </ul>
       </div>
-      <div>
-      <pre class="terminal" aria-label="Terminal"><code><span class="c" data-i18n="home.oss.term"># needs Xcode 26</span>
-<span class="p">$</span> git clone https://github.com/rafaelcesartec/foca
-<span class="p">$</span> cd foca
-<span class="p">$</span> make run</code></pre>
-        <div class="botoes">
+      <div class="botoes">
           <a class="btn ghost github" href="https://github.com/rafaelcesartec/foca"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub<span class="estrelas" hidden><span class="n"></span></span></a>
           <a class="btn ghost" href="https://github.com/sponsors/rafaelcesartec" data-i18n="home.support.btn">Sponsor on GitHub</a>
         </div>
-      </div>
     </div>
   </section>
 
