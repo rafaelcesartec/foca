@@ -165,7 +165,7 @@ make icon            # regenera o ícone a partir de design/foca.svg
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
 make cli             # instala o comando `foca-aurora` (o da Aurora local) e a skill `foca` no Claude Code e no Codex
 node site/idiomas.test.mjs                     # confere as traduções do site
-git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Pages, projeto foca-site)
+git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Pages, projeto foca)
 ```
 
 **Dois apps no mesmo Mac.** O que se compila é a **Foca (Aurora)** (`app.foca.Foca.dev`, comando `foca-aurora`, gravações em
