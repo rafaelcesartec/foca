@@ -67,28 +67,22 @@ h2 + .lead { margin-top: 20px; }
 @keyframes entra { from { opacity: 0; translate: 0 12px; } }
 @keyframes assenta { from { scale: .98; } }
 
-/* uma linha de divisão para a página toda (5/7): o título fica à esquerda e o conteúdo de toda seção começa no mesmo x,
-   alinhado pelo topo; no celular empilha */
-.dupla, .agente-secao, .aberto { display: grid; grid-template-columns: 5fr 7fr; gap: 28px 48px; align-items: start; }
-.dupla > h2 + .lead { margin-top: 8px; }
-.dupla > .coisas, .dupla > .antes-depois { grid-column: 1 / -1; margin-top: 20px; }
-.dupla .pontos { margin-top: 8px; }
-.dupla .pontos li { max-width: none; }
-
+/* toda seção segue o topo: título e texto centralizados, e o conteúdo embaixo (nunca título de um lado e conteúdo do outro).
+   Só duas larguras na página: a coluna do meio (--col: título, texto, lista, terminal, perguntas) e a largura toda (as
+   fileiras de quadros). Do título ao conteúdo, 48 px; entre blocos do conteúdo, 32 px. */
+main { --col: 720px; }
+main section h2, main section .lead, .privado h2, .privado .lead { max-width: var(--col); margin-inline: auto; text-align: center; }
 
 /* quem edita */
-.agentes { display: flex; align-items: center; justify-content: center; gap: 14px 30px; flex-wrap: wrap; color: var(--soft); }
+.agentes { display: flex; align-items: center; justify-content: center; gap: 14px 30px; flex-wrap: wrap; margin-top: 32px; color: var(--soft); }
 .agente { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
 .agente img { height: 26px; width: auto; }
 
-/* pares: o que você diz e o comando */
-.pares { border-top: 1px solid var(--line); }
-.par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+/* pares: o que você diz e, embaixo, o comando */
+.pares { max-width: var(--col); margin: 48px auto 0; border-top: 1px solid var(--line); }
+.par { display: grid; gap: 12px; justify-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .par q { font: 400 clamp(24px, 2.6vw, 30px)/1.15 var(--serif); letter-spacing: -.01em; quotes: "\201C" "\201D"; }
-.pares { margin-top: 8px; }
-.par:first-child { padding-top: 0; }
-.pares { border-top: 0; }
-.par code { display: block; background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px 14px; font-size: 14.5px; overflow-wrap: anywhere; min-width: 0; }
+.par code { display: block; max-width: 100%; background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px 14px; font-size: 14.5px; overflow-wrap: anywhere; min-width: 0; }
 
 /* privacidade: o lugar da foto (/img/privacidade-*.webp); sem ela, a cor lisa da água */
 .privado { position: relative; margin-top: 112px; padding: 112px 0; background: var(--ink); color: #fff; overflow: hidden; }
@@ -99,8 +93,6 @@ h2 + .lead { margin-top: 20px; }
 
 /* perguntas */
 details { border-top: 1px solid var(--line); }
-details:first-child { border-top: 0; }
-details:first-child summary { padding-top: 6px; }
 details:last-child { border-bottom: 1px solid var(--line); }
 summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 0; font: 400 clamp(21px, 2.4vw, 25px)/1.25 var(--serif); position: relative; }
 summary::-webkit-details-marker { display: none; }
@@ -112,9 +104,6 @@ details a { text-underline-offset: 3px; }
 
 @media (max-width: 860px) {
   section { padding-top: 88px; }
-  .dupla, .agente-secao, .aberto { grid-template-columns: 1fr; gap: 24px; }
-  .dupla > h2 + .lead { margin-top: 0; }
-  .par { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .hero { --faixa: 60cqw; --base: 18cqw; }
@@ -144,23 +133,24 @@ details a { text-underline-offset: 3px; }
 .coisa h3 { font: 400 26px/1.2 var(--serif); margin: 16px 0 8px; }
 .quadro + .ico + h3 { margin-top: 0; }
 .coisa p { color: var(--soft); margin: 0; }
-.mais { display: inline-block; margin-top: 28px; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
+.mais { display: block; width: fit-content; margin: 32px auto 0; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
 .mais:hover { text-decoration-thickness: 2px; }
 
 /* aberto: o que é e o comando de verdade para compilar */
-.pontos { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; }
-.pontos li { position: relative; padding-left: 26px; color: var(--soft); max-width: 34em; }
+.pontos { list-style: none; padding: 0; max-width: var(--col); margin: 48px auto 0; display: grid; gap: 12px; }
+.pontos li { position: relative; padding-left: 26px; color: var(--soft); }
 .pontos strong { color: var(--ink); }
 .pontos li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--glacier); }
-.botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
 .btn.github .estrelas { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--soft); }
 .btn.github .estrelas[hidden] { display: none; }
-.terminal { margin: 0; padding: 28px 30px; border-radius: 16px; background: var(--ink); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; box-shadow: 0 24px 48px rgba(14, 42, 59, .18); }
+.terminal { max-width: var(--col); margin: 32px auto 0; padding: 28px 30px; border-radius: 16px; background: var(--ink); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; box-shadow: 0 24px 48px rgba(14, 42, 59, .18); }
 .terminal code { font-size: inherit; }
 .terminal .p { color: var(--glacier); user-select: none; }
 .terminal .c { color: #8FA7B6; }
 
 /* perguntas: a do "Abrir Mesmo Assim" traz os passos com as imagens */
+.faq > div { max-width: var(--col); margin: 48px auto 0; }
 .faq .resposta { padding: 0 40px 28px 0; max-width: 40em; }
 .faq .resposta .abrir li { color: var(--soft); }
 
@@ -228,7 +218,7 @@ details a { text-underline-offset: 3px; }
   </div>
 
   <section id="dor">
-    <div class="wrap dupla">
+    <div class="wrap">
       <h2 data-i18n="home.pain.h2">A 10-minute video shouldn’t take an hour to edit.</h2>
       <p class="lead" data-i18n="home.pain.lead">Watching it all again, marking every click to zoom in, cutting the pauses, finding where your face covered the button. A normal editor only gets the picture, so that work lands on you.</p>
     </div>
@@ -236,7 +226,7 @@ details a { text-underline-offset: 3px; }
 
   <!-- antes e depois: só aparece quando os dois vídeos existem (public/video/antes.mp4 e depois.mp4, gravações reais do Foca) -->
   <section id="resultado" hidden>
-    <div class="wrap dupla">
+    <div class="wrap">
       <h2 data-i18n="home.result.h2">The same video, before and after.</h2>
       <p class="lead" data-i18n="home.result.lead">On the left, the recording as it came off the screen. On the right, what Foca hands back when you stop recording, with no adjustments.</p>
       <div class="antes-depois">
@@ -247,7 +237,7 @@ details a { text-underline-offset: 3px; }
   </section>
 
   <section id="como">
-    <div class="wrap dupla">
+    <div class="wrap">
       <h2 data-i18n="home.three.h2">Three edits you no longer do by hand.</h2>
       <p class="lead" data-i18n="home.three.lead">While you record, Foca notes where the mouse went and what you clicked, typed and said. The edit comes from those notes.</p>
       <!-- cada quadro mostra um clipe real (public/video/zoom.mp4, legendas.mp4, camera.mp4); sem o arquivo, fica o ícone -->
@@ -260,9 +250,8 @@ details a { text-underline-offset: 3px; }
   </section>
 
   <section id="tudo">
-    <div class="wrap dupla">
+    <div class="wrap">
       <h2 data-i18n="home.all.h2">Record, edit, caption and finish. One app.</h2>
-      <div>
       <ul class="pontos">
         <li data-i18n="home.all.1"><strong>Record:</strong> a display or a window, camera, microphone and the Mac’s audio, each recorded separately.</li>
         <li data-i18n="home.all.2"><strong>Edit:</strong> what you recorded, with cuts, speed, transitions and music on a timeline that opens already filled in.</li>
@@ -270,16 +259,15 @@ details a { text-underline-offset: 3px; }
         <li data-i18n="home.all.4"><strong>Finish:</strong> backgrounds, margin and shadow, and the same video in 16:9, 1:1, 4:5 and 9:16, up to 4K or as a GIF of up to 10 MB.</li>
       </ul>
       <a class="mais" href="/features/"><span data-i18n="menu.all">All features</span> →</a>
-      </div>
     </div>
   </section>
 
   <section id="ia">
-    <div class="wrap agente-secao">
+    <div class="wrap">
       <div>
         <h2 data-i18n="home.ai.h2">Say what you want cut. Your AI does the edit.</h2>
         <p class="lead" data-i18n="home.ai.lead">Claude Code and Codex work with Foca directly. They read your captions and know where the screen shows and where it’s only you. Ask “cut the silences” or “make it vertical for Reels” and they use Foca’s ready tools instead of writing video code.</p>
-        <div class="agentes" style="justify-content:flex-start;margin-top:28px">
+        <div class="agentes">
           <span class="agente"><img src="/claude-code.svg" width="44" height="26" alt="">Claude Code</span>
           <span class="agente"><img src="/codex.svg" width="26" height="26" alt="">Codex</span>
         </div>
@@ -302,7 +290,7 @@ details a { text-underline-offset: 3px; }
   </div>
 
   <section id="aberto">
-    <div class="wrap aberto">
+    <div class="wrap">
       <div>
         <h2 data-i18n="home.oss.h2">Open, for real.</h2>
         <p class="lead" data-i18n="home.oss.lead">MIT license. Read the code, change what you want, build your own.</p>
@@ -326,7 +314,7 @@ details a { text-underline-offset: 3px; }
   </section>
 
   <section id="perguntas">
-    <div class="wrap dupla faq">
+    <div class="wrap faq">
       <h2 data-i18n="home.faq.h2">Questions people ask.</h2>
       <div>
       <details><summary data-i18n="home.faq.q7">If it’s free, what’s the catch?</summary><p data-i18n="home.faq.a7">None. Foca is open source, under the MIT license, with no account and no trial. The code is on <a href="https://github.com/rafaelcesartec/foca">GitHub</a>. Donations pay for Apple’s developer account, and <a href="https://github.com/sponsors/rafaelcesartec">donating is optional</a>.</p></details>
