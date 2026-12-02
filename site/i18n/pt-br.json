@@ -457,5 +457,10 @@
   "home.faq.q1": "Preciso saber editar vídeo?",
   "home.faq.a1": "Não. Você grava e exporta. O editor está lá para qualquer detalhe que você queira ajustar.",
   "home.faq.q10": "Por que não usar o editor que eu já tenho?",
-  "home.faq.a10": "Porque nenhum editor sabe onde estava o seu mouse nem em qual botão você clicou. O Foca sabe, porque gravou isso. É daí que vem a edição automática."
+  "home.faq.a10": "Porque nenhum editor sabe onde estava o seu mouse nem em qual botão você clicou. O Foca sabe, porque gravou isso. É daí que vem a edição automática.",
+  "changelog.v0-4-0.date": "2 de dezembro de 2026",
+  "changelog.v0-4-0.title": "Grátis e de código aberto",
+  "changelog.v0-4-0.lead": "O Foca agora é grátis, sem conta, e o código é aberto sob a licença MIT.",
+  "changelog.v0-4-0.new.1": "O código do Foca está no GitHub, aberto sob a licença MIT: dá para ler, mudar e compilar o seu.",
+  "changelog.v0-4-0.improved.1": "Sem conta e sem login: o Foca abre direto e não confere mais o seu acesso pela internet. Ele só vai à internet para procurar atualizações."
 }

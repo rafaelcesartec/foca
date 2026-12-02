@@ -457,5 +457,10 @@
   "home.faq.q1": "Do I need to know video editing?",
   "home.faq.a1": "No. You record and export. The editor is there for any detail you want to tweak.",
   "home.faq.q10": "Why not use the editor I already have?",
-  "home.faq.a10": "Because no editor knows where your mouse was or which button you clicked. Foca does, because it recorded that. That is where the automatic edit comes from."
+  "home.faq.a10": "Because no editor knows where your mouse was or which button you clicked. Foca does, because it recorded that. That is where the automatic edit comes from.",
+  "changelog.v0-4-0.date": "December 2, 2026",
+  "changelog.v0-4-0.title": "Free and open source",
+  "changelog.v0-4-0.lead": "Foca is now free, with no account, and its code is open under the MIT license.",
+  "changelog.v0-4-0.new.1": "Foca’s code is on GitHub, open under the MIT license: read it, change it, build your own.",
+  "changelog.v0-4-0.improved.1": "No account and no sign-in: Foca opens straight away and no longer checks your access over the internet. It only goes online to look for updates."
 }
