@@ -79,7 +79,7 @@
   /* nomes que a página de admin já lê */
   --bg: var(--ice); --bg-2: #FFFFFF; --bg-3: #E6EEF3; --text: var(--ink); --muted: var(--seal); --faint: var(--seal);
   --line: rgba(14,42,59,.14); --line-2: rgba(14,42,59,.3); --accent: var(--rec-ink);
-  --radius: 14px; --gutter: 24px; --max: 1180px;
+  --radius: 14px; --gutter: 24px; --max: 1280px;
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -107,9 +107,9 @@ code { font-family: var(--mono); font-size: .88em; }
 /* Downloads: a página com os dois canais (Estável e Aurora), como a aba de download dos apps abertos */
 .nav .downloads { color: var(--soft); font-size: 15.5px; text-decoration: none; white-space: nowrap; }
 .nav .downloads:hover, .nav .downloads[aria-current] { color: var(--ink); }
-/* o código no GitHub: só o ícone, ao lado do idioma, como nos sites de app aberto */
-.nav .github { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 38px; height: 38px; padding: 0 9px; margin: 0 -10px 0 -20px; flex: none; border-radius: 999px; color: var(--soft); text-decoration: none; }
-.nav .github .estrelas { display: inline-flex; align-items: center; gap: 3px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+/* o código no GitHub: só o ícone e, a partir da primeira estrela, o número ao lado, sem fundo (o servidor preenche; _middleware.js) */
+.nav .github { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 38px; height: 38px; padding: 0 10px; margin: 0 -10px 0 -18px; flex: none; border-radius: 999px; color: var(--soft); text-decoration: none; transition: background-color .15s; }
+.nav .github .estrelas { font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .nav .github .estrelas[hidden] { display: none; }
 .nav .github:hover { background: rgba(14, 42, 59, .07); color: var(--ink); }
 /* seletor de idioma: discreto, com a seta; em telas estreitas vira só o globo (o texto some, o <select> continua inteiro para quem usa leitor de tela) */
@@ -119,8 +119,13 @@ code { font-family: var(--mono); font-size: .88em; }
 .nav nav a { color: var(--soft); text-decoration: none; white-space: nowrap; }
 .nav nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; font: 600 16px var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; font: 600 16px var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, box-shadow .15s, translate .15s cubic-bezier(.2, .8, .2, 1), scale .09s; }
 .btn:hover { background: #1B4259; }
+/* todo botão responde: sobe 1 px sob o mouse e afunda no clique (parado para quem pede menos movimento) */
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) { .btn:hover { translate: 0 -1px; } }
+  .btn:active { translate: 0 1px; scale: .985; }
+}
 .btn.small { height: 38px; padding: 0 18px; font-size: 15px; }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn.ghost:hover { background: rgba(14,42,59,.07); }
@@ -257,10 +262,10 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
 .versao code { background: var(--bg-3); padding: 1px 6px; border-radius: 6px; }
 
 /* rodapé: a noite no Ártico (img/rodape-*.webp, 2:1) aparece inteira na largura; o texto fica no céu escuro de cima.
-   O escurecimento no topo é só para o texto branco ler bem sobre a aurora. */
+   O escurecimento no topo é só para o texto branco ler bem sobre a aurora: segura até o fim das colunas de links e some antes da foca. */
 .rodape { position: relative; margin-top: clamp(120px, 14vw, 260px); min-height: min(max(560px, 50vw), 1240px); padding: 72px 0 40px; color: #fff; font-size: 15px;
-  background: linear-gradient(rgba(5, 14, 28, .62), rgba(5, 14, 28, 0) 46%), #26334A url(/img/rodape-2560.webp) 50% 100% / cover no-repeat; }
-@media (max-width: 1100px) { .rodape { background-image: linear-gradient(rgba(5, 14, 28, .62), rgba(5, 14, 28, 0) 46%), url(/img/rodape-1600.webp); } }
+  background: linear-gradient(rgba(5, 14, 28, .66), rgba(5, 14, 28, .52) 34%, rgba(5, 14, 28, 0) 66%), #26334A url(/img/rodape-2560.webp) 50% 100% / cover no-repeat; }
+@media (max-width: 1100px) { .rodape { background-image: linear-gradient(rgba(5, 14, 28, .66), rgba(5, 14, 28, .52) 34%, rgba(5, 14, 28, 0) 66%), url(/img/rodape-1600.webp); } }
 /* a página clara se dissolve na noite do rodapé, em vez de um corte seco (a cor final é o topo escurecido da foto) */
 .rodape::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: clamp(120px, 14vw, 260px); background: linear-gradient(var(--ice), #CFDCE6 28%, #6F84A0 62%, #26344C 88%, #131E2F); pointer-events: none; }
 .rodape .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: start; }
@@ -269,7 +274,7 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
 .rodape .marca p { margin: 14px 0 0; max-width: 22em; color: rgba(255, 255, 255, .82); font-size: 18px; line-height: 1.45; }
 .rodape .colunas { display: grid; grid-template-columns: repeat(4, auto); gap: 32px 48px; }
 .rodape h2 { font: 400 23px/1.2 var(--serif); color: #fff; margin: 0 0 16px; }
-.rodape .colunas a { display: block; color: rgba(255, 255, 255, .88); font-size: 16.5px; text-decoration: none; padding: 6px 0; }
+.rodape .colunas a { display: block; color: rgba(255, 255, 255, .92); font-size: 16.5px; text-decoration: none; padding: 6px 0; text-shadow: 0 1px 10px rgba(5, 14, 28, .7); }
 .rodape a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .rodape a:focus-visible { outline-color: #fff; }
 .rodape .base { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px 32px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .66); font-size: 13.5px; }
@@ -277,7 +282,7 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
 @media (max-width: 560px) {
   /* a cena fica embaixo do texto, com a foca inteira; a foto (125vw de altura) começa suave na cor do céu */
   .rodape { min-height: 0; padding-bottom: 340px;
-    background: linear-gradient(rgba(5, 14, 28, .62), rgba(5, 14, 28, 0) 46%), linear-gradient(#26334A, rgba(38, 51, 74, 0)) left 0 bottom calc(125vw - 120px) / 100% 120px no-repeat, #26334A url(/img/rodape-1600.webp) 40% 100% / 250% auto no-repeat; } .rodape .colunas { grid-template-columns: 1fr 1fr; gap: 28px 40px; } }
+    background: linear-gradient(rgba(5, 14, 28, .66), rgba(5, 14, 28, .52) 34%, rgba(5, 14, 28, 0) 66%), linear-gradient(#26334A, rgba(38, 51, 74, 0)) left 0 bottom calc(125vw - 120px) / 100% 120px no-repeat, #26334A url(/img/rodape-1600.webp) 40% 100% / 250% auto no-repeat; } .rodape .colunas { grid-template-columns: 1fr 1fr; gap: 28px 40px; } }
 
 @media (max-width: 860px) {
   .nav nav a.opt { display: none; }
@@ -293,6 +298,12 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
 .folha[hidden] { display: none; }
 .folha a { padding: 14px 2px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 18px; text-decoration: none; }
 .folha a:last-child { border-bottom: 0; }
+/* dedo: no celular e no tablet todo controle da barra tem 44 px de altura para tocar (o do GitHub cresce só na área de toque) */
+@media (max-width: 1020px) {
+  .nav .brand, .nav .downloads { display: inline-flex; align-items: center; min-height: 44px; }
+  .idioma { height: 44px; }
+  .nav .github::after { content: ""; position: absolute; inset: -3px 0; }
+}
 @media (max-width: 1020px) and (scripting: enabled) {
   .nav nav { display: none; }
   .menu-celular { display: inline-flex; }
@@ -304,13 +315,14 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
   .menu-link { display: inline; }
 }
 @media (max-width: 1000px) {
-  .idioma { width: 38px; padding: 0; color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%2334495A' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8'/%3E%3Cpath d='M2 10h16M10 2c-3 3-3 13 0 16M10 2c3 3 3 13 0 16'/%3E%3C/svg%3E"); background-position: center; }
+  .idioma { width: 44px; padding: 0; color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%2334495A' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8'/%3E%3Cpath d='M2 10h16M10 2c-3 3-3 13 0 16M10 2c3 3 3 13 0 16'/%3E%3C/svg%3E"); background-position: center; }
   .idioma:hover { color: transparent; }
 }
 @media (max-width: 560px) {
   :root { --gutter: 18px; }
   .nav .wrap { gap: 6px; }
   .nav .github { margin: 0; }
+  @media (max-width: 370px) { .nav .github .estrelas { display: none; } .idioma { width: 38px; } } /* tela muito estreita: só o ícone, para a barra caber */
   .nav nav { margin-left: auto; font-size: 15px; gap: 16px; }
   .idioma { margin-left: 0; }
   main { padding: 56px 0 80px; }
