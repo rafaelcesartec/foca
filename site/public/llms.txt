@@ -1,6 +1,6 @@
 # Foca
 
-> Foca is a screen recorder for macOS 15 or newer. You record once and the video comes out already edited: zoom where you click, a smooth cursor, keys on screen, captions written on the Mac, cuts on the silences, and vertical 9:16 with the camera following your face. Claude Code and Codex edit the recordings through the `foca` command. Everything runs on the Mac, with no cloud, no account and no telemetry. Foca is free and open source under the MIT license.
+> Foca is a screen recorder for macOS 15 or newer. You record once and the video comes out with zoom where you click, a smooth cursor and the camera out of the way. Keys on screen, silence cuts in one click, captions written on the Mac (macOS 26 or newer), and vertical 9:16 with the camera following your face are a click away. Claude Code and Codex edit the recordings through the `foca` command. Everything runs on the Mac, with no cloud, no account and no telemetry. Foca is free and open source under the MIT license.
 
 ## Pages
 

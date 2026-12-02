@@ -20,14 +20,39 @@ export async function onRequest({ request, env, next }) {
     if (!url.pathname.endsWith("/")) return redirecionar(`${url.pathname}/${url.search}`, 308);
     const original = await env.ASSETS.fetch(new Request(new URL(caminho, url)));
     if (!original.ok || !original.headers.get("content-type")?.includes("text/html")) return original;
-    return comVary(traduzir(original, idioma, caminho));
+    return comVary(comEstrelas(traduzir(original, idioma, caminho), idioma, await estrelas()));
   }
 
   const destino = escolher(request.headers.get("accept-language") ?? "", request.headers.get("cookie") ?? "");
   const resposta = await next();
   if (destino !== "en" && resposta.status < 400) return redirecionar(montar(caminho, destino) + url.search, 302);
   if (!resposta.ok || !resposta.headers.get("content-type")?.includes("text/html")) return resposta;
-  return comVary(new HTMLRewriter().on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) }).transform(resposta));
+  const comHreflang = new HTMLRewriter().on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) }).transform(resposta);
+  return comVary(comEstrelas(comHreflang, "en", await estrelas()));
+}
+
+// As estrelas do repositório, ao lado do ícone do GitHub no topo. Quem pergunta é o servidor, não o navegador de quem visita;
+// a Cloudflare guarda a resposta por uma hora. Sem resposta (ou com zero estrelas), o ícone fica sozinho.
+async function estrelas() {
+  try {
+    const r = await fetch("https://api.github.com/repos/rafaelcesartec/foca", {
+      headers: { "User-Agent": "foca-site", Accept: "application/vnd.github+json" },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+      signal: AbortSignal.timeout(1500),
+    });
+    return r.ok ? (await r.json()).stargazers_count || null : null;
+  } catch {
+    return null;
+  }
+}
+
+function comEstrelas(resposta, idioma, n) {
+  if (!n) return resposta;
+  const numero = new Intl.NumberFormat(HTML_LANG[idioma], { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  return new HTMLRewriter()
+    .on(".github .estrelas", { element: (e) => e.removeAttribute("hidden") })
+    .on(".github .n", { element: (e) => e.setInnerContent(numero) })
+    .transform(resposta);
 }
 
 const doIdioma = (idioma) => (chave) => TEXTOS[idioma][chave] ?? en[chave]; // chave que falta cai no inglês

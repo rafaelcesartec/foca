@@ -1,7 +1,7 @@
 ---
 id: exportar-video
 title: Exportação em MP4
-summary: Exporte de 720p a 4K, a 24, 30 ou 60 fps, em H.264 ou HEVC, com o andamento num cartão no canto.
+summary: Exporte de 720p a 4K em poucas escolhas claras, vendo o peso do arquivo antes de começar.
 group: Visual e exportação
 status: disponível
 since: 0.1.0

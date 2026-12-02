@@ -1,7 +1,7 @@
 ---
 id: moldura
 title: Margem, cantos e sombra
-summary: Margem, cantos arredondados, sombra, fundo desfocado e recorte da tela, tudo por controle deslizante.
+summary: A gravação flutua sobre o fundo, com margem, cantos arredondados e sombra, como num vídeo de lançamento.
 group: Visual e exportação
 status: disponível
 since: 0.1.0

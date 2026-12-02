@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pagina.css?v=7">
+<link rel="stylesheet" href="/pagina.css?v=8">
 </head>
 <body>
 
@@ -41,11 +41,11 @@
         </div>
       </div>
       <a class="opt" href="/#ia" data-i18n="nav.ai">With your AI</a>
-      <a href="https://github.com/rafaelcesartec/foca">GitHub</a>
       <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
     </nav>
     <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
-    <a class="btn small" href="/download/" data-i18n="nav.install">Get Foca</a>
+    <a class="downloads" href="/download/" data-i18n="nav.downloads">Downloads</a>
+    <a class="github" href="https://github.com/rafaelcesartec/foca" aria-label="GitHub" title="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="estrelas" hidden><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span class="n"></span></span></a>
     <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
   </div>
 </header>
@@ -405,7 +405,7 @@
           </article>
           <article class="recurso" id="moldura">
             <h4 data-i18n="features.f.moldura.title">Margin, corners and shadow</h4>
-            <p class="resumo" data-i18n="features.f.moldura.summary">Margin, rounded corners, shadow, a blurred background and a crop of the screen, all with sliders.</p>
+            <p class="resumo" data-i18n="features.f.moldura.summary">The recording floats over the background, with a margin, rounded corners and a shadow, like in a launch video.</p>
             <blockquote class="dor" data-i18n="features.f.moldura.pain"><p>I want the recording to float over the background, with rounded corners and a soft shadow, like in launch videos. I also want to hide the menu bar or the Dock that showed up at the edge. Doing that afterwards takes another app.</p></blockquote>
             <div class="faz" data-i18n="features.f.moldura.what"><p>The Scene tab sets the recording’s frame: how much margin is left around it, the corner radius, the shadow strength, the background blur and the crop on each side of the recorded screen. What you see in the editor is what comes out in the video.</p></div>
             <details>
@@ -431,7 +431,7 @@
           </article>
           <article class="recurso" id="exportar-video">
             <h4 data-i18n="features.f.exportar-video.title">MP4 export</h4>
-            <p class="resumo" data-i18n="features.f.exportar-video.summary">Export from 720p to 4K, at 24, 30 or 60 fps, in H.264 or HEVC, with the progress on a card in the corner.</p>
+            <p class="resumo" data-i18n="features.f.exportar-video.summary">Export from 720p to 4K in a few clear choices, seeing the file size before you start.</p>
             <blockquote class="dor" data-i18n="features.f.exportar-video.pain"><p>When it’s time to export, a screen full of technical options I don’t understand shows up. The computer freezes until it’s done, and I don’t know how big the file will be.</p></blockquote>
             <div class="faz" data-i18n="features.f.exportar-video.what"><p>Foca exports the video with everything you edited, in a few clear choices. It shows the size in pixels and an estimate of the file size before starting, and the progress on a card in the corner of the window.</p></div>
             <details>
@@ -458,7 +458,7 @@
         </section>
         <section class="ferramenta" id="ai">
           <h2><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span data-i18n="features.t.ia.title">With your AI</span></h2>
-          <div class="abertura" data-i18n="features.t.ia.lead"><p>Foca has no AI of its own. Your agent uses the <code>foca</code> command to cut, caption, change the look and export, and you check every change in the editor.</p></div>
+          <div class="abertura" data-i18n="features.t.ia.lead"><p>Your agent edits for you through the <code>foca</code> command: it cuts, captions, changes the look and exports. Foca has no AI of its own, and you check every change in the editor.</p></div>
           <article class="recurso" id="agentes-de-ia">
             <h3 data-i18n="features.f.agentes-de-ia.title">Edit with your AI</h3>
             <p class="resumo" data-i18n="features.f.agentes-de-ia.summary">Claude Code and Codex edit your recordings with the foca command, and you check everything in the editor.</p>
@@ -529,7 +529,8 @@
             </details>
           </article>
         </section>
-        <p class="fine" data-i18n="features.fine">Requires macOS 15 or newer. Automatic captions need macOS 26. How to install: <a href="/#install">see the FAQ</a>.</p>
+        <p class="fine" data-i18n="features.fine">Requires macOS 15 or newer. Automatic captions need macOS 26. How to install: <a href="/#abrir">see the FAQ</a>.</p>
+        <p style="margin-top:24px"><a class="btn" href="/download/"><span data-i18n="home.dl">Download for macOS</span></a></p>
       </div>
     </div>
   </div>

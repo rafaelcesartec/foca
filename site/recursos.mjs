@@ -139,6 +139,7 @@ ${indice}
       <div class="ferramentas">
 ${ferramentas.map(secao).join("\n")}
         <p class="fine" ${x("features.fine")}</p>
+        <p style="margin-top:24px"><a class="btn" href="/download/"><span ${x("home.dl")}</span></a></p>
       </div>
     </div>
   </div>

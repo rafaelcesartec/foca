@@ -6,4 +6,4 @@ status: disponível
 order: 30
 ---
 
-O Foca não tem IA própria. O seu agente usa o comando `foca` para cortar, legendar, mudar o visual e exportar, e você confere cada mudança no editor.
+O seu agente edita por você pelo comando `foca`: corta, legenda, muda o visual e exporta. O Foca não tem IA própria, e você confere cada mudança no editor.
