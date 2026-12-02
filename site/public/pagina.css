@@ -325,7 +325,8 @@ h1 { font-size: clamp(40px, 5.5vw, 66px); letter-spacing: -.025em; margin-bottom
   :root { --gutter: 18px; }
   .nav .wrap { gap: 6px; }
   .nav .github { margin: 0; }
-  @media (max-width: 370px) { .nav .github .estrelas { display: none; } .idioma { width: 38px; } } /* tela muito estreita: só o ícone, para a barra caber */
+  @media (max-width: 370px) { .nav .wrap { gap: 4px; } .nav .github .estrelas { display: none; } .idioma { width: 38px; } } /* tela muito estreita: só o ícone e a barra mais junta, para caber */
+  @media (max-width: 385px) { :lang(fr) .nav .github .estrelas { display: none; } } /* em francês o rótulo de Downloads é o mais largo: o número sai antes */
   .nav nav { margin-left: auto; font-size: 15px; gap: 16px; }
   .idioma { margin-left: 0; }
   main { padding: 56px 0 80px; }
