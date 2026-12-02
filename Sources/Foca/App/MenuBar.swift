@@ -56,6 +56,9 @@ struct MenuContent: View {
                 MenuRow(title: "Ajustes…", systemImage: "gearshape", hint: "⌘,") {
                     dismissAnd { model.show(.settings) }
                 }
+                MenuRow(title: "Apoiar o Foca", systemImage: "heart") {
+                    dismissAnd { NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/rafaelcesartec")!) }
+                }
                 MenuRow(title: "Sair do Foca", systemImage: "power", hint: "⌘Q") { NSApp.terminate(nil) }
             }
             .padding(8)
