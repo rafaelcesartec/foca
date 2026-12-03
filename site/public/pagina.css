@@ -141,8 +141,6 @@ img, video { max-width: 100%; }
 .btn.github .estrelas { display: inline-flex; gap: 3px; margin-left: 2px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .btn .estrelas[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { scale: 1; } }
-.link { padding: 0; border: 0; background: none; color: var(--text); font: 600 16px var(--sans); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
-.link:hover { text-decoration-thickness: 2px; }
 
 /* topo: a foca e o nome, as páginas, o idioma, o GitHub e o Download */
 .nav { position: sticky; top: 0; z-index: 10; color: var(--text); background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--line); transition: background-color .3s, border-color .3s, color .3s; }

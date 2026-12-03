@@ -144,8 +144,7 @@ As páginas internas não animam o mar. Cada uma mora numa profundidade fixa, de
 Novidades, Privacidade e 404 na superfície; Recursos e Roadmap sob o gelo; Doar na noite polar. O topo dessas páginas é a
 foto da sua profundidade, que se dissolve na cor lisa do fundo antes do texto corrido.
 
-A prova é sempre o Foca de verdade: o antes e depois é a mesma gravação real, em dois vídeos que andam juntos, e o filme de
-um minuto é montado só com essa gravação. O site nunca encena a interface do app. O único gesto inventado é o da água, e ele
+A prova é sempre o Foca de verdade: o antes e depois é a mesma gravação real, em dois vídeos que andam juntos. O site nunca encena a interface do app. O único gesto inventado é o da água, e ele
 faz o que o Foca faz: o anel vermelho do clique e o zoom naquele ponto, com a curva do Foca.
 
 **Key Characteristics:**
@@ -249,7 +248,7 @@ seguem o eixo central do topo.
 
 A profundidade é luz, não sombra. O fundo é o mar (canvas fixo e as fotos que o cobrem) e as peças flutuam sobre ele como
 vidro: painel branco opaco na superfície, água escura a 46% com desfoque de 18 a 22 px no fundo, contorno de 1 px por dentro.
-A sombra de caixa fica para o que sai do plano: o aviso do download, a folha do menu, o filme e a moldura do antes e depois.
+A sombra de caixa fica para o que sai do plano: o aviso do download, a folha do menu e a moldura do antes e depois.
 
 Sobre as fotos, a legibilidade vem de véus, não de caixas. Atrás do texto de cada seção escura há uma mancha de água escura
 (70%, 60% na aurora) desfocada em 48 px; títulos e apoio no escuro levam uma sombra de texto larga e suave; o shader limita
@@ -273,7 +272,7 @@ partir do mergulho; ele só escurece quando a linha d'água já passou por ele.
 ## Shapes
 
 Cantos macios e uma pílula. Botões, chips, seletores, pílulas sobre o vídeo e o índice dos recursos são pílulas (999 px).
-Cartões do roadmap têm 16 px, painéis de recurso, doação e o filme 20 px, os palcos (antes e depois, pares, código, FAQ) 24 px,
+Cartões do roadmap têm 16 px, painéis de recurso, doação 20 px, os palcos (antes e depois, pares, código, FAQ) 24 px,
 blocos de comando 12 px e código em linha 6 px. Linhas são fios de 1 px; o botão fantasma é um contorno de 1,5 px por dentro.
 O único círculo cheio é o vermelho: a bola, o anel e o ponto.
 
@@ -288,7 +287,6 @@ Uma família só, em pílula, firme e sem enfeite.
   texto, afastado 3 px.
 - **Ghost:** transparente com contorno de 1,5 px; no hover o contorno ganha a cor do texto.
 - **Aurora:** só no canal Aurora do Download, em menta com texto verde-escuro.
-- **Link:** botão em texto sublinhado (o "Ver o filme"), que engrossa o sublinhado no hover.
 
 ### Chips
 - **Style:** pílula em gelo a 10% (fundo) ou pílula clara (superfície), texto 600 de 13,5 a 15 px.
@@ -329,10 +327,6 @@ sem escala.
 Dois vídeos da mesma gravação real, mudos e em laço, recortados por uma linha que se arrasta (um `range` acessível por
 teclado). O de baixo manda: se o de cima escorrega mais de 0,08 s, volta para o mesmo instante. A moldura só mostra os
 vídeos quando os dois carregaram; antes disso, a foca no vidro. Com menos movimento, os vídeos não tocam sozinhos.
-
-### O filme
-Um `<dialog>` nativo de até 1100 px, cantos de 20 px, fundo preto, com o vídeo de um minuto e controles do navegador. O link
-"Ver o filme" só aparece quando o arquivo existe; clicar fora fecha.
 
 ### Comandos
 Terminal escuro com o `$` em glaciar e o comentário apagado; blocos de comando com a ponta que some (máscara de 14 px) e
@@ -378,7 +372,6 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 | `og.jpg` | imagem de compartilhamento | presente desde 45a0d93; origem não registrada além do git |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca (Aurora) em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
-| `video/filme.mp4`, `video/filme.jpg` | o filme de um minuto no `<dialog>` | montado em HyperFrames só com essa gravação |
 
 Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `icone-aurora.svg`, `aurora-ceu.svg`, `claude-code.svg` e
 `codex.svg` (os logos originais dos agentes). Na pasta, sem uso em nenhuma página: `img/ceu-2400.webp`,

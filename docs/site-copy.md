@@ -34,7 +34,6 @@ Somem: nav.how, nav.ai, nav.sections, menu.all (o menu de recursos sai do topo).
 | home.h1 | Record your Mac.<br class="quebra"> The video comes out edited. | Grave a tela do Mac.<br class="quebra"> O vídeo já sai editado. |
 | home.lead | Foca notes where you clicked, what you typed and what you said. When you stop recording, the zooms, the smooth cursor and the captions are already in place. | O Foca anota onde você clicou, o que digitou e o que falou. Quando você para de gravar, o zoom, o cursor suave e as legendas já estão no lugar. |
 | home.dl | mantém | mantém |
-| home.watch (nova) | Watch the 1-minute film | Assistir ao filme de 1 minuto |
 | home.fine | mantém | mantém |
 | home.hint (nova) | Click the water. | Clique na água. |
 | home.result.h2 | The same recording, before and after Foca. | A mesma gravação, antes e depois do Foca. |
@@ -90,7 +89,7 @@ tradução fiel, frases curtas. Em andamento ganha também:
 
 | id | pt-BR | en |
 |---|---|---|
-| site | Este site novo / O site com o roadmap à mostra e o filme do Foca gravado com o próprio Foca. | This new site / The site with the roadmap in the open and a film of Foca recorded with Foca itself. |
+| site | Este site novo / O site com o roadmap à mostra e o antes e depois gravado com o próprio Foca. | This new site / The site with the roadmap in the open and the before and after recorded with Foca itself. |
 
 ## Doar
 
