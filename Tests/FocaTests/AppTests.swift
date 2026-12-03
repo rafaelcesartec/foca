@@ -294,11 +294,41 @@ private typealias Item = Foca.LibraryItem  // o SwiftUI também tem um LibraryIt
 }
 
 @Test func espelhoSegueAProporcaoDaCameraEUsa16por9SemDimensao() {
-    let w = CameraMirror.width
+    let w = CameraMirror.defaultWidth
     #expect(CameraMirror.size(CMVideoDimensions(width: 1920, height: 1080)) == CGSize(width: w, height: 117))
     #expect(CameraMirror.size(CMVideoDimensions(width: 1280, height: 960)) == CGSize(width: w, height: 156))  // 4:3
     #expect(CameraMirror.size(nil) == CameraMirror.size(CMVideoDimensions(width: 0, height: 0)))
     #expect(CameraMirror.size(nil).height == 117)
+    #expect(CameraMirror.size(CMVideoDimensions(width: 1920, height: 1080), width: 300) == CGSize(width: 300, height: 169))
+}
+
+@Test func espelhoCresceEDiminuiPelaBordaComOLadoOpostoParado() {
+    let frame = CGRect(x: 500, y: 300, width: 160, height: 90)  // 16:9
+    let right = CameraMirror.resized(frame, from: .right, outward: 40)
+    #expect(right.width == 200 && right.minX == frame.minX)
+    let left = CameraMirror.resized(frame, from: .left, outward: -40)
+    #expect(left.width == 120 && left.maxX == frame.maxX)
+    let top = CameraMirror.resized(frame, from: .top, outward: 45)  // altura 135 → largura 240
+    #expect(abs(top.width - 240) < 0.001 && top.minY == frame.minY)
+    let bottom = CameraMirror.resized(frame, from: .bottom, outward: 45)  // a borda de baixo desce 45: cresce
+    #expect(abs(bottom.width - 240) < 0.001 && bottom.maxY == frame.maxY)
+}
+
+@Test func espelhoRedimensionadoNuncaMudaAProporcao() {
+    let frame = CGRect(x: 500, y: 300, width: 208, height: 117)
+    let aspect = frame.width / frame.height
+    for edge in [CameraMirror.Edge.left, .right, .top, .bottom] {
+        for outward in [-80, -7, 13, 90, 900] as [CGFloat] {
+            let r = CameraMirror.resized(frame, from: edge, outward: outward)
+            #expect(abs(r.width / r.height - aspect) < 0.0001)
+        }
+    }
+}
+
+@Test func espelhoRedimensionadoFicaEntreOMinimoEOMaximo() {
+    let frame = CGRect(x: 0, y: 0, width: 160, height: 90)
+    #expect(CameraMirror.resized(frame, from: .right, outward: -1000).width == CameraMirror.widths.lowerBound)
+    #expect(CameraMirror.resized(frame, from: .right, outward: 10000).width == CameraMirror.widths.upperBound)
 }
 
 @Test func espelhoNuncaSaiDaTela() {

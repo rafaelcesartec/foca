@@ -6,8 +6,12 @@ import AVFoundation
 /// Nunca entra na gravação: é excluído pelo `SCContentFilter` e também marca `sharingType = .none`.
 @MainActor
 final class CameraMirror {
-    nonisolated static let width: CGFloat = 208
+    nonisolated static let defaultWidth: CGFloat = 208
+    // shortcut: limites fixos, não pelo tamanho da tela; numa tela pequena o maior pode passar dela, quando ajustar pelo monitor.
+    nonisolated static let widths: ClosedRange<CGFloat> = 120...640
     nonisolated static let margin: CGFloat = 24
+
+    enum Edge { case left, right, top, bottom }
 
     private(set) var panel: NSPanel?
     // Só na primeira gravação com câmera: o app aberto na barra de menus não carrega a captura da câmera à toa.
@@ -23,7 +27,7 @@ final class CameraMirror {
         let targetID = screen.displayID ?? display
         let nextFrame = Self.frame(
             target: screen.visibleFrame,
-            size: Self.size(Self.dimensions(of: session)),
+            size: Self.size(Self.dimensions(of: session), width: panel.frame.width),
             current: placedDisplay != nil ? panel.frame : nil,
             sameDisplay: placedDisplay == targetID,
             screens: NSScreen.screens.map(\.visibleFrame)
@@ -50,10 +54,30 @@ final class CameraMirror {
         mirrorView.attach(nil)
     }
 
-    /// Largura fixa; a altura segue a proporção da câmera (16:9 se a dimensão não vier ou for inválida).
-    nonisolated static func size(_ dimensions: CMVideoDimensions?) -> CGSize {
+    /// A largura é a que a pessoa escolheu; a altura segue a proporção da câmera (16:9 se a dimensão não vier ou for inválida).
+    nonisolated static func size(_ dimensions: CMVideoDimensions?, width: CGFloat = defaultWidth) -> CGSize {
         guard let dimensions, dimensions.width > 0, dimensions.height > 0 else { return CGSize(width: width, height: (width * 9 / 16).rounded()) }
         return CGSize(width: width, height: (width * CGFloat(dimensions.height) / CGFloat(dimensions.width)).rounded())
+    }
+
+    /// `frame` com a borda `edge` empurrada `outward` pontos para fora. A proporção não muda: a largura manda na horizontal,
+    /// e na vertical a altura manda e a largura segue. O lado oposto fica parado; o outro eixo cresce do centro.
+    nonisolated static func resized(_ frame: CGRect, from edge: Edge, outward: CGFloat) -> CGRect {
+        let aspect = frame.width / frame.height
+        let wanted = switch edge {
+        case .left, .right: frame.width + outward
+        case .top, .bottom: (frame.height + outward) * aspect
+        }
+        let width = min(max(wanted, widths.lowerBound), widths.upperBound)
+        let height = width / aspect
+        var result = CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2, width: width, height: height)
+        switch edge {
+        case .left: result.origin.x = frame.maxX - width
+        case .right: result.origin.x = frame.minX
+        case .top: result.origin.y = frame.minY
+        case .bottom: result.origin.y = frame.maxY - height
+        }
+        return result
     }
 
     private static func dimensions(of session: AVCaptureSession) -> CMVideoDimensions? {
@@ -111,10 +135,14 @@ final class CameraMirror {
 
 private final class MirrorView: NSView {
     private let previewLayer = AVCaptureVideoPreviewLayer()
+    // Faixa de cada borda: é onde o mouse pega para crescer. O cursor é definido aqui e não pelas áreas do
+    // `Pointer.swift`: o painel não ativa o app, e o macOS ignora áreas de cursor de app inativo.
+    private static let zone: CGFloat = 10
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
         guard let layer else { return }
         layer.masksToBounds = true
         layer.cornerCurve = .continuous
@@ -130,6 +158,7 @@ private final class MirrorView: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     private var grab: CGPoint?  // onde o mouse pegou o espelho, relativo ao canto dele
+    private var resizing: (edge: CameraMirror.Edge, mouse: CGPoint, frame: CGRect)?  // o início do gesto: as contas partem dele
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -137,17 +166,63 @@ private final class MirrorView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard let window else { return }
         let mouse = NSEvent.mouseLocation
-        grab = CGPoint(x: mouse.x - window.frame.minX, y: mouse.y - window.frame.minY)
+        if let edge = edge(at: convert(event.locationInWindow, from: nil)) {
+            resizing = (edge, mouse, window.frame)
+        } else {
+            grab = CGPoint(x: mouse.x - window.frame.minX, y: mouse.y - window.frame.minY)
+            NSCursor.closedHand.set()
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) { cursor(at: convert(event.locationInWindow, from: nil)).set() }
+
+    // Sem o botão apertado, sair da prévia devolve a seta; segurando, o cursor fica como estava até soltar.
+    override func mouseExited(with event: NSEvent) {
+        if grab == nil && resizing == nil { NSCursor.arrow.set() }
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let window, let grab else { return }
+        guard let window else { return }
         let mouse = NSEvent.mouseLocation
-        let wanted = CGRect(origin: CGPoint(x: mouse.x - grab.x, y: mouse.y - grab.y), size: window.frame.size)
-        window.setFrameOrigin(CameraMirror.kept(wanted, inside: NSScreen.screens.map(\.visibleFrame)).origin)
+        if let resizing {
+            let (dx, dy) = (mouse.x - resizing.mouse.x, mouse.y - resizing.mouse.y)
+            let outward = switch resizing.edge {
+            case .right: dx
+            case .left: -dx
+            case .top: dy
+            case .bottom: -dy
+            }
+            let frame = CameraMirror.resized(resizing.frame, from: resizing.edge, outward: outward)
+            window.setFrame(CameraMirror.kept(frame, inside: NSScreen.screens.map(\.visibleFrame)), display: true)
+        } else if let grab {
+            let wanted = CGRect(origin: CGPoint(x: mouse.x - grab.x, y: mouse.y - grab.y), size: window.frame.size)
+            window.setFrameOrigin(CameraMirror.kept(wanted, inside: NSScreen.screens.map(\.visibleFrame)).origin)
+        }
     }
 
-    override func mouseUp(with event: NSEvent) { grab = nil }
+    override func mouseUp(with event: NSEvent) {
+        grab = nil
+        resizing = nil
+        cursor(at: convert(event.locationInWindow, from: nil)).set()
+    }
+
+    /// A borda sob o ponto, na mesma ordem das faixas: esquerda e direita ganham dos cantos.
+    private func edge(at point: NSPoint) -> CameraMirror.Edge? {
+        if point.x < Self.zone { return .left }
+        if point.x > bounds.maxX - Self.zone { return .right }
+        if point.y < Self.zone { return .bottom }
+        if point.y > bounds.maxY - Self.zone { return .top }
+        return nil
+    }
+
+    /// Redimensionar na borda, mão aberta no miolo.
+    private func cursor(at point: NSPoint) -> NSCursor {
+        switch edge(at: point) {
+        case .left?, .right?: .resizeLeftRight
+        case .top?, .bottom?: .resizeUpDown
+        case nil: .openHand
+        }
+    }
 
     override func layout() {
         super.layout()
@@ -161,17 +236,10 @@ private final class MirrorView: NSView {
     func attach(_ session: AVCaptureSession?) {
         guard previewLayer.session !== session else { return }
         previewLayer.session = session
-        guard session != nil else { return }
-        if let connection = previewLayer.connection, connection.isVideoMirroringSupported {
-            connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = true
-        }
+        // Espelhado pela camada, sempre: o espelho da conexão não chegava à imagem do preview.
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // Câmeras externas sem espelhamento na conexão ainda saem espelhadas pela camada.
-        previewLayer.transform = previewLayer.connection?.isVideoMirrored == true
-            ? CATransform3DIdentity
-            : CATransform3DMakeScale(-1, 1, 1)
+        previewLayer.transform = CATransform3DMakeScale(-1, 1, 1)
         CATransaction.commit()
     }
 }
