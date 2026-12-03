@@ -25,5 +25,5 @@ O Foca tira o ruído de fundo da voz gravada com o isolamento de voz do macOS. V
 
 ## Onde fica
 
-- **No app:** no editor, o ícone da faixa **Gravação** › **Remover ruído**.<!-- próxima versão --> Agora na aba **Som** do inspetor, com o alto-falante, abaixo do **Volume da voz**.<!-- /próxima versão -->
+- **No app:** no editor, a aba **Som** do inspetor, com o alto-falante, abaixo do **Volume da voz**: **Remover ruído**.
 - **Pelo comando `foca`:** `foca denoise <gravação> on|off`.

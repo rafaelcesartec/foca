@@ -241,4 +241,44 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/donate/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/donate/"/>
   </url>
+  <url><loc>https://foca.rafaelcesar.com/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/roadmap/"/>
+  </url>
+  <url><loc>https://foca.rafaelcesar.com/pt-br/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/roadmap/"/>
+  </url>
+  <url><loc>https://foca.rafaelcesar.com/es/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/roadmap/"/>
+  </url>
+  <url><loc>https://foca.rafaelcesar.com/fr/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/roadmap/"/>
+  </url>
+  <url><loc>https://foca.rafaelcesar.com/zh/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/roadmap/"/>
+  </url>
 </urlset>

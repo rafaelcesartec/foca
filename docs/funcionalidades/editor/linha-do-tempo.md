@@ -18,15 +18,12 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 
 ## Como funciona
 
-- As faixas são **Gravação**, **Zoom do mouse**, **Legendas** e **Áudio**. Faixa sem conteúdo não aparece.
-<!-- próxima versão -->
+- As faixas são **Gravação**, **Zoom**, **Legendas** e **Áudio**. Faixa sem conteúdo não aparece.
 - À esquerda, cada faixa mostra só o ícone (**Gravação**, **Zoom**, **Legendas** e **Áudio**); o nome aparece ao parar o mouse em cima. Os ajustes ficam no inspetor.
-<!-- /próxima versão -->
 - **⌘B** divide o trecho na agulha. **Q** apaga o que vem antes da agulha no trecho e **W** o que vem depois.
 - Arraste as pontas de um trecho para aparar. Ele pode crescer de volta sobre o que foi cortado.
 - Arraste um trecho para mudar a ordem. **⌘D** duplica o trecho logo depois dele.
 - Clique com ⇧ ou ⌘ para selecionar vários itens. **⌘A** seleciona tudo e **Delete** apaga a seleção.
-<!-- próxima versão -->
 - Um clique num trecho, zoom, frase ou áudio escolhe o item e leva a agulha até o ponto clicado, igual em toda faixa.
 - As opções do item escolhido aparecem no inspetor, no lugar da aba, com o tipo do item no título. Zoom, frase e áudio mostram as opções no clique. O trecho, só no clique duplo, no **Return** ou no botão direito › **Opções…**, porque clicar nele é levar a agulha. O botão na emenda mostra a **Transição**.
 - **Esc** ou um clique no vazio voltam à aba em que você estava. Um ícone de aba vai para aquela aba e o item continua escolhido.
@@ -40,8 +37,6 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 - **A voz se vê.** Cada trecho da Gravação mostra embaixo a onda da sua voz (sem microfone, a do som da tela). Onde você não fala, é uma linha reta: dá para ver onde cortar. A onda acompanha os cortes e a velocidade do trecho.
 - **Intervalo.** Arraste sobre a onda para marcar um pedaço do vídeo, mesmo atravessando vários trechos. **I** marca o começo na agulha, **O** o fim e **X** o trecho sob a agulha. As alças na régua ajustam as pontas, com o ímã. A onda fica toda para isso: as alças de aparar ficam na altura das miniaturas e o botão da emenda, logo acima da onda.
 - Com um intervalo marcado, **Delete** apaga e fecha o buraco, e uma barrinha na régua mostra a duração e oferece **Apagar**, **Manter só isto**, **Velocidade** e **Zoom aqui**. O botão direito dentro dele traz as mesmas ações. **Esc** limpa o intervalo, e com **Repetir** ligado a reprodução fica dentro dele.
-<!-- /próxima versão -->
-<!-- próxima versão -->
 - A barra junta as ações em grupos: desfazer e refazer; **Dividir**, **Apagar antes da agulha** (Q), **Apagar depois da agulha** (W) e **Apagar** (⌫); **Adicionar zoom** e **Adicionar áudio**. O **Ímã** e a **Prévia ao passar o mouse** são modos da linha do tempo e ficam à direita, junto do zoom dela.
 - Os botões de apagar antes e depois mostram a agulha com o lado que some apagado e um × por cima, e o lado que fica cheio. A lixeira apaga o que está escolhido ou o intervalo marcado; sem nada escolhido, ela some. O **Adicionar zoom** é um bloco com as setas de ampliar e um "+": um zoom novo na agulha.
 - A tesoura (⌘B) divide o que está escolhido: a frase, com a agulha dentro dela; o áudio; com um zoom ou nada escolhido, o vídeo. Com um intervalo marcado, ela corta o vídeo nas duas pontas dele, e o intervalo continua marcado.
@@ -54,13 +49,10 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 - Com trechos escolhidos e uma aba à mostra, uma faixa fina no alto do inspetor mostra o trecho ("Trecho 2 · 0:21.3") e **Opções ›** abre o painel dele.
 - No painel do trecho ficam a **Velocidade** dele, as fontes e os volumes, **Transição antes** e **Transição depois** (onde há emenda), que abrem o painel da emenda, e **Seguir o vídeo**, que faz o trecho voltar a seguir o vídeo todo. A velocidade do vídeo todo fica no menu **Vídeo**.
 - Onde há itens com escolha própria (aba Som, Apresentador, Zoom), a linha diz quantos ("2 trechos com escolha própria"), **Mostrar** os escolhe na linha do tempo e **Igualar ao vídeo** faz todos voltarem ao valor do vídeo todo.
-<!-- /próxima versão -->
-<!-- próxima versão -->
 - **⌘C**, **⌘X** e **⌘V** copiam, recortam e colam zooms, frases e áudios escolhidos (um ou vários do mesmo tipo). Colar põe os itens na agulha, com a mesma distância entre eles: o zoom e a frase encurtam até o vizinho em vez de passar por cima, e o áudio vai na primeira faixa livre ali. O que foi copiado fica guardado até você copiar outra coisa, então dá para colar de novo. Num campo de texto, os três continuam sendo do texto; com um trecho da gravação escolhido, ficam indisponíveis (para ele há o **⌘D**).
 - **⌘D** duplica também zoom, frase e áudio: a cópia entra logo depois do original, ou na primeira vaga depois dele, e fica escolhida.
 - **,** e **.** empurram o zoom, a frase ou o áudio escolhido um quadro para trás e para a frente (com **⌥**, dez quadros), parando no vizinho e sem o ímã. Uma série de empurrões seguidos se desfaz com um **⌘Z** só.
 - **/** toca o intervalo marcado do começo ao fim, uma vez, e para: dá para conferir antes de apagar, sem ligar o **Repetir**.
-<!-- /próxima versão -->
 - **Ímã** (N) encaixa os itens nas bordas uns dos outros. **Prévia ao passar o mouse** (S) mostra o quadro sob o mouse.
 - **⌘Z** desfaz e **⇧⌘Z** refaz. **⌥⌘C** copia o quadro atual como imagem. **⇧⌘F** mostra o vídeo em tela cheia.
 - J, K e L tocam para trás, param e tocam para frente. **⌘/** mostra todos os atalhos do editor.
@@ -68,11 +60,9 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 
 ## Onde fica
 
-- **No app:** a linha do tempo, embaixo do vídeo no editor. Desfazer, Dividir, Ímã e o zoom da linha do tempo ficam na barra logo acima dela. A lista de atalhos fica em **Atalhos do editor** (⌘/).
-<!-- próxima versão -->
+- **No app:** a linha do tempo, embaixo do vídeo no editor. A barra de ações fica logo acima dela. A lista de atalhos fica em **Atalhos do editor** (⌘/).
 - Na barra, o zoom da linha do tempo é a régua e o **Ajustar à janela**; ampliar e reduzir ficam no menu **Vídeo** (⌘= e ⌘−), na pinça e em ⌘ + roda. As miniaturas ligam e desligam no menu **Vídeo** › **Miniaturas na linha do tempo**.
-- O menu **Vídeo** repete as ações dos itens: **Opções do item…** (Return), **Velocidade do trecho**, **Velocidade do vídeo**<!-- próxima versão --> (com **Todos os trechos nesta velocidade**), **Transição**<!-- /próxima versão -->, **Gerar zooms de novo**, **Limpar zooms** e **Editar todas as frases…**.
+- O menu **Vídeo** repete as ações dos itens: **Opções do item…** (Return), **Velocidade do trecho**, **Velocidade do vídeo** (com **Todos os trechos nesta velocidade**), **Transição**, **Gerar zooms de novo**, **Limpar zooms** e **Editar todas as frases…**.
 - O **1×** da barra é a velocidade da prévia, só para assistir. A do vídeo exportado fica em **Velocidade do vídeo**.
 - O menu **Vídeo** tem **Marcar começo do intervalo** (I), **Marcar fim do intervalo** (O), **Marcar o trecho** (X), **Limpar intervalo** e **Tocar o intervalo** (/), além de **Duplicar** (⌘D) e dos quatro **Empurrar** (, . ⌥, ⌥.). Copiar, Recortar e Colar ficam no menu **Editar**.
-<!-- /próxima versão -->
 - **Pelo comando `foca`:** `foca split`, `foca trim`, `foca move`, `foca duplicate`, `foca keep`, `foca cut` e `foca delete`.

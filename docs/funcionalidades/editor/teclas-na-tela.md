@@ -23,9 +23,7 @@ O Foca guarda as teclas enquanto você grava, sem mostrar nada na sua tela. No e
 - Fora de um campo de texto, uma letra sozinha é atalho do app e aparece, como o K que pausa um vídeo ou a / que abre a busca.
 - A mesma tecla apertada várias vezes seguidas vira um contador, como ⌫ ×10 ou ⌘Z ×3, até passar o tempo de **Juntar repetidas**.
 - Ligue **Mostrar teclas** e ajuste o **Tamanho**, a **Cor** e a **Posição** numa grade de nove lugares, com a **Distância da borda**.
-<!-- próxima versão -->
 - Nas gravações novas, as teclas aparecem embaixo à esquerda, com a **Distância da borda** em 25%, mais perto do canto. Um vídeo que você já editou fica com as teclas onde estavam.
-<!-- /próxima versão -->
 - Ajuste também **Juntar repetidas**, o **Tempo na tela** e o **Sumiço**.
 - **Mostrar cliques na pílula** também mostra os cliques do mouse como pílula.
 - Até três pílulas ficam empilhadas. Ao mudar uma opção, o vídeo mostra uma amostra das teclas por alguns segundos.

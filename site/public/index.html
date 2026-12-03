@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="home.title">Foca: record and skip the editing</title>
+<title data-i18n="home.title">Foca: record your Mac and skip the edit</title>
 <meta name="description" content="Foca records your Mac’s screen and hands back the video with zoom where you click, a smooth cursor and your camera out of the way. Silence cuts in one click and automatic captions on macOS 26. Free and open source." data-i18n-attr="content:home.desc">
-<meta name="theme-color" content="#F5F8FA">
+<meta name="theme-color" content="#DCE8EF">
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone.svg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://foca.rafaelcesar.com/">
-<meta property="og:title" content="Foca: record and skip the editing" data-i18n-attr="content:home.title">
+<meta property="og:title" content="Foca: record your Mac and skip the edit" data-i18n-attr="content:home.title">
 <meta property="og:description" content="A 10-minute video shouldn’t take an hour to edit. Foca records your Mac and zooms in where you click, on its own." data-i18n-attr="content:home.ogdesc">
 <meta property="og:image" content="https://foca.rafaelcesar.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,267 +18,247 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pagina.css?v=11">
-<!-- o céu é o maior elemento do topo: o navegador começa a baixá-lo antes de ler o CSS -->
-<link rel="preload" as="image" href="/img/ceu-1600.webp" imagesrcset="/img/ceu-900.webp 900w, /img/ceu-1600.webp 1600w, /img/ceu-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="/pagina.css?v=13">
 <style>
-section { padding: 112px 0 0; }
-h2 { font-size: clamp(34px, 3.7vw, 48px); max-width: 15em; }
-h2:lang(zh) { word-break: auto-phrase; } /* o chinês quebra a linha entre palavras, não no meio de uma */
-h2 + .lead { margin-top: 20px; }
+/* O mar (mar.js) é um canvas fixo atrás de tudo. Cada seção diz a profundidade dela (data-depth, de 0 a 1) e o tom do texto
+   (data-tone). Até o primeiro quadro, ou sem script, cada seção tem o fundo liso do seu tom; com o mar pronto, fica transparente. */
+#mar, .mar-fotos { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; pointer-events: none; }
+#mar { display: block; }
+/* o shader só desenha a superfície; ao descer, as fotos de verdade cobrem o canvas (mar.js): o gelo visto de baixo e a aurora */
+.mar-fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.mar-fotos .f0 { display: none; object-position: 38% 70%; }
+.mar-fotos .f1 { object-position: 50% 40%; }
+.mar-fotos .f2 { object-position: 50% 60%; }
+/* em pé, o recorte do gelo puxa para a direita, onde a foca nada */
+@media (max-aspect-ratio: 1/1) { .mar-fotos .f1 { object-position: 74% 40%; } }
+.sem-gl #mar { display: none; }
+.sem-gl .mar-fotos .f0 { display: block; opacity: 1; }
+.mar-sec { background: var(--tone-bg); }
+.hero.mar-sec { background: linear-gradient(#CBDCE7, #EADBD5 calc(62svh - 1px), #8CA4B8 62svh, #3D5872); }
+.mar-pronto .mar-sec { background: none; }
+/* na foto do topo o horizonte fica mais alto que no shader: um véu claro segura a leitura do título e do texto */
+.sem-gl .hero.mar-sec { background: linear-gradient(rgba(245, 248, 250, .82), rgba(245, 248, 250, .66) 62%, rgba(245, 248, 250, 0) 86%); }
+main { padding: 0; }
+.secao { min-height: 100svh; display: grid; align-content: center; padding: 120px 0; text-align: center; }
+.secao h2 { font-size: clamp(38px, 4.4vw, 60px); max-width: 15em; margin: 0 auto; }
+.secao .lead { margin: 22px auto 0; }
+.secao .acoes { margin-top: 36px; }
+/* no fundo, uma sombra larga e suave garante a leitura onde a luz passa pelo gelo */
+[data-tone="dark"] :is(h2, h3, .lead, .fine, .agentes) { text-shadow: 0 1px 24px rgba(0, 0, 0, .4); }
+/* o véu: uma sombra larga só atrás do texto de cada seção, para o texto claro passar 4,5:1 sobre o gelo iluminado da foto */
+.secao[data-tone="dark"] > .wrap, .rodape > .wrap { position: relative; isolation: isolate; }
+.secao[data-tone="dark"] > .wrap::before, .rodape > .wrap::before { content: ""; position: absolute; z-index: -1; inset: -40px max(-60px, 50% - 600px); border-radius: 120px; background: var(--veu); filter: blur(48px); pointer-events: none; }
+:root { --veu: rgba(3, 14, 27, .7); }
+/* a foto da aurora é escura fora das placas de gelo: véu mais leve, para a foca continuar à vista */
+.fim, .rodape { --veu: rgba(3, 14, 27, .6); }
+/* em tela estreita o véu passa da borda (o desfoque não clareia a ponta das linhas); a seção corta o que sobra */
+.secao, .rodape { overflow-x: clip; }
 
-/* o foco do teclado fica branco sobre a água escura */
-.privado :focus-visible { outline-color: #fff; }
-
-/* na página inicial a barra fica sobre a foto do topo: transparente parada, vidro fosco quando a página rola */
-.nav.sobre { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .25s, border-color .25s, -webkit-backdrop-filter .25s, backdrop-filter .25s; }
-.nav.sobre.vidro { background: rgba(245, 248, 250, .74); border-bottom-color: rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
-/* parada sobre o céu, a barra usa a tinta cheia: o cinza-azulado não tinha contraste com a foto */
-.nav.sobre:not(.vidro) nav > a, .nav.sobre:not(.vidro) .menu-btn, .nav.sobre:not(.vidro) .downloads, .nav.sobre:not(.vidro) .github { color: var(--ink); }
-@media (min-width: 1001px) { .nav.sobre:not(.vidro) .idioma { color: var(--ink); } } /* abaixo disso o seletor é só o globo, com o texto transparente */
-.nav.sobre + main .hero { margin-top: -64px; }
-.nav.sobre + main .hero .conteudo { padding-top: calc(64px + clamp(32px, 5cqw, 72px)); }
-/* topo em três camadas: atrás o céu (img/ceu-*.webp); no meio a tela real do editor; na frente o gelo, a água e a foca
-   (img/frente-*.webp com a máscara img/frente-mascara.webp). A janela fica no fluxo, grande, e a parte de baixo dela entra
-   atrás do gelo (a faixa é 3:1, então tudo se mede pela largura do topo, cqw). Ao rolar, cada camada anda numa
-   velocidade (parallax, no script do fim). Em telas muito largas o topo para em 2560 px. */
-.hero { --faixa: 33.34cqw; --base: calc(var(--faixa) * .3 - 2.6cqw); position: relative; max-width: 2560px; margin: 0 auto; padding-bottom: var(--base); overflow: hidden; text-align: center; container-type: inline-size; }
-.hero .ceu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; will-change: transform; }
-.hero .conteudo { position: relative; z-index: 1; padding-top: clamp(40px, 6cqw, 88px); will-change: transform; }
-.hero .tela { position: relative; z-index: 1; display: block; width: min(1180px, 82cqw); height: auto; margin: clamp(32px, 4cqw, 64px) auto 0; will-change: transform; filter: drop-shadow(0 24px 48px rgba(14, 42, 59, .3)); }
-/* a faixa entra inteira na largura, sem cortar o topo do gelo; um pouco da água fica abaixo da borda */
-.hero .frente { position: absolute; left: 0; right: 0; bottom: -2.6cqw; height: var(--faixa); z-index: 2; background: url(/img/frente-2200.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: url(/img/frente-mascara.webp) 0 0 / 100% 100% no-repeat; mask: url(/img/frente-mascara.webp) 0 0 / 100% 100% no-repeat; will-change: transform; }
-@media (min-width: 2600px) { .hero { border-radius: 0 0 32px 32px; } }
-.hero .wrap { position: relative; }
-.hero h1 { font-size: clamp(36px, min(4.6vw, 8svh), 68px); line-height: 1; text-wrap: balance; letter-spacing: -.03em; max-width: none; margin: 0 auto 20px; }
-.hero .quebra { display: none; }
-.hero .lead { margin: 0 auto; max-width: 40em; color: #243F50; font-size: 20px; }
-.acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.hero .fine { color: #2F4A5B; max-width: 38em; margin: 14px auto 0; }
-/* entrada do topo, uma vez ao carregar: título, texto e botão sobem 12 px em sequência e a janela assenta; a foto nunca some.
-   Usa translate e scale, que somam com o transform do parallax em vez de trocá-lo. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero .lead, .hero .acoes, .hero .fine { animation: entra .6s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .hero .lead { animation-delay: .08s; }
-  .hero .acoes { animation-delay: .16s; }
-  .hero .fine { animation-delay: .24s; }
-  .hero .tela { animation: assenta .9s cubic-bezier(.22, 1, .36, 1) backwards; }
+/* topo da página: o título no céu, acima da linha d'água (62% da tela; 70% em tela em pé) */
+.nav { transition: background-color .3s, border-color .3s, color .3s, -webkit-backdrop-filter .3s, backdrop-filter .3s; }
+.nav.sobre { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero { --agua: 38svh; position: relative; min-height: 100svh; margin-top: -68px; display: grid; align-content: end; padding: 110px 0 calc(var(--agua) + 11svh); text-align: center; }
+.hero .conteudo { position: relative; z-index: 1; transform-origin: var(--zx, 50%) var(--zy, 50%); }
+.hero h1 { font-size: clamp(44px, min(6.4vw, 10svh), 96px); line-height: .98; letter-spacing: -.035em; margin: 0 auto 22px; max-width: 12em; }
+.hero .lead { margin: 0 auto; max-width: 39em; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 30px; }
+.hero .fine { margin-top: 14px; color: var(--soft); }
+.agua { position: absolute; left: 0; right: 0; bottom: 0; height: var(--agua); cursor: crosshair; }
+/* a dica numa pílula de vidro escuro, como as etiquetas do antes e depois: a água atrás dela é clara demais para texto solto */
+.dica { position: absolute; left: 50%; bottom: 22px; z-index: 1; translate: -50%; padding: 6px 14px; border-radius: 999px; background: rgba(14, 42, 59, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ice); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.mar-pronto .dica { opacity: 1; }
+.dica.lida, .mar-pronto .dica.lida, .mar-pronto .dica.longe { opacity: 0; }
+/* rolando, ela some logo: um salto (link, tecla End) não a leva para o topo da tela seguinte */
+.dica.longe { transition-duration: .15s; }
+@media (max-aspect-ratio: 1/1) { .hero { --agua: 30svh; } }
+/* o anel vermelho do clique, igual ao efeito de clique do Foca (ClickEffect.ripple) */
+.anel { position: fixed; z-index: 2; width: 104px; height: 104px; margin: -52px 0 0 -52px; border: 3px solid var(--rec); border-radius: 50%; pointer-events: none; animation: anel .7s linear forwards; }
+@keyframes anel {
+  0% { scale: .15; opacity: 0; } 8% { opacity: 1; } 30% { scale: .78; } 60% { scale: .96; opacity: .62; } 100% { scale: 1; opacity: 0; }
 }
-@keyframes entra { from { opacity: 0; translate: 0 12px; } }
-@keyframes assenta { from { scale: .98; } }
+@media (prefers-reduced-motion: reduce) { .anel { scale: .8; animation: some 1s linear forwards; } @keyframes some { 0%, 60% { opacity: 1; } 100% { opacity: 0; } } }
 
-/* toda seção segue o topo: título e texto centralizados e, embaixo, um objeto só, contido num cartão branco (nunca título
-   de um lado e conteúdo do outro, nem texto solto no fundo). Três larguras: o texto (--col), o cartão (--cartao) e a
-   fileira larga (--largo). Do título ao cartão, 48 px. */
-main { --col: 720px; --cartao: 880px; --largo: 1080px; --raio: 24px; }
-main section h2, main section .lead, .privado h2, .privado .lead { max-width: var(--col); margin-inline: auto; text-align: center; }
-/* o cartão da casa (o de Downloads e Recursos), com uma sombra leve para soltar do gelo */
-.coisa, .pontos, .pares, .codigo, .faq > div, .antes-depois figure { background: #fff; border: 1px solid var(--line); border-radius: var(--raio); box-shadow: 0 18px 40px -28px rgba(14, 42, 59, .3); overflow: hidden; }
-.pontos, .pares, .codigo, .faq > div { max-width: var(--cartao); margin: 48px auto 0; }
-.coisas, .antes-depois { max-width: var(--largo); margin: 48px auto 0; }
+/* antes e depois: dois vídeos sincronizados, a linha (um range) recorta o de cima. Sem os vídeos, a moldura de gelo com a foca */
+.comparar { --corte: 50%; position: relative; max-width: 1040px; aspect-ratio: 16 / 10; margin: 48px auto 0; border-radius: var(--raio); overflow: hidden; background: rgba(220, 232, 239, .12); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(245, 248, 250, .22), 0 30px 60px -30px rgba(2, 14, 26, .6); }
+.comparar > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.comparar .espera { display: grid; place-items: center; }
+.comparar .espera img { width: 76px; height: 76px; opacity: .9; }
+.comparar .capa, .comparar video { object-fit: cover; }
+.comparar video, .comparar .linha, .comparar .chip, .comparar input { visibility: hidden; }
+.comparar.pronto video, .comparar.pronto .linha, .comparar.pronto .chip, .comparar.pronto input { visibility: visible; }
+.comparar .depois { clip-path: inset(0 0 0 var(--corte)); }
+.comparar .linha { left: var(--corte); width: 2px; margin-left: -1px; background: var(--ice); box-shadow: 0 0 0 1px rgba(14, 42, 59, .18); pointer-events: none; }
+.comparar .linha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--ice) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10' fill='none' stroke='%230E2A3B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 1L1 5l4 4M13 1l4 4-4 4'/%3E%3C/svg%3E") center no-repeat; box-shadow: 0 4px 14px rgba(2, 14, 26, .35); }
+.comparar:has(input:focus-visible) .linha::after { outline: 2px solid var(--ice); outline-offset: 3px; }
+.comparar input { margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+.comparar input::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; }
+.comparar .chip { inset: 16px auto auto 16px; width: auto; height: auto; padding: 6px 12px; border-radius: 999px; background: rgba(14, 42, 59, .62); color: var(--ice); font-size: 13.5px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; }
+.comparar .chip.direita { left: auto; right: 16px; }
 
-/* antes e depois: dois vídeos reais lado a lado */
-.antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.antes-depois figure { margin: 0; }
-.antes-depois video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-3); }
-.antes-depois figcaption { padding: 14px 20px; color: var(--soft); font-size: 15px; }
-
-/* três coisas: um cartão para cada; o clipe real ocupa o topo do cartão e, sem ele (o quadro some no erro), fica o ícone */
-.coisas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.coisa { --p: 28px; padding: var(--p); }
-.quadro { aspect-ratio: 16 / 10; margin: calc(-1 * var(--p)) calc(-1 * var(--p)) 24px; background: var(--bg-3); }
+/* as três edições: o clipe real do zoom em cima e três colunas de texto; sem o clipe (o quadro some no erro), só as colunas */
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin: 48px auto 0; text-align: center; }
+.edicao { padding: 8px 32px; }
+.edicao + .edicao { border-left: 1px solid var(--line); }
+.quadro { max-width: 760px; aspect-ratio: 16 / 9; margin: 48px auto 0; border-radius: 20px; overflow: hidden; background: rgba(220, 232, 239, .1); box-shadow: inset 0 0 0 1px rgba(245, 248, 250, .18); }
 .quadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.coisa .ico { display: block; width: 48px; height: 48px; padding: 10px; border-radius: 12px; background: var(--bg-3); color: var(--ink); }
-.quadro + .ico { display: none; }
-.coisa h3 { font: 400 26px/1.2 var(--serif); margin: 20px 0 8px; }
-.quadro + .ico + h3 { margin-top: 0; }
-.coisa p { color: var(--soft); margin: 0; }
+.edicao h3 { font-size: clamp(25px, 2.3vw, 30px); margin-bottom: 12px; }
+.edicao p { color: var(--soft); max-width: 22em; margin: 0 auto; }
 
-/* um app só: quatro células num cartão, separadas por um fio (o fundo da grade é a cor do fio e cada célula é branca) */
-.pontos { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
-.pontos li { padding: 28px 32px; background: #fff; color: var(--soft); }
-.pontos strong { display: block; margin-bottom: 8px; font: 400 26px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); }
-.mais { display: block; width: fit-content; margin: 32px auto 0; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
-.mais:hover { text-decoration-thickness: 2px; }
-
-/* quem edita */
-.agentes { display: flex; align-items: center; justify-content: center; gap: 14px 30px; flex-wrap: wrap; margin-top: 32px; color: var(--soft); }
-.agente { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
+/* com a sua IA: o que você diz e o comando que roda */
+.agentes { display: flex; align-items: center; justify-content: center; gap: 14px 32px; flex-wrap: wrap; margin-top: 28px; }
+.agente { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .agente img { height: 26px; width: auto; }
-
-/* pares: o que você diz e o comando que roda, uma linha do cartão para cada */
-.par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; padding: 20px 32px; }
+.pares { max-width: 880px; margin: 44px auto 0; border-radius: var(--raio); background: var(--panel); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--panel-line); text-align: left; }
+.par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; padding: 20px 30px; }
 .par + .par { border-top: 1px solid var(--line); }
-.par q { font: 400 clamp(21px, 2.2vw, 25px)/1.2 var(--serif); letter-spacing: -.01em; quotes: "\201C" "\201D"; }
-.par code { display: block; justify-self: end; max-width: 100%; min-width: 0; background: var(--bg); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px 14px; font-size: 14.5px; overflow-wrap: anywhere; }
+.par q { font: 400 clamp(21px, 2.2vw, 25px)/1.25 var(--serif); letter-spacing: -.01em; quotes: "\201C" "\201D"; }
+.par code { justify-self: end; max-width: 100%; padding: 9px 13px; border-radius: 10px; background: rgba(2, 14, 26, .45); color: #DDEBF3; font-size: 14px; overflow-wrap: anywhere; }
 
-/* privacidade: o painel escuro da página, com a foto (/img/privacidade-*.webp); sem ela, a cor lisa da água */
-.privado { position: relative; width: min(var(--largo), 100% - 2 * var(--gutter)); margin: 112px auto 0; padding: 104px 0; border-radius: 28px; background: var(--ink); color: #fff; overflow: hidden; }
-.privado .foto { position: absolute; top: -22%; left: 0; width: 100%; height: 144%; will-change: transform; object-fit: cover; object-position: 50% 58%; filter: brightness(.6); }
-.privado .wrap { position: relative; }
-.privado .lead { color: #D5E4EC; margin-top: 20px; }
-.privado a { color: #fff; text-underline-offset: 3px; }
-
-/* aberto: o comando de verdade para compilar e, embaixo, três fatos lado a lado, no mesmo cartão */
-.codigo { padding: 8px; }
-.terminal { margin: 0; padding: 28px 30px; border-radius: calc(var(--raio) - 8px); background: var(--ink); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; }
+/* código aberto: o comando de verdade e três fatos */
+.codigo { max-width: 880px; margin: 44px auto 0; padding: 8px; border-radius: var(--raio); background: var(--panel); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--panel-line); text-align: left; }
+.terminal { margin: 0; padding: 26px 30px; border-radius: 17px; background: rgba(2, 12, 24, .72); color: #E3EEF4; font: 15px/1.9 var(--mono); overflow-x: auto; scrollbar-width: none; }
 .terminal code { font-size: inherit; }
 .terminal .p { color: var(--glacier); user-select: none; }
 .terminal .c { color: #8FA7B6; }
 .fatos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fatos li { padding: 20px 22px 14px; color: var(--soft); font-size: 15.5px; }
 .fatos li + li { border-left: 1px solid var(--line); }
-.botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
-.btn.github .estrelas { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--soft); }
-.btn.github .estrelas[hidden] { display: none; }
 
-/* perguntas: uma por linha do cartão; a do "Abrir Mesmo Assim" traz os passos com as imagens */
-details { padding: 0 32px; }
-details + details { border-top: 1px solid var(--line); }
-summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 0; font: 400 clamp(21px, 2.4vw, 25px)/1.25 var(--serif); position: relative; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; position: absolute; right: 0; top: 50%; margin-top: -.6em; font: 400 28px/1.2 var(--sans); color: var(--seal); }
-details[open] summary::after { content: "\2212"; }
-details p { color: var(--soft); padding: 0 40px 24px 0; max-width: 40em; }
-details code { background: var(--bg-3); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
-details a { text-underline-offset: 3px; }
-.faq .resposta { padding: 0 40px 28px 0; max-width: 40em; }
-.faq .resposta .abrir li { color: var(--soft); }
+/* perguntas */
+.faq { max-width: 860px; margin: 44px auto 0; border-radius: var(--raio); background: var(--panel); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--panel-line); text-align: left; }
+.faq > * + * { border-top: 1px solid var(--line); }
+.faq details, .faq .ir { display: block; padding: 0 30px; }
+.faq summary, .faq .ir { position: relative; padding: 22px 40px 22px 0; font: 400 clamp(21px, 2.3vw, 25px)/1.25 var(--serif); letter-spacing: -.01em; cursor: pointer; list-style: none; }
+.faq .ir { padding-left: 30px; color: inherit; text-decoration: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after, .faq .ir::after { content: "+"; position: absolute; right: 0; top: 50%; margin-top: -.62em; font: 400 26px/1.2 var(--sans); color: var(--faint); }
+.faq .ir::after { content: "\2192"; right: 30px; font-size: 22px; }
+.faq .ir:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { color: var(--soft); padding: 0 40px 24px 0; max-width: 40em; }
+.faq details a { color: var(--text); }
 
-/* chamada final */
-#baixar { padding-bottom: 112px; }
-.fim { display: grid; justify-items: center; text-align: center; gap: 24px; }
-.fim h2 { max-width: 14em; }
-.fim .fine { margin: 0; }
-.fim .fine a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+/* o fim, na aurora */
+.fim .btn { margin-top: 36px; }
+.fim .fine { margin-top: 16px; color: var(--soft); }
+.fim .fine a { color: var(--text); font-weight: 600; }
+.apoio { max-width: 34em; margin: 96px auto 0; padding-top: 40px; border-top: 1px solid var(--line); }
+.apoio h3 { font-size: 30px; }
+.apoio p { margin: 12px auto 22px; color: var(--soft); }
+
+/* o filme de 1 minuto, num <dialog> nativo */
+.filme { width: min(1100px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 20px; background: #000; overflow: hidden; }
+.filme::backdrop { background: rgba(4, 14, 26, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.filme video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.filme .fechar { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: rgba(14, 42, 59, .7); color: #fff; cursor: pointer; }
 
 @media (max-width: 860px) {
-  section { padding-top: 88px; }
-  .coisas, .antes-depois, .pontos, .fatos, .par { grid-template-columns: 1fr; }
+  .tres, .fatos, .par { grid-template-columns: 1fr; }
+  .edicao { padding: 28px 8px; }
+  .edicao + .edicao { border-left: 0; border-top: 1px solid var(--line); }
   .par code { justify-self: start; }
   .fatos li + li { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 560px) {
-  .hero { --faixa: 60cqw; --base: 18cqw; }
-  .hero .tela { width: 94cqw; }
-  .hero .frente { bottom: 0; background-image: url(/img/frente-1400.webp); background-size: cover; background-position: 34% 100%; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 34% 100%; mask-position: 34% 100%; }
-  .hero .quebra { display: inline; }
-  .hero h1 { font-size: clamp(36px, 10vw, 48px); }
-  .acoes { margin-top: 28px; }
+  .secao { padding: 96px 0; }
+  .hero { margin-top: -64px; padding-top: 96px; }
+  .hero h1 { font-size: clamp(40px, 11vw, 52px); }
   .acoes .btn { width: 100%; }
-  main { --raio: 20px; }
-  .coisa { --p: 24px; }
-  .pontos li, .par { padding: 22px 24px; }
-  details { padding: 0 22px; }
-  summary, details p, .faq .resposta { padding-right: 28px; }
-  .privado { padding: 72px 0; margin-top: 88px; border-radius: 20px; }
-  .fim .btn { width: 100%; }
-  #baixar { padding-bottom: 88px; }
-  .terminal { padding: 20px 22px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comparar { aspect-ratio: 4 / 3; margin-top: 36px; border-radius: 18px; }
+  .par, .faq details { padding-left: 20px; padding-right: 20px; }
+  .faq .ir { padding-left: 20px; }
+  .faq .ir::after { right: 20px; }
+  .faq summary, .faq .ir, .faq details p { padding-right: 32px; }
+  .terminal { padding: 20px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .apoio { margin-top: 72px; }
 }
 </style>
 </head>
-<body>
+<body data-depth="surface" data-mar>
+<canvas id="mar" aria-hidden="true"></canvas>
+<div class="mar-fotos">
+  <img class="f0" src="/img/frente-2200.webp" srcset="/img/frente-1400.webp 1400w, /img/frente-2200.webp 2200w" sizes="max(100vw, 300vh)" alt="" loading="lazy" decoding="async">
+  <img class="f1" src="/img/privacidade-1600.webp" srcset="/img/privacidade-800.webp 800w, /img/privacidade-1600.webp 1600w, /img/privacidade-2400.webp 2400w" sizes="max(100vw, 150vh)" alt="A seal far away under the ice, in filtered blue light" data-i18n-attr="alt:home.privacy.alt" loading="lazy" decoding="async" fetchpriority="low">
+  <img class="f2" src="/img/rodape-2560.webp" srcset="/img/rodape-1600.webp 1600w, /img/rodape-2560.webp 2560w" sizes="max(100vw, 200vh)" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</div>
 
 <header class="nav sobre">
   <div class="wrap">
-    <a class="brand" href="#"><img src="/icone.svg" alt="">Foca</a>
-    <nav aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
-      <a class="opt" href="#como" data-i18n="nav.how">How it works</a>
-      <div class="menu">
-        <a class="menu-link" href="/features/" data-i18n="nav.features">Features</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-features"><span data-i18n="nav.features">Features</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-        <div class="menu-panel" id="menu-features" hidden>
-          <a href="/features/#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span class="nome" data-i18n="features.g.record">Record</span><span class="linha" data-i18n="features.g.record.menu">Screen, window, camera, mic</span></a>
-          <a href="/features/#zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span class="nome" data-i18n="features.g.zoom">Zoom and cursor</span><span class="linha" data-i18n="features.g.zoom.menu">Zooms where you click</span></a>
-          <a href="/features/#keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span class="nome" data-i18n="features.g.keys">Keys, captions and voice</span><span class="linha" data-i18n="features.g.keys.menu">Shortcuts and words on screen</span></a>
-          <a href="/features/#edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span class="nome" data-i18n="features.g.edit">Cuts and format</span><span class="linha" data-i18n="features.g.edit.menu">Silences, clips, vertical</span></a>
-          <a href="/features/#look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span class="nome" data-i18n="features.g.look">Look and export</span><span class="linha" data-i18n="features.g.look.menu">Backgrounds, MP4 and GIF</span></a>
-          <a href="/features/#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span class="nome" data-i18n="features.g.ai">With your AI</span><span class="linha" data-i18n="features.g.ai.menu">Claude Code and Codex</span></a>
-          <a class="todos" href="/features/" data-i18n="menu.all">All features</a>
-        </div>
-      </div>
-      <a class="opt" href="#ia" data-i18n="nav.ai">With your AI</a>
-      <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+    <a class="brand" href="/" aria-current="page"><img src="/icone.svg" width="30" height="30" alt="">Foca</a>
+    <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
+      <a href="/features/" data-i18n="nav.features">Features</a>
+      <a href="/roadmap/" data-i18n="nav.roadmap">Roadmap</a>
+      <a href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+      <a href="/donate/" data-i18n="nav.donate">Donate</a>
     </nav>
     <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
-    <a class="downloads" href="/download/" data-i18n="nav.downloads">Downloads</a>
     <a class="github" href="https://github.com/rafaelcesartec/foca" aria-label="GitHub" title="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="estrelas" hidden><span class="n"></span></span></a>
+    <a class="btn small nav-baixar" href="/download/" data-i18n="nav.downloads">Downloads</a>
     <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
   </div>
 </header>
 
-<main style="padding:0">
-  <div class="hero">
-    <img class="ceu" src="/img/ceu-1600.webp" srcset="/img/ceu-900.webp 900w, /img/ceu-1600.webp 1600w, /img/ceu-2400.webp 2400w" sizes="100vw" width="2400" height="1355" alt="" fetchpriority="high">
-    <div class="conteudo">
-      <div class="wrap">
-        <h1 data-i18n="home.h1">Record your screen.<br class="quebra"> The video comes out edited.</h1>
-        <p class="lead" data-i18n="home.lead">Foca records your Mac and hands back the video with zoom where you click, a smooth cursor and your camera out of the way. Captions and silence cuts are one click.</p>
-        <div class="acoes">
-          <a class="btn" href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg"><svg width="17" height="20" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg><span data-i18n="home.dl">Download for macOS</span></a>
-        </div>
-        <p class="fine" data-i18n="home.fine">Free and open source. macOS 15 or newer; automatic captions need macOS 26.</p>
+<main>
+  <section class="hero mar-sec" data-depth="0" data-tone="light" aria-labelledby="titulo">
+    <div class="agua" aria-hidden="true"></div>
+    <div class="wrap conteudo">
+      <h1 id="titulo" data-i18n="home.h1">Record your Mac.<br class="quebra"> The video comes out edited.</h1>
+      <p class="lead" data-i18n="home.lead">Foca notes where you clicked, what you typed and what you said. When you stop recording, the zooms, the smooth cursor and the captions are already in place.</p>
+      <div class="acoes">
+        <a class="btn" href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg"><svg width="17" height="20" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg><span data-i18n="home.dl">Download for macOS</span></a>
+        <button class="link ver" type="button" data-i18n="home.watch" hidden>Watch the film</button>
+      </div>
+      <p class="fine" data-i18n="home.fine">Free and open source. macOS 15 or newer; automatic captions need macOS 26.</p>
+    </div>
+    <p class="dica" data-i18n="home.hint">Click the water.</p>
+  </section>
+
+  <!-- antes e depois: public/video/antes.mp4 e depois.mp4 (a mesma gravação real), com a capa video/depois.jpg -->
+  <section id="resultado" class="secao mar-sec" data-depth="0.26" data-tone="dark">
+    <div class="wrap">
+      <h2 id="resultado-h" data-i18n="home.result.h2">The same recording, before and after Foca.</h2>
+      <p class="lead" data-i18n="home.result.lead">Drag the line. On one side, the screen as it was recorded. On the other, the same recording as Foca handed it back: the zoom and the smooth cursor came on their own.</p>
+      <div class="comparar">
+        <div class="espera"><img src="/icone.svg" width="76" height="76" alt=""></div>
+        <img class="capa" src="/video/depois.jpg" alt="" loading="lazy" onerror="this.remove()">
+        <video class="antes" src="/video/antes.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        <video class="depois" src="/video/depois.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        <div class="linha"></div>
+        <span class="chip" data-i18n="home.result.before">As recorded</span>
+        <span class="chip direita" data-i18n="home.result.after">As Foca exports it</span>
+        <input type="range" min="0" max="100" value="50" aria-labelledby="resultado-h">
       </div>
     </div>
-    <img class="tela" src="/img/editor-2000.webp" srcset="/img/editor-800.webp 800w, /img/editor-1200.webp 1200w, /img/editor-2000.webp 2000w" sizes="(max-width: 560px) 94vw, min(1180px, 82vw)" width="2000" height="1310" alt="The Foca editor: the Scene panel with backgrounds and margin, the preview of a recording, and the timeline with zoom and caption tracks" data-i18n-attr="alt:home.editor.alt">
-    <div class="frente" role="img" aria-label="A harbor seal looking at the camera from calm arctic water, with icebergs behind it" data-i18n-attr="aria-label:home.seal"></div>
-  </div>
+  </section>
 
-  <section id="dor">
+  <section id="dor" class="secao mar-sec" data-depth="0.34" data-tone="dark">
     <div class="wrap">
       <h2 data-i18n="home.pain.h2">A 10-minute video shouldn’t take an hour to edit.</h2>
       <p class="lead" data-i18n="home.pain.lead">Watching it all again, marking every click to zoom in, cutting the pauses, finding where your face covered the button. A normal editor only gets the picture, so that work lands on you.</p>
     </div>
   </section>
 
-  <!-- antes e depois: só aparece quando os dois vídeos existem (public/video/antes.mp4 e depois.mp4, gravações reais do Foca) -->
-  <section id="resultado" hidden>
-    <div class="wrap">
-      <h2 data-i18n="home.result.h2">The same video, before and after.</h2>
-      <p class="lead" data-i18n="home.result.lead">On the left, the recording as it came off the screen. On the right, what Foca hands back when you stop recording, with no adjustments.</p>
-      <div class="antes-depois">
-        <figure><video src="/video/antes.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption data-i18n="home.result.before">As recorded</figcaption></figure>
-        <figure><video src="/video/depois.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption data-i18n="home.result.after">As Foca exports it</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="como">
+  <section id="como" class="secao mar-sec" data-depth="0.4" data-tone="dark">
     <div class="wrap">
       <h2 data-i18n="home.three.h2">Three edits you no longer do by hand.</h2>
       <p class="lead" data-i18n="home.three.lead">While you record, Foca notes where the mouse went and what you clicked, typed and said. The edit comes from those notes.</p>
-      <!-- cada quadro mostra um clipe real (public/video/zoom.mp4, legendas.mp4, camera.mp4); sem o arquivo, fica o ícone -->
-      <div class="coisas">
-        <div class="coisa"><div class="quadro"><video src="/video/zoom.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" onerror="this.parentElement.remove()"></video></div><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><h3 data-i18n="home.three.1.t">Zoom where you click</h3><p data-i18n="home.three.1.d">Every click on a button and everything you type turns into a zoom, with a smooth cursor. Small buttons become easy to see.</p></div>
-        <div class="coisa"><div class="quadro"><video src="/video/legendas.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" onerror="this.parentElement.remove()"></video></div><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><h3 data-i18n="home.three.2.t">Captions, and the pauses gone</h3><p data-i18n="home.three.2.d">Your Mac writes the captions word by word (on macOS 26). The silences go in one click, without cutting where you click or type.</p></div>
-        <div class="coisa"><div class="quadro"><video src="/video/camera.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" onerror="this.parentElement.remove()"></video></div><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><h3 data-i18n="home.three.3.t">The camera gets out of the way</h3><p data-i18n="home.three.3.d">When the mouse heads toward your camera, it slides to the other corner. Stop using the computer to talk, and the video shows just you.</p></div>
+      <!-- o clipe real do zoom seguindo a digitação (public/video/zoom.mp4); sem o arquivo, o quadro some e ficam as três colunas -->
+      <div class="quadro"><video src="/video/zoom.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" onerror="this.parentElement.remove()"></video></div>
+      <div class="tres">
+        <div class="edicao"><h3 data-i18n="home.three.1.t">Zoom where you click</h3><p data-i18n="home.three.1.d">Every click on a button and everything you type turns into a zoom, with a smooth cursor. Small buttons become easy to see.</p></div>
+        <div class="edicao"><h3 data-i18n="home.three.2.t">Captions, and the pauses gone</h3><p data-i18n="home.three.2.d">Your Mac writes the captions word by word (on macOS 26). The silences go in one click, without cutting where you click or type.</p></div>
+        <div class="edicao"><h3 data-i18n="home.three.3.t">The camera gets out of the way</h3><p data-i18n="home.three.3.d">When the mouse heads toward your camera, it slides to the other corner. Stop using the computer to talk, and the video shows just you.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="tudo">
+  <section id="ia" class="secao mar-sec" data-depth="0.45" data-tone="dark">
     <div class="wrap">
-      <h2 data-i18n="home.all.h2">Record, edit, caption and finish. One app.</h2>
-      <ul class="pontos">
-        <li data-i18n="home.all.1"><strong>Record</strong> A display or a window, camera, microphone and the Mac’s audio, each recorded separately.</li>
-        <li data-i18n="home.all.2"><strong>Edit</strong> What you recorded, with cuts, speed, transitions and music on a timeline that opens already filled in.</li>
-        <li data-i18n="home.all.3"><strong>Caption</strong> Your Mac writes word by word, without uploading the video anywhere (on macOS 26).</li>
-        <li data-i18n="home.all.4"><strong>Finish</strong> Backgrounds, margin and shadow, and the same video in 16:9, 1:1, 4:5 and 9:16, up to 4K or as a GIF of up to 10 MB.</li>
-      </ul>
-      <a class="mais" href="/features/"><span data-i18n="menu.all">All features</span> →</a>
-    </div>
-  </section>
-
-  <section id="ia">
-    <div class="wrap">
-      <div>
-        <h2 data-i18n="home.ai.h2">Say what you want cut. Your AI does the edit.</h2>
-        <p class="lead" data-i18n="home.ai.lead">Claude Code and Codex work with Foca directly. They read your captions and know where the screen shows and where it’s only you. Ask “cut the silences” or “make it vertical for Reels” and they use Foca’s ready tools instead of writing video code.</p>
-        <div class="agentes">
-          <span class="agente"><img src="/claude-code.svg" width="44" height="26" alt="">Claude Code</span>
-          <span class="agente"><img src="/codex.svg" width="26" height="26" alt="">Codex</span>
-        </div>
+      <h2 data-i18n="home.ai.h2">Say what you want cut. Your AI does the edit.</h2>
+      <p class="lead" data-i18n="home.ai.lead">Claude Code and Codex work with Foca directly. They read your captions and know where the screen shows and where it’s only you. Ask “cut the silences” or “make it vertical for Reels” and they use Foca’s ready tools instead of writing video code.</p>
+      <div class="agentes">
+        <span class="agente"><img src="/claude-code.svg" width="44" height="26" alt="">Claude Code</span>
+        <span class="agente"><img src="/codex.svg" width="26" height="26" alt="">Codex</span>
       </div>
       <div class="pares">
         <div class="par"><q data-i18n="home.ai.q1">Cut the silences.</q><code>foca cut-silences last</code></div>
@@ -289,15 +269,22 @@ details a { text-underline-offset: 3px; }
     </div>
   </section>
 
-  <div class="privado on-dark">
-    <img class="foto" src="/img/privacidade-1600.webp" srcset="/img/privacidade-800.webp 800w, /img/privacidade-1600.webp 1600w" sizes="100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="A seal far away under the ice, in filtered blue light" onerror="this.remove()" data-i18n-attr="alt:home.privacy.alt">
+  <section id="privado" class="secao mar-sec" data-depth="0.52" data-tone="dark">
     <div class="wrap">
       <h2 data-i18n="home.privacy.h2">What you record stays on your Mac.</h2>
       <p class="lead" data-i18n="home.privacy.lead">Recording, editing, captions and export all happen on your computer. No account, no cloud, no telemetry. The only thing that leaves is what you send to your AI yourself. <a href="/privacy/">Privacy policy</a>.</p>
     </div>
-  </div>
+  </section>
 
-  <section id="aberto">
+  <section id="roadmap" class="secao mar-sec" data-depth="0.6" data-tone="dark">
+    <div class="wrap">
+      <h2 data-i18n="home.roadmap.h2">Built in the open.</h2>
+      <p class="lead" data-i18n="home.roadmap.lead">Eleven releases in fifteen days. The roadmap shows what shipped, what is in progress and the ideas still on the table.</p>
+      <div class="acoes"><a class="btn ghost" href="/roadmap/" data-i18n="home.roadmap.btn">See the roadmap</a></div>
+    </div>
+  </section>
+
+  <section id="aberto" class="secao mar-sec" data-depth="0.67" data-tone="dark">
     <div class="wrap">
       <h2 data-i18n="home.oss.h2">Open, for real.</h2>
       <p class="lead" data-i18n="home.oss.lead">MIT license. Read the code, change what you want, build your own.</p>
@@ -312,63 +299,60 @@ details a { text-underline-offset: 3px; }
           <li data-i18n="home.oss.3">Donations pay for Apple’s developer account, which ends the “Open Anyway” step.</li>
         </ul>
       </div>
-      <div class="botoes">
-          <a class="btn ghost github" href="https://github.com/rafaelcesartec/foca"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub<span class="estrelas" hidden><span class="n"></span></span></a>
-          <a class="btn ghost" href="/donate/" data-i18n="home.support.btn">Donate</a>
-        </div>
+      <div class="acoes"><a class="btn ghost github" href="https://github.com/rafaelcesartec/foca"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub<span class="estrelas" hidden><span class="n"></span></span></a></div>
     </div>
   </section>
 
-  <section id="perguntas">
-    <div class="wrap faq">
+  <section id="perguntas" class="secao mar-sec" data-depth="0.76" data-tone="dark">
+    <div class="wrap">
       <h2 data-i18n="home.faq.h2">Questions people ask.</h2>
-      <div>
-      <details><summary data-i18n="home.faq.q7">If it’s free, what’s the catch?</summary><p data-i18n="home.faq.a7">None. Foca is open source, under the MIT license, with no account and no trial. The code is on <a href="https://github.com/rafaelcesartec/foca">GitHub</a>. Donations pay for Apple’s developer account, and <a href="/donate/">donating is optional</a>.</p></details>
-      <details><summary data-i18n="home.faq.q1">Do I need to know video editing?</summary><p data-i18n="home.faq.a1">No. You record and export. The editor is there for any detail you want to tweak.</p></details>
-      <details><summary data-i18n="home.faq.q10">Why not use the editor I already have?</summary><p data-i18n="home.faq.a10">Because no editor knows where your mouse was or which button you clicked. Foca does, because it recorded that. That is where the automatic edit comes from.</p></details>
-      <details id="abrir"><summary data-i18n="home.faq.open">Why does my Mac ask me to “Open Anyway”?</summary>
-        <div class="resposta">
-            <ol class="abrir">
-              <li data-i18n="home.open.1">Open <strong>Foca.dmg</strong> and drag Foca to Applications.</li>
-              <li><span data-i18n="home.open.2">Open Foca. macOS says it could not verify the app: click <strong>Done</strong> (or <strong>OK</strong>).</span><img src="/img/abrir-aviso.webp" width="248" height="240" loading="lazy" decoding="async" alt="The macOS warning that Foca was not opened, with the OK button circled in red" data-i18n-attr="alt:home.open.img1"></li>
-              <li><span data-i18n="home.open.3">Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to Security and click <strong>Open Anyway</strong> next to Foca. Confirm with your Mac password.</span><img src="/img/abrir-ajustes.webp" width="693" height="555" loading="lazy" decoding="async" alt="System Settings with Privacy &amp; Security and the Open Anyway button next to Foca circled in red" data-i18n-attr="alt:home.open.img2"></li>
-              <li data-i18n="home.open.4">Open Foca again and click <strong>Open</strong>. Only the first time: after that it opens right away and updates itself.</li>
-            </ol>
-            <p class="fine" data-i18n="home.open.why">Why the warning? Foca does not pay for Apple's notarization yet. Every version is signed and checked.</p>
-        </div>
-      </details>
-      <details><summary data-i18n="home.faq.q4">What Mac do I need?</summary><p data-i18n="home.faq.a4">Any Mac with macOS 15 or newer, Apple Silicon or Intel. Automatic captions need macOS 26. Foca is Mac only: there is no Windows or Linux version.</p></details>
-      <details><summary data-i18n="home.faq.q3">Do my videos go to the cloud?</summary><p data-i18n="home.faq.a3">No. Recording, captions and editing happen on your Mac. Only what you send to your agent goes out.</p></details>
-      <details><summary data-i18n="home.faq.q2">Do I need AI to use it?</summary><p data-i18n="home.faq.a2">No. Zoom, cursor, silence cuts, captions and formats work without AI. AI comes in for what takes judgment, like cutting stutters and reviewing captions.</p></details>
+      <div class="faq">
+        <details><summary data-i18n="home.faq.q7">If it’s free, what’s the catch?</summary><p data-i18n="home.faq.a7">None. Foca is open source, under the MIT license, with no account and no trial. The code is on <a href="https://github.com/rafaelcesartec/foca">GitHub</a>. Donations pay for Apple’s developer account, and <a href="/donate/">donating is optional</a>.</p></details>
+        <details><summary data-i18n="home.faq.q1">Do I need to know video editing?</summary><p data-i18n="home.faq.a1">No. You record and export. The editor is there for any detail you want to tweak.</p></details>
+        <details><summary data-i18n="home.faq.q10">Why not use the editor I already have?</summary><p data-i18n="home.faq.a10">Because no editor knows where your mouse was or which button you clicked. Foca does, because it recorded that. That is where the automatic edit comes from.</p></details>
+        <!-- o passo a passo da primeira abertura mora na página de download; /#abrir (links antigos) chega aqui -->
+        <a class="ir" id="abrir" href="/download/#abrir"><span data-i18n="home.faq.open">Why does my Mac ask me to “Open Anyway”?</span></a>
+        <details><summary data-i18n="home.faq.q4">What Mac do I need?</summary><p data-i18n="home.faq.a4">Any Mac with macOS 15 or newer, Apple Silicon or Intel. Automatic captions need macOS 26. Foca is Mac only: there is no Windows or Linux version.</p></details>
+        <details><summary data-i18n="home.faq.q3">Do my videos go to the cloud?</summary><p data-i18n="home.faq.a3">No. Recording, captions and editing happen on your Mac. Only what you send to your agent goes out.</p></details>
+        <details><summary data-i18n="home.faq.q2">Do I need AI to use it?</summary><p data-i18n="home.faq.a2">No. Zoom, cursor, silence cuts, captions and formats work without AI. AI comes in for what takes judgment, like cutting stutters and reviewing captions.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="baixar">
-    <div class="wrap fim">
-      <img src="/icone.svg" width="96" height="96" alt="">
+  <section id="baixar" class="secao mar-sec fim" data-depth="1" data-tone="dark">
+    <div class="wrap">
       <h2 data-i18n="home.end.h2">Your next video can come out edited.</h2>
-      <a class="btn" href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg"><svg width="17" height="20" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg><span data-i18n="home.dl">Download for macOS</span></a>
+      <div><a class="btn" href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg"><svg width="17" height="20" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg><span data-i18n="home.dl">Download for macOS</span></a></div>
       <p class="fine" data-i18n="home.end.fine">Free and open source. macOS 15 or newer, Apple Silicon and Intel. Want new features first? <a href="/download/?channel=aurora">Get Aurora</a>.</p>
+      <div class="apoio">
+        <h3 data-i18n="home.support.h3">Want to help?</h3>
+        <p data-i18n="home.support.text">Donations pay for things like Apple’s developer account, which would end the “Open Anyway” warning. No pressure: Foca stays free either way.</p>
+        <a class="btn ghost" href="/donate/" data-i18n="home.support.btn">Donate</a>
+      </div>
     </div>
   </section>
 </main>
+
+<dialog class="filme" aria-labelledby="titulo">
+  <video src="/video/filme.mp4" poster="/video/filme.jpg" controls playsinline preload="metadata"></video>
+  <form method="dialog"><button class="fechar" aria-label="Close" data-i18n-attr="aria-label:aviso.fechar"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></form>
+</dialog>
+
 <div class="aviso-baixar" role="status" hidden>
-  <p><strong data-i18n="aviso.t">Downloading Foca.</strong> <span data-i18n="aviso.p">The first time, macOS asks you to confirm: open System Settings → Privacy &amp; Security and click Open Anyway.</span> <a href="#abrir" data-i18n="aviso.link">Step by step</a></p>
+  <p><strong data-i18n="aviso.t">Downloading Foca.</strong> <span data-i18n="aviso.p">The first time, macOS asks you to confirm: open System Settings → Privacy &amp; Security and click Open Anyway.</span> <a href="/download/#abrir" data-i18n="aviso.link">Step by step</a></p>
   <button class="fechar" type="button" aria-label="Close" data-i18n-attr="aria-label:aviso.fechar"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </div>
-
 
 <footer class="rodape">
   <div class="wrap">
     <div class="marca">
-      <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+      <a class="brand" href="/"><img src="/icone.svg" width="40" height="40" alt="">Foca</a>
       <p data-i18n="footer.tagline">Record and skip the editing.</p>
     </div>
     <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
-      <div><h2 data-i18n="footer.product">Product</h2><a href="/#como" data-i18n="nav.how">How it works</a><a href="/features/" data-i18n="nav.features">Features</a><a href="/#ia" data-i18n="nav.ai">With your AI</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a></div>
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/features/" data-i18n="nav.features">Features</a><a href="/roadmap/" data-i18n="footer.roadmap">Roadmap</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a><a href="/download/" data-i18n="nav.downloads">Downloads</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a></div>
       <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
-      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a><a href="/donate/" data-i18n="home.support.btn">Donate</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a><a href="/donate/" data-i18n="footer.donate">Donate</a></div>
       <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
     </nav>
     <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>
@@ -376,64 +360,35 @@ details a { text-underline-offset: 3px; }
 </footer>
 <script src="/seletor.js" defer></script>
 <script src="/menu.js" defer></script>
-
-<script>
-  // a barra vira vidro fosco assim que a página sai do topo
-  const barra = document.querySelector(".nav.sobre");
-  const vidro = () => barra.classList.toggle("vidro", scrollY > 8);
-  requestAnimationFrame(vidro); // depois do primeiro quadro: ler a rolagem durante a carga força o navegador a montar a página antes
-  addEventListener("scroll", vidro, { passive: true });
-
-  // parallax: no topo, o céu anda devagar, o texto um pouco e a janela afunda atrás do gelo. A frente (a foca) sobe com a
-  // página como o parapeito de uma janela e só começa a afundar quando o meio dela passa do meio da tela, a altura dos olhos.
-  // Embaixo d'água, a foto desliza dentro da faixa. Parado para quem pede menos movimento.
-  const topo = document.querySelector(".hero");
-  const mar = document.querySelector(".privado");
-  if (topo && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-    const camadas = [[".ceu", .35], [".conteudo", .18], [".tela", .42]].map(([seletor, v]) => [topo.querySelector(seletor), v]);
-    const frente = topo.querySelector(".frente");
-    const foto = mar?.querySelector(".foto");
-    let pedido = 0;
-    // as medidas só mudam com o tamanho da página: medir a cada quadro, depois de mover, forçaria o navegador a refazer o layout
-    let m = {};
-    const medir = () => {
-      const topoTopo = topo.getBoundingClientRect().top + scrollY;
-      const caixa = mar?.getBoundingClientRect();
-      m = {
-        altura: topo.offsetHeight,
-        // rolagem em que o meio da frente chega ao meio da tela; numa tela tão alta que ela já começa acima do meio, conta do zero
-        olhos: Math.max(0, topoTopo + frente.offsetTop + frente.offsetHeight / 2 - innerHeight / 2),
-        marTopo: caixa ? caixa.top + scrollY : 0, marAltura: caixa?.height ?? 0,
-        folga: foto ? (foto.offsetHeight - mar.offsetHeight) / 2 : 0, // a foto é mais alta que a faixa; nunca mostra a borda
-      };
-    };
-    const mover = () => {
-      pedido = 0;
-      const y = Math.min(scrollY, m.altura);
-      for (const [el, v] of camadas) el.style.transform = `translateY(${(y * v).toFixed(1)}px)`;
-      frente.style.transform = `translateY(${(Math.max(0, y - m.olhos) * .25).toFixed(1)}px)`;
-      if (!foto) return;
-      const topoMar = m.marTopo - scrollY;
-      if (topoMar + m.marAltura < 0 || topoMar > innerHeight) return;
-      const d = -(topoMar + m.marAltura / 2 - innerHeight / 2) * .22;
-      foto.style.transform = `translateY(${Math.max(-m.folga, Math.min(m.folga, d)).toFixed(1)}px)`;
-    };
-    const tudo = () => { medir(); mover(); };
-    requestAnimationFrame(tudo);
-    addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(mover); }, { passive: true });
-    addEventListener("resize", tudo);
-    addEventListener("load", tudo); // as fontes e as imagens mudam as alturas
-  }
-
-  // antes e depois: a seção só aparece com os dois vídeos de verdade carregados
-  const resultado = document.querySelector("#resultado");
-  const videos = [...resultado.querySelectorAll("video")];
-  let prontos = 0;
-  for (const v of videos) v.addEventListener("loadeddata", () => { if (++prontos === videos.length) resultado.hidden = false; }, { once: true });
-  // quem pede menos movimento vê o primeiro quadro, parado
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) for (const v of document.querySelectorAll("main video")) { v.removeAttribute("autoplay"); v.pause(); }
-
-</script>
 <script src="/baixar.js" defer></script>
+<script src="/mar.js" defer></script>
+<script>
+  // antes e depois: aparece com os dois vídeos carregados; a linha recorta o de cima e os dois andam juntos
+  const comparar = document.querySelector(".comparar");
+  const [antes, depois] = comparar.querySelectorAll("video");
+  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Promise.all([antes, depois].map((v) => new Promise((ok, falha) => {
+    if (v.readyState >= 2) return ok();
+    v.addEventListener("loadeddata", ok, { once: true });
+    v.addEventListener("error", falha, { once: true });
+  }))).then(() => {
+    comparar.classList.add("pronto");
+    if (!parado) { antes.play(); depois.play(); }
+  }, () => {});
+  // o de baixo manda: o de cima volta para o mesmo instante quando escorrega (no fim do laço, principalmente)
+  antes.addEventListener("timeupdate", () => { if (Math.abs(depois.currentTime - antes.currentTime) > .08) depois.currentTime = antes.currentTime; });
+  const linha = comparar.querySelector("input");
+  linha.addEventListener("input", () => comparar.style.setProperty("--corte", `${linha.value}%`));
+  if (parado) for (const v of document.querySelectorAll(".quadro video")) { v.removeAttribute("autoplay"); v.pause(); }
+
+  // o filme de 1 minuto: o link só aparece quando o arquivo existe
+  const filme = document.querySelector(".filme");
+  const ver = document.querySelector(".ver");
+  const fita = filme.querySelector("video");
+  fita.addEventListener("loadedmetadata", () => { ver.hidden = false; }, { once: true });
+  ver.addEventListener("click", () => { filme.showModal(); fita.play(); });
+  filme.addEventListener("close", () => fita.pause());
+  filme.addEventListener("click", (e) => { if (e.target === filme) filme.close(); }); // clique fora do vídeo fecha
+</script>
 </body>
 </html>

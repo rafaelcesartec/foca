@@ -3,8 +3,8 @@ id: cortar-pelo-texto
 title: Cortar pelo texto
 summary: Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto, sem caçar o ponto na timeline.
 group: Cortes e formato
-status: próxima versão
-since:
+status: disponível
+since: 0.3.0
 order: 15
 ---
 

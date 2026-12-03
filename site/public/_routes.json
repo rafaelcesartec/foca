@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/", "/download/*", "/features/*", "/changelog/*", "/privacy/*", "/donate/*", "/pt-br", "/pt-br/*", "/es", "/es/*", "/fr", "/fr/*", "/zh", "/zh/*"],
+  "include": ["/", "/download/*", "/features/*", "/changelog/*", "/privacy/*", "/donate/*", "/roadmap/*", "/pt-br", "/pt-br/*", "/es", "/es/*", "/fr", "/fr/*", "/zh", "/zh/*"],
   "exclude": []
 }

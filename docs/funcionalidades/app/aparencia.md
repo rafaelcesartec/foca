@@ -2,8 +2,8 @@
 id: aparencia
 title: Aparência clara ou escura
 summary: Deixe o Foca claro ou escuro, mesmo com o Mac no outro tema, ou siga o tema do sistema.
-status: próxima versão
-since:
+status: disponível
+since: 0.3.0
 order: 50
 ---
 

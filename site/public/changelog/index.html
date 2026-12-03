@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="changelog.title">Changelog · Foca</title>
 <meta name="description" content="Every update to Foca: what is new, improved and fixed in each version." data-i18n-attr="content:changelog.desc">
-<meta name="theme-color" content="#F5F8FA">
+<meta name="theme-color" content="#DCE8EF">
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone.svg">
 <meta property="og:type" content="website">
@@ -18,39 +18,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pagina.css?v=11">
+<link rel="stylesheet" href="/pagina.css?v=13">
 </head>
-<body>
+<body data-depth="surface">
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+    <a class="brand" href="/"><img src="/icone.svg" width="30" height="30" alt="">Foca</a>
     <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
-      <a class="opt" href="/#como" data-i18n="nav.how">How it works</a>
-      <div class="menu">
-        <a class="menu-link" href="/features/" data-i18n="nav.features">Features</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-features"><span data-i18n="nav.features">Features</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-        <div class="menu-panel" id="menu-features" hidden>
-          <a href="/features/#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span class="nome" data-i18n="features.g.record">Record</span><span class="linha" data-i18n="features.g.record.menu">Screen, window, camera, mic</span></a>
-          <a href="/features/#zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span class="nome" data-i18n="features.g.zoom">Zoom and cursor</span><span class="linha" data-i18n="features.g.zoom.menu">Zooms where you click</span></a>
-          <a href="/features/#keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span class="nome" data-i18n="features.g.keys">Keys, captions and voice</span><span class="linha" data-i18n="features.g.keys.menu">Shortcuts and words on screen</span></a>
-          <a href="/features/#edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span class="nome" data-i18n="features.g.edit">Cuts and format</span><span class="linha" data-i18n="features.g.edit.menu">Silences, clips, vertical</span></a>
-          <a href="/features/#look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span class="nome" data-i18n="features.g.look">Look and export</span><span class="linha" data-i18n="features.g.look.menu">Backgrounds, MP4 and GIF</span></a>
-          <a href="/features/#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span class="nome" data-i18n="features.g.ai">With your AI</span><span class="linha" data-i18n="features.g.ai.menu">Claude Code and Codex</span></a>
-          <a class="todos" href="/features/" data-i18n="menu.all">All features</a>
-        </div>
-      </div>
-      <a class="opt" href="/#ia" data-i18n="nav.ai">With your AI</a>
-      <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+      <a href="/features/" data-i18n="nav.features">Features</a>
+      <a href="/roadmap/" data-i18n="nav.roadmap">Roadmap</a>
+      <a href="/changelog/" aria-current="page" data-i18n="nav.changelog">Changelog</a>
+      <a href="/donate/" data-i18n="nav.donate">Donate</a>
     </nav>
     <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
-    <a class="downloads" href="/download/" data-i18n="nav.downloads">Downloads</a>
     <a class="github" href="https://github.com/rafaelcesartec/foca" aria-label="GitHub" title="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="estrelas" hidden><span class="n"></span></span></a>
+    <a class="btn small nav-baixar" href="/download/" data-i18n="nav.downloads">Downloads</a>
     <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
   </div>
 </header>
 
-<main>
+<main class="interna">
   <div class="wrap">
     <h1 data-i18n="changelog.h1">Changelog</h1>
     <p class="lead" data-i18n="changelog.lead">Every update to Foca.</p>
@@ -308,13 +296,13 @@
 <footer class="rodape">
   <div class="wrap">
     <div class="marca">
-      <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+      <a class="brand" href="/"><img src="/icone.svg" width="40" height="40" alt="">Foca</a>
       <p data-i18n="footer.tagline">Record and skip the editing.</p>
     </div>
     <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
-      <div><h2 data-i18n="footer.product">Product</h2><a href="/#como" data-i18n="nav.how">How it works</a><a href="/features/" data-i18n="nav.features">Features</a><a href="/#ia" data-i18n="nav.ai">With your AI</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a></div>
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/features/" data-i18n="nav.features">Features</a><a href="/roadmap/" data-i18n="footer.roadmap">Roadmap</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a><a href="/download/" data-i18n="nav.downloads">Downloads</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a></div>
       <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
-      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a><a href="/donate/" data-i18n="home.support.btn">Donate</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a><a href="/donate/" data-i18n="footer.donate">Donate</a></div>
       <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
     </nav>
     <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>

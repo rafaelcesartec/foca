@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="roadmap.title">Roadmap · Foca</title>
+<meta name="description" content="What Foca already does, what is being built now and the ideas still being weighed. Foca is free and open source." data-i18n-attr="content:roadmap.desc">
+<meta name="theme-color" content="#0D3350">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foca.rafaelcesar.com/roadmap/">
+<meta property="og:title" content="Roadmap · Foca" data-i18n-attr="content:roadmap.title">
+<meta property="og:description" content="What Foca already does, what is being built now and the ideas still being weighed. Foca is free and open source." data-i18n-attr="content:roadmap.desc">
+<meta property="og:image" content="https://foca.rafaelcesar.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pagina.css?v=13">
+</head>
+<body data-depth="ice">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icone.svg" width="30" height="30" alt="">Foca</a>
+    <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
+      <a href="/features/" data-i18n="nav.features">Features</a>
+      <a href="/roadmap/" aria-current="page" data-i18n="nav.roadmap">Roadmap</a>
+      <a href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+      <a href="/donate/" data-i18n="nav.donate">Donate</a>
+    </nav>
+    <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
+    <a class="github" href="https://github.com/rafaelcesartec/foca" aria-label="GitHub" title="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="estrelas" hidden><span class="n"></span></span></a>
+    <a class="btn small nav-baixar" href="/download/" data-i18n="nav.downloads">Downloads</a>
+    <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
+  </div>
+</header>
+
+<main class="roadmap">
+  <div class="wrap">
+    <h1 data-i18n="roadmap.h1">Foca’s roadmap</h1>
+    <p class="lead" data-i18n="roadmap.lead">What shipped, what is being built now and the ideas still being weighed. Every step is public on GitHub.</p>
+
+    <!-- só no celular: as colunas viram uma lista e estes atalhos pulam para cada uma -->
+    <nav class="atalhos">
+      <a href="#shipped" data-i18n="roadmap.col.shipped">Shipped</a>
+      <a href="#progress" data-i18n="roadmap.col.progress">In progress</a>
+      <a href="#planned" data-i18n="roadmap.col.planned">Planned</a>
+      <a href="#ideas" data-i18n="roadmap.col.ideas">Ideas</a>
+    </nav>
+
+    <div class="quadro">
+      <section class="coluna" id="shipped" aria-labelledby="h-shipped">
+        <h2 id="h-shipped" data-i18n="roadmap.col.shipped">Shipped</h2>
+        <ul>
+          <li class="item"><h3 data-i18n="roadmap.record-screen.t">Record a screen or a window</h3><p data-i18n="roadmap.record-screen.d">Record the whole screen or just one window, with camera, voice and Mac sound in separate files, and start with a shortcut.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.protected-recording.t">Protected recording</h3><p data-i18n="roadmap.protected-recording.d">Foca warns you when the microphone goes silent and recovers the recording if the app quits midway.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.auto-zoom.t">Automatic zoom</h3><p data-i18n="roadmap.auto-zoom.d">The video zooms in on its own on the buttons you click and follows the text you type.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.smooth-cursor.t">Smooth cursor and clicks</h3><p data-i18n="roadmap.smooth-cursor.d">The cursor glides without shaking and every click gets an effect, so viewers see where you clicked.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.keys-on-screen.t">Keys on screen</h3><p data-i18n="roadmap.keys-on-screen.d">The shortcuts you press show up in the video, and you turn that on after recording.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.local-captions.t">Captions on your Mac</h3><p data-i18n="roadmap.local-captions.d">The Mac writes the caption word by word, without sending the video to the internet (on macOS 26).</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.cut-silences.t">Cut silences</h3><p data-i18n="roadmap.cut-silences.d">One click removes the pauses in your speech and spares the moments when you work on screen.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.cut-by-text.t">Cut by text</h3><p data-i18n="roadmap.cut-by-text.d">Delete words from the transcript and the video cuts with them, no hunting for the spot on the timeline (on macOS 26).</p><span class="v" data-v="0.3.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.new-timeline.t">New timeline</h3><p data-i18n="roadmap.new-timeline.d">One click selects the item, right-click shows the actions, and you can mark a range and cut it, with eight transitions between clips.</p><span class="v" data-v="0.3.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.camera-dodge.t">Camera that steps aside</h3><p data-i18n="roadmap.camera-dodge.d">The camera slides away when the mouse gets close, and when the screen is idle the video shows only you.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.vertical.t">Vertical and other ratios</h3><p data-i18n="roadmap.vertical.d">One click switches between 16:9, 1:1, 4:5 and 9:16, and in vertical the camera follows your face.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.backgrounds.t">Backgrounds, margin and shadow</h3><p data-i18n="roadmap.backgrounds.d">The recording floats over colors, gradients, your own images or Mac wallpapers, with rounded corners and a shadow.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.export-4k.t">Export up to 4K</h3><p data-i18n="roadmap.export-4k.d">Export from 720p to 4K, seeing the file size before you start.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.gif-10mb.t">GIF up to 10 MB</h3><p data-i18n="roadmap.gif-10mb.d">A GIF of a clip that always fits in 10 MB, ready for READMEs and posts.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.clean-voice.t">Clean voice</h3><p data-i18n="roadmap.clean-voice.d">Background noise comes out of your voice on its own, and the original voice stays saved.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.ai-editing.t">Edit with your AI</h3><p data-i18n="roadmap.ai-editing.d">Claude Code and Codex cut, caption and export your recordings, and you check everything in the editor.</p><span class="v" data-v="0.1.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.five-languages.t">Five languages</h3><p data-i18n="roadmap.five-languages.d">Foca speaks Portuguese, English, Spanish, French and Chinese, and follows your Mac’s language.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.easy-install.t">Easy to install and update</h3><p data-i18n="roadmap.easy-install.d">Download the installer or use Homebrew, and Foca updates with one click.</p><span class="v" data-v="0.2.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+          <li class="item"><h3 data-i18n="roadmap.free-open-source.t">Free and open source</h3><p data-i18n="roadmap.free-open-source.d">No account, no login and no trial period, with the code open for anyone to read.</p><span class="v" data-v="0.4.0" data-i18n="roadmap.version" hidden>Version {v}</span></li>
+        </ul>
+      </section>
+      <section class="coluna gravando" id="progress" aria-labelledby="h-progress">
+        <h2 id="h-progress" data-i18n="roadmap.col.progress">In progress</h2>
+        <ul>
+          <li class="item"><h3 data-i18n="roadmap.camera-preview.t">Adjustable camera preview</h3><p data-i18n="roadmap.camera-preview.d">While recording, the camera preview remembers its size, grows from the edge without distortion, shows as a mirror and closes with the x.</p><span class="selo" data-i18n="roadmap.aurora">Already in Aurora</span></li>
+          <li class="item"><h3 data-i18n="roadmap.aurora-homebrew.t">Aurora through Homebrew</h3><p data-i18n="roadmap.aurora-homebrew.d">The test version also installs with a Homebrew command.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.more-donations.t">More ways to donate</h3><p data-i18n="roadmap.more-donations.d">Besides GitHub Sponsors, you can support Foca through PayPal, Buy Me a Coffee and Ko-fi.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.site.t">This new site</h3><p data-i18n="roadmap.site.d">The site with the roadmap in the open and a film of Foca recorded with Foca itself.</p></li>
+        </ul>
+      </section>
+      <section class="coluna" id="planned" aria-labelledby="h-planned">
+        <h2 id="h-planned" data-i18n="roadmap.col.planned">Planned</h2>
+        <ul>
+          <li class="item"><h3 data-i18n="roadmap.copy-text.t">Copy text from the screen</h3><p data-i18n="roadmap.copy-text.d">Select an area of the screen and the text goes straight to the clipboard, no screenshot needed.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.one-shortcut.t">Everything in one shortcut</h3><p data-i18n="roadmap.one-shortcut.d">One shortcut dims the screen and you choose what to grab: a picture, a recording or text.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.capture-screen.t">Capture the screen</h3><p data-i18n="roadmap.capture-screen.d">Take screenshots of an area, a window or the whole screen.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.capture-background.t">Backgrounds on captures</h3><p data-i18n="roadmap.capture-background.d">The captured window gets the same backgrounds, margin and shadow as your videos.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.tool-settings.t">Settings per tool</h3><p data-i18n="roadmap.tool-settings.d">A tab for each tool and shortcuts you can change as you like.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.floating-bar.t">Floating recording bar</h3><p data-i18n="roadmap.floating-bar.d">Stop, pause, restart and see the time in a bar that stays out of the video.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.context-menu-zoom.t">Zoom on the context menu</h3><p data-i18n="roadmap.context-menu-zoom.d">Right-clicks are recorded too, so the menu that opens gets a zoom.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.natural-motion.t">More natural motion</h3><p data-i18n="roadmap.natural-motion.d">Zoom and cursor move with a light blur, with no extra control.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.even-volume.t">Voice at an even volume</h3><p data-i18n="roadmap.even-volume.d">Foca evens out the volume of your voice from start to finish.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.long-recordings.t">Long recordings without getting lost</h3><p data-i18n="roadmap.long-recordings.d">An overview of the whole video and markers on the timeline, to find the spot in a long recording.</p></li>
+        </ul>
+      </section>
+      <section class="coluna" id="ideas" aria-labelledby="h-ideas">
+        <h2 id="h-ideas" data-i18n="roadmap.col.ideas">Ideas</h2>
+        <ul>
+          <li class="item"><h3 data-i18n="roadmap.multi-display.t">Record several displays</h3><p data-i18n="roadmap.multi-display.d">With more than one monitor, the video would show the screen where the mouse is.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.drag-crop.t">Crop by dragging on the video</h3><p data-i18n="roadmap.drag-crop.d">Mark with the mouse, right on the video, the part of the screen that stays.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.annotate.t">Annotate captures</h3><p data-i18n="roadmap.annotate.d">Arrows, text and highlights over the screenshot.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.quick-access.t">Quick access after capturing</h3><p data-i18n="roadmap.quick-access.d">A thumbnail with actions right after you take the screenshot.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.pin-capture.t">Pin a capture on screen</h3><p data-i18n="roadmap.pin-capture.d">Keep a screenshot in view above the other windows.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.capture-history.t">Capture history</h3><p data-i18n="roadmap.capture-history.d">Find again the screenshots and texts you copied before.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.usage-stats.t">Understand how the app is used</h3><p data-i18n="roadmap.usage-stats.d">With your permission, Foca would count what gets used most, never sending a recording or what is on screen.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.no-gatekeeper.t">Open without the macOS warning</h3><p data-i18n="roadmap.no-gatekeeper.d">The Open Anyway step goes away once donations pay for the Apple developer account.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.lighter-gif.t">Lighter animated GIF</h3><p data-i18n="roadmap.lighter-gif.d">An animated format smaller than GIF, once the Mac and websites support it.</p></li>
+          <li class="item"><h3 data-i18n="roadmap.filler-words.t">Remove filler words</h3><p data-i18n="roadmap.filler-words.d">Find and cut the “um”, “like” and repetitions from the transcript, with you reviewing first.</p></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="ideia">
+      <h2 data-i18n="roadmap.idea.h2">Missing something?</h2>
+      <p data-i18n="roadmap.idea.text">Suggest it on GitHub, in English or Portuguese.</p>
+      <a class="btn" href="https://github.com/rafaelcesartec/foca/issues/new/choose" data-i18n="roadmap.idea.btn">Suggest an idea</a>
+    </section>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="marca">
+      <a class="brand" href="/"><img src="/icone.svg" width="40" height="40" alt="">Foca</a>
+      <p data-i18n="footer.tagline">Record and skip the editing.</p>
+    </div>
+    <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/features/" data-i18n="nav.features">Features</a><a href="/roadmap/" data-i18n="footer.roadmap">Roadmap</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a><a href="/download/" data-i18n="nav.downloads">Downloads</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a></div>
+      <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a><a href="/donate/" data-i18n="footer.donate">Donate</a></div>
+      <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
+    </nav>
+    <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>
+  </div>
+</footer>
+<script src="/seletor.js" defer></script>
+<script src="/menu.js" defer></script>
+<script>
+// "Version {v}" vem traduzido; o número fica no data-v. Sem script a linha continua escondida.
+for (const e of document.querySelectorAll("[data-v]")) { e.textContent = e.textContent.replace("{v}", e.dataset.v); e.hidden = false; }
+</script>
+</body>
+</html>

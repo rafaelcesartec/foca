@@ -149,26 +149,26 @@ O vídeo abre já editado, com zoom, cursor suave e legenda, e você ajusta o re
 
 | Subgrupo | Funcionalidade | Em uma frase | Estado |
 |---|---|---|---|
-| Zoom e cursor | [Zoom automático](editor/zoom-automatico.md) | O vídeo aproxima sozinho nos botões em que você clica e no texto que você digita, sem desenhar quadro-chave. | disponível (aba Zoom e opções no inspetor na próxima versão) |
+| Zoom e cursor | [Zoom automático](editor/zoom-automatico.md) | O vídeo aproxima sozinho nos botões em que você clica e no texto que você digita, sem desenhar quadro-chave. | disponível |
 | Zoom e cursor | [Cursor suave](editor/cursor-redesenhado.md) | O cursor é redesenhado nítido em qualquer tamanho e desliza em vez de tremer, no estilo que você escolher. | disponível |
 | Zoom e cursor | [Efeitos de clique](editor/efeitos-de-clique.md) | Ondas, um ponto ou faíscas a cada clique, no tamanho e na cor que você escolher, para ninguém perder o clique. | disponível |
 | Zoom e cursor | [Seus cursores e efeitos](editor/cursores-e-efeitos-proprios.md) | Traga uma pasta de imagens para um cursor próprio, ou uma animação para o clique, e use em qualquer gravação. | disponível |
-| Teclas, legendas e voz | [Teclas na tela](editor/teclas-na-tela.md) | Os atalhos que você aperta aparecem no vídeo, e você decide isso depois de gravar, sem preparar nada antes. | disponível (novo lugar padrão na próxima versão) |
-| Teclas, legendas e voz | [Legendas automáticas](editor/legendas-automaticas.md) | O seu Mac escreve a legenda palavra por palavra, sem internet, com a palavra falada em destaque. | disponível (Criar estilo, Editar texto e olho na faixa na próxima versão) |
-| Teclas, legendas e voz | [Voz limpa](editor/voz-limpa.md) | O ruído de fundo sai da sua voz por padrão, com o isolamento de voz do próprio macOS. | disponível (na aba Som na próxima versão) |
-| Teclas, legendas e voz | [Volume da voz e do som do Mac](editor/volume-da-voz-e-do-som.md) | A sua voz e o som do Mac têm volumes separados, no vídeo todo ou num trecho, com entrada e saída suaves. | disponível (aba Som na próxima versão) |
+| Teclas, legendas e voz | [Teclas na tela](editor/teclas-na-tela.md) | Os atalhos que você aperta aparecem no vídeo, e você decide isso depois de gravar, sem preparar nada antes. | disponível |
+| Teclas, legendas e voz | [Legendas automáticas](editor/legendas-automaticas.md) | O seu Mac escreve a legenda palavra por palavra, sem internet, com a palavra falada em destaque. | disponível |
+| Teclas, legendas e voz | [Voz limpa](editor/voz-limpa.md) | O ruído de fundo sai da sua voz por padrão, com o isolamento de voz do próprio macOS. | disponível |
+| Teclas, legendas e voz | [Volume da voz e do som do Mac](editor/volume-da-voz-e-do-som.md) | A sua voz e o som do Mac têm volumes separados, no vídeo todo ou num trecho, com entrada e saída suaves. | disponível |
 | Teclas, legendas e voz | [Orbe da voz](editor/aura-da-voz.md) | Sem câmera, uma esfera líquida que pulsa com a sua voz fica sobre a tela, para o vídeo não perder a sua presença. | disponível |
-| Cortes e formato | [Corte os silêncios](editor/cortar-silencios.md) | Um clique tira as pausas da fala, mas nunca os momentos em que você está mostrando algo na tela. | disponível (contagem antes de cortar na próxima versão) |
-| Cortes e formato | [Cortar pelo texto](editor/cortar-pelo-texto.md) | Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto, sem caçar o ponto na timeline. | próxima versão |
-| Cortes e formato | [Linha do tempo](editor/linha-do-tempo.md) | Divida, apare, reordene e duplique trechos numa linha do tempo que já abre preenchida, com desfazer em tudo. | disponível (clique, botão direito, opções no inspetor e nome das faixas na próxima versão) |
-| Cortes e formato | [Transições](editor/transicoes.md) | Corte seco, mergulho em preto ou dissolver em cada emenda entre trechos, sem deixar o vídeo mais longo. | disponível (no botão direito e no inspetor na próxima versão) |
-| Cortes e formato | [Velocidade](editor/velocidade.md) | Acelere a espera de um carregamento ou desacelere um detalhe, de 0,1× a 20×, com o som no tom certo. | disponível (no botão direito, no menu e no inspetor na próxima versão) |
-| Cortes e formato | [Fontes por trecho](editor/fontes-por-trecho.md) | Ligue ou desligue a tela, a câmera, o som do Mac ou o microfone no vídeo todo ou só num trecho. | disponível (no botão direito e nas abas Apresentador e Som na próxima versão) |
-| Cortes e formato | [Câmera automática](editor/camera-automatica.md) | Quando a tela fica parada e você só está falando, o vídeo passa a mostrar só você. Mexeu no mouse, a tela volta. | disponível (cada ponto como trecho na próxima versão) |
+| Cortes e formato | [Corte os silêncios](editor/cortar-silencios.md) | Um clique tira as pausas da fala, mas nunca os momentos em que você está mostrando algo na tela. | disponível |
+| Cortes e formato | [Cortar pelo texto](editor/cortar-pelo-texto.md) | Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto, sem caçar o ponto na timeline. | disponível |
+| Cortes e formato | [Linha do tempo](editor/linha-do-tempo.md) | Divida, apare, reordene e duplique trechos numa linha do tempo que já abre preenchida, com desfazer em tudo. | disponível |
+| Cortes e formato | [Transições](editor/transicoes.md) | Oito efeitos em cada emenda entre trechos, do corte seco ao dissolver, sem deixar o vídeo mais longo. | disponível |
+| Cortes e formato | [Velocidade](editor/velocidade.md) | Acelere a espera de um carregamento ou desacelere um detalhe, de 0,1× a 20×, com o som no tom certo. | disponível |
+| Cortes e formato | [Fontes por trecho](editor/fontes-por-trecho.md) | Ligue ou desligue a tela, a câmera, o som do Mac ou o microfone no vídeo todo ou só num trecho. | disponível |
+| Cortes e formato | [Câmera automática](editor/camera-automatica.md) | Quando a tela fica parada e você só está falando, o vídeo passa a mostrar só você. Mexeu no mouse, a tela volta. | disponível |
 | Cortes e formato | [Proporções](editor/proporcoes.md) | Automático, 16:9, 1:1, 4:5 ou 9:16 num clique, mantendo cortes, zooms e legendas de cada versão. | disponível |
 | Cortes e formato | [Vertical para o celular](editor/formato-vertical.md) | No 9:16, a tela segue o mouse e a câmera segue o seu rosto, com a câmera flutuando ou dividindo o quadro. | disponível |
-| Cortes e formato | [Câmera que sai da frente](editor/bolha-da-camera.md) | A sua câmera numa bolha, nítida ou com a borda esfumada, que desliza quando o mouse chega perto e encolhe no zoom. | disponível (Distância da borda na próxima versão) |
-| Cortes e formato | [Música e sons](editor/musica-e-sons.md) | Ponha uma trilha ou um efeito sonoro em faixas próprias, com volume, fade e a forma da onda à vista. | disponível (opções no inspetor e no botão direito na próxima versão) |
+| Cortes e formato | [Câmera que sai da frente](editor/bolha-da-camera.md) | A sua câmera numa bolha, nítida ou com a borda esfumada, que desliza quando o mouse chega perto e encolhe no zoom. | disponível |
+| Cortes e formato | [Música e sons](editor/musica-e-sons.md) | Ponha uma trilha ou um efeito sonoro em faixas próprias, com volume, fade e a forma da onda à vista. | disponível |
 | Visual e exportação | [Fundos](editor/fundos.md) | Cores, degradês, suas imagens e vídeos ou os papéis de parede do Mac, até os animados, em volta da gravação. | disponível |
 | Visual e exportação | [Margem, cantos e sombra](editor/moldura.md) | Margem, cantos arredondados, sombra, fundo desfocado e recorte da tela, tudo por controle deslizante. | disponível |
 | Visual e exportação | [Estilos salvos](editor/estilos-salvos.md) | Salve o visual de um vídeo uma vez e aplique em outros, ou deixe valendo para todas as gravações novas. | disponível |
@@ -189,8 +189,8 @@ O Foca fica na barra de menus, guarda as suas gravações em ordem e se atualiza
 
 | Funcionalidade | Em uma frase | Estado |
 |---|---|---|
-| [Suas gravações](app/biblioteca.md) | Todas as gravações numa página, com título, busca, filtro por data e Lixo, e a opção de duplicar uma edição. | disponível (Duplicar na próxima versão) |
+| [Suas gravações](app/biblioteca.md) | Todas as gravações numa página, com título, busca, filtro por data e Lixo, e a opção de duplicar uma edição. | disponível |
 | [Sempre à mão](app/barra-de-menus.md) | O Foca mora na barra de menus, abre com o Mac, pode ficar fora do Dock e solta memória quando está parado. | disponível |
 | [Atualização com um clique](app/atualizacao-automatica.md) | O Foca avisa quando há versão nova e se atualiza com um clique, sem interromper uma gravação. | disponível |
 | [Cinco idiomas](app/idiomas.md) | O Foca fala português, inglês, espanhol, francês e chinês simplificado, e segue o idioma do seu Mac. | disponível |
-| [Aparência clara ou escura](app/aparencia.md) | Deixe o Foca claro ou escuro, mesmo com o Mac no outro tema, ou siga o tema do sistema. | próxima versão |
+| [Aparência clara ou escura](app/aparencia.md) | Deixe o Foca claro ou escuro, mesmo com o Mac no outro tema, ou siga o tema do sistema. | disponível |
