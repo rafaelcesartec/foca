@@ -1,11 +1,13 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro.png">
-    <img src="docs/assets/banner-claro.png" alt="Foca: grave a tela do Mac. O zoom, o corte e a legenda ficam por conta dele." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro-pt.png">
+    <img src="docs/assets/banner-claro-pt.png" alt="Foca: grave a tela do Mac. O vídeo já sai editado." width="100%">
   </picture>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <strong>Português</strong></p>
+
+<p align="center"><a href="https://foca.rafaelcesar.com/pt-br/">Site</a> · <a href="https://foca.rafaelcesar.com/pt-br/roadmap/">Roadmap</a> · <a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Baixar</a></p>
 
 <p align="center">
   <a href="#recursos">Recursos</a> ·
@@ -19,9 +21,8 @@
 
 ---
 
-O **Foca** é um gravador de tela para o Mac feito para quem precisa gravar, cortar e postar rápido. Você aperta
-gravar, fala e mostra. Quando para, o vídeo já sai com zoom onde você clicou, cursor suave, fundo bonito e
-legenda. Se quiser mexer, o editor tem só o essencial; se não quiser, é só exportar.
+O **Foca** grava a tela do Mac, e o vídeo já sai editado. Enquanto você grava, ele anota onde você clicou, o que digitou
+e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda já estão no lugar. Se quiser mexer, o editor tem só o essencial; se não quiser, é só exportar.
 
 É um app nativo, escrito em Swift com SwiftUI e AppKit, sem nenhuma dependência de terceiros.
 
@@ -32,6 +33,11 @@ legenda. Se quiser mexer, o editor tem só o essencial; se não quiser, é só e
 | 🎬 **Dois modos de gravação** | A tela inteira ou uma janela só, com câmera, microfone e o som do Mac juntos. Atalho global: <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>. |
 | 🔍 **Zoom automático** | Aproxima quando você clica num botão, num campo ou começa a digitar, e segue o cursor sem tremer. |
 | ✂️ **Cortes em um clique** | Tira os silêncios e as pausas, mas mantém os trechos em que você está clicando ou digitando. |
+| 📝 **Cortar pelo texto** | Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto. |
+| 🎥 **Câmera automática** | Quando a tela fica parada e você só está falando, o vídeo mostra só você. Mexeu no mouse, a tela volta. |
+| 🎙️ **Voz limpa** | O ruído de fundo sai da sua voz, com o isolamento de voz do próprio macOS. |
+| 🎞️ **Linha do tempo** | Já abre preenchida: divida, apare e reordene, com transições, velocidade de 0,1× a 20×, música e efeitos sonoros. |
+| 🛟 **Gravação protegida** | Avisa quando o microfone está mudo e recupera a gravação se o app fechar no meio. |
 | 📱 **Proporções** | Automático (o tamanho da tela, ou do monitor numa janela), 16:9, 1:1, 4:5 ou vertical 9:16, no botão do topo do vídeo. No vertical com câmera, você fica no terço de cima e a tela nos dois de baixo, acompanhando o mouse. |
 | 💬 **Legendas** | Transcritas no próprio Mac, sem enviar nada para fora, com a palavra falada em destaque. Dá para arrastar. A transcrição precisa do macOS 26. |
 | 🙂 **Câmera que segue o rosto** | No vertical só com a câmera, o enquadramento acompanha o seu rosto. |
@@ -97,11 +103,8 @@ O Foca não tem IA própria: quem pensa é o seu agente (o Claude Code ou o Code
 terminal, lê, edita e exporta gravações sem abrir janela. Se a gravação estiver aberta no editor, cada mudança
 aparece na hora e pode ser desfeita.
 
-```bash
-make cli
-```
-
-Isso instala o comando `foca` em `~/.local/bin` e ensina o Claude Code e o Codex a usá-lo. Depois, é só pedir:
+Ao abrir, o Foca instala o comando `foca` e a skill que ensina o Claude Code e o Codex a usá-lo (em **Ajustes**, você
+escolhe onde a skill fica). Depois, é só pedir:
 *"corta os silêncios da última gravação, passa para o vertical e exporta"*.
 
 ```bash

@@ -1,11 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro.png">
-    <img src="docs/assets/banner-claro.png" alt="Foca: grave a tela do Mac. O zoom, o corte e a legenda ficam por conta dele." width="100%">
+    <img src="docs/assets/banner-claro.png" alt="Foca: record your Mac. The video comes out edited." width="100%">
   </picture>
 </p>
 
 <p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
+
+<p align="center"><a href="https://foca.rafaelcesar.com">Website</a> · <a href="https://foca.rafaelcesar.com/roadmap/">Roadmap</a> · <a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Download</a></p>
 
 <p align="center">
   <a href="#features">Features</a> ·
@@ -19,9 +21,9 @@
 
 ---
 
-**Foca is a screen recorder and video editor for the Mac, built so your AI agent can edit the videos for you.**
-Record, and the video comes out with zoom where you clicked, a smooth cursor, a nice background and captions.
-Then tell Claude Code or Codex what to cut. **Claude Code edits your videos.**
+**Foca records your Mac's screen, and the video comes out edited.** While you record, it notes where you clicked, what
+you typed and what you said. When you stop, the zoom, the smooth cursor, the background and the captions are already in
+place. Want more? Ask Claude Code or Codex, and they edit it for you with the `foca` command.
 
 <!-- DEMO: put the 30-second GIF or video here (screen recording of an agent editing a video with `foca`). -->
 
@@ -33,6 +35,11 @@ Then tell Claude Code or Codex what to cut. **Claude Code edits your videos.**
 - **Keystrokes on screen**, so viewers see the shortcuts you press.
 - **Automatic captions**, transcribed on your Mac, with the spoken word highlighted.
 - **Cut silences** in one click, keeping the parts where you click or type.
+- **Cut by text**: read what you said, select the words to drop and delete them. The video cuts along.
+- **Automatic camera**: when the screen sits still and you are just talking, the video shows only you.
+- **Clean voice**: background noise comes out of your voice with macOS's own voice isolation.
+- **Timeline** that opens already filled in: split, trim, reorder, with transitions, speed from 0.1× to 20×, music and sound effects.
+- **Safe recording**: Foca warns you when the microphone is muted and recovers the recording if the app quits midway.
 - **Aspect ratios**: auto, 16:9, 1:1, 4:5 and 9:16. In vertical, the camera follows your face.
 - **Backgrounds and frame**: wallpaper, gradient, color or photo, with adjustable blur, margin, corners and shadow.
 - **Export** MP4 up to 4K at 30 or 60 fps, or a **GIF that always fits in 10 MB** (GitHub's limit).
@@ -114,7 +121,7 @@ checking GitHub for a new release, and downloading it when you ask.
 ```bash
 swift build   # compile
 swift test    # run the tests
-make run      # build, sign and open Foca Dev (build/FocaDev.app): a separate app, with its own permissions and recordings folder
+make run      # build, sign and open Foca (Aurora) locally (build/FocaDev.app): a separate app, with its own permissions and recordings folder
 ```
 
 You need Xcode 26: the app icon and the translated strings are compiled with its tools. Read [AGENTS.md](AGENTS.md) first.
