@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 3000 1000" width="3000" height="1000">
+  <!-- Capa larga (3:1) para PayPal.Me, Ko-fi, Buy Me a Coffee e redes. A marca fica no meio e um pouco acima,
+       porque a foto de perfil cobre o canto de baixo à esquerda. Exportar: make banner. -->
+  <defs>
+    <style>
+      @font-face { font-family: "Newsreader"; font-weight: 400 500; src: url("../site/public/fontes/newsreader-latin.woff2") format("woff2"); }
+    </style>
+    <linearGradient id="banner-ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCE8EF"/>
+      <stop offset="1" stop-color="#F5F8FA"/>
+    </linearGradient>
+    <filter id="banner-sombra" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0E2A3B" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="3000" height="1000" fill="url(#banner-ceu)"/>
+  <image href="../site/public/icone.svg" x="1002" y="290" width="320" height="320" filter="url(#banner-sombra)"/>
+  <text x="1382" y="555" font-family="Newsreader" font-weight="500" font-size="300" letter-spacing="-6" fill="#0E2A3B">Foca</text>
+</svg>

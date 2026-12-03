@@ -15,7 +15,7 @@ ADHOC_REQ = $(if $(filter -,$(SIGN)),-r='designated => identifier "$(ID)"')
 # (02/12/2026), no build 346, e os commits novos contam a partir daí.
 BUILD = $(shell echo $$(( $$(git rev-list --count HEAD) + 346 )))
 
-.PHONY: app icon run clean cli strings release publish promote aurora aurora-publish aurora-files
+.PHONY: app icon banner run clean cli strings release publish promote aurora aurora-publish aurora-files
 
 # UNIVERSAL=1 compila para Apple Silicon e Intel (o `make release` usa); no dia a dia, só a arquitetura deste Mac, mais rápido.
 ARCHS = $(if $(UNIVERSAL),--arch arm64 --arch x86_64)
@@ -88,6 +88,12 @@ icon:
 	mkdir -p FocaDev.icon/Assets
 	cp Foca.icon/Assets/foca-escura.png FocaDev.icon/Assets/foca-escura.png
 	sips -s format png design/aurora.svg --out FocaDev.icon/Assets/aurora.png >/dev/null
+
+# A capa larga (design/banner.svg) em build/banner.png. Pelo Chrome porque o sips não carrega a fonte nem o ícone.
+banner:
+	mkdir -p build
+	"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files \
+		--force-device-scale-factor=1 --window-size=3000,1000 --screenshot="$(CURDIR)/build/banner.png" "file://$(CURDIR)/design/banner.svg" 2>/dev/null
 
 # Fecha o Foca Dev aberto antes de abrir: o `open` num app já aberto só traz a janela do build antigo para a frente.
 # Pelo caminho do binário, para fechar só o Dev e nunca o Foca instalado, que pode estar gravando.

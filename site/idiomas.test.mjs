@@ -54,7 +54,7 @@ for (const l of IDIOMAS.slice(1)) {
     if (en[k] !== "") assert.ok(v.trim() !== "", `${l}: ${k} vazio`);
   }
 }
-const paginas = ["index.html", "features/index.html", "changelog/index.html", "privacy/index.html", "download/index.html"];
+const paginas = ["index.html", "features/index.html", "changelog/index.html", "privacy/index.html", "download/index.html", "donate/index.html"];
 const usadas = new Set();
 for (const p of paginas) {
   const html = readFileSync(new URL(`./public/${p}`, import.meta.url), "utf8");

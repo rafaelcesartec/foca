@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="donate.title">Donate · Foca</title>
+<meta name="description" content="Foca is free and open source. If it saves you time, you can support it through GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi." data-i18n-attr="content:donate.desc">
+<meta name="theme-color" content="#F5F8FA">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foca.rafaelcesar.com/donate/">
+<meta property="og:title" content="Donate · Foca" data-i18n-attr="content:donate.title">
+<meta property="og:description" content="Foca is free and open source. If it saves you time, you can support it through GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi." data-i18n-attr="content:donate.desc">
+<meta property="og:image" content="https://foca.rafaelcesar.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pagina.css?v=11">
+<style>
+/* Só desta página: as formas de doar em cartões, centralizadas como o resto do site. */
+.doar h1, .doar .lead, .doar .nota { text-align: center; margin-left: auto; margin-right: auto; }
+.opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 820px; margin: 48px auto 0; padding: 0; list-style: none; }
+.opcao { display: block; height: 100%; padding: 30px 34px; border-radius: 20px; background: #fff; border: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, translate .15s cubic-bezier(.2, .8, .2, 1); }
+.opcao:hover { border-color: var(--ink); box-shadow: 0 12px 32px rgba(14, 42, 59, .10); translate: 0 -2px; }
+.opcao h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 24px; }
+.opcao h2::after { content: "↗"; font: 400 20px var(--sans); color: var(--seal); }
+.opcao p { margin-top: 8px; color: var(--soft); }
+.doar .nota { margin-top: 40px; max-width: 34em; color: var(--soft); }
+.doar .nota a { color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 640px) { .opcoes { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .opcao { transition: none; } .opcao:hover { translate: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+    <nav aria-label="Pages" data-i18n-attr="aria-label:nav.pages">
+      <a class="opt" href="/#como" data-i18n="nav.how">How it works</a>
+      <div class="menu">
+        <a class="menu-link" href="/features/" data-i18n="nav.features">Features</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-features"><span data-i18n="nav.features">Features</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="menu-panel" id="menu-features" hidden>
+          <a href="/features/#record"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#record"/></svg><span class="nome" data-i18n="features.g.record">Record</span><span class="linha" data-i18n="features.g.record.menu">Screen, window, camera, mic</span></a>
+          <a href="/features/#zoom"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#zoom"/></svg><span class="nome" data-i18n="features.g.zoom">Zoom and cursor</span><span class="linha" data-i18n="features.g.zoom.menu">Zooms where you click</span></a>
+          <a href="/features/#keys"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#keys"/></svg><span class="nome" data-i18n="features.g.keys">Keys, captions and voice</span><span class="linha" data-i18n="features.g.keys.menu">Shortcuts and words on screen</span></a>
+          <a href="/features/#edit"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#edit"/></svg><span class="nome" data-i18n="features.g.edit">Cuts and format</span><span class="linha" data-i18n="features.g.edit.menu">Silences, clips, vertical</span></a>
+          <a href="/features/#look"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#look"/></svg><span class="nome" data-i18n="features.g.look">Look and export</span><span class="linha" data-i18n="features.g.look.menu">Backgrounds, MP4 and GIF</span></a>
+          <a href="/features/#ai"><svg class="ico" aria-hidden="true"><use href="/recursos.svg#ai"/></svg><span class="nome" data-i18n="features.g.ai">With your AI</span><span class="linha" data-i18n="features.g.ai.menu">Claude Code and Codex</span></a>
+          <a class="todos" href="/features/" data-i18n="menu.all">All features</a>
+        </div>
+      </div>
+      <a class="opt" href="/#ia" data-i18n="nav.ai">With your AI</a>
+      <a class="opt" href="/changelog/" data-i18n="nav.changelog">Changelog</a>
+    </nav>
+    <select class="idioma" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="en" lang="en">English</option><option value="pt-br" lang="pt-BR">Português (Brasil)</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="zh" lang="zh-Hans">简体中文</option></select>
+    <a class="downloads" href="/download/" data-i18n="nav.downloads">Downloads</a>
+    <a class="github" href="https://github.com/rafaelcesartec/foca" aria-label="GitHub" title="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="estrelas" hidden><span class="n"></span></span></a>
+    <button class="menu-celular" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h14M4 15h14"/></svg></button>
+  </div>
+</header>
+
+<main class="doar">
+  <div class="wrap">
+    <h1 data-i18n="donate.h1">Support Foca</h1>
+    <p class="lead" data-i18n="donate.lead">Foca is free, with no account and no ads. Donations pay for what keeps it going, like Apple’s developer account, which ends the “Open Anyway” step.</p>
+
+    <!-- só links: nada de widget ou script dos serviços, como promete a política de privacidade -->
+    <ul class="opcoes" aria-label="Ways to donate" data-i18n-attr="aria-label:donate.ways">
+      <li><a class="opcao" href="https://github.com/sponsors/rafaelcesartec"><h2>GitHub Sponsors</h2><p data-i18n="donate.github">Monthly or one-time, with your GitHub account.</p></a></li>
+      <li><a class="opcao" href="https://www.paypal.com/donate/?business=5VHBRDEYDX2SL&amp;no_recurring=0&amp;item_name=Foca+is+a+free%2C+open-source+screen+recorder+for+Mac.+Donations+pay+for+what+keeps+it+free%2C+like+Apple%E2%80%99s+developer+account.&amp;currency_code=USD"><h2>PayPal</h2><p data-i18n="donate.paypal">Any amount, once.</p></a></li>
+      <li><a class="opcao" href="https://buymeacoffee.com/rafaelcesar"><h2>Buy Me a Coffee</h2><p data-i18n="donate.bmc">Buy Foca a coffee.</p></a></li>
+      <li><a class="opcao" href="https://ko-fi.com/rafaelcesar"><h2>Ko-fi</h2><p data-i18n="donate.kofi">A coffee, once or every month.</p></a></li>
+    </ul>
+
+    <p class="nota" data-i18n="donate.note">No pressure: Foca stays free either way. A star on <a href="https://github.com/rafaelcesartec/foca">GitHub</a> helps too.</p>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="marca">
+      <a class="brand" href="/"><img src="/icone.svg" alt="">Foca</a>
+      <p data-i18n="footer.tagline">Record and skip the editing.</p>
+    </div>
+    <nav class="colunas" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
+      <div><h2 data-i18n="footer.product">Product</h2><a href="/#como" data-i18n="nav.how">How it works</a><a href="/features/" data-i18n="nav.features">Features</a><a href="/#ia" data-i18n="nav.ai">With your AI</a><a href="https://github.com/rafaelcesartec/foca">GitHub</a><a href="/changelog/" data-i18n="nav.changelog">Changelog</a></div>
+      <div><h2 data-i18n="footer.legal">Legal</h2><a href="/privacy/" data-i18n="footer.privacy">Privacy</a><a href="https://github.com/rafaelcesartec/foca/blob/main/LICENSE" data-i18n="footer.license">License (MIT)</a></div>
+      <div><h2 data-i18n="footer.madeby">Made by</h2><a href="https://rafaelcesar.com">Rafael César</a><a href="https://github.com/rafaelcesartec">GitHub</a><a href="mailto:rafaelcesartec@gmail.com" data-i18n="footer.contact">Contact</a></div>
+      <div><h2 data-i18n="footer.language">Language</h2><a data-lang="en" lang="en" href="/">English</a><a data-lang="pt-br" lang="pt-BR" href="/pt-br/">Português (Brasil)</a><a data-lang="es" lang="es" href="/es/">Español</a><a data-lang="fr" lang="fr" href="/fr/">Français</a><a data-lang="zh" lang="zh-Hans" href="/zh/">简体中文</a></div>
+    </nav>
+    <div class="base"><span data-i18n="footer.made">© 2026 Rafael César. Made in Brazil.</span><span data-i18n="footer.trademarks">Mac and macOS are trademarks of Apple. Claude Code is by Anthropic, Codex is by OpenAI.</span></div>
+  </div>
+</footer>
+<script src="/seletor.js" defer></script>
+<script src="/menu.js" defer></script>
+</body>
+</html>

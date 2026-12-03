@@ -9,7 +9,8 @@
 - [Download](https://foca.rafaelcesar.com/download/): pick a channel, stable Foca or Foca (Aurora)
 - [Changelog](https://foca.rafaelcesar.com/changelog/): every release
 - [Privacy](https://foca.rafaelcesar.com/privacy/)
-- [Source code](https://github.com/rafaelcesartec/foca): MIT license ([LICENSE](https://github.com/rafaelcesartec/foca/blob/main/LICENSE)); donations through [GitHub Sponsors](https://github.com/sponsors/rafaelcesartec)
+- [Donate](https://foca.rafaelcesar.com/donate/): GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi
+- [Source code](https://github.com/rafaelcesartec/foca): MIT license ([LICENSE](https://github.com/rafaelcesartec/foca/blob/main/LICENSE)); [donations](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi
 
 ## Install
 

@@ -66,8 +66,8 @@ Nothing leaves your Mac except what your own agent already sends to its provider
 
 Foca is free, with everything unlocked, no account and no sign-in. The code is open under the [MIT license](LICENSE).
 
-If Foca saves you time, you can [sponsor it on GitHub](https://github.com/sponsors/rafaelcesartec). Sponsorships
-pay, for example, for the Apple developer account that removes the "Open Anyway" step below.
+If Foca saves you time, you can [donate](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a
+Coffee or Ko-fi. Donations pay, for example, for the Apple developer account that removes the "Open Anyway" step below.
 
 ## Install
 
