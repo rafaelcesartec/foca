@@ -54,6 +54,7 @@ final class AppModel {
         updater.isBusy = { [weak self] in self?.session.state != .idle || ExportJob.running > 0 }
         updater.start()
         session.willStartCamera = { [cameraMirror] in cameraMirror.prepare($0) }
+        cameraMirror.onClose = { [weak self] in self?.setShowsMirror(false) }
         observeState()
         answerOpenRequests()
         Task.detached(priority: .utility) { AgentSetup.apply() }  // a skill e o comando nos agentes, refeitos a cada abertura

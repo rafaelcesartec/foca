@@ -10,6 +10,7 @@ final class CameraMirror {
     // shortcut: limites fixos, não pelo tamanho da tela; numa tela pequena o maior pode passar dela, quando ajustar pelo monitor.
     nonisolated static let widths: ClosedRange<CGFloat> = 120...640
     nonisolated static let margin: CGFloat = 24
+    nonisolated static let widthKey = "cameraMirror.width"  // a largura que a pessoa deu, lembrada entre aberturas
 
     enum Edge { case left, right, top, bottom }
 
@@ -17,6 +18,8 @@ final class CameraMirror {
     // Só na primeira gravação com câmera: o app aberto na barra de menus não carrega a captura da câmera à toa.
     private lazy var mirrorView = MirrorView(frame: CGRect(origin: .zero, size: Self.size(nil)))
     private var placedDisplay: CGDirectDisplayID?
+    /// O "x" da prévia: quem guarda o ajuste decide o que esconder (o `AppModel`, como no menu).
+    var onClose: (() -> Void)?
 
     /// Cria o painel já antes da contagem para o ID existir quando o `SCContentFilter` for montado.
     var windowID: CGWindowID { CGWindowID(ensurePanel().windowNumber) }
@@ -58,6 +61,11 @@ final class CameraMirror {
     nonisolated static func size(_ dimensions: CMVideoDimensions?, width: CGFloat = defaultWidth) -> CGSize {
         guard let dimensions, dimensions.width > 0, dimensions.height > 0 else { return CGSize(width: width, height: (width * 9 / 16).rounded()) }
         return CGSize(width: width, height: (width * CGFloat(dimensions.height) / CGFloat(dimensions.width)).rounded())
+    }
+
+    /// A largura guardada, dentro dos limites; sem nada guardado (0), a padrão.
+    nonisolated static func savedWidth(_ value: Double) -> CGFloat {
+        value > 0 ? min(max(value, widths.lowerBound), widths.upperBound) : defaultWidth
     }
 
     /// `frame` com a borda `edge` empurrada `outward` pontos para fora. A proporção não muda: a largura manda na horizontal,
@@ -108,11 +116,25 @@ final class CameraMirror {
 
     private nonisolated static func area(_ rect: CGRect) -> CGFloat { rect.isNull ? 0 : rect.width * rect.height }
 
+    /// O espelho fica sobre o app gravado, com o Foca em segundo plano, e o macOS ignora o cursor de app em segundo plano:
+    /// sem isto, a mão e as setas de redimensionar só apareciam enquanto o Foca era o app da frente.
+    // shortcut: chamada interna do CoreGraphics, sem API pública equivalente; se sumir, o cursor volta a só valer com o Foca na frente.
+    private static let cursorInBackground: Void = {
+        typealias Connection = @convention(c) () -> Int32
+        typealias SetProperty = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+        guard let handle = dlopen(nil, RTLD_NOW),
+              let connection = dlsym(handle, "_CGSDefaultConnection"),
+              let setProperty = dlsym(handle, "CGSSetConnectionProperty") else { return }
+        let id = unsafeBitCast(connection, to: Connection.self)()
+        _ = unsafeBitCast(setProperty, to: SetProperty.self)(id, id, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
+    }()
+
     private func ensurePanel() -> NSPanel {
         if let panel { return panel }
+        _ = Self.cursorInBackground
         // `.nonactivatingPanel` e `hidesOnDeactivate = false`: arrastar não tira o foco do app gravado nem esconde o espelho.
         let panel = NSPanel(
-            contentRect: CGRect(origin: .zero, size: Self.size(nil)),
+            contentRect: CGRect(origin: .zero, size: Self.size(nil, width: Self.savedWidth(UserDefaults.standard.double(forKey: Self.widthKey)))),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -127,6 +149,7 @@ final class CameraMirror {
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.setAccessibilityLabel(String(localized: "Prévia da câmera"))
+        mirrorView.onClose = { [weak self] in self?.onClose?() }
         panel.contentView = mirrorView
         self.panel = panel
         return panel
@@ -152,7 +175,31 @@ private final class MirrorView: NSView {
         layer.borderColor = NSColor.white.withAlphaComponent(0.25).cgColor
         previewLayer.videoGravity = .resizeAspect  // mostra a câmera inteira, sem cortar
         layer.addSublayer(previewLayer)
+        // Depois da imagem, para ficar por cima dela. Transparente até o mouse entrar, mas segue no VoiceOver.
+        close.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 9, weight: .bold))
+        close.setAccessibilityLabel(String(localized: "Ocultar prévia da câmera"))
+        close.isBordered = false
+        close.contentTintColor = .white
+        close.wantsLayer = true
+        close.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.6).cgColor
+        close.layer?.cornerRadius = Self.closeSize / 2
+        close.alphaValue = 0
+        close.target = self
+        close.action = #selector(closeClicked)
+        addSubview(close)
     }
+
+    /// O "x" do canto superior esquerdo: o mesmo que "Ocultar prévia da câmera" no menu da foca.
+    var onClose: (() -> Void)?
+    private let close = CloseButton()
+    private static let closeSize: CGFloat = 20
+
+    @objc private func closeClicked() {
+        NSCursor.arrow.set()  // a prévia some sob o mouse: a mão apontando não fica sobre o app de baixo
+        onClose?()
+    }
+
+    override func mouseEntered(with event: NSEvent) { close.alphaValue = 1 }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
@@ -178,6 +225,7 @@ private final class MirrorView: NSView {
 
     // Sem o botão apertado, sair da prévia devolve a seta; segurando, o cursor fica como estava até soltar.
     override func mouseExited(with event: NSEvent) {
+        close.alphaValue = 0
         if grab == nil && resizing == nil { NSCursor.arrow.set() }
     }
 
@@ -201,6 +249,7 @@ private final class MirrorView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if resizing != nil, let window { UserDefaults.standard.set(Double(window.frame.width), forKey: CameraMirror.widthKey) }
         grab = nil
         resizing = nil
         cursor(at: convert(event.locationInWindow, from: nil)).set()
@@ -215,9 +264,10 @@ private final class MirrorView: NSView {
         return nil
     }
 
-    /// Redimensionar na borda, mão aberta no miolo.
+    /// Mão apontando no "x", redimensionar na borda, mão aberta no miolo.
     private func cursor(at point: NSPoint) -> NSCursor {
-        switch edge(at: point) {
+        if close.alphaValue > 0, close.frame.contains(point) { return .pointingHand }
+        return switch edge(at: point) {
         case .left?, .right?: .resizeLeftRight
         case .top?, .bottom?: .resizeUpDown
         case nil: .openHand
@@ -231,15 +281,23 @@ private final class MirrorView: NSView {
         previewLayer.bounds = bounds
         previewLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
         CATransaction.commit()
+        close.frame = CGRect(x: 8, y: bounds.maxY - 8 - Self.closeSize, width: Self.closeSize, height: Self.closeSize)
     }
 
     func attach(_ session: AVCaptureSession?) {
         guard previewLayer.session !== session else { return }
         previewLayer.session = session
-        // Espelhado pela camada, sempre: o espelho da conexão não chegava à imagem do preview.
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        previewLayer.transform = CATransform3DMakeScale(-1, 1, 1)
-        CATransaction.commit()
+        guard session != nil else { return }
+        // Como a câmera manda, sem inverter: na testada (EMEET), a imagem já chega como espelho. Fixado na conexão porque, no
+        // automático, ela muda de ideia quando a câmera liga.
+        // shortcut: câmera que manda a imagem sem espelho aparece desvirada; quando aparecer uma, inverter só para ela.
+        if let connection = previewLayer.connection, connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = false
+        }
     }
+}
+
+private final class CloseButton: NSButton {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }  // o painel nunca fica ativo: o primeiro clique já vale
 }

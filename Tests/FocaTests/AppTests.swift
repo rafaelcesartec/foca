@@ -325,6 +325,13 @@ private typealias Item = Foca.LibraryItem  // o SwiftUI também tem um LibraryIt
     }
 }
 
+@Test func larguraGuardadaDoEspelhoFicaNosLimitesEUsaAPadraoSemNada() {
+    #expect(CameraMirror.savedWidth(0) == CameraMirror.defaultWidth)
+    #expect(CameraMirror.savedWidth(300) == 300)
+    #expect(CameraMirror.savedWidth(5) == CameraMirror.widths.lowerBound)
+    #expect(CameraMirror.savedWidth(5000) == CameraMirror.widths.upperBound)
+}
+
 @Test func espelhoRedimensionadoFicaEntreOMinimoEOMaximo() {
     let frame = CGRect(x: 0, y: 0, width: 160, height: 90)
     #expect(CameraMirror.resized(frame, from: .right, outward: -1000).width == CameraMirror.widths.lowerBound)
