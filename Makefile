@@ -62,7 +62,9 @@ app:
 		--compile $(APP)/Contents/Resources --app-icon Foca --platform macosx \
 		--minimum-deployment-target 15.0 --output-partial-info-plist build/icon.plist >/dev/null
 	# Só no build local (fora do RELEASE e do AURORA), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
-	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE)$(AURORA),,--entitlements Debug.entitlements) $(APP)
+	# Com Developer ID, o runtime protegido que a notarização exige; nele, câmera e microfone só funcionam pelo Foca.entitlements.
+	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE)$(AURORA),,--entitlements Debug.entitlements) \
+		$(if $(RELEASE),$(if $(filter-out -,$(SIGN)),--options runtime --timestamp --entitlements Foca.entitlements)) $(APP)
 	# O Dock e o Finder guardam o ícone pela data da pasta do app: sem isto, um ícone novo só aparece depois de reiniciar o Mac.
 	touch $(APP)
 
@@ -120,10 +122,16 @@ VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' 
 # executar. Uso: make release VERSION=0.2.0
 # São três passos: release monta, publish sobe como pré-lançamento (só o Foca no canal de teste vê: `SettingsKey.testChannel`)
 # e promote libera o mesmo arquivo para todo mundo. O que foi testado é o que sai, sem compilar de novo.
-# Sempre ad-hoc (SIGN=-): certificado de desenvolvimento não vale no Mac dos outros, e o requisito pelo
-# identificador (ADHOC_REQ) mantém as permissões do macOS depois de atualizar.
-# shortcut: sem a conta da Apple (US$ 99) não há notarização: na primeira abertura o macOS bloqueia e a pessoa libera em
-# Ajustes › Privacidade e Segurança (o site explica). Com a conta, assinar com Developer ID e notarizar o dmg aqui.
+# Com o certificado "Developer ID Application" no chaveiro, assina com ele e notariza o dmg (a Apple confere e devolve o
+# ticket, grampeado no dmg e no app): o Foca abre de primeira no Mac dos outros. Uma vez, antes: guardar a senha de app
+# (account.apple.com › Senhas de app) no chaveiro com
+#   xcrun notarytool store-credentials foca --apple-id <e-mail da conta> --team-id <Team ID>
+# Sem o certificado, ad-hoc como antes: na primeira abertura o macOS bloqueia e a pessoa libera em Ajustes › Privacidade e
+# Segurança. As versões ad-hoc aceitam a assinada como atualização: o Updater e as permissões conferem só o identificador.
+# Pelo SHA-1 e não pelo nome: o "é" do nome volta do chaveiro com outra codificação e o codesign não acha o certificado.
+DEVID := $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ { print $$2; exit }')
+NOTARY = foca
+COMMA = ,
 # As versões ficam nas Releases do próprio repositório do código.
 REPO = rafaelcesartec/foca
 # shortcut: os Foca 0.4.0 e as Aurora até o build 350 procuram atualização no repositório antigo, então cada versão sobe nos
@@ -136,16 +144,23 @@ release:
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \
 		-e '/<key>CFBundleVersion/{n;s|<string>.*</string>|<string>$(BUILD)</string>|;}' Info.plist
 	rm -rf $(REL); mkdir -p $(REL)
-	$(MAKE) app UNIVERSAL=1 RELEASE=1 SIGN=-
-	ditto -c -k --sequesterRsrc --keepParent $(REL)/Foca.app $(REL)/Foca.zip
-	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
+	$(MAKE) app UNIVERSAL=1 RELEASE=1 SIGN="$(or $(DEVID),-)"
 	@# O dmg abre com o Foca e o atalho para Aplicativos lado a lado: é só arrastar um para o outro.
 	mkdir -p $(REL)/dmg
 	ditto $(REL)/Foca.app $(REL)/dmg/Foca.app
 	ln -s /Applications $(REL)/dmg/Applications
 	hdiutil create -volname Foca -srcfolder $(REL)/dmg -ov -format UDZO $(REL)/Foca.dmg >/dev/null
-	printf 'Foca %s\n\nDownload Foca.dmg, open it and drag Foca to Applications. The first time, macOS blocks it: open System Settings › Privacy & Security and click Open Anyway. See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
-		"$(VERSION)" "$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
+	@# Uma notarização só, a do dmg, vale também para o app de dentro; o stapler falha se a Apple recusou.
+	$(if $(DEVID),codesign --sign "$(DEVID)" --timestamp $(REL)/Foca.dmg \
+		&& xcrun notarytool submit $(REL)/Foca.dmg --keychain-profile $(NOTARY) --wait \
+		&& xcrun stapler staple $(REL)/Foca.dmg && xcrun stapler staple $(REL)/Foca.app \
+		&& spctl --assess --type execute $(REL)/Foca.app,@echo "Sem Developer ID no chaveiro: ad-hoc, sem notarização.")
+	@# O zip depois do stapler: a atualização leva o app com o ticket.
+	ditto -c -k --sequesterRsrc --keepParent $(REL)/Foca.app $(REL)/Foca.zip
+	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
+	printf 'Foca %s\n\nDownload Foca.dmg, open it and drag Foca to Applications.%s See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
+		"$(VERSION)" "$(if $(DEVID),, The first time$(COMMA) macOS blocks it: open System Settings › Privacy & Security and click Open Anyway.)" \
+		"$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
 	printf '%s\n' 'set -e' \
 		'git add Info.plist' \
 		'git commit -m "Foca $(VERSION)"' \
@@ -153,7 +168,7 @@ release:
 		'git push origin v$(VERSION)' \
 		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' \
 		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' > $(REL)/publish.sh
-	@echo "\n$(REL)/Foca.dmg pronto ($$(lipo -archs $(REL)/Foca.app/Contents/MacOS/Foca)). Para subir como teste, confira e rode 'make publish VERSION=$(VERSION)', que executa:\n"
+	@echo "\n$(REL)/Foca.dmg pronto ($$(lipo -archs $(REL)/Foca.app/Contents/MacOS/Foca), $(if $(DEVID),notarizado,ad-hoc SEM notarização)). Para subir como teste, confira e rode 'make publish VERSION=$(VERSION)', que executa:\n"
 	@cat $(REL)/publish.sh
 
 # Executa os passos que o `make release` imprimiu: a tag no código, enviada sozinha (a Release precisa dela no GitHub; a main
