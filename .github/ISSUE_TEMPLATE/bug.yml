@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in Foca does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! You can write in English or Portuguese.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what Foca did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Record a window
+        2. Open it in the editor
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Foca version
+      description: Run `foca --version` in Terminal, or select Foca in Applications and press ⌘I.
+      placeholder: "0.4.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: App
+      options:
+        - Foca
+        - Foca (Aurora)
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Mac
+      options:
+        - Apple Silicon
+        - Intel
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, video or the recording
+      description: If you can share the recording folder (~/Movies/Foca/<name>.foca), look at it first, it may show private things.

@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea that would make Foca better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Portuguese. For an open idea you want to talk through first, use [Discussions](https://github.com/rafaelcesartec/foca/discussions/categories/ideas).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or slow today, in your own videos.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/rafaelcesartec/foca/discussions/categories/q-a
+    about: How to do something with Foca? Ask in Discussions.
+  - name: Show what you made
+    url: https://github.com/rafaelcesartec/foca/discussions/categories/show-and-tell
+    about: Share a video you recorded with Foca.
