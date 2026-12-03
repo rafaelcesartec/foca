@@ -175,6 +175,14 @@ fundo de `design/aurora.svg`), o degradê da aurora só nos pontos que já o usa
 principal em degradê) e a foca em degradê na barra de menus, para ninguém confundir os dois abertos. Fora desses pontos, a
 Aurora usa o mesmo azul do sistema que o Foca (sem cor de destaque própria: o verde não combinava).
 
+**Uma branch só: a `main`.** O commit vai direto na `main` local e não publica nada; quem publica é o push (a Aurora e o
+site), que só sai com o "pode" do dono. O push na `main` atualiza a Aurora; o Foca estável só muda com uma versão lançada da
+`main` (`make release`, `publish` e `promote`, abaixo), então tudo que entra na `main` vai na versão seguinte. Recurso que deve
+ficar só na Aurora: uma condição que lê a chave `FocaUpdates` (`aurora`), criada quando o primeiro precisar. Correção no
+estável com a `main` cheia de coisa pela metade: uma branch tirada da última versão (`git switch -c correcao-0.4.x v0.4.1`),
+lançada dali e apagada depois; o `make promote` envia a branch, e não a `main`, então a correção e o changelog voltam à `main`
+à mão.
+
 **A Aurora é também um canal público.** Quem quiser instala o `FocaAurora.dmg` ao lado do Foca e recebe a `main` antes de virar
 versão. Todo `git push` que leva à `main` mudança no app roda o `.githooks/pre-push`: `make aurora`
 (testes, build universal ad-hoc, `FocaAurora.dmg`, `.zip` e `.json`) e `make aurora-publish` (a Release fixa `aurora-latest`
