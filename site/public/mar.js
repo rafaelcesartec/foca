@@ -50,6 +50,8 @@
   const [, gelo, noite] = fotos;
   const cobrir = (d) => {
     if (gelo) gelo.style.opacity = passo((d - 0.1) / 0.14).toFixed(3);
+    // mais fundo, menos luz: a foto do gelo escurece até a aurora entrar
+    if (gelo) gelo.style.filter = `brightness(${(1 - 0.4 * passo((d - 0.26) / 0.54)).toFixed(3)})`;
     if (noite) noite.style.opacity = passo((d - 0.8) / 0.16).toFixed(3);
     // só conta como coberto com a foto já carregada: um link direto para o fim não pode mostrar o canvas vazio
     return d >= 0.24 && gelo?.complete && gelo.naturalWidth > 0;
