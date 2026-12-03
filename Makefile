@@ -64,7 +64,7 @@ app:
 	# Só no build local (fora do RELEASE e do AURORA), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
 	# Com Developer ID, o runtime protegido que a notarização exige; nele, câmera e microfone só funcionam pelo Foca.entitlements.
 	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE)$(AURORA),,--entitlements Debug.entitlements) \
-		$(if $(RELEASE),$(if $(filter-out -,$(SIGN)),--options runtime --timestamp --entitlements Foca.entitlements)) $(APP)
+		$(if $(RELEASE)$(AURORA),$(if $(filter-out -,$(SIGN)),--options runtime --timestamp --entitlements Foca.entitlements)) $(APP)
 	# O Dock e o Finder guardam o ícone pela data da pasta do app: sem isto, um ícone novo só aparece depois de reiniciar o Mac.
 	touch $(APP)
 
@@ -132,6 +132,12 @@ VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' 
 DEVID := $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ { print $$2; exit }')
 NOTARY = foca
 COMMA = ,
+# $(call notarize,app,dmg): assina o dmg e o notariza (uma notarização só vale também para o app de dentro), e grampeia o
+# ticket nos dois; o stapler falha se a Apple recusou. O release e a Aurora usam.
+notarize = $(if $(DEVID),codesign --sign "$(DEVID)" --timestamp "$(2)" \
+	&& xcrun notarytool submit "$(2)" --keychain-profile $(NOTARY) --wait \
+	&& xcrun stapler staple "$(2)" && xcrun stapler staple "$(1)" && spctl --assess --type execute "$(1)", \
+	@echo "Sem Developer ID no chaveiro: ad-hoc, sem notarização.")
 # As versões ficam nas Releases do próprio repositório do código.
 REPO = rafaelcesartec/foca
 # shortcut: os Foca 0.4.0 e as Aurora até o build 350 procuram atualização no repositório antigo, então cada versão sobe nos
@@ -150,11 +156,7 @@ release:
 	ditto $(REL)/Foca.app $(REL)/dmg/Foca.app
 	ln -s /Applications $(REL)/dmg/Applications
 	hdiutil create -volname Foca -srcfolder $(REL)/dmg -ov -format UDZO $(REL)/Foca.dmg >/dev/null
-	@# Uma notarização só, a do dmg, vale também para o app de dentro; o stapler falha se a Apple recusou.
-	$(if $(DEVID),codesign --sign "$(DEVID)" --timestamp $(REL)/Foca.dmg \
-		&& xcrun notarytool submit $(REL)/Foca.dmg --keychain-profile $(NOTARY) --wait \
-		&& xcrun stapler staple $(REL)/Foca.dmg && xcrun stapler staple $(REL)/Foca.app \
-		&& spctl --assess --type execute $(REL)/Foca.app,@echo "Sem Developer ID no chaveiro: ad-hoc, sem notarização.")
+	$(call notarize,$(REL)/Foca.app,$(REL)/Foca.dmg)
 	@# O zip depois do stapler: a atualização leva o app com o ticket.
 	ditto -c -k --sequesterRsrc --keepParent $(REL)/Foca.app $(REL)/Foca.zip
 	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
@@ -192,10 +194,10 @@ promote:
 
 # A Aurora para distribuir, em build/aurora.noindex: o FocaAurora.dmg (o que a pessoa baixa no site), o FocaAurora.zip (o que a
 # Aurora instalada baixa para se atualizar) e o FocaAurora.json (build, versão, commit, data e SHA-256 do zip, que ela lê).
-# Ad-hoc como o release, sem o Debug.entitlements. Não publica: o `make aurora-publish` envia; o .githooks/pre-push roda os dois.
+# Assinada e notarizada como o release (ou ad-hoc sem o Developer ID), sem o Debug.entitlements. Não publica: o `make aurora-publish` envia; o .githooks/pre-push roda os dois.
 AUR = build/aurora.noindex
 # O que vai para dentro do app: mudar isto muda a Aurora (o pre-push lê a lista com `make -s aurora-files`).
-AURORA_FILES = Sources Info.plist Package.swift Localizable.xcstrings Foca.icon FocaDev.icon Debug.entitlements Makefile \
+AURORA_FILES = Sources Info.plist Package.swift Localizable.xcstrings Foca.icon FocaDev.icon Debug.entitlements Foca.entitlements Makefile \
 	docs/comando-foca.md design/agentes
 aurora-files:
 	@echo $(AURORA_FILES)
@@ -205,13 +207,15 @@ aurora:
 		|| { echo "A Aurora sai do commit: faça commit ou descarte as mudanças antes de montar:"; git status --short -- $(AURORA_FILES); exit 1; }
 	swift test
 	rm -rf $(AUR); mkdir -p $(AUR)
-	$(MAKE) app UNIVERSAL=1 AURORA=1 SIGN=-
+	$(MAKE) app UNIVERSAL=1 AURORA=1 SIGN="$(or $(DEVID),-)"
 	mv $(AUR)/FocaAurora.app "$(AUR)/Foca (Aurora).app"
-	ditto -c -k --sequesterRsrc --keepParent "$(AUR)/Foca (Aurora).app" $(AUR)/FocaAurora.zip
 	mkdir -p $(AUR)/dmg
 	ditto "$(AUR)/Foca (Aurora).app" "$(AUR)/dmg/Foca (Aurora).app"
 	ln -s /Applications $(AUR)/dmg/Applications
 	hdiutil create -volname "Foca (Aurora)" -srcfolder $(AUR)/dmg -ov -format UDZO $(AUR)/FocaAurora.dmg >/dev/null
+	$(call notarize,$(AUR)/Foca (Aurora).app,$(AUR)/FocaAurora.dmg)
+	@# O zip depois do stapler: a atualização leva o app com o ticket.
+	ditto -c -k --sequesterRsrc --keepParent "$(AUR)/Foca (Aurora).app" $(AUR)/FocaAurora.zip
 	@# Build e data saem do Info.plist do app montado: são os números que a Aurora instalada compara.
 	info="$(AUR)/Foca (Aurora).app/Contents/Info.plist"; printf '{"build": %s, "version": "%s", "commit": "%s", "date": %s, "sha256": "%s"}\n' \
 		"$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$$info")" "$(VERSION)" "$$(git rev-parse --short HEAD)" \
