@@ -90,7 +90,7 @@ Or with one line in the Terminal:
 curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
 ```
 
-For Foca (Aurora), the development builds that get new features first: `brew install --cask rafaelcesartec/foca/foca-aurora` (with the `foca-aurora` command).
+For Foca (Aurora), the development builds that get new features first: `brew install --cask rafaelcesartec/foca/foca-aurora` (with the `foca-aurora` command), or `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash -s aurora`.
 
 Foca is signed with Apple's Developer ID and notarized, so it opens on the first try. Every release ships with a SHA-256 checksum.
 

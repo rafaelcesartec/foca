@@ -202,7 +202,8 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 - Foca (Aurora): app separado, ícone próprio (fundo de aurora), recebe as novidades antes, direto do desenvolvimento
   ("algo pode falhar de vez em quando"); dá para ter os dois instalados, com gravações (Filmes/Foca Aurora) e permissões
   separadas; se atualiza a cada mudança publicada. Comando `foca-aurora`. Download: FocaAurora.dmg ou
-  `brew install --cask rafaelcesartec/foca/foca-aurora`. [site/i18n/pt-br.json: download.aurora.*; README.md; AGENTS.md]
+  `brew install --cask rafaelcesartec/foca/foca-aurora` ou `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash -s aurora`
+  (o SHA-256 vem do FocaAurora.json). [site/i18n/pt-br.json: download.aurora.*; README.md; AGENTS.md]
 - Fluxo interno de versão (não é para copy): toda versão passa por um canal de teste antes de sair para todos.
   [AGENTS.md]
 
