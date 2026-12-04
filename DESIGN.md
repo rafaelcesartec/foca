@@ -311,8 +311,9 @@ Uma família só, em pílula, firme e sem enfeite.
 
 ### O mar (signature)
 Canvas WebGL fixo atrás de tudo, movido pela profundidade da seção no meio da tela. Acima de 0,24 a foto do gelo cobre o
-canvas e ele para de desenhar; a foto da aurora entra entre 0,8 e 0,96. Sem WebGL ou com menos movimento pedido, a foto do
-amanhecer (`frente`) fica no lugar do shader, sem animação. A resolução desce sozinha quando os quadros passam de 28 ms.
+canvas e ele para de desenhar; a foto da aurora entra entre 0,8 e 0,96. Sem WebGL, com WebGL só no processador (SwiftShader,
+llvmpipe: o do PageSpeed) ou com menos movimento pedido, a foto do amanhecer (`frente`) fica no lugar do shader, sem animação.
+Quem pergunta o renderizador é um worker, para o primeiro contexto não travar a página. A resolução desce sozinha quando os quadros passam de 28 ms.
 
 ### Antes e depois (signature)
 Dois vídeos da mesma gravação real, mudos e em laço, recortados por uma linha que se arrasta (um `range` acessível por
@@ -354,7 +355,7 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 
 | Arquivo (`site/public/`) | Onde aparece | Origem |
 |---|---|---|
-| `img/frente-1400.webp`, `img/frente-2200.webp` | foto do amanhecer no lugar do shader (sem WebGL ou com menos movimento) | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
+| `img/frente-1400.webp`, `img/frente-2200.webp` | foto do amanhecer no lugar do shader (sem WebGL de placa de vídeo ou com menos movimento) | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
 | `img/ceu-900.webp`, `img/ceu-1600.webp` | topo das páginas internas da superfície | idem |
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na inicial; topo das páginas sob o gelo | idem |
 | `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |

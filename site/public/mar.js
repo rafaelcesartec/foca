@@ -2,9 +2,9 @@
 // shader WebGL: a água calma do Ártico ao amanhecer, com a bola vermelha de gravar boiando, e o mergulho logo abaixo dela.
 // Descendo, as fotos de verdade cobrem o canvas, que então para de desenhar: o gelo visto de baixo no meio e a noite polar
 // com a aurora no fim.
-// Sem WebGL, ou com menos movimento pedido, a foto da frente (img/frente) fica no lugar do shader, sem animação.
+// Sem WebGL de placa de vídeo, ou com menos movimento pedido, a foto da frente (img/frente) fica no lugar do shader, sem animação.
 // Para capturas: ?freeze=<segundos> para o tempo e ?depth=<0..1> fixa a profundidade.
-(() => {
+(async () => {
   const canvas = document.getElementById("mar");
   if (!canvas) return;
   const raiz = document.documentElement;
@@ -74,8 +74,24 @@
     pintar();
   };
 
-  const gl = parado ? null : canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: congelado !== null });
-  if (!gl) { semGl(); return; }
+  // sem placa de vídeo (WebGL no processador) cada quadro leva meio segundo e trava a página: fica a foto; só a captura (?freeze) aceita.
+  // O SwiftShader do Chrome (o do PageSpeed) passa pelo failIfMajorPerformanceCaveat; o nome do renderizador entrega.
+  const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+  const nome = (g) => String(g.getParameter(g.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER));
+  // o primeiro contexto espera a placa subir (no SwiftShader, quase 1 s de thread travada): quem pergunta primeiro é um worker
+  const sonda = () => new Promise((ok) => {
+    if (typeof OffscreenCanvas === "undefined") return ok("");
+    const codigo = `const g=new OffscreenCanvas(1,1).getContext("webgl");postMessage(g?(${nome})(g):"")`;
+    const url = URL.createObjectURL(new Blob([codigo], { type: "text/javascript" }));
+    let w;
+    try { w = new Worker(url); } catch { URL.revokeObjectURL(url); return ok(""); }
+    const responder = (r) => { w.terminate(); URL.revokeObjectURL(url); ok(r); };
+    w.onmessage = (m) => responder(m.data);
+    w.onerror = () => responder("");
+  });
+  if (parado || (congelado === null && SOFTWARE.test(await sonda()))) { semGl(); return; }
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: congelado !== null, failIfMajorPerformanceCaveat: congelado === null });
+  if (!gl || (congelado === null && SOFTWARE.test(nome(gl)))) { semGl(); return; }
 
   const VERT = "attribute vec2 a;varying vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
   const FRAG = `precision highp float;
