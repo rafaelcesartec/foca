@@ -16,8 +16,12 @@ if (canais) {
     const a = e.target.closest("a");
     if (!a) return;
     e.preventDefault();
-    mostrar(a.dataset.canal);
-    history.replaceState(null, "", a.href);
+    const trocar = () => { mostrar(a.dataset.canal); history.replaceState(null, "", a.href); };
+    const raiz = document.documentElement;
+    // indo para a Aurora a noite desce como cortina sobre a página (estilo da página); a volta usa as transições de CSS
+    if (a.dataset.canal !== "aurora" || document.querySelector(".baixar").dataset.canal === "aurora" || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return trocar();
+    raiz.dataset.cortina = "";
+    document.startViewTransition(trocar).finished.finally(() => delete raiz.dataset.cortina);
   });
 }
 

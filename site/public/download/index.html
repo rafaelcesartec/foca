@@ -42,6 +42,11 @@ body[data-depth] .baixar.interna { --topo: linear-gradient(rgba(245, 248, 250, .
 .baixar[data-canal="aurora"] :focus-visible { outline-color: #fff; }
 .baixar[data-canal="aurora"] .cmd { background: rgba(255, 255, 255, .08); color: #E3EEF4; }
 @media (prefers-reduced-motion: reduce) { .palco, .ceu, .palco * { transition: none; } }
+/* indo para a Aurora (canal.js): a página nova já pronta desce de cima, com a borda suave, sobre a antiga parada */
+[data-cortina] *, [data-cortina] *::before { transition: none !important; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: cortina 1.2s cubic-bezier(.4, 0, .2, 1) both; -webkit-mask-image: linear-gradient(#000 40%, transparent 60%); mask-image: linear-gradient(#000 40%, transparent 60%); -webkit-mask-size: 100% 250%; mask-size: 100% 250%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+@keyframes cortina { from { -webkit-mask-position: 0 85%; mask-position: 0 85%; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 </style>
 </head>
 <body data-depth="surface">
