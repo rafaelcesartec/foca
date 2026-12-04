@@ -15,6 +15,7 @@
   "download.aurora.text": "As novidades chegam aqui primeiro, direto do desenvolvimento, então algo pode falhar de vez em quando. A Aurora é um app separado, com ícone próprio: dá para ter os dois instalados, com gravações e permissões separadas. Ela se atualiza sozinha a cada mudança.",
   "download.req": "Exige macOS 15 ou mais recente. Apple Silicon e Intel.",
   "download.brew": "Ou pelo Homebrew, que instala também o comando <code>foca</code>:",
+  "download.curl": "Ou com uma linha no Terminal:",
   "download.aurora.brew": "Ou pelo Homebrew, que instala também o comando <code>foca-aurora</code>:",
   "download.stable.date": "Versão {v}, de {data}",
   "download.aurora.date": "Atualizada em {data}",

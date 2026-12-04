@@ -69,6 +69,12 @@ Coffee ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Ap
 brew install --cask rafaelcesartec/foca/foca
 ```
 
+Ou com uma linha no Terminal:
+
+```bash
+curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
+```
+
 Para a Foca (Aurora), os builds de desenvolvimento que recebem as novidades antes: `brew install --cask rafaelcesartec/foca/foca-aurora` (com o comando `foca-aurora`).
 
 O Foca é assinado com o Developer ID da Apple e notarizado, então abre de primeira. Cada versão sai com o checksum SHA-256.

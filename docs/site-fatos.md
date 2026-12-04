@@ -183,7 +183,9 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
   exemplo a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado. "Sem pressão: o Foca continua grátis de
   qualquer jeito." [site/i18n/pt-br.json: donate.*, home.support.*]
 - Instalar: baixar o Foca.dmg (sempre a versão mais recente) e arrastar para Aplicativos; ou por Homebrew
-  `brew install --cask rafaelcesartec/foca/foca`, que também instala o comando `foca`. [README.md; changelog 0.2.2, 0.4.1]
+  `brew install --cask rafaelcesartec/foca/foca`, que também instala o comando `foca`; ou com uma linha no Terminal,
+  `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash` (site/public/install.sh: baixa o Foca.zip, confere o SHA-256
+  e o Team ID da assinatura e põe o app em Aplicativos). [README.md; changelog 0.2.2, 0.4.1]
 - Primeira abertura: desde a 0.4.2 (03/12/2026) o Foca e a Aurora são assinados com o Developer ID da Apple e
   notarizados, então abrem de primeira, sem o "Abrir Mesmo Assim". [README.md; changelog 0.4.2]
 - Cada versão sai assinada e com soma de verificação SHA-256; o atualizador confere soma e assinatura antes de instalar.
