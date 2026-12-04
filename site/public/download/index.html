@@ -25,6 +25,9 @@
 .palco .wrap { position: relative; }
 .ceu { position: absolute; inset: 0 0 auto 0; height: clamp(440px, 54vw, 780px); background: linear-gradient(rgba(10, 17, 40, .35), rgba(10, 17, 40, .35)), url(/img/aurora-1600.webp) center top / cover no-repeat; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); opacity: 0; transform: translateY(-18px); transition: opacity .9s, transform 1.4s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
 .palco .lead, .palco .canais, .palco .canais a, .palco .canal, .palco .canal p, .palco .btn { transition: background-color .45s, border-color .45s, color .45s, box-shadow .45s; }
+/* embaixo fica sempre o céu claro: quem chega e sai é o .ceu, então a ida e a volta fazem o mesmo movimento, invertido */
+body[data-depth] .baixar.interna { --topo: linear-gradient(rgba(245, 248, 250, .42), rgba(245, 248, 250, .42)), url(/img/ceu-1600.webp); }
+@media (max-width: 700px) { body[data-depth] .baixar.interna { --topo: linear-gradient(rgba(245, 248, 250, .42), rgba(245, 248, 250, .42)), url(/img/ceu-900.webp); } }
 .baixar[data-canal="aurora"] .palco { background: #0A1128; color: #fff; }
 .baixar[data-canal="aurora"] .ceu { opacity: 1; transform: none; }
 .baixar[data-canal="aurora"] .lead, .baixar[data-canal="aurora"] .canal p:not(.fine) { color: #C7D6EA; }
