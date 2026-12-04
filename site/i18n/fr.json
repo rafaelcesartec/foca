@@ -90,7 +90,7 @@
   "features.desc": "Tout ce que fait Foca : enregistrement, zoom automatique, curseur fluide, touches et sous-titres, coupes, arrière-plans, export et montage par votre IA.",
   "features.h1": "Tout ce que fait Foca.",
   "features.lead": "Enregistrez une fois, le montage suit. Voici ce que fait chaque partie, du premier clic au fichier exporté.",
-  "features.fine": "Nécessite macOS 15 ou plus récent. Les sous-titres automatiques demandent macOS 26. Pour installer : <a href=\"/#abrir\">voir la FAQ</a>.",
+  "features.fine": "Nécessite macOS 15 ou plus récent. Les sous-titres automatiques demandent macOS 26.",
   "features.g.zoom": "Zoom et curseur",
   "features.g.keys": "Touches, sous-titres et voix",
   "features.g.edit": "Coupes et format",

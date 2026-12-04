@@ -90,7 +90,7 @@
   "features.desc": "Foca 的全部功能：录制、自动缩放、顺滑光标、按键与字幕、剪切、背景、导出，以及由你的 AI 来剪辑。",
   "features.h1": "Foca 的全部功能。",
   "features.lead": "只需录制一次，剪辑随之完成。下面是每个部分的作用，从第一次点击到导出的文件。",
-  "features.fine": "需要 macOS 15 或更高版本。自动字幕需要 macOS 26。安装方法：<a href=\"/#abrir\">见常见问题</a>。",
+  "features.fine": "需要 macOS 15 或更高版本。自动字幕需要 macOS 26。",
   "features.g.zoom": "缩放与光标",
   "features.g.keys": "按键、字幕与声音",
   "features.g.edit": "剪切与画面比例",

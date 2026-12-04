@@ -90,7 +90,7 @@
   "features.desc": "Tudo o que o Foca faz: gravação, zoom automático, cursor suave, teclas e legendas, cortes, fundos, exportação e edição pela sua IA.",
   "features.h1": "Tudo o que o Foca faz.",
   "features.lead": "Grave uma vez e a edição vem junto. Veja o que cada parte faz, do primeiro clique ao arquivo exportado.",
-  "features.fine": "Exige macOS 15 ou mais recente. As legendas automáticas exigem macOS 26. Como instalar: <a href=\"/#abrir\">veja o FAQ</a>.",
+  "features.fine": "Exige macOS 15 ou mais recente. As legendas automáticas exigem macOS 26.",
   "features.g.zoom": "Zoom e cursor",
   "features.g.keys": "Teclas, legendas e voz",
   "features.g.edit": "Cortes e formato",

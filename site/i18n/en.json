@@ -90,7 +90,7 @@
   "features.desc": "Everything Foca does: recording, automatic zoom, a smooth cursor, keys and captions, cuts, backgrounds, export and editing by your AI.",
   "features.h1": "Everything Foca does.",
   "features.lead": "Record once and the edit comes with it. Here is what each part does, from the first click to the exported file.",
-  "features.fine": "Requires macOS 15 or newer. Automatic captions need macOS 26. How to install: <a href=\"/#abrir\">see the FAQ</a>.",
+  "features.fine": "Requires macOS 15 or newer. Automatic captions need macOS 26.",
   "features.g.zoom": "Zoom and cursor",
   "features.g.keys": "Keys, captions and voice",
   "features.g.edit": "Cuts and format",

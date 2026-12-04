@@ -90,7 +90,7 @@
   "features.desc": "Todo lo que hace Foca: grabación, zoom automático, cursor suave, teclas y subtítulos, cortes, fondos, exportación y edición con tu IA.",
   "features.h1": "Todo lo que hace Foca.",
   "features.lead": "Graba una vez y la edición viene incluida. Aquí tienes lo que hace cada parte, desde el primer clic hasta el archivo exportado.",
-  "features.fine": "Requiere macOS 15 o posterior. Los subtítulos automáticos necesitan macOS 26. Cómo instalar: <a href=\"/#abrir\">consulta las preguntas frecuentes</a>.",
+  "features.fine": "Requiere macOS 15 o posterior. Los subtítulos automáticos necesitan macOS 26.",
   "features.g.zoom": "Zoom y cursor",
   "features.g.keys": "Teclas, subtítulos y voz",
   "features.g.edit": "Cortes y formato",
