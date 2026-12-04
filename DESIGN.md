@@ -176,7 +176,7 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 - **Vermelho REC** (rec): o vermelho do gravar. Aparece em três lugares e só neles: a bola que boia no shader, o anel do
   clique na água (3 px, 104 px de diâmetro) e o ponto parado antes de "Em andamento" no roadmap.
 - **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é o botão do canal Aurora no Download (com o palco
-  em noite), a borda do cartão de doação no hover e a luz do céu da aurora (`aurora-ceu.svg`); a violeta vive só nesse céu.
+  em noite), a borda do cartão de doação no hover e a foto do céu com a aurora (`img/aurora-*.webp`); a violeta vive só nesse céu.
 
 ### Neutral
 - **Tinta suave** (ink-soft) e **cinza foca** (seal): texto de apoio e notas na superfície.
@@ -367,10 +367,11 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na inicial; topo das páginas sob o gelo | idem |
 | `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |
 | `img/rodape-1600.webp`, `img/rodape-2560.webp` | a noite polar com a aurora: fim da inicial e rodapé | foto do Ártico já licenciada no site antes (45a0d93) |
+| `img/aurora-900.webp`, `img/aurora-1600.webp` | o céu com a aurora: topo da página de download no canal Aurora e das páginas da noite (doar) | a foto `img/ceu-2400.webp` virada noite com aurora boreal no ElevenLabs (Seedream 5.5, 03/12/2026), fluxo "Foca — céu da Aurora" |
 | `og.jpg` | imagem de compartilhamento | presente desde 45a0d93; origem não registrada além do git |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca (Aurora) em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
 
-Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `icone-aurora.svg`, `aurora-ceu.svg`, `claude-code.svg` e
+Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `icone-aurora.svg`, `claude-code.svg` e
 `codex.svg` (os logos originais dos agentes). Na pasta, sem uso em nenhuma página: `img/ceu-2400.webp`,
 `img/frente-mascara.webp` e `img/editor-800/1200/2000.webp`.

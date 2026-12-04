@@ -373,10 +373,11 @@ body[data-depth="surface"] .rodape::before { background: linear-gradient(rgba(24
 .interna::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: clamp(440px, 54vw, 780px); background: var(--topo) center top / cover no-repeat; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); pointer-events: none; }
 body[data-depth="surface"] .interna { --topo: linear-gradient(rgba(245, 248, 250, .42), rgba(245, 248, 250, .42)), url(/img/ceu-1600.webp); }
 body[data-depth="ice"] .interna { --topo: linear-gradient(rgba(4, 22, 38, .62), rgba(4, 22, 38, .62)), url(/img/privacidade-1600.webp); }
-body[data-depth="night"] .interna { --topo: url(/aurora-ceu.svg); }
+body[data-depth="night"] .interna { --topo: linear-gradient(rgba(10, 17, 40, .35), rgba(10, 17, 40, .35)), url(/img/aurora-1600.webp); }
 @media (max-width: 700px) {
   body[data-depth="surface"] .interna { --topo: linear-gradient(rgba(245, 248, 250, .42), rgba(245, 248, 250, .42)), url(/img/ceu-900.webp); }
   body[data-depth="ice"] .interna { --topo: linear-gradient(rgba(4, 22, 38, .62), rgba(4, 22, 38, .62)), url(/img/privacidade-800.webp); }
+  body[data-depth="night"] .interna { --topo: linear-gradient(rgba(10, 17, 40, .35), rgba(10, 17, 40, .35)), url(/img/aurora-900.webp); }
 }
 .interna h1, .interna > .wrap > .lead { margin-left: auto; margin-right: auto; text-align: center; }
 .interna > .wrap > .lead { margin-bottom: 8px; }
