@@ -29,7 +29,7 @@ digitou e falou, e a edição vem dessas anotações. Pelo comando `foca`, o Cla
 ## Operating Context
 
 Baixa-se pelo `Foca.dmg` do site ou pelo Homebrew. Dois canais: Foca (estável) e Foca (Aurora), que recebe a `main`
-antes e convive no mesmo Mac. Sem notarização da Apple por enquanto: a primeira abertura pede "Abrir Mesmo Assim".
+antes e convive no mesmo Mac. Assinado com o Developer ID da Apple e notarizado desde a 0.4.2: abre de primeira, sem aviso.
 O site fala 5 idiomas (en, pt-BR, es, fr, zh); o inglês é a fonte e as traduções ficam em `site/i18n/`.
 
 ## Capabilities and Constraints

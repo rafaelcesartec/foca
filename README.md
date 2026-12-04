@@ -74,7 +74,7 @@ Nothing leaves your Mac except what your own agent already sends to its provider
 Foca is free, with everything unlocked, no account and no sign-in. The code is open under the [MIT license](LICENSE).
 
 If Foca saves you time, you can [donate](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a
-Coffee or Ko-fi. Donations pay, for example, for the Apple developer account that removes the "Open Anyway" step below.
+Coffee or Ko-fi. Donations pay, for example, for the Apple developer account that keeps Foca signed and notarized.
 
 ## Install
 
@@ -86,13 +86,7 @@ brew install --cask rafaelcesartec/foca/foca
 
 For Foca (Aurora), the development builds that get new features first: `brew install --cask rafaelcesartec/foca/foca-aurora` (with the `foca-aurora` command).
 
-Foca isn't notarized by Apple yet, so the first time macOS blocks it. To open it:
-
-1. Open Foca. macOS says it could not verify the app: click **Done** (or **OK**).
-2. Open **System Settings → Privacy & Security**, scroll down to Security and click **Open Anyway** next to Foca. Confirm with your Mac password.
-3. Open Foca again and click **Open**.
-
-Only the first time: after that it opens right away. Every release is signed and ships with a SHA-256 checksum.
+Foca is signed with Apple's Developer ID and notarized, so it opens on the first try. Every release ships with a SHA-256 checksum.
 
 Foca updates itself: when a new version is out, it offers to update.
 

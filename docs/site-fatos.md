@@ -180,13 +180,12 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
   da foca ficam fora da licença (um fork precisa de outro nome e ícone). Grátis desde a 0.4.0 (02/12/2026). [README.md;
   docs/multiferramenta.md "Licença"; changelog 0.4.0; TRADEMARK.md citado]
 - Doações opcionais: GitHub Sponsors, PayPal, Buy Me a Coffee e Ko-fi (página /donate). Pagam o que mantém o projeto, por
-  exemplo a conta de desenvolvedor da Apple que tira o passo "Abrir Mesmo Assim". "Sem pressão: o Foca continua grátis de
+  exemplo a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado. "Sem pressão: o Foca continua grátis de
   qualquer jeito." [site/i18n/pt-br.json: donate.*, home.support.*]
 - Instalar: baixar o Foca.dmg (sempre a versão mais recente) e arrastar para Aplicativos; ou por Homebrew
   `brew install --cask rafaelcesartec/foca/foca`, que também instala o comando `foca`. [README.md; changelog 0.2.2, 0.4.1]
-- Primeira abertura: o Foca ainda não é notarizado pela Apple, então o macOS avisa. Passo a passo: Concluído (ou OK) em
-  Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim, senha do Mac, abrir de novo e clicar Abrir. Só na
-  primeira vez. [README.md; site/i18n/pt-br.json: home.open.*]
+- Primeira abertura: desde a 0.4.2 (03/12/2026) o Foca e a Aurora são assinados com o Developer ID da Apple e
+  notarizados, então abrem de primeira, sem o "Abrir Mesmo Assim". [README.md; changelog 0.4.2]
 - Cada versão sai assinada e com soma de verificação SHA-256; o atualizador confere soma e assinatura antes de instalar.
   Isso preenche a lacuna "{{o que é conferido em cada versão}}" que a revisão de copy deixou aberta (hoje o site diz só
   "assinada e conferida"). [README.md; app/atualizacao-automatica.md; docs/revisao-copy-site.md]
@@ -258,7 +257,7 @@ APROVADO e já no ar (pt-br):
   escrever código de vídeo." [home.ai.*]
 - Privacidade: "O que você grava fica no seu Mac." com a ressalva "Só sai o que você mesmo mandar para a sua IA."
 - FAQ: "Se é grátis, qual é a pegadinha?" "Nenhuma…"; "Preciso saber editar vídeo?"; "Por que não usar o editor que eu já
-  tenho?"; passo a passo do "Abrir Mesmo Assim" com duas imagens. [home.faq.*]
+  tenho?". [home.faq.*]
 - Chamada final: "O próximo vídeo já pode sair editado." [home.end.h2]
 - Resumo de IA em Recursos: "O seu agente edita por você pelo comando `foca`: corta, legenda, muda o visual e exporta. O Foca
   não tem IA própria, e você confere cada mudança no editor."

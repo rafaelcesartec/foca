@@ -257,7 +257,6 @@ sobre a foto.
 
 ### Shadow Vocabulary
 - **Moldura do vídeo** (`inset 0 0 0 1px rgba(245,248,250,.22), 0 30px 60px -30px rgba(2,14,26,.6)`): o antes e depois.
-- **Aviso** (`0 18px 50px rgba(5,20,34,.35)`): o aviso de "Abrir Mesmo Assim" que sobe ao baixar.
 - **Folha** (`0 18px 32px rgba(5,20,34,.18)`): o menu de celular.
 - **Puxador** (`0 4px 14px rgba(2,14,26,.35)`): o botão redondo da linha do antes e depois.
 - **Pílula ativa** (`0 1px 3px rgba(14,42,59,.18)`): o canal escolhido no Download.
@@ -368,7 +367,6 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na inicial; topo das páginas sob o gelo | idem |
 | `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |
 | `img/rodape-1600.webp`, `img/rodape-2560.webp` | a noite polar com a aurora: fim da inicial e rodapé | foto do Ártico já licenciada no site antes (45a0d93) |
-| `img/abrir-aviso.webp`, `img/abrir-ajustes.webp` | passo a passo de "Abrir Mesmo Assim" no Download | capturas do macOS presentes desde 45a0d93; origem não registrada além do git |
 | `og.jpg` | imagem de compartilhamento | presente desde 45a0d93; origem não registrada além do git |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca (Aurora) em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |

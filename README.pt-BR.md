@@ -59,7 +59,7 @@ edições vão para um `edits.json` ao lado, então dá para voltar atrás a qua
 O Foca é grátis, com tudo liberado, sem conta e sem login. O código é aberto, sob a [licença MIT](LICENSE).
 
 Se o Foca te poupa tempo, você pode [doar](https://foca.rafaelcesar.com/pt-br/donate/) pelo GitHub Sponsors, PayPal, Buy Me a
-Coffee ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Apple que tira o passo do "Abrir Mesmo Assim" na instalação.
+Coffee ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado.
 
 ## Instalar
 
@@ -71,13 +71,7 @@ brew install --cask rafaelcesartec/foca/foca
 
 Para a Foca (Aurora), os builds de desenvolvimento que recebem as novidades antes: `brew install --cask rafaelcesartec/foca/foca-aurora` (com o comando `foca-aurora`).
 
-O Foca ainda não é notarizado pela Apple, então na primeira vez o macOS bloqueia. Para abrir:
-
-1. Abra o Foca. O macOS avisa que não conseguiu verificar o app: clique em **Concluído** (ou **OK**).
-2. Abra **Ajustes do Sistema → Privacidade e Segurança**, desça até Segurança e clique em **Abrir Mesmo Assim** ao lado do Foca. Confirme com a senha do Mac.
-3. Abra o Foca de novo e clique em **Abrir**.
-
-Só na primeira vez: depois ele abre direto. Cada versão é assinada e sai com o checksum SHA-256.
+O Foca é assinado com o Developer ID da Apple e notarizado, então abre de primeira. Cada versão sai com o checksum SHA-256.
 
 O Foca se atualiza sozinho: quando sai versão nova, ele oferece atualizar.
 
