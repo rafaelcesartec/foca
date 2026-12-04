@@ -157,10 +157,12 @@ release:
 	ln -s /Applications $(REL)/dmg/Applications
 	hdiutil create -volname Foca -srcfolder $(REL)/dmg -ov -format UDZO $(REL)/Foca.dmg >/dev/null
 	$(call notarize,$(REL)/Foca.app,$(REL)/Foca.dmg)
+	@# O mesmo dmg com a versão no nome: é o que o botão do site baixa. O Foca.dmg fica para os endereços fixos (Homebrew, README).
+	cp $(REL)/Foca.dmg $(REL)/foca-$(VERSION).dmg
 	@# O zip depois do stapler: a atualização leva o app com o ticket.
 	ditto -c -k --sequesterRsrc --keepParent $(REL)/Foca.app $(REL)/Foca.zip
 	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
-	printf 'Foca %s\n\nDownload Foca.dmg, open it and drag Foca to Applications.%s See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
+	printf 'Foca %s\n\nDownload foca-$(VERSION).dmg, open it and drag Foca to Applications.%s See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
 		"$(VERSION)" "$(if $(DEVID),, The first time$(COMMA) macOS blocks it: open System Settings › Privacy & Security and click Open Anyway.)" \
 		"$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
 	printf '%s\n' 'set -e' \
@@ -168,7 +170,7 @@ release:
 		'git commit -m "Foca $(VERSION)"' \
 		'git tag v$(VERSION)' \
 		'git push origin v$(VERSION)' \
-		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' \
+		'gh release create v$(VERSION) $(REL)/foca-$(VERSION).dmg $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' \
 		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' > $(REL)/publish.sh
 	@echo "\n$(REL)/Foca.dmg pronto ($$(lipo -archs $(REL)/Foca.app/Contents/MacOS/Foca), $(if $(DEVID),notarizado,ad-hoc SEM notarização)). Para subir como teste, confira e rode 'make publish VERSION=$(VERSION)', que executa:\n"
 	@cat $(REL)/publish.sh
@@ -220,6 +222,8 @@ aurora:
 	info="$(AUR)/Foca (Aurora).app/Contents/Info.plist"; printf '{"build": %s, "version": "%s", "commit": "%s", "date": %s, "sha256": "%s"}\n' \
 		"$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$$info")" "$(VERSION)" "$$(git rev-parse --short HEAD)" \
 		"$$(/usr/libexec/PlistBuddy -c 'Print :FocaBuildDate' "$$info")" "$$(shasum -a 256 $(AUR)/FocaAurora.zip | cut -d' ' -f1)" > $(AUR)/FocaAurora.json
+	@# O mesmo dmg com versão e build no nome (as builds seguidas têm a mesma versão): é o que o botão do site baixa.
+	cp $(AUR)/FocaAurora.dmg $(AUR)/foca-aurora-$(VERSION)-$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$(AUR)/Foca (Aurora).app/Contents/Info.plist").dmg
 	@echo "\n$(AUR)/FocaAurora.dmg pronto ($$(lipo -archs "$(AUR)/Foca (Aurora).app/Contents/MacOS/Foca")): $$(cat $(AUR)/FocaAurora.json)"
 
 # Envia a Aurora que o `make aurora` montou para a Release fixa `aurora-latest` (pré-lançamento, para nunca virar a `latest` do
@@ -242,6 +246,10 @@ aurora-publish:
 			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.dmg $(AUR)/FocaAurora.zip; \
 			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.json; \
 		done; \
+		novo=$$(basename $(AUR)/foca-aurora-*.dmg); \
+		gh release upload $(AURORA_TAG) --repo $(REPO) --clobber $(AUR)/$$novo; \
+		gh release view $(AURORA_TAG) --repo $(REPO) --json assets -q '.assets[].name' | grep '^foca-aurora-.*\.dmg$$' | grep -vx "$$novo" \
+			| while read -r velho; do gh release delete-asset $(AURORA_TAG) "$$velho" --repo $(REPO) --yes; done; \
 		echo "Aurora $$(build < $(AUR)/FocaAurora.json) publicada."
 
 clean:
