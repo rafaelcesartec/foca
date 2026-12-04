@@ -46,6 +46,12 @@ export function prefixar(href, idioma) {
   return ehPagina(caminho) ? montar(caminho, idioma) + resto : href;
 }
 
+// o endereço oficial da página (sem ?query), o nome do site e o idioma da prévia de link: o Google e as redes não juntam
+// /download/?channel=aurora com /download/ nem confundem as traduções entre si
+const OG_LOCALE = { en: "en_US", "pt-br": "pt_BR", es: "es_ES", fr: "fr_FR", zh: "zh_CN" };
+export const canonico = (caminho, idioma) =>
+  `<link rel="canonical" href="${SITE}${montar(caminho, idioma)}"><meta property="og:site_name" content="Foca"><meta property="og:locale" content="${OG_LOCALE[idioma]}">`;
+
 export const hreflangs = (caminho) => [
   ...IDIOMAS.map((l) => `<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${SITE}${montar(caminho, l)}">`),
   `<link rel="alternate" hreflang="x-default" href="${SITE}${caminho}">`,

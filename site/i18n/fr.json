@@ -24,7 +24,6 @@
   "home.h1": "Enregistrez l’écran du Mac.<br class=\"quebra\"> La vidéo sort déjà montée.",
   "home.lead": "Foca note où vous avez cliqué, ce que vous avez tapé et ce que vous avez dit. Quand vous arrêtez l’enregistrement, les zooms, le curseur fluide et les sous-titres sont déjà en place.",
   "home.fine": "Gratuit et open source. macOS 15 ou plus récent ; les sous-titres automatiques demandent macOS 26.",
-  "home.hint": "Cliquez sur l’eau.",
   "home.ai.h2": "Dites ce que vous voulez couper. Votre IA s’occupe du montage.",
   "home.ai.lead": "Claude Code et Codex travaillent directement avec Foca. Ils lisent vos sous-titres et savent où apparaît l’écran et où il n’y a que vous. Demandez « coupe les silences » ou « passe en vertical pour Reels » et ils utilisent les outils prêts de Foca au lieu d’écrire du code vidéo.",
   "home.ai.q1": "Supprime les silences.",

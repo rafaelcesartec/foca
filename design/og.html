@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- A imagem de compartilhamento (site/public/og.jpg): a cena real do topo (mar.js, tempo parado) com a marca e o título. Para refazer:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size=1200,630 --force-device-scale-factor=1 --virtual-time-budget=4000 --allow-file-access-from-files --screenshot="$PWD/og.png" "file://$PWD/design/og.html?freeze=3"
+     sips -s format jpeg -s formatOptions 84 og.png --out site/public/og.jpg   (e suba o ?v= do og:image nas páginas) -->
+<style>
+@font-face { font-family: Newsreader; font-weight: 400; src: url(../site/public/fontes/newsreader-latin.woff2) format("woff2"); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #DCE8EF; }
+#mar { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+main { position: relative; z-index: 1; text-align: center; color: #0E2A3B; padding-top: 46px; }
+.marca { display: inline-flex; align-items: center; gap: 18px; font: 400 76px/1 Newsreader, serif; letter-spacing: -.02em; }
+.marca img { width: 78px; height: 78px; }
+h1 { font: 400 64px/1.02 Newsreader, serif; letter-spacing: -.03em; margin: 30px auto 0; }
+</style></head><body>
+<canvas id="mar"></canvas>
+<main><section data-depth="0">
+<div class="marca"><img src="../site/public/icone.svg" alt="">Foca</div>
+<h1>Record your Mac.<br>The video comes out edited.</h1>
+</section></main>
+<script src="../site/public/mar.js"></script>
+</body></html>

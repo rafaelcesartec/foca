@@ -1,7 +1,7 @@
 // O mar atrás do site, movido pela profundidade (0 a 1) da seção no meio da tela (data-depth de cada seção). No topo (0) é um
 // shader WebGL: a água calma do Ártico ao amanhecer, com a bola vermelha de gravar boiando, e o mergulho logo abaixo dela.
 // Descendo, as fotos de verdade cobrem o canvas, que então para de desenhar: o gelo visto de baixo no meio e a noite polar
-// com a aurora no fim. Clicar na água do topo faz o que o Foca faz: o anel do clique e o zoom naquele ponto.
+// com a aurora no fim.
 // Sem WebGL, ou com menos movimento pedido, a foto da frente (img/frente) fica no lugar do shader, sem animação.
 // Para capturas: ?freeze=<segundos> para o tempo e ?depth=<0..1> fixa a profundidade.
 (() => {
@@ -57,35 +57,6 @@
     return d >= 0.24 && gelo?.complete && gelo.naturalWidth > 0;
   };
 
-  // o clique na água: o anel no DOM (serve aos dois caminhos), a ondulação e o zoom no shader
-  const ZOOM = 1.6, RAMPA = 0.6, PAUSA = 0.6;
-  let clique = null; // { x, y em 0..1 da tela, t em ms }
-  const conteudo = document.querySelector(".hero .conteudo");
-  const dica = document.querySelector(".dica");
-  // a dica mora sobre a água do topo; rolando, ela passaria sobre a seção seguinte, então some
-  const longe = () => dica?.classList.toggle("longe", scrollY > innerHeight * 0.12);
-  addEventListener("scroll", longe, { passive: true });
-  longe();
-  const zoomEm = (idade) => (idade < RAMPA ? passo(idade / RAMPA) : idade < RAMPA + PAUSA ? 1 : 1 - passo((idade - RAMPA - PAUSA) / RAMPA));
-  document.querySelector(".agua")?.addEventListener("click", (e) => {
-    if (profundidade > 0.05) return;
-    const anel = document.createElement("div");
-    anel.className = "anel";
-    anel.style.left = `${e.clientX}px`;
-    anel.style.top = `${e.clientY}px`;
-    anel.addEventListener("animationend", () => anel.remove());
-    corpo.append(anel);
-    dica?.classList.add("lida");
-    if (parado || !gl) return;
-    clique = { x: e.clientX / innerWidth, y: 1 - e.clientY / innerHeight, t: performance.now() };
-    if (conteudo) {
-      const r = conteudo.getBoundingClientRect();
-      conteudo.style.setProperty("--zx", `${e.clientX - r.left}px`);
-      conteudo.style.setProperty("--zy", `${e.clientY - r.top}px`);
-    }
-    pedir();
-  });
-
   // ---------- sem WebGL ou com menos movimento: a foto da frente no lugar do shader, as outras por cima como sempre ----------
   const semGl = () => {
     raiz.classList.add("sem-gl");
@@ -110,9 +81,7 @@
   const FRAG = `precision highp float;
 varying vec2 vUv;
 uniform vec2 uRes;
-uniform float uTime, uDepth, uHz, uZoom;
-uniform vec2 uZc;
-uniform vec3 uClick;
+uniform float uTime, uDepth, uHz;
 uniform vec4 uBall;
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -125,7 +94,9 @@ float ASP;
 
 // ---------- o ar do amanhecer: céu claro com o rosa perto do horizonte e o gelo ao longe ----------
 float iceH(float x){
-  float b=fbm3(vec2(x*.9+3.,.5));
+  // a parede é contínua só entre x=-1,5 e 0,7: além disso a máscara volta espelhada, para a tela larga (até 32:9) não ver o gelo acabar
+  float xb=x>.7 ? 1.4-x : x<-1.5 ? -3.-x : x;
+  float b=fbm3(vec2(xb*.9+3.,.5));
   float plateau=smoothstep(.34,.52,b);
   float top=.06+.06*smoothstep(.25,.85,fbm3(vec2(x*1.7,7.3)));
   float lumps=(fbm3(vec2(x*4.,4.))-.5)*.05+(noise(vec2(x*13.,1.))-.5)*.016+(noise(vec2(x*40.,2.))-.5)*.005;
@@ -164,20 +135,21 @@ vec3 airDawn(vec2 uv){
 // ---------- a bola vermelha: esfera brilhante, luz do alto à esquerda ----------
 vec3 ballShade(vec2 q, vec3 sky){
   float nz=sqrt(max(0.,1.-dot(q,q)));
-  vec3 N=vec3(q,nz), L=normalize(vec3(-.55,.62,.56));
-  vec3 base=vec3(.898,.282,.302);
-  float dif=max(dot(N,L),0.);
-  vec3 c=base*(.22+.86*dif);
-  c*=mix(.5,1.,smoothstep(-1.,.35,q.y));
-  vec3 R=reflect(-L,N);
-  float sp=pow(max(R.z,0.),70.), soft=pow(max(R.z,0.),9.);
-  c+=vec3(1.,.98,.97)*sp*1.3+vec3(1.,.82,.8)*soft*.22;
-  c+=sky*pow(1.-nz,3.)*.38;
-  c+=vec3(.25,.35,.45)*smoothstep(-.2,-.9,q.y)*.18;
-  return c;
+  vec3 N=vec3(q,nz), L=normalize(vec3(-.6,.45,.66)), H=normalize(L+vec3(0.,0.,1.));
+  // a luz em linear: em sRGB o degradê até a sombra ficava reto e o meio da bola, chapado
+  vec3 base=vec3(.789,.062,.072);
+  vec3 sl=pow(sky,vec3(2.2)), wl=vec3(.035,.08,.15);
+  vec3 c=base*(max(dot(N,L),0.)*1.05+.05);
+  c+=base*mix(wl,sl,N.y*.5+.5)*.25;
+  // o verniz reflete o céu na metade de cima e a água na de baixo, mais forte na borda
+  vec3 env=mix(wl, sl, smoothstep(-.15,.2,2.*nz*q.y));
+  c=mix(c, env, (.05+.95*pow(1.-nz,4.))*.85);
+  float nh=max(dot(N,H),0.);
+  c+=vec3(1.,.97,.94)*(pow(nh,140.)*3.+pow(nh,12.)*.06);
+  return pow(c,vec3(1./2.2));
 }
 
-// ---------- a água: ondas no mundo, reflexo do ar, a ondulação do clique e o reflexo da bola ----------
+// ---------- a água: ondas no mundo, reflexo do ar e o reflexo da bola ----------
 vec3 water(vec2 uv){
   float dy=max(uHz-uv.y,1e-4);
   float z=.05/dy;
@@ -188,18 +160,6 @@ vec3 water(vec2 uv){
   float h0=fbm(q), hx=fbm(q+vec2(e,0.)), hy=fbm(q+vec2(0.,e));
   float near=smoothstep(.002,.08,dy);
   vec2 n=vec2(hx-h0,hy-h0)/e*near;
-  float bright=0.;
-  if(uClick.z>=0.){
-    vec2 dv=vec2((uv.x-uClick.x)*ASP,(uv.y-uClick.y)*3.2);
-    float dd=length(dv), wave=0.;
-    for(int k=0;k<3;k++){
-      float r=(uClick.z-float(k)*.16)*.17;
-      if(r>0.) wave+=sin((dd-r)*130.)*exp(-pow((dd-r)*16.,2.))*(1.-float(k)*.3);
-    }
-    wave*=1.-smoothstep(.5,2.6,uClick.z);
-    n+=dv/max(dd,1e-4)*wave*1.4;
-    bright=wave;
-  }
   vec2 ruv=vec2(uv.x+n.x*.012, uHz+dy*.97+n.y*.035*(.3+dy)+.001);
   ruv.y=min(ruv.y,1.);
   vec3 refl=airDawn(ruv);
@@ -210,7 +170,6 @@ vec3 water(vec2 uv){
   // longos brilhos rosados onde a onda vira para o céu claro
   float glint=smoothstep(.6,.9,h0+n.y*.08)*smoothstep(.0,.03,dy)*(1.-smoothstep(.2,.45,dy));
   c+=vec3(.2,.12,.1)*glint;
-  c+=vec3(.06,.07,.08)*bright;
   // gelo partido boiando perto do horizonte
   float f=noise(vec2(w.x*3.,w.y*.9));
   float bits=smoothstep(.8,.84,f)*(1.-smoothstep(.002,.007,dy))*.6;
@@ -237,6 +196,8 @@ vec3 above(vec2 uv){
   if(l<1.02 && q.y>cut-.04){
     vec3 sky=airDawn(vec2(uv.x,uHz+.2));
     vec3 bcol=ballShade(q/max(l,1.)*min(l,1.), sky);
+    // a faixa molhada logo acima da água, mais escura
+    bcol*=mix(.78,1.,smoothstep(cut,cut+.2,q.y));
     float aa=1.5/(r*uRes.y);
     float a=(1.-smoothstep(1.-aa,1.,l))*smoothstep(cut-.015,cut+.015,q.y);
     c=mix(c,bcol,a);
@@ -291,7 +252,7 @@ vec3 teto(vec3 c, float m){
 }
 void main(){
   ASP=uRes.x/uRes.y;
-  vec2 uv=uZc+(vUv-uZc)/uZoom;
+  vec2 uv=vUv;
   float d=uDepth;
   float lens=smoothstep(.05,.21,d);
   float yl=mix(-.2,1.2,lens);
@@ -337,7 +298,7 @@ void main(){
   const loc = gl.getAttribLocation(prog, "a");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(["uRes", "uTime", "uDepth", "uHz", "uZoom", "uZc", "uClick", "uBall"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(["uRes", "uTime", "uDepth", "uHz", "uBall"].map((n) => [n, gl.getUniformLocation(prog, n)]));
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cancelAnimationFrame(quadro); semGl(); });
 
   // resolução: no máximo 1,5 pixel por ponto; desce sozinha se os quadros passam do tempo
@@ -357,24 +318,17 @@ void main(){
     profundidade = congelado !== null || !pronto ? alvoD : profundidade + (alvoD - profundidade) * Math.min(1, (agora - (ultimo || agora)) / 120);
     tom(profundidade);
     // coberto pela foto, o shader não aparece: não desenha (bateria)
-    const coberto = cobrir(profundidade) && !clique;
+    const coberto = cobrir(profundidade);
     if (coberto) return fim(agora, true);
     ajustar();
     const deitado = canvas.clientWidth >= canvas.clientHeight;
     const hz = deitado ? 0.38 : 0.3;
     const tempo = congelado ?? (agora - inicio) / 1000;
-    const idade = clique ? (agora - clique.t) / 1000 : -1;
-    const z = clique ? zoomEm(idade) : 0;
-    if (clique && idade > 2 * RAMPA + PAUSA + 1.4) clique = null;
-    if (conteudo) conteudo.style.scale = z ? (1 + 0.035 * z).toFixed(4) : "";
     gl.viewport(0, 0, largura, altura);
     gl.uniform2f(u.uRes, largura, altura);
     gl.uniform1f(u.uTime, tempo);
     gl.uniform1f(u.uDepth, profundidade);
     gl.uniform1f(u.uHz, hz);
-    gl.uniform1f(u.uZoom, 1 + (ZOOM - 1) * z);
-    gl.uniform2f(u.uZc, clique?.x ?? 0.5, clique?.y ?? 0.5);
-    gl.uniform3f(u.uClick, clique?.x ?? 0, clique?.y ?? 0, idade);
     // a bola: à direita do centro, um pouco abaixo do horizonte, subindo e descendo devagar
     gl.uniform4f(u.uBall, deitado ? 0.69 : 0.76, hz - (deitado ? 0.07 : 0.075) + 0.0025 * Math.sin(tempo * 1.1), deitado ? 0.042 : 0.032, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -394,7 +348,7 @@ void main(){
     quadro = 0;
     const coberto = desenhar(agora);
     // segue pedindo quadros enquanto a profundidade chega; coberto pela foto, ou com o tempo congelado, para até a próxima rolagem
-    if (Math.abs(alvo() - profundidade) > 1e-3 || (!coberto && (congelado === null || clique))) pedir();
+    if (Math.abs(alvo() - profundidade) > 1e-3 || (!coberto && congelado === null)) pedir();
   };
   const pedir = () => { if (!quadro && !document.hidden) quadro = requestAnimationFrame(ciclo); };
 

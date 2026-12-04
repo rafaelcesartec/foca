@@ -1,7 +1,7 @@
 // Roda com: node site/idiomas.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { IDIOMAS, doCabecalho, doCookie, escolher, separar, montar, ehPagina, prefixar, hreflangs } from "./functions/_lib/idioma.js";
+import { IDIOMAS, canonico, doCabecalho, doCookie, escolher, separar, montar, ehPagina, prefixar, hreflangs } from "./functions/_lib/idioma.js";
 
 // idioma: cookie ganha do cabeçalho; o preferido por q que o site tem; nada serve = inglês
 assert.equal(doCabecalho("pt-BR,pt;q=0.9,en;q=0.8"), "pt-br");
@@ -41,6 +41,9 @@ assert.equal(prefixar("/features/", "en"), "/features/");
 assert.equal(hreflangs("/features/").match(/hreflang/g).length, 6);
 assert.match(hreflangs("/features/"), /hreflang="zh-Hans" href="https:\/\/foca\.rafaelcesar\.com\/zh\/features\/"/);
 assert.match(hreflangs("/features/"), /hreflang="x-default" href="https:\/\/foca\.rafaelcesar\.com\/features\/"/);
+assert.match(canonico("/download/", "pt-br"), /rel="canonical" href="https:\/\/foca\.rafaelcesar\.com\/pt-br\/download\/"/);
+assert.match(canonico("/", "en"), /rel="canonical" href="https:\/\/foca\.rafaelcesar\.com\/"/);
+assert.match(canonico("/", "zh"), /og:locale" content="zh_CN"/);
 
 // traduções: mesmas chaves do inglês, mesmas marcas HTML, e toda chave usada nas páginas existe
 const json = (l) => JSON.parse(readFileSync(new URL(`./i18n/${l}.json`, import.meta.url), "utf8"));

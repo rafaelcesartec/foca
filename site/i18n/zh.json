@@ -24,7 +24,6 @@
   "home.h1": "录下 Mac 屏幕，<br class=\"quebra\">视频出来就已剪好。",
   "home.lead": "Foca 会记下你点了哪里、打了什么字、说了什么。停止录制时，缩放、平滑的光标和字幕都已就位。",
   "home.fine": "免费且开源。需要 macOS 15 或更高版本；自动字幕需要 macOS 26。",
-  "home.hint": "点一下水面。",
   "home.ai.h2": "说出想剪什么，你的 AI 来剪。",
   "home.ai.lead": "Claude Code 和 Codex 可以直接和 Foca 配合。它们会读你的字幕，知道哪里是屏幕、哪里只有你。说一句“剪掉静音”或“改成竖屏发 Reels”，它们就调用 Foca 现成的工具，而不是写代码来剪辑。",
   "home.ai.q1": "把静音剪掉。",

@@ -5,7 +5,7 @@ import ptBr from "../i18n/pt-br.json";
 import es from "../i18n/es.json";
 import fr from "../i18n/fr.json";
 import zh from "../i18n/zh.json";
-import { HTML_LANG, SITE, escolher, ehPagina, hreflangs, montar, prefixar, separar } from "./_lib/idioma.js";
+import { HTML_LANG, SITE, canonico, escolher, ehPagina, hreflangs, montar, prefixar, separar } from "./_lib/idioma.js";
 
 const TEXTOS = { en, "pt-br": ptBr, es, fr, zh };
 const VARY = "Accept-Language, Cookie";
@@ -20,25 +20,26 @@ export async function onRequest({ request, env, next }) {
     if (!url.pathname.endsWith("/")) return redirecionar(`${url.pathname}/${url.search}`, 308);
     const original = await env.ASSETS.fetch(new Request(new URL(caminho, url)));
     if (!original.ok || !original.headers.get("content-type")?.includes("text/html")) return original;
-    return comVary(comEstrelas(traduzir(original, idioma, caminho), idioma, await estrelas()));
+    return comVary(comEstrelas(traduzir(original, idioma, caminho), idioma, estrelas()));
   }
 
   const destino = escolher(request.headers.get("accept-language") ?? "", request.headers.get("cookie") ?? "");
   const resposta = await next();
   if (destino !== "en" && resposta.status < 400) return redirecionar(montar(caminho, destino) + url.search, 302);
   if (!resposta.ok || !resposta.headers.get("content-type")?.includes("text/html")) return resposta;
-  const comHreflang = new HTMLRewriter().on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) }).transform(resposta);
-  return comVary(comEstrelas(comHreflang, "en", await estrelas()));
+  const comHreflang = new HTMLRewriter().on("head", { element: (e) => e.append(canonico(caminho, "en") + hreflangs(caminho), { html: true }) }).transform(resposta);
+  return comVary(comEstrelas(comHreflang, "en", estrelas()));
 }
 
 // As estrelas do repositório, ao lado do ícone do GitHub no topo. Quem pergunta é o servidor, não o navegador de quem visita;
-// a Cloudflare guarda a resposta por uma hora. Sem resposta (ou com zero estrelas), o ícone fica sozinho.
+// a Cloudflare guarda a resposta por uma hora (um erro, como o limite da API, só por um minuto). Sem resposta (ou com zero
+// estrelas), o ícone fica sozinho.
 async function estrelas() {
   try {
     const r = await fetch("https://api.github.com/repos/rafaelcesartec/foca", {
       headers: { "User-Agent": "foca-site", Accept: "application/vnd.github+json" },
-      cf: { cacheTtl: 3600, cacheEverything: true },
-      signal: AbortSignal.timeout(1500),
+      cf: { cacheTtlByStatus: { "200-299": 3600, "300-599": 60 }, cacheEverything: true },
+      signal: AbortSignal.timeout(800),
     });
     return r.ok ? (await r.json()).stargazers_count || null : null;
   } catch {
@@ -46,12 +47,16 @@ async function estrelas() {
   }
 }
 
-function comEstrelas(resposta, idioma, n) {
-  if (!n) return resposta;
-  const numero = new Intl.NumberFormat(HTML_LANG[idioma], { notation: "compact", maximumFractionDigits: 1 }).format(n);
+// recebe a promessa: o <head> (CSS, fontes) já segue para o navegador enquanto o GitHub responde; só o topo espera
+function comEstrelas(resposta, idioma, pedido) {
   return new HTMLRewriter()
-    .on(".github .estrelas", { element: (e) => e.removeAttribute("hidden") })
-    .on(".github .n", { element: (e) => e.setInnerContent(numero) })
+    .on(".github .estrelas", { async element(e) { if (await pedido) e.removeAttribute("hidden"); } })
+    .on(".github .n", {
+      async element(e) {
+        const n = await pedido;
+        if (n) e.setInnerContent(new Intl.NumberFormat(HTML_LANG[idioma], { notation: "compact", maximumFractionDigits: 1 }).format(n));
+      },
+    })
     .transform(resposta);
 }
 
@@ -62,7 +67,7 @@ function traduzir(resposta, idioma, caminho) {
   const links = (html) => html.replace(/href="([^"]*)"/g, (_, h) => `href="${prefixar(h, idioma)}"`);
   return new HTMLRewriter()
     .on("html", { element: (e) => e.setAttribute("lang", HTML_LANG[idioma]) })
-    .on("head", { element: (e) => e.append(hreflangs(caminho), { html: true }) })
+    .on("head", { element: (e) => e.append(canonico(caminho, idioma) + hreflangs(caminho), { html: true }) })
     .on('meta[property="og:url"]', { element: (e) => e.setAttribute("content", SITE + montar(caminho, idioma)) })
     .on("[data-i18n]", { element: (e) => e.setInnerContent(links(texto(e.getAttribute("data-i18n"))), { html: true }) })
     .on("[data-i18n-attr]", {

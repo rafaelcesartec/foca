@@ -35,7 +35,6 @@ Somem: nav.how, nav.ai, nav.sections, menu.all (o menu de recursos sai do topo).
 | home.lead | Foca notes where you clicked, what you typed and what you said. When you stop recording, the zooms, the smooth cursor and the captions are already in place. | O Foca anota onde você clicou, o que digitou e o que falou. Quando você para de gravar, o zoom, o cursor suave e as legendas já estão no lugar. |
 | home.dl | mantém | mantém |
 | home.fine | mantém | mantém |
-| home.hint (nova) | Click the water. | Clique na água. |
 | home.result.h2 | The same recording, before and after Foca. | A mesma gravação, antes e depois do Foca. |
 | home.result.lead | Drag the line. On one side, the screen as it was recorded. On the other, what Foca hands back when you stop, with no adjustments. | Arraste a linha. De um lado, a tela como foi gravada. Do outro, o que o Foca entrega quando você para, sem nenhum ajuste. |
 | home.result.before | mantém | mantém |

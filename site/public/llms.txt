@@ -8,6 +8,7 @@
 - [Features](https://foca.rafaelcesar.com/features/): every feature by tool (recorder, video editor, with your AI, the app), with the problem it solves, how it works and where to find it
 - [Download](https://foca.rafaelcesar.com/download/): pick a channel, stable Foca or Foca (Aurora)
 - [Changelog](https://foca.rafaelcesar.com/changelog/): every release
+- [Roadmap](https://foca.rafaelcesar.com/roadmap/): what shipped, what is being built and what is planned
 - [Privacy](https://foca.rafaelcesar.com/privacy/)
 - [Donate](https://foca.rafaelcesar.com/donate/): GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi
 - [Source code](https://github.com/rafaelcesartec/foca): MIT license ([LICENSE](https://github.com/rafaelcesartec/foca/blob/main/LICENSE)); [donations](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi

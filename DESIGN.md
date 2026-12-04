@@ -144,13 +144,12 @@ As páginas internas não animam o mar. Cada uma mora numa profundidade fixa, de
 Novidades, Privacidade e 404 na superfície; Recursos e Roadmap sob o gelo; Doar na noite polar. O topo dessas páginas é a
 foto da sua profundidade, que se dissolve na cor lisa do fundo antes do texto corrido.
 
-A prova é sempre o Foca de verdade: o antes e depois é a mesma gravação real, em dois vídeos que andam juntos. O site nunca encena a interface do app. O único gesto inventado é o da água, e ele
-faz o que o Foca faz: o anel vermelho do clique e o zoom naquele ponto, com a curva do Foca.
+A prova é sempre o Foca de verdade: o antes e depois é a mesma gravação real, em dois vídeos que andam juntos. O site nunca encena a interface do app, e a animação do mar não responde ao mouse.
 
 **Key Characteristics:**
 - Um mar só, três profundidades: superfície (WebGL), sob o gelo (foto), noite polar (foto da aurora).
 - O tom do texto segue a profundidade; nunca texto claro sobre o céu nem escuro sobre o fundo.
-- Vermelho só do gravar: a bola, o anel do clique e o ponto do que está sendo feito agora.
+- Vermelho só do gravar: a bola e o ponto do que está sendo feito agora.
 - Títulos em Newsreader 400 apertada; texto em Hanken Grotesk; mono só em comando que roda de verdade.
 - Seções centradas, título e conteúdo no mesmo eixo.
 - Vídeo e captura reais do Foca; nada desenhado imitando o app.
@@ -173,8 +172,8 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 - **Glaciar** (glacier): seleção de texto, os marcadores redondos das listas (7 px) e o `$` do terminal.
 
 ### Tertiary
-- **Vermelho REC** (rec): o vermelho do gravar. Aparece em três lugares e só neles: a bola que boia no shader, o anel do
-  clique na água (3 px, 104 px de diâmetro) e o ponto parado antes de "Em andamento" no roadmap.
+- **Vermelho REC** (rec): o vermelho do gravar. Aparece em dois lugares e só neles: a bola que boia no shader e o ponto
+  parado antes de "Em andamento" no roadmap.
 - **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é o botão do canal Aurora no Download (com o palco
   em noite), a borda do cartão de doação no hover e a foto do céu com a aurora (`img/aurora-*.webp`); a violeta vive só nesse céu.
 
@@ -187,8 +186,7 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 - Linhas: tinta do mar a 14% (fio) e 30% (contorno do botão fantasma) na superfície; gelo a 16% e 34% no fundo.
 
 ### Named Rules
-**The Red Is Recording Rule.** O vermelho REC marca só o que é gravar: a bola, o anel do clique e o ponto do que está
-sendo feito agora. Nunca botão, link, alerta, destaque de texto nem decoração.
+**The Red Is Recording Rule.** O vermelho REC marca só o que é gravar: a bola e o ponto do que está sendo feito agora. Nunca botão, link, alerta, destaque de texto nem decoração.
 
 **The Aurora At Night Rule.** Menta e violeta só aparecem quando o palco é a noite polar (rodapé, Doar, o canal Aurora no
 Download). Na superfície e sob o gelo, a cor de ação é tinta do mar ou gelo.
@@ -289,8 +287,7 @@ Uma família só, em pílula, firme e sem enfeite.
 
 ### Chips
 - **Style:** pílula em gelo a 10% (fundo) ou pílula clara (superfície), texto 600 de 13,5 a 15 px.
-- **Sobre o vídeo:** pílula de tinta do mar a 62% com desfoque e texto em gelo ("Como foi gravado", "Como o Foca exporta"),
-  também a dica "Clique na água".
+- **Sobre o vídeo:** pílula de tinta do mar a 62% com desfoque e texto em gelo ("Como foi gravado", "Como o Foca exporta").
 - **Selo:** "Já na Aurora" no cartão do roadmap.
 
 ### Cards / Containers
@@ -317,11 +314,6 @@ Canvas WebGL fixo atrás de tudo, movido pela profundidade da seção no meio da
 canvas e ele para de desenhar; a foto da aurora entra entre 0,8 e 0,96. Sem WebGL ou com menos movimento pedido, a foto do
 amanhecer (`frente`) fica no lugar do shader, sem animação. A resolução desce sozinha quando os quadros passam de 28 ms.
 
-### O clique na água (signature)
-Clicar na água do topo cria o anel vermelho do Foca (0,7 s) e aproxima a cena 1,6 vez naquele ponto: 0,6 s de subida pelo
-smoothstep, 0,6 s parado e 0,6 s de volta. O título aproxima junto, a partir do mesmo ponto. Com menos movimento, só o anel,
-sem escala.
-
 ### Antes e depois (signature)
 Dois vídeos da mesma gravação real, mudos e em laço, recortados por uma linha que se arrasta (um `range` acessível por
 teclado). O de baixo manda: se o de cima escorrega mais de 0,08 s, volta para o mesmo instante. A moldura só mostra os
@@ -336,7 +328,7 @@ sem barra de rolagem. No celular quebram a linha em vez de rolar.
 ### Do:
 - **Do** declarar a profundidade de toda página no `<body data-depth="surface|ice|night">` e deixar texto, linha, painel e
   botão virem do tom.
-- **Do** usar o vermelho REC (#E5484D) só na bola, no anel do clique e no ponto do que está sendo gravado agora.
+- **Do** usar o vermelho REC (#E5484D) só na bola e no ponto do que está sendo gravado agora.
 - **Do** mostrar o Foca com vídeo ou captura reais, gravados e exportados pelo próprio Foca.
 - **Do** centrar título, apoio e conteúdo no mesmo eixo; grades ficam abaixo do título.
 - **Do** pôr véu desfocado e sombra de texto larga atrás do texto claro sobre foto, para passar 4,5:1.
@@ -368,7 +360,7 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 | `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |
 | `img/rodape-1600.webp`, `img/rodape-2560.webp` | a noite polar com a aurora: fim da inicial e rodapé | foto do Ártico já licenciada no site antes (45a0d93) |
 | `img/aurora-900.webp`, `img/aurora-1600.webp` | o céu com a aurora: topo da página de download no canal Aurora e das páginas da noite (doar) | a foto `img/ceu-2400.webp` virada noite com aurora boreal no ElevenLabs (Seedream 5.5, 03/12/2026), fluxo "Foca — céu da Aurora" |
-| `og.jpg` | imagem de compartilhamento | presente desde 45a0d93; origem não registrada além do git |
+| `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=2`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do topo com a marca e o título, tirada de `design/og.html` (03/12/2026; o comando está no arquivo) |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca (Aurora) em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
 

@@ -79,7 +79,7 @@
 :root {
   --sky: #DCE8EF; --ice: #F5F8FA; --glacier: #9CC3D8; --ink: #0E2A3B; --seal: #5E656C; --night: #0F1B3F;
   --mint: #36E6A0; --violet: #9A62FF; /* só na aurora, na noite */
-  --rec: #E5484D; --rec-ink: #C7353B; /* vermelho só do gravar: a bola, o anel do clique e o ponto de gravar */
+  --rec: #E5484D; --rec-ink: #C7353B; /* vermelho só do gravar: a bola e o ponto de gravar */
   --ok: #1F7A4D;
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;

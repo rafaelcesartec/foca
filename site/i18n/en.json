@@ -24,7 +24,6 @@
   "home.h1": "Record your Mac.<br class=\"quebra\"> The video comes out edited.",
   "home.lead": "Foca notes where you clicked, what you typed and what you said. When you stop recording, the zooms, the smooth cursor and the captions are already in place.",
   "home.fine": "Free and open source. macOS 15 or newer; automatic captions need macOS 26.",
-  "home.hint": "Click the water.",
   "home.ai.h2": "Say what you want cut. Your AI does the edit.",
   "home.ai.lead": "Claude Code and Codex work with Foca directly. They read your captions and know where the screen shows and where it’s only you. Ask “cut the silences” or “make it vertical for Reels” and they use Foca’s ready tools instead of writing video code.",
   "home.ai.q1": "Cut the silences.",
