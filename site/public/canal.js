@@ -2,13 +2,20 @@
 // Sem este script os dois canais ficam à mostra, um depois do outro.
 const canais = document.querySelector(".canais"); // nome único: os scripts da página dividem o mesmo escopo global
 if (canais) {
-  const mostrar = (canal) => {
+  let noite;
+  const mostrar = (canal, clique) => {
     for (const a of canais.querySelectorAll("a")) a.dataset.canal === canal ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
     for (const s of document.querySelectorAll(".canal")) s.hidden = s.id !== canal;
     document.querySelector(".baixar").dataset.canal = canal; // a página troca o fundo e as cores pelo canal (ver o <style> dela)
     // a Aurora é a noite: a página toda (topo, menu, convite) vai para o tom escuro; o Foca fica na superfície, claro
-    document.body.dataset.depth = canal === "aurora" ? "night" : "surface";
-    document.querySelector('meta[name="theme-color"]').content = canal === "aurora" ? "#0F1B3F" : "#DCE8EF";
+    const tom = () => {
+      document.body.dataset.depth = canal === "aurora" ? "night" : "surface";
+      document.querySelector('meta[name="theme-color"]').content = canal === "aurora" ? "#0F1B3F" : "#DCE8EF";
+    };
+    // a volta clareia o menu no começo; a ida, que é a volta de trás para frente, escurece no fim
+    clearTimeout(noite);
+    if (clique && canal === "aurora" && !matchMedia("(prefers-reduced-motion: reduce)").matches) noite = setTimeout(tom, 600);
+    else tom();
   };
   mostrar(new URLSearchParams(location.search).get("channel") === "aurora" ? "aurora" : "estavel");
   canais.hidden = false;
@@ -16,12 +23,8 @@ if (canais) {
     const a = e.target.closest("a");
     if (!a) return;
     e.preventDefault();
-    const trocar = () => { mostrar(a.dataset.canal); history.replaceState(null, "", a.href); };
-    const raiz = document.documentElement;
-    // indo para a Aurora a noite desce como cortina sobre a página (estilo da página); a volta usa as transições de CSS
-    if (a.dataset.canal !== "aurora" || document.querySelector(".baixar").dataset.canal === "aurora" || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return trocar();
-    raiz.dataset.cortina = "";
-    document.startViewTransition(trocar).finished.finally(() => delete raiz.dataset.cortina);
+    mostrar(a.dataset.canal, true);
+    history.replaceState(null, "", a.href);
   });
 }
 

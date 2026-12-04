@@ -42,11 +42,13 @@ body[data-depth] .baixar.interna { --topo: linear-gradient(rgba(245, 248, 250, .
 .baixar[data-canal="aurora"] :focus-visible { outline-color: #fff; }
 .baixar[data-canal="aurora"] .cmd { background: rgba(255, 255, 255, .08); color: #E3EEF4; }
 @media (prefers-reduced-motion: reduce) { .palco, .ceu, .palco * { transition: none; } }
-/* indo para a Aurora (canal.js): a página nova já pronta desce de cima, com a borda suave, sobre a antiga parada */
-[data-cortina] *, [data-cortina] *::before { transition: none !important; }
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: cortina 1.2s cubic-bezier(.4, 0, .2, 1) both; -webkit-mask-image: linear-gradient(#000 40%, transparent 60%); mask-image: linear-gradient(#000 40%, transparent 60%); -webkit-mask-size: 100% 250%; mask-size: 100% 250%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-@keyframes cortina { from { -webkit-mask-position: 0 85%; mask-position: 0 85%; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* a ida para a Aurora é a volta tocada de trás para frente: cada curva invertida e cada parte começando quando a volta a
+   terminaria (menos o meio segundo em que o céu só se move invisível), então a noite chega do topo e o fundo vem por último */
+@media (prefers-reduced-motion: no-preference) {
+  .baixar[data-canal="aurora"] .palco { transition: background-color .6s cubic-bezier(.75, 0, .75, .9) .3s, color .45s cubic-bezier(.75, 0, .75, .9) .45s; }
+  .baixar[data-canal="aurora"] .ceu { transition: opacity .9s cubic-bezier(.75, 0, .75, .9), transform .9s cubic-bezier(.8, 0, .8, .3); }
+  .baixar[data-canal="aurora"] :is(.lead, .canais, .canais a, .canal, .canal p, .btn) { transition: background-color .45s cubic-bezier(.75, 0, .75, .9) .45s, border-color .45s cubic-bezier(.75, 0, .75, .9) .45s, color .45s cubic-bezier(.75, 0, .75, .9) .45s, box-shadow .45s cubic-bezier(.75, 0, .75, .9) .45s; }
+}
 </style>
 </head>
 <body data-depth="surface">
