@@ -6,6 +6,9 @@ if (canais) {
     for (const a of canais.querySelectorAll("a")) a.dataset.canal === canal ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
     for (const s of document.querySelectorAll(".canal")) s.hidden = s.id !== canal;
     document.querySelector(".baixar").dataset.canal = canal; // a página troca o fundo e as cores pelo canal (ver o <style> dela)
+    // a Aurora é a noite: a página toda (topo, menu, convite) vai para o tom escuro; o Foca fica na superfície, claro
+    document.body.dataset.depth = canal === "aurora" ? "night" : "surface";
+    document.querySelector('meta[name="theme-color"]').content = canal === "aurora" ? "#0F1B3F" : "#DCE8EF";
   };
   mostrar(new URLSearchParams(location.search).get("channel") === "aurora" ? "aurora" : "estavel");
   canais.hidden = false;
