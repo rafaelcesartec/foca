@@ -199,6 +199,9 @@ h1 { font-size: clamp(42px, 5.6vw, 72px); margin-bottom: 20px; }
 /* a página se dissolve na noite em vez de um corte seco */
 .rodape::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: clamp(120px, 14vw, 240px); background: linear-gradient(transparent, rgba(22, 36, 66, .55) 55%, #0E1734); pointer-events: none; }
 body[data-depth="surface"] .rodape::before { background: linear-gradient(rgba(245, 248, 250, 0), #B9C9D6 40%, #4C6283 75%, #0F1834); }
+/* na noite o fundo da página já é escuro: o topo do rodapé some nele, sem faixa de cor fixa que marque a divisão */
+body[data-depth="night"] .rodape { -webkit-mask-image: linear-gradient(transparent, #000 120px); mask-image: linear-gradient(transparent, #000 120px); }
+body[data-depth="night"] .rodape::before { display: none; }
 /* na página inicial o próprio mar já chegou à aurora: o rodapé fica sobre o shader */
 .mar-pronto body[data-mar] .rodape { background: none; min-height: 0; margin-top: 0; padding-top: 48px; }
 .mar-pronto body[data-mar] .rodape::before { display: none; }
