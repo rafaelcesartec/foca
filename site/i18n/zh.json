@@ -16,6 +16,8 @@
   "download.req": "需要 macOS 15 或更高版本。Apple 芯片或 Intel 均可。",
   "download.brew": "或者用 Homebrew 安装，它还会装上 <code>foca</code> 命令：",
   "download.curl": "或者在终端里用一行命令：",
+  "download.copy": "复制",
+  "download.copied": "已复制",
   "download.aurora.brew": "或者用 Homebrew 安装，它还会装上 <code>foca-aurora</code> 命令：",
   "download.stable.date": "版本 {v}，发布于 {data}",
   "download.aurora.date": "更新于 {data}",

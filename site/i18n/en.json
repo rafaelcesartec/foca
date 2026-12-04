@@ -16,6 +16,8 @@
   "download.req": "Requires macOS 15 or newer. Apple Silicon and Intel.",
   "download.brew": "Or with Homebrew, which also installs the <code>foca</code> command:",
   "download.curl": "Or with one line in the Terminal:",
+  "download.copy": "Copy",
+  "download.copied": "Copied",
   "download.aurora.brew": "Or with Homebrew, which also installs the <code>foca-aurora</code> command:",
   "download.stable.date": "Version {v}, released {data}",
   "download.aurora.date": "Updated {data}",
