@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct ExportPanel: View {
     let model: EditorModel
     @AppStorage("editor.exportOutput") private var output = Output.video
+    @State private var contentHeight: CGFloat = 0
 
     /// O que sai de Exportar: o vídeo, o vídeo com o .srt ao lado, ou só o .srt (do idioma em uso).
     enum Output: String { case video, both, captions }
@@ -20,12 +21,12 @@ struct ExportPanel: View {
     private var ready: Bool { model.video != nil && !model.isRebuilding && model.rebuildError == nil }
 
     var body: some View {
-        // Mais alto que a tela, rola; senão o balão tem a altura do conteúdo.
-        ScrollView { content }
+        // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ GIF): sem a altura dada, ele ficava no tamanho com
+        // que abriu. Mais alto que a tela, rola.
+        ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
             .softScrollEdge()
             .scrollBounceBehavior(.basedOnSize)
-            .frame(width: 340)
-            .frame(maxHeight: (NSScreen.main?.visibleFrame.height ?? 800) - 120)
+            .frame(width: 340, height: contentHeight > 0 ? min(contentHeight, (NSScreen.main?.visibleFrame.height ?? 800) - 120) : nil)
     }
 
     private var content: some View {
