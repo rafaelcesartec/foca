@@ -149,6 +149,58 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     #expect(abs(after.x - 0.65) < 0.01 && abs(after.y - 0.65) < 0.01)
 }
 
+@Test func zoomVaiEmLinhaRetaAteOFoco() {
+    // O segundo zoom saía do foco do anterior (curva), e o de 2x no canto começava preso à borda e depois soltava (zigue-zague).
+    let zooms = [ZoomSegment(start: 1, end: 3, x: 0.2, y: 0.8, scale: 1.5), ZoomSegment(start: 5, end: 7, x: 0.95, y: 0.05, scale: 2),
+                 ZoomSegment(start: 9, end: 11, x: 0.2, y: 0.8, scale: 1.5)]
+    let camera = path(zooms, duration: 13)
+    let middle = SIMD2(0.5, 0.5)
+    for zoom in zooms {
+        let goal = CameraPath.limit(SIMD2(zoom.x, zoom.y), scale: zoom.scale, viewRatio: sampleLayout.viewRatio) - middle
+        for t in stride(from: zoom.start, through: zoom.end + 1, by: 0.01) {
+            let pose = camera.pose(at: t)
+            let center = SIMD2(pose.x, pose.y)
+            let off = center - middle
+            // Na reta entre o meio e o foco; a folga é o arredondamento do layout em pixels (o desvio antigo era ~0,1).
+            #expect(abs(off.x * goal.y - off.y * goal.x) / (goal * goal).sum().squareRoot() < 0.002)
+            #expect((off * goal).sum() >= -1e-6)                  // sem passar do meio para o outro lado
+            let limited = CameraPath.limit(center, scale: pose.scale, viewRatio: sampleLayout.viewRatio)
+            #expect(abs(limited.x - center.x) < 1e-6 && abs(limited.y - center.y) < 1e-6)  // nunca preso à borda
+        }
+        let held = camera.pose(at: zoom.start + 1.2)
+        #expect(abs(held.x - middle.x - goal.x) < 0.01 && abs(held.y - middle.y - goal.y) < 0.01)
+    }
+}
+
+@Test func zoomPertoSemEncostarVoltaATelaCheiaEEntraEmReta() {
+    // Só encostados ficam ligados: 0,3 s de folga já sai do zoom e entra no seguinte em reta, na hora marcada.
+    let next = ZoomSegment(start: 3.3, end: 5, x: 0.7, y: 0.3, scale: 2)
+    let camera = path([ZoomSegment(start: 1, end: 3, x: 0.3, y: 0.7, scale: 2), next], duration: 7)
+    #expect(camera.pose(at: next.start).scale < 1.01)
+    let goal = CameraPath.limit(SIMD2(next.x, next.y), scale: 2, viewRatio: sampleLayout.viewRatio) - SIMD2(0.5, 0.5)
+    for t in stride(from: next.start, through: next.start + 1, by: 0.01) {
+        let pose = camera.pose(at: t)
+        let off = SIMD2(pose.x, pose.y) - SIMD2(0.5, 0.5)
+        #expect(abs(off.x * goal.y - off.y * goal.x) / (goal * goal).sum().squareRoot() < 0.002)
+    }
+    #expect(camera.pose(at: next.start + 0.6).scale > 1.8)  // entrou na hora, sem esperar
+}
+
+@Test func zoomEmSaidaDeOutraProporcaoChegaAoFoco() {
+    // Tela 16:10 numa saída 1:1: a área vista só tem sobra na vertical; o zoom de 1,5x ainda vai para o lado do foco.
+    let camera = CameraPath(zoom: [ZoomSegment(start: 1, end: 5, x: 0.2, y: 0.5, scale: 1.5)], cursor: nil, duration: 6,
+                            viewRatio: SIMD2(1, 1.6))
+    #expect(abs(camera.pose(at: 3).x - 1.0 / 3) < 0.01)
+}
+
+@Test func zoomColadoMaiorAndaEAmpliaJunto() {
+    // 2x num canto colado a 3x no outro: a câmera não volta à tela cheia e chega ampliando mais.
+    let camera = path([ZoomSegment(start: 1, end: 3, x: 0.3, y: 0.3, scale: 2), ZoomSegment(start: 3, end: 6, x: 0.7, y: 0.7, scale: 3)])
+    for t in stride(from: 2.5, through: 5, by: 0.01) { #expect(camera.pose(at: t).scale > 1.95) }
+    let after = camera.pose(at: 5)
+    #expect(abs(after.scale - 3) < 0.02 && abs(after.x - 0.7) < 0.01 && abs(after.y - 0.7) < 0.01)
+}
+
 @Test func cameraAcompanhaOTextoDigitado() {
     var segment = ZoomSegment(start: 1, end: 8, x: 0.4, y: 0.5, scale: 2)
     segment.pans = [.init(t: 3, x: 0.6, y: 0.5)]

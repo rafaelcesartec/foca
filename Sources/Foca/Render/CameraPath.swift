@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// O caminho da câmera (zoom) como função do tempo da gravação. Uma mola por canal (escala em log,
-/// foco x, foco y) persegue o alvo dado pelos `ZoomSegment`; simulada uma vez em passo fixo.
+/// âncora x, âncora y) persegue o alvo dado pelos `ZoomSegment`; simulada uma vez em passo fixo.
 struct CameraPath: Sendable {
     // Mola do Screen Studio (rigidez 125, massa 1,5) com o amortecimento subido ao crítico, como
     // eles fazem quando a mola passaria do ponto: chega em ~0,6 s sem balançar.
@@ -11,10 +11,17 @@ struct CameraPath: Sendable {
     static let damping = 2 * (stiffness * mass).squareRoot()
     /// Área segura ao seguir o cursor: o cursor pode andar pela metade central da área visível.
     static let safeArea = 0.5
-    /// Zooms separados por menos que isso não saem do zoom entre um e outro.
-    static let bridge = 1.0
+    /// Só zooms encostados (o ímã da faixa e o zoom automático encostam as pontas) ficam ampliados de um para o outro.
+    static let bridge = 0.05
+    /// Segundos da saída até a tela cheia: o zoom seguinte, separado, só entra em reta se a câmera já voltou toda.
+    static let settle = 1.2
 
-    let samples: [SIMD4<Float>]  // escala, x, y, livre; `Simulation.rate` por segundo
+    let samples: [SIMD4<Float>]  // escala, âncora x, âncora y, livre; `Simulation.rate` por segundo
+    private let middle: SIMD2<Double>
+    private let reach: SIMD2<Double>
+
+    /// Quanto do afastamento da âncora ao meio o centro já percorre nesta escala: 0 enquanto a área vista não cabe na tela.
+    private static func share(_ scale: Double, reach: SIMD2<Double>) -> SIMD2<Double> { pointwiseMax(.zero, 1 - 1 / (scale * reach)) }
 
     /// O foco mais próximo de `focus` que mantém a área ampliada dentro da tela gravada que aparece (sem o `crop`).
     static func limit(_ focus: SIMD2<Double>, scale: Double, viewRatio: SIMD2<Double>, crop: Sides = Sides()) -> SIMD2<Double> {
@@ -31,14 +38,18 @@ struct CameraPath: Sendable {
     /// `crop`: o recorte da tela; o foco e a área vista ficam dentro do que sobra dela.
     init(zoom: [ZoomSegment], cursor: CursorTrack?, duration: Double, viewRatio: SIMD2<Double> = SIMD2(1, 1), crop: Sides = Sides()) {
         let segments = zoom.filter { $0.end > $0.start }.sorted { $0.start < $1.start }
-        // Até quando cada zoom fica ampliado: a saída leva `ramp` e termina no `end` do trecho;
-        // se o próximo começa logo, a câmera fica ampliada e desliza direto para ele.
+        // Até quando cada zoom fica ampliado: a saída leva `ramp` e termina no `end` do trecho; se o próximo encosta, a
+        // câmera fica ampliada e desliza direto para ele; se está perto sem encostar, a saída começa antes, para voltar à
+        // tela cheia até ele começar.
         let holdEnd = segments.indices.map { i -> Double in
             let segment = segments[i]
-            if i + 1 < segments.count, segments[i + 1].start - segment.end < Self.bridge {
-                return max(segment.start, segments[i + 1].start)
+            var hold = segment.end - ZoomTuning.ramp
+            if i + 1 < segments.count {
+                let next = segments[i + 1].start
+                if next - segment.end < Self.bridge { return max(segment.start, next) }
+                hold = min(hold, next - Self.settle)
             }
-            return max((segment.start + segment.end) / 2, segment.end - ZoomTuning.ramp)
+            return max((segment.start + segment.end) / 2, hold)
         }
         let dt = Simulation.step
         let count = Int((max(duration, 0) / dt).rounded(.up)) + 2
@@ -48,9 +59,21 @@ struct CameraPath: Sendable {
         // começa onde ele está.
         let cropped = viewRatio.x / (1 - crop.left - crop.right) < 0.999 || viewRatio.y / (1 - crop.top - crop.bottom) < 0.999
         let middle = SIMD2((1 + crop.left - crop.right) / 2, (1 + crop.top - crop.bottom) / 2)
-        var focus = segments.first.map { SIMD2($0.x, $0.y) }
+        var focus = segments.first.map { Self.limit(SIMD2($0.x, $0.y), scale: max(1, $0.scale), viewRatio: viewRatio, crop: crop) }
             ?? cursor.map { let c = $0.state(at: 0); return Self.limit(SIMD2(c.x, c.y), scale: 1, viewRatio: viewRatio, crop: crop) } ?? middle
-        var position = SIMD3(0, focus.x, focus.y), velocity = SIMD3<Double>.zero  // log2(escala), x, y
+        // A mola persegue um ponto fixo da tela (âncora), não o centro: o centro sai dela pela escala, numa reta do meio até
+        // o foco, e a área vista nunca bate no limite da borda (que a prendia ao canto no meio da animação e depois soltava).
+        // `reach`: em cada eixo, 1/escala em que a área vista passa a caber na tela. Com a mesma sobra nos dois eixos (a
+        // saída na proporção da tela) o caminho é reto; com sobras diferentes, um eixo começa a andar depois do outro.
+        let reach = SIMD2(1 - crop.left - crop.right, 1 - crop.top - crop.bottom) / viewRatio
+        func share(_ scale: Double) -> SIMD2<Double> { Self.share(scale, reach: reach) }
+        func anchoring(_ focus: SIMD2<Double>, scale: Double, keeping anchor: SIMD2<Double>) -> SIMD2<Double> {
+            let k = share(scale)  // em 1x sem recorte a âncora não aparece: fica a que estava
+            return SIMD2(k.x > 1e-6 ? middle.x + (focus.x - middle.x) / k.x : anchor.x,
+                         k.y > 1e-6 ? middle.y + (focus.y - middle.y) / k.y : anchor.y)
+        }
+        var anchor = anchoring(focus, scale: max(1, segments.first?.scale ?? 1), keeping: middle)
+        var position = SIMD3(0, anchor.x, anchor.y), velocity = SIMD3<Double>.zero  // log2(escala), âncora x, y
         var current = -1
         var follow = focus
         var samples: [SIMD4<Float>] = []
@@ -87,8 +110,13 @@ struct CameraPath: Sendable {
                 if c.opacity > 0.5 { follow = SIMD2(c.x, c.y) }
                 focus = Self.limit(follow, scale: 1, viewRatio: viewRatio, crop: crop)
             }
-            // Fora de um zoom o foco fica onde estava: a saída amplia de volta pelo mesmo ponto.
-            let target = SIMD3(log2(scale), focus.x, focus.y)
+            // Fora de um zoom a âncora fica onde estava: a saída volta pela mesma reta da entrada.
+            anchor = anchoring(focus, scale: scale, keeping: anchor)
+            // Âncora que não aparece (tela cheia) vai direto à nova: o zoom seguinte não parte do foco do anterior.
+            let shown = share(exp2(position.x))
+            if shown.x < 1e-3 { position.y = anchor.x; velocity.y = 0 }  // até 1e-3 o salto fica abaixo de um pixel e meio
+            if shown.y < 1e-3 { position.z = anchor.y; velocity.z = 0 }
+            let target = SIMD3(log2(scale), anchor.x, anchor.y)
             velocity += (Self.stiffness * (target - position) - Self.damping * velocity) / Self.mass * dt
             position += velocity * dt
             if i % every == 0 {
@@ -96,11 +124,16 @@ struct CameraPath: Sendable {
             }
         }
         self.samples = samples
+        self.middle = middle
+        self.reach = reach
     }
 
     func pose(at t: Double) -> CameraPose {
         let s = interpolate(samples, at: t)
-        return CameraPose(scale: max(1, Double(s.x)), x: Double(s.y), y: Double(s.z))
+        let scale = max(1, Double(s.x))
+        // O centro sai da âncora interpolada, não das amostras: entre duas amostras ele também fica na reta.
+        let center = middle + (SIMD2(Double(s.y), Double(s.z)) - middle) * Self.share(scale, reach: reach)
+        return CameraPose(scale: scale, x: center.x, y: center.y)
     }
 }
 
@@ -119,10 +152,10 @@ struct BubblePath: Sendable {
         var raw: [TimeRange] = []
         var enter: Double?
         for i in 0..<count {
-            let c = cursor.samples[i], s = camera.samples[i]
+            let c = cursor.samples[i]
             let inside: Bool
             if (-0.02...1.02).contains(Double(c.x)), (-0.02...1.02).contains(Double(c.y)) {
-                let pose = CameraPose(scale: max(1, Double(s.x)), x: Double(s.y), y: Double(s.z))
+                let pose = camera.pose(at: Double(i) * dt)
                 let point = layout.scenePoint(x: Double(c.x), y: Double(c.y)).applying(layout.camera(pose))
                 let zone = layout.bubbleRect(style: style, zoom: pose.scale).insetBy(dx: -pad, dy: -pad).intersection(frame)
                 inside = zone.contains(point)
