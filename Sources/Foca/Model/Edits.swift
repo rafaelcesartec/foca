@@ -640,6 +640,12 @@ struct CameraStyle: Codable, Equatable, Sendable {
     /// `maxCrop`, na imagem como foi gravada (sem espelhar, origem em cima). Zero em tudo: a imagem inteira.
     var crop = Sides()
 
+    /// "Acompanhar o rosto" em três níveis (0 desligado, 1 suave, 2 fixo no meio), gravado em `followFace` e `centersFace`.
+    var faceFollow: Double {
+        get { followFace ? (centersFace ? 2 : 1) : 0 }
+        set { (followFace, centersFace) = (newValue >= 0.5, newValue >= 1.5) }
+    }
+
     static let maxCrop = 0.45
     static let edgeDistances = 0.0...2.0
 

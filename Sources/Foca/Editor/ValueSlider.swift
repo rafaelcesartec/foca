@@ -12,6 +12,7 @@ struct ValueSlider: View {
         case times             // 1,5×
         case degrees           // 135°
         case number(Int)       // casas decimais
+        case names([LocalizedStringResource])  // um nome por passo inteiro (0, 1, 2…): o valor só se escolhe arrastando
     }
 
     let title: LocalizedStringResource
@@ -39,7 +40,7 @@ struct ValueSlider: View {
                     .help(standard == nil ? Text(verbatim: "") : Text("Clique duplo volta ao padrão"))
                     .accessibilityHidden(true)
                 Spacer(minLength: 6)
-                field
+                if case .names = format { name } else { field }
             }
             slider
         }
@@ -96,6 +97,17 @@ struct ValueSlider: View {
             .accessibilityLabel("\(String(localized: title)), valor")
     }
 
+    /// O nome do passo no lugar do campo: não há número para digitar.
+    private var name: some View {
+        Text(shown)
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(isEnabled ? .primary : .tertiary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(Design.Surface.well, in: Design.shape(Design.Radius.small))
+            .accessibilityHidden(true)  // o slider já diz o valor
+    }
+
     private func commit() {
         if let parsed = Self.parse(draft, format), parsed != value {
             editing(true)
@@ -131,6 +143,7 @@ struct ValueSlider: View {
         case .times: "\(value.formatted(.number.precision(.fractionLength(1))))×"
         case .degrees: "\(Int(value.rounded()))°"
         case .number(let places): value.formatted(.number.precision(.fractionLength(0...places)))
+        case .names(let names): names.isEmpty ? "" : String(localized: names[min(max(Int(value.rounded()), 0), names.count - 1)])
         }
     }
 

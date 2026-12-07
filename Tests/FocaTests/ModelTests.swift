@@ -1119,6 +1119,17 @@ private func edits(_ keep: [TimeRange]) -> Edits { Edits(keep: keep, zoom: []) }
     #expect(planZoom([click(5, 0.2, 0.4, role: "AXHeading"), up]).count == 1)
 }
 
+@Test func acompanharORostoTemTresNiveisNosDoisCamposDeAntes() {
+    var camera = CameraStyle()
+    #expect(camera.faceFollow == 1)  // o padrão: suave
+    camera.faceFollow = 2
+    #expect(camera.followFace && camera.centersFace)
+    camera.faceFollow = 0
+    #expect(!camera.followFace && !camera.centersFace && camera.faceFollow == 0)
+    camera.faceFollow = 1
+    #expect(camera.followFace && !camera.centersFace)
+}
+
 @Test func cameraDeAntesAbreNoPadraoComOCantoEOFormatoMaisPerto() throws {
     // Os quatro cantos viram os da grade; o retângulo arredondado (desenhado num quadrado) vira o quadrado arredondado.
     for corner in ["topLeft", "topRight", "bottomLeft", "bottomRight"] {

@@ -5851,6 +5851,34 @@
         }
       }
     },
+    "Desligado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
     "Devolve ao vídeo o pedaço cortado nesta emenda": {
       "localizations": {
         "en": {
@@ -6295,6 +6323,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "范围终点"
+          }
+        }
+      }
+    },
+    "Fixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定"
           }
         }
       }
@@ -6883,34 +6939,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法拆分：请把播放头移到这句之内，远离两端。"
-          }
-        }
-      }
-    },
-    "O rosto fica no meio o tempo todo; desligado, mexidas pequenas não movem a câmera": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your face stays in the middle all the time; when off, small moves don’t move the camera"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu rostro se queda en el centro todo el tiempo; desactivado, los movimientos pequeños no mueven la cámara"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre visage reste au centre en permanence ; désactivé, les petits mouvements ne bougent pas la caméra"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的脸始终保持在中间；关闭时，小幅移动不会移动画面"
           }
         }
       }
@@ -21238,34 +21266,6 @@
         }
       }
     },
-    "Sempre no centro": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always centered"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siempre en el centro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours au centre"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "始终居中"
-          }
-        }
-      }
-    },
     "Seta moderna": {
       "localizations": {
         "en": {
@@ -21712,6 +21712,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的许可证已于 %@ 过期。请激活新密钥以继续。"
+          }
+        }
+      }
+    },
+    "Suave": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doux"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻柔"
+          }
+        }
+      }
+    },
+    "Suave: a câmera só anda quando o rosto vai saindo. Fixo: o rosto fica no meio o tempo todo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle: the camera only moves when your face starts to leave. Locked: your face stays in the middle all the time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave: la cámara solo se mueve cuando tu rostro empieza a salir. Fijo: tu rostro se queda en el centro todo el tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doux : la caméra ne bouge que lorsque votre visage commence à sortir. Fixe : votre visage reste au centre en permanence."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻柔：只有当你的脸开始离开画面时镜头才会移动。固定：你的脸始终保持在中间。"
           }
         }
       }
