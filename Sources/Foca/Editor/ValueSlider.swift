@@ -43,14 +43,9 @@ struct ValueSlider: View {
                 if case .names = format {} else { field }
             }
             if case .names(let names) = format {
-                // Níveis: o Slider do sistema com passo (o polegar só para nos pontos, com as marcas do macOS) e o nome
-                // de cada um embaixo da marca dele, como a Repetição de teclas dos Ajustes do Sistema.
-                Slider(value: Binding(get: { value }, set: set), in: range, step: 1, onEditingChanged: editing)
-                    .labelsHidden()
-                    .tint(.accentColor)
-                    .grabbable()
-                    .accessibilityLabel(title)
-                    .accessibilityValue(Self.text(value, format))
+                // Níveis: o mesmo slider, com a faixa azul, preso nos pontos pelo `step` (o `step:` do sistema troca o
+                // desenho no macOS 26 por um polegar em pílula sem a faixa), um ponto em cada nível e o nome embaixo.
+                slider.overlay { levelDots(names.count) }
                 levelNames(names)
             } else {
                 slider
@@ -107,6 +102,25 @@ struct ValueSlider: View {
             }
             .clickable()
             .accessibilityLabel("\(String(localized: title)), valor")
+    }
+
+    /// Um ponto em cada nível sobre a faixa: claro na parte azul, cinza no resto; o do nível escolhido fica sob o polegar.
+    private func levelDots(_ count: Int) -> some View {
+        GeometryReader { geometry in
+            // O meio do polegar nas pontas fica a meia largura dele (20 pt) da beira da faixa.
+            let inset = 10.0, chosen = Int((value - range.lowerBound).rounded())
+            ForEach(0..<count, id: \.self) { i in
+                if i != chosen {
+                    Circle()
+                        .fill(i < chosen ? Color.white.opacity(0.7) : Color.secondary)
+                        .frame(width: 4, height: 4)
+                        .position(x: inset + (geometry.size.width - 2 * inset) * Double(i) / Double(max(count - 1, 1)),
+                                  y: geometry.size.height / 2)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Os nomes dos níveis nas pontas e no meio, o escolhido em negrito; clicar num escolhe ele.
