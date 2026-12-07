@@ -638,14 +638,33 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
 
 @Test func cortePegaORostoSemTremerESemSairDaCamera() {
     #expect(FacePath(FaceTrack(points: []), duration: 5) == nil)  // sem rosto: a câmera fica no meio
-    // Rosto parado à esquerda, mexendo um pouco (dentro da folga), e depois indo para a direita.
-    let points = (0..<10).map { FaceTrack.Point(t: Double($0) * 0.2, x: 0.3 + ($0 % 2 == 0 ? 0.01 : -0.01), y: 0.4) }
-        + [FaceTrack.Point(t: 2.2, x: 0.75, y: 0.4)]
+    // A janela: a câmera 16:9 num círculo mostra 9/16 da largura; no retângulo alto (9:16), bem menos; a altura, inteira.
+    let camera = CGSize(width: 1920, height: 1080)
+    #expect(abs(FacePath.window(showing: CGSize(width: 300, height: 300), of: camera, crop: Sides()).x - 0.5625) < 1e-9)
+    let tall = FacePath.window(showing: CGSize(width: 203, height: 360), of: camera, crop: Sides())
+    #expect(abs(tall.x - 0.317) < 0.002 && tall.y == 1)
+    let circle = SIMD2(0.5625, 1.0), narrow = SIMD2(0.3164, 1.0)
+
+    // Balanço de 6% para os lados em volta de 0,45: no círculo e no alto o corte fica parado (cabe na folga).
+    let sway = (0..<30).map { FaceTrack.Point(t: Double($0) * 0.2, x: 0.45 + ($0 % 2 == 0 ? 0.06 : -0.06), y: 0.5) }
+    let swaying = try! #require(FacePath(FaceTrack(points: sway), duration: 6))
+    for t in stride(from: 1.0, through: 5.5, by: 0.25) {
+        #expect(abs(swaying.center(at: t, window: circle).x - swaying.center(at: 1, window: circle).x) < 0.001)
+        #expect(abs(swaying.center(at: t, window: narrow).x - swaying.center(at: 1, window: narrow).x) < 0.001)
+    }
+
+    // Ida rápida de 0,4 a 0,8 em meio segundo: o corte vai junto, com o rosto sempre dentro da folga; parado, centra.
+    let points = [FaceTrack.Point(t: 0, x: 0.4, y: 0.5), FaceTrack.Point(t: 2, x: 0.4, y: 0.5)]
+        + (1...5).map { FaceTrack.Point(t: 2 + Double($0) * 0.1, x: 0.4 + Double($0) * 0.08, y: 0.5) }
+        + [FaceTrack.Point(t: 6, x: 0.8, y: 0.5)]
     let path = try! #require(FacePath(FaceTrack(points: points), duration: 6))
-    #expect(abs(path.center(at: 1).x - 0.31) < 0.002)   // fica onde começou: o tremido de 1% não mexe o corte
-    #expect(abs(path.center(at: 5.5).x - 0.75) < 0.01)  // foi atrás do rosto
-    let mid = path.center(at: 2.5).x
-    #expect(mid > 0.32 && mid < 0.74)                    // chegou devagar, sem pular
+    let zone = FacePath.slack * narrow.x / 2
+    for t in stride(from: 1.8, through: 3.0, by: 0.02) {
+        let face = t < 2 ? 0.4 : min(0.4 + (t - 2) * 0.8, 0.8)
+        // Nunca fica para trás: o rosto passa no máximo um pouco da beira da folga, ainda dentro da bolha (metade: 0,158).
+        #expect(abs(face - path.center(at: t, window: narrow).x) < zone + 0.025, "\(t)")
+    }
+    #expect(abs(path.center(at: 5, window: narrow).x - 0.8) < 0.005)  // parou: o rosto volta ao meio do corte
 
     // A câmera 16:9 num quadro em pé: o rosto vai para o meio, até onde a câmera ainda cobre tudo.
     let area = CGRect(x: 0, y: 0, width: 1080, height: 1920)

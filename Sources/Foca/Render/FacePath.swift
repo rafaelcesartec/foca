@@ -1,44 +1,94 @@
 import Foundation
+import Synchronization
 
-/// O centro do rosto suavizado ao longo do tempo da gravação, para o corte da câmera ir atrás dele sem tremer: uma
-/// mola lenta, e só anda quando o rosto sai de uma folga em volta de onde o corte está. Calculado uma vez.
-struct FacePath: Sendable {
-    static let stiffness = 30.0
-    static let mass = 1.0
-    static let damping = 2 * (stiffness * mass).squareRoot()  // crítico: chega sem passar do ponto
-    /// O rosto mexe dentro disso (fração do quadro da câmera) e o corte fica parado: ninguém fica imóvel.
-    static let deadZone = 0.04
+/// O corte da câmera atrás do rosto ao longo da gravação. O rosto balança à vontade numa folga em volta do meio do corte
+/// sem mexê-lo; ao passar dela, o corte vai junto, sem ficar para trás (lê o rosto um pouco à frente: a gravação já
+/// existe); e quando o rosto para depois de andar de verdade, o corte volta a centrá-lo. A folga é uma fração do pedaço
+/// da câmera que aparece (`window`), então cada forma tem a sua; cada janela é calculada uma vez e guardada.
+final class FacePath: Sendable {
+    static let stiffness = 120.0
+    static let damping = 2 * stiffness.squareRoot()  // crítico: chega sem passar do ponto
+    /// O rosto anda até isso da metade da janela, a partir do meio do corte, sem mexê-lo.
+    static let slack = 0.5
+    static let lead = 0.25    // segundos à frente em que o corte lê o rosto: anda junto em vez de correr atrás
+    static let settle = 0.6   // segundos sem puxar o corte para ele voltar a centrar o rosto
+    static let gap = 0.5      // sem rosto por mais que isso, o corte segura o último lugar em vez de deslizar até o próximo
 
-    let samples: [SIMD4<Float>]  // x, y; `Simulation.rate` por segundo
+    private let points: [FaceTrack.Point]
+    private let duration: Double
+    private let paths = Mutex<[SIMD2<Int>: [SIMD4<Float>]]>([:])
 
     /// nil sem nenhum rosto achado: a câmera fica centrada.
     init?(_ track: FaceTrack, duration: Double) {
-        guard let first = track.points.first else { return nil }
+        guard !track.points.isEmpty else { return nil }
+        points = track.points
+        self.duration = duration
+    }
+
+    /// O pedaço da câmera inteira (fração de cada eixo) que `area` mostra quando a câmera recortada por `crop`, de tamanho
+    /// `camera`, a preenche.
+    static func window(showing area: CGSize, of camera: CGSize, crop: Sides) -> SIMD2<Double> {
+        guard camera.width > 0, camera.height > 0 else { return SIMD2(1, 1) }
+        let fill = max(area.width / camera.width, area.height / camera.height)
+        return SIMD2(area.width / (camera.width * fill) * (1 - crop.left - crop.right),
+                     area.height / (camera.height * fill) * (1 - crop.top - crop.bottom))
+    }
+
+    /// O meio do corte em `t` (0...1 no quadro da câmera, origem em cima) para uma janela `window` (`window(showing:)`).
+    func center(at t: Double, window: SIMD2<Double>) -> CGPoint {
+        // Centésimos: arrastar o recorte ou o tamanho não enche o guardado de janelas quase iguais.
+        let key = SIMD2(Int((window.x * 100).rounded()), Int((window.y * 100).rounded()))
+        let samples = paths.withLock { $0[key] } ?? {
+            let made = path(window: SIMD2(Double(key.x), Double(key.y)) / 100)
+            paths.withLock { $0[key] = made }
+            return made
+        }()
+        let s = interpolate(samples, at: t)
+        return CGPoint(x: Double(s.x), y: Double(s.y))
+    }
+
+    private func path(window: SIMD2<Double>) -> [SIMD4<Float>] {
+        let zone = Self.slack * window / 2
         let dt = Simulation.step
         let every = Int((1 / dt / Simulation.rate).rounded())
         let count = Int((max(duration, 0) / dt).rounded(.up)) + 2
-        var position = SIMD2(first.x, first.y), velocity = SIMD2<Double>.zero, target = position
-        var index = 0
+        var cut = faceNear(points.firstIndex { $0.t > Self.lead } ?? points.count, at: Self.lead), position = cut, velocity = SIMD2<Double>.zero
+        var pulled = SIMD2<Double>.zero, last = SIMD2(-Double.infinity, -Double.infinity)
         var samples: [SIMD4<Float>] = []
         samples.reserveCapacity(count / every + 1)
+        var index = 0  // o primeiro ponto depois do instante lido, para não procurar do começo a cada passo
         for i in 0..<count {
             let t = Double(i) * dt
-            while index < track.points.count, track.points[index].t <= t {
-                let p = SIMD2(track.points[index].x, track.points[index].y)
-                // Fora da folga, o alvo vai para onde o rosto está; dentro dela, fica (sem rosto, segura o último).
-                if abs(p.x - target.x) > Self.deadZone || abs(p.y - target.y) > Self.deadZone { target = p }
-                index += 1
+            while index < points.count, points[index].t <= t + Self.lead { index += 1 }
+            let target = faceNear(index, at: t + Self.lead)
+            for axis in 0..<2 {
+                let off = target[axis] - cut[axis]
+                if abs(off) > zone[axis] {
+                    // Passou da folga: o corte anda o que passou, e o rosto fica na beira dela.
+                    let moved = target[axis] - (off > 0 ? zone[axis] : -zone[axis])
+                    pulled[axis] += abs(moved - cut[axis])
+                    cut[axis] = moved
+                    last[axis] = t
+                } else if t - last[axis] > Self.settle {
+                    // Parou depois de andar de verdade (mais que a folga): centra. Um empurrão pequeno no balanço fica onde está.
+                    if pulled[axis] >= zone[axis] { cut[axis] = target[axis] }
+                    pulled[axis] = 0
+                }
             }
-            velocity += (Self.stiffness * (target - position) - Self.damping * velocity) / Self.mass * dt
+            velocity += (Self.stiffness * (cut - position) - Self.damping * velocity) * dt
             position += velocity * dt
             if i % every == 0 { samples.append(SIMD4(Float(position.x), Float(position.y), 0, 0)) }
         }
-        self.samples = samples
+        return samples
     }
 
-    /// O centro do rosto em `t` (0...1 no quadro da câmera, origem em cima).
-    func center(at t: Double) -> CGPoint {
-        let s = interpolate(samples, at: t)
-        return CGPoint(x: Double(s.x), y: Double(s.y))
+    /// O rosto em `t`, entre dois pontos achados (`next`: o primeiro depois de `t`); num buraco longo, segura o de antes.
+    private func faceNear(_ next: Int, at t: Double) -> SIMD2<Double> {
+        guard next < points.count else { return SIMD2(points[points.count - 1].x, points[points.count - 1].y) }
+        let b = points[next]
+        guard next > 0 else { return SIMD2(b.x, b.y) }
+        let a = points[next - 1]
+        let k = b.t - a.t > Self.gap ? 0 : (t - a.t) / (b.t - a.t)
+        return SIMD2(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k)
     }
 }

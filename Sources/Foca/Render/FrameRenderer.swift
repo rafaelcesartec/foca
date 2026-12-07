@@ -38,7 +38,11 @@ enum FrameRenderer {
         // O recorte da câmera vale em tudo: daqui em diante, ela é só a parte escolhida, e o rosto é procurado dentro dela.
         let crop = state.cameraStyle.crop
         let camera = camera.map { cropped($0, crop) }
-        let face = state.face.map { inCrop($0.center(at: time), crop) }
+        // O rosto para uma área que a câmera preenche: a folga dele depende do pedaço da câmera que ela mostra.
+        func face(in area: CGSize) -> CGPoint? {
+            guard state.cameraStyle.followFace, let path = state.face, let camera else { return nil }
+            return inCrop(path.center(at: time, window: FacePath.window(showing: area, of: camera.extent.size, crop: crop)), crop)
+        }
         let scene = state.scene(size, shot)
         let layout = scene.layout
         // Só a câmera (gravação de rosto): ela ocupa o lugar da tela; zoom e cursor seguem a tela e saem junto.
@@ -69,14 +73,14 @@ enum FrameRenderer {
         if cameraFills, let camera {
             // Só eu no vertical: a câmera larga num quadro estreito sobra dos lados, e o corte vai atrás do rosto.
             let vertical = layout.output.height > layout.output.width
-            let face = vertical && state.cameraStyle.followFace ? face : nil
             let size = vertical ? state.cameraStyle.soloSize : 1
             if size < 1, camera.extent.width > 0, camera.extent.height > 0 {
                 // O plano é trocado por dissolver de quadro inteiro (`Compositor`): o preto entra com o progresso dele.
-                return smaller(camera, size: size, in: layout, mirror: state.cameraStyle.mirror, focus: face)
+                let area = soloRect(size: size, camera: camera.extent.size, in: layout.screen).size
+                return smaller(camera, size: size, in: layout, mirror: state.cameraStyle.mirror, focus: face(in: area))
             }
             image = place(camera, filling: layout.screen, over: image, mask: scene.mask.transformed(by: view), view: view,
-                          mirror: state.cameraStyle.mirror, focus: face)
+                          mirror: state.cameraStyle.mirror, focus: vertical ? face(in: layout.screen.size) : nil)
             return image
         }
         if let screen, screen.extent.width > 0 {
@@ -113,7 +117,7 @@ enum FrameRenderer {
             image = place(camera, filling: area, over: image, mask: mask, view: .identity, mirror: state.cameraStyle.mirror)
         } else if shot == .orb || shot == .bubble && camera != nil {
             image = bubble(shot == .orb ? nil : camera, over: image, scene: scene, zoom: pose.scale, dodge: state.bubble.dodge(at: time),
-                           style: state.cameraStyle, time: orbTime, voice: state.orbVoice, face: state.cameraStyle.followFace ? face : nil)
+                           style: state.cameraStyle, time: orbTime, voice: state.orbVoice, face: face(in: scene.bubbleSize))
         }
         return image
     }
