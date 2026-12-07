@@ -653,6 +653,13 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
         #expect(abs(swaying.center(at: t, window: narrow).x - swaying.center(at: 1, window: narrow).x) < 0.001)
     }
 
+    // Balanço de 10%: cabe na folga do círculo, mas passa da do alto, que mostra menos da câmera.
+    let wider = (0..<30).map { FaceTrack.Point(t: Double($0) * 0.2, x: 0.45 + ($0 % 2 == 0 ? 0.1 : -0.1), y: 0.5) }
+    let wide = try! #require(FacePath(FaceTrack(points: wider), duration: 6))
+    #expect(abs(wide.center(at: 5, window: circle).x - wide.center(at: 1, window: circle).x) < 0.001)
+    #expect(abs(wide.center(at: 5, window: narrow).x - wide.center(at: 1, window: narrow).x) > 0.01
+            || abs(wide.center(at: 5.1, window: narrow).x - wide.center(at: 1, window: narrow).x) > 0.01)
+
     // Ida rápida de 0,4 a 0,8 em meio segundo: o corte vai junto, com o rosto sempre dentro da folga; parado, centra.
     let points = [FaceTrack.Point(t: 0, x: 0.4, y: 0.5), FaceTrack.Point(t: 2, x: 0.4, y: 0.5)]
         + (1...5).map { FaceTrack.Point(t: 2 + Double($0) * 0.1, x: 0.4 + Double($0) * 0.08, y: 0.5) }

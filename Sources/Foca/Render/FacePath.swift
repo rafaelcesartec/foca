@@ -40,7 +40,8 @@ final class FacePath: Sendable {
         let key = SIMD2(Int((window.x * 100).rounded()), Int((window.y * 100).rounded()))
         let samples = paths.withLock { $0[key] } ?? {
             let made = path(window: SIMD2(Double(key.x), Double(key.y)) / 100)
-            paths.withLock { $0[key] = made }
+            // Um vídeo usa duas ou três janelas; arrastar o tamanho ou o recorte passa por dezenas, que não ficam guardadas.
+            paths.withLock { if $0.count >= 4 { $0.removeAll() }; $0[key] = made }
             return made
         }()
         let s = interpolate(samples, at: t)
