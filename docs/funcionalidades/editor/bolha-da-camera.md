@@ -19,7 +19,7 @@ A câmera aparece numa bolha sobre o vídeo. Quando o mouse vai na direção del
 ## Como funciona
 
 - Em **Aparência**, escolha **Padrão** (a borda nítida), **Desfoque suave** (a borda esfumada, sumindo no fundo) ou **Ocultar** (sem a câmera no vídeo). Vale para o vídeo todo.
-- Escolha a **Posição** numa grade de nove, a **Forma** (**Círculo**, **Quadrado arredondado** ou **Retângulo largo**) e o **Tamanho**.
+- Escolha a **Posição** numa grade de nove, a **Forma** (**Círculo**, **Quadrado arredondado**, **Retângulo largo** ou **Retângulo alto**) e o **Tamanho**.
 - **Distância da borda** aproxima a bolha da borda do vídeo ou a afasta, como nas teclas.
 - Em **Recortar**, arraste os cantos do retângulo sobre a imagem da câmera para ficar só com a parte que importa. O recorte vale na bolha, no vídeo só com a câmera e no 9:16 Dividido.
 - **Diminuir durante o zoom** encolhe a bolha enquanto o vídeo está aproximado.

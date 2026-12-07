@@ -88,7 +88,7 @@ extension FocaCommand {
             + "O contorno da aura em volta da câmera não existe mais; o orbe (orb) fica sobre a tela, no lugar da câmera."),
         ("camera.corner", nil, "camera.corner saiu: a posição agora é camera.position, numa grade 3×3 (topLeft, topCenter, topRight, "
             + "middleLeft, middleCenter, middleRight, bottomLeft, bottomCenter, bottomRight)."),
-        ("camera.shape", "roundedRect", "camera.shape roundedRect saiu: use square (quadrado arredondado), wide (retângulo largo) ou circle."),
+        ("camera.shape", "roundedRect", "camera.shape roundedRect saiu: use square (quadrado arredondado), wide (retângulo largo), tall (retângulo alto) ou circle."),
     ]
 
     private enum Step { case key(String), index(Int) }

@@ -642,8 +642,8 @@ struct CameraStyle: Codable, Equatable, Sendable {
     static let maxCrop = 0.45
     static let edgeDistances = 0.0...2.0
 
-    /// Círculo, quadrado arredondado e retângulo largo arredondado (16:9, `RenderLayout.bubbleSize`).
-    enum Shape: String, Codable, CaseIterable, Sendable { case circle, square, wide }
+    /// Círculo, quadrado arredondado e retângulos arredondados largo (16:9) e alto (9:16) (`RenderLayout.bubbleSize`).
+    enum Shape: String, Codable, CaseIterable, Sendable { case circle, square, wide, tall }
     /// `hidden` ("Ocultar", nomeada pela ação) e `orb` tiram a câmera do vídeo; o orbe vai sobre a tela, no lugar dela.
     enum Look: String, Codable, CaseIterable, Sendable {
         case standard, soft, hidden, orb

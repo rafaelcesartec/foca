@@ -98,7 +98,11 @@ struct PresenterPanel: View {
                 ChoiceTile(title: shape.title, selected: edits.camera.shape == shape) {
                     model.change { $0.camera.shape = shape }
                 } face: {
-                    let size = shape == .wide ? CGSize(width: 32, height: 18) : CGSize(width: 24, height: 24)
+                    let size = switch shape {
+                    case .circle, .square: CGSize(width: 24, height: 24)
+                    case .wide: CGSize(width: 32, height: 18)
+                    case .tall: CGSize(width: 18, height: 32)
+                    }
                     RoundedRectangle(cornerRadius: shape == .circle ? 12 : 5, style: .continuous)
                         .fill(Color.secondary.opacity(0.6))
                         .frame(width: size.width, height: size.height)
@@ -366,6 +370,7 @@ extension CameraStyle.Shape {
         case .circle: "Círculo"
         case .square: "Quadrado arredondado"
         case .wide: "Retângulo largo"
+        case .tall: "Retângulo alto"
         }
     }
 }

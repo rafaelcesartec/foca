@@ -216,10 +216,15 @@ struct RenderLayout: Equatable, Sendable {
     }
 
     /// O tamanho da bolha da câmera sem encolher, em pixels de saída: `size` do lado menor do vídeo é o lado do círculo e do
-    /// quadrado; o retângulo largo tem a mesma área, em 16:9 (o quadro da câmera inteiro).
+    /// quadrado; os retângulos têm a mesma área, o largo em 16:9 (o quadro da câmera inteiro) e o alto em 9:16.
     func bubbleSize(_ style: CameraStyle) -> CGSize {
         let d = (min(max(style.size, 0.05), 0.6) * min(output.width, output.height)).rounded()
-        return style.shape == .wide ? CGSize(width: (d * 4 / 3).rounded(), height: (d * 3 / 4).rounded()) : CGSize(width: d, height: d)
+        let long = (d * 4 / 3).rounded(), short = (d * 3 / 4).rounded()
+        switch style.shape {
+        case .circle, .square: return CGSize(width: d, height: d)
+        case .wide: return CGSize(width: long, height: short)
+        case .tall: return CGSize(width: short, height: long)
+        }
     }
 
     /// Onde a bolha da câmera fica em pixels de saída (origem embaixo), na posição da grade 3×3, a 24 pt da borda vezes

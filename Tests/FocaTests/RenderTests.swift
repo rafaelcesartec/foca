@@ -3022,14 +3022,16 @@ private func solidImage(_ red: Double, _ green: Double, _ blue: Double, width: I
     }
 }
 
-@Test func bolhaNasNovePosicoesENasTresFormas() {
+@Test func bolhaNasNovePosicoesENasQuatroFormas() {
     let layout = RenderLayout(output: CGSize(width: 1920, height: 1080), source: CGSize(width: 1920, height: 1080), style: FrameStyle())
     let margin = 24 * layout.unit
     var style = CameraStyle(position: .topLeft, size: 0.25, shrinkWhenZoomed: false)
-    // Círculo e quadrado: um quadrado de 25% do lado menor; o retângulo largo, 16:9 com a mesma área.
+    // Círculo e quadrado: um quadrado de 25% do lado menor; os retângulos, 16:9 e 9:16 com a mesma área.
     #expect(layout.bubbleSize(style) == CGSize(width: 270, height: 270))
     style.shape = .square
     #expect(layout.bubbleSize(style) == CGSize(width: 270, height: 270))
+    style.shape = .tall
+    #expect(layout.bubbleSize(style) == CGSize(width: 203, height: 360))
     style.shape = .wide
     #expect(layout.bubbleSize(style) == CGSize(width: 360, height: 203))
     for position in GridPosition.allCases {
@@ -3044,6 +3046,10 @@ private func solidImage(_ red: Double, _ green: Double, _ blue: Double, width: I
     let tall = RenderLayout(output: CGSize(width: 1080, height: 1920), source: CGSize(width: 1920, height: 1080), style: FrameStyle())
     style.size = 0.5
     #expect(tall.bubbleSize(style).width < 1080 - 2 * margin)
+    // E o alto cabe no 16:9 no maior tamanho.
+    style.shape = .tall
+    style.size = 0.6
+    #expect(layout.bubbleSize(style).height < 1080 - 2 * margin)
 }
 
 @Test func bordaSuaveSomeAteABordaSemDegrau() {

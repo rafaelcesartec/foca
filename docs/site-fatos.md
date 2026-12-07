@@ -108,7 +108,7 @@ Cortes e formato
   câmera; mexeu, a tela volta; cada ponto vira um trecho que dá para desfazer. Desde 0.2.0 (era 4 s, passou a 15 s na
   0.3.0). [editor/camera-automatica.md; changelog 0.2.0 e 0.3.0]
 - Câmera que sai da frente: a bolha desliza para o outro lado quando o mouse vai na direção dela e encolhe no zoom;
-  aparências Padrão, Desfoque suave, Ocultar e Orbe; nove posições; círculo, quadrado arredondado ou retângulo largo;
+  aparências Padrão, Desfoque suave, Ocultar e Orbe; nove posições; círculo, quadrado arredondado, retângulo largo ou alto;
   recortar a imagem; espelhar; acompanhar o rosto. Desde 0.1.0. [editor/bolha-da-camera.md; changelog 0.3.0]
 - Proporções: Automático, 16:9, 1:1, 4:5 e 9:16 num clique, mantendo cortes, zooms e legendas de cada versão. Desde
   0.1.0. [editor/proporcoes.md]
