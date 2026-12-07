@@ -53,6 +53,8 @@ struct Edits: Codable, Equatable, Sendable {
         // "Fundo" desligado em toda gravação nova (proporção Automático e sem espaçamento): o vídeo enche o quadro.
         // Ligar traz o espaçamento padrão de volta (`showBackground`).
         edits.frame.spacing = Sides()
+        edits.export.resolution = ExportSettings.recommendedResolution(
+            originalShortSide: min(info.originalSize.width, info.originalSize.height))
         return edits
     }
 }
@@ -716,10 +718,11 @@ extension AudioMix {
 }
 
 struct ExportSettings: Codable, Equatable, Sendable {
+    // O padrão é o recomendado (Full HD · 60 · HEVC); um edits.json salvo guarda o seu, então só vídeo novo o recebe.
     var format = Format.mp4
-    var resolution = Resolution.original
-    var fps = 60
-    var codec = Codec.h264
+    var resolution = Resolution.p1080
+    var fps = recommendedFPS
+    var codec = recommendedCodec
     var gif = GIFSettings()
 
     static let fpsChoices = [24, 30, 60]
@@ -751,6 +754,23 @@ struct ExportSettings: Codable, Equatable, Sendable {
         fps = Self.nearest(try c.decodeIfPresent(Int.self, forKey: .fps), in: Self.fpsChoices) ?? d.fps
         codec = (try? c.decodeIfPresent(Codec.self, forKey: .codec)) ?? d.codec
         gif = (try? c.decodeIfPresent(GIFSettings.self, forKey: .gif)) ?? d.gif
+    }
+
+    // O que o painel marca como recomendado, o equilíbrio entre qualidade e peso: 60 fps deixa o cursor e o zoom fluidos, e o
+    // HEVC pesa ~30% menos que o H.264 na mesma qualidade.
+    static let recommendedFPS = 60
+    static let recommendedCodec = Codec.hevc
+
+    /// Full HD; a gravação menor que ele fica no Original, porque o Full HD só a aumentaria.
+    static func recommendedResolution(originalShortSide: Double) -> Resolution {
+        ExportSettings().fitting(originalShortSide: originalShortSide).resolution
+    }
+
+    /// Estas escolhas num vídeo novo: a resolução maior que a gravação vira o Original, para nunca aumentá-la sozinha.
+    func fitting(originalShortSide: Double) -> ExportSettings {
+        var fitted = self
+        if Double(resolution.rawValue) > originalShortSide { fitted.resolution = .original }
+        return fitted
     }
 
     fileprivate static func nearest(_ value: Int?, in choices: [Int]) -> Int? {

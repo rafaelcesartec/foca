@@ -73,6 +73,8 @@ extension Edits {
 struct StyleBook: Codable, Equatable, Sendable {
     var styles: [Style] = []
     var forNewVideos: UUID?
+    /// A última exportação escolhida no editor: o próximo vídeo novo abre com ela, porque é gosto da pessoa.
+    var lastExport: ExportSettings?
 
     static var url: URL { Library.folder.appending(path: "styles.json") }
 

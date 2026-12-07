@@ -95,10 +95,11 @@ struct Project: Hashable, Identifiable, Sendable {
     }
 
     /// As edições salvas; na primeira abertura, as iniciais (zoom automático já aplicado) com `background` (o papel de
-    /// parede do Mac, que quem chama sabe ler) e, por cima, o estilo escolhido para vídeos novos, se houver. Um edits.json que existe e não dá para ler é erro: voltar às iniciais faria a
+    /// parede do Mac, que quem chama sabe ler), por cima o estilo escolhido para vídeos novos, se houver, e a última
+    /// exportação escolhida (`lastExport`), a escolha mais recente da pessoa. Um edits.json que existe e não dá para ler é erro: voltar às iniciais faria a
     /// próxima edição gravar por cima do trabalho da pessoa.
     func loadEdits(info: RecordingInfo, events: [InputEvent], style: Style? = StyleBook.load().newVideoStyle,
-                   background: Background? = nil) throws -> Edits {
+                   lastExport: ExportSettings? = StyleBook.load().lastExport, background: Background? = nil) throws -> Edits {
         if FileManager.default.fileExists(atPath: editsURL.path) {
             do {
                 var edits = try JSONDecoder().decode(Edits.self, from: Data(contentsOf: editsURL))
@@ -114,6 +115,7 @@ struct Project: Hashable, Identifiable, Sendable {
         var edits = Edits.initial(info: info, events: events)
         if let background { edits.frame.background = background }
         if let style { edits.apply(style, hasCamera: info.hasCamera) }
+        if let lastExport { edits.export = lastExport.fitting(originalShortSide: min(info.originalSize.width, info.originalSize.height)) }
         if let still = loadStill() { edits.markStill(still) }
         return edits
     }

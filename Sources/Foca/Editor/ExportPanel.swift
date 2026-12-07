@@ -19,6 +19,9 @@ struct ExportPanel: View {
     /// Sem frases no idioma em uso (ou no GIF), só há o vídeo para exportar.
     private var what: Output { hasCaptions && !isGIF ? output : .video }
     private var ready: Bool { model.video != nil && !model.isRebuilding && model.rebuildError == nil }
+    private var recommendedResolution: ExportSettings.Resolution? {
+        model.info.map { ExportSettings.recommendedResolution(originalShortSide: min($0.originalSize.width, $0.originalSize.height)) }
+    }
 
     var body: some View {
         // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ GIF): sem a altura dada, ele ficava no tamanho com
@@ -37,9 +40,9 @@ struct ExportPanel: View {
                     columns(2) {
                         ExportTile(title: "MP4", icon: "film", selected: !isGIF) {
                             model.gifWindow = nil  // o modo do GIF é só do GIF
-                            model.change { $0.export.format = .mp4 }
+                            choose { $0.format = .mp4 }
                         }
-                        ExportTile(title: "GIF", icon: "photo.stack", selected: isGIF) { model.change { $0.export.format = .gif } }
+                        ExportTile(title: "GIF", icon: "photo.stack", selected: isGIF) { choose { $0.format = .gif } }
                     }
                 }
                 if isGIF { gifSettings } else {
@@ -61,6 +64,12 @@ struct ExportPanel: View {
             footer
         }
         .padding(Design.Space.xl)
+    }
+
+    /// Muda a exportação deste vídeo e a guarda como a do próximo vídeo novo (`StyleBook.lastExport`).
+    private func choose(_ change: (inout ExportSettings) -> Void) {
+        model.change { change(&$0.export) }
+        model.updateStyles { [export = model.edits.export] in $0.lastExport = export }
     }
 
     private func columns(_ count: Int, @ViewBuilder _ tiles: () -> some View) -> some View {
@@ -95,26 +104,31 @@ struct ExportPanel: View {
         InspectorBlock(title: "Quadros por segundo") {
             columns(3) {
                 ForEach(ExportSettings.fpsChoices, id: \.self) { fps in
-                    ExportTile(title: LocalizedStringResource(stringLiteral: "\(fps)"), selected: settings.fps == fps) { model.change { $0.export.fps = fps } }
+                    ExportTile(title: LocalizedStringResource(stringLiteral: "\(fps)"), selected: settings.fps == fps,
+                               recommended: fps == ExportSettings.recommendedFPS) { choose { $0.fps = fps } }
                 }
             }
         }
         InspectorBlock(title: "Codificação") {
             columns(2) {
-                ExportTile(title: "H.264", detail: String(localized: "abre em qualquer lugar"), selected: settings.codec == .h264) { model.change { $0.export.codec = .h264 } }
-                ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc) { model.change { $0.export.codec = .hevc } }
+                ExportTile(title: "H.264", detail: String(localized: "abre em qualquer lugar"), selected: settings.codec == .h264,
+                           recommended: ExportSettings.recommendedCodec == .h264) { choose { $0.codec = .h264 } }
+                ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc,
+                           recommended: ExportSettings.recommendedCodec == .hevc) { choose { $0.codec = .hevc } }
             }
         }
     }
 
     private func resolutionTile(_ resolution: ExportSettings.Resolution) -> some View {
         ExportTile(title: resolution.title, detail: sizeText(settings.with(resolution: resolution)),
-                   selected: settings.resolution == resolution) { model.change { $0.export.resolution = resolution } }
+                   selected: settings.resolution == resolution, recommended: resolution == recommendedResolution) {
+            choose { $0.resolution = resolution }
+        }
     }
 
     @ViewBuilder
     private var gifSettings: some View {
-        InspectorSwitch(title: "Repetir sem parar", isOn: model.binding(\.export.gif.loops))
+        InspectorSwitch(title: "Repetir sem parar", isOn: Binding(get: { settings.gif.loops }, set: { loops in choose { $0.gif.loops = loops } }))
         Text(model.edits.captions?.visible == true ? String(localized: "Sem som. A legenda ligada no editor sai desenhada.") : String(localized: "Sem som."))
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -197,6 +211,7 @@ struct ExportPanel: View {
         panel.allowedContentTypes = [.mpeg4Movie]
         panel.nameFieldStringValue = "\(model.exportTitle).\(settings.format.rawValue)"
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        model.updateStyles { $0.lastExport = settings }  // a usada para exportar, mesmo vinda de um estilo aplicado
         // A legenda é gravada depois que o vídeo termina (uma exportação cancelada não deixa .srt solto).
         job.start(video, settings: settings, to: url, project: model.project) {
             guard !cues.isEmpty else { return }
@@ -259,19 +274,28 @@ private struct ExportTile: View {
     var detail: String?
     var icon: String?
     let selected: Bool
+    /// A escolha que o Foca recomenda no grupo: ganha a estrela, e o porquê no tooltip.
+    var recommended = false
     var help: LocalizedStringResource?
     let action: () -> Void
     @State private var hovering = false
     @Environment(\.isEnabled) private var isEnabled
 
-    init(title: LocalizedStringResource, detail: String? = nil, icon: String? = nil, selected: Bool, help: LocalizedStringResource? = nil, action: @escaping () -> Void) {
-        (self.title, self.detail, self.icon, self.selected, self.help, self.action) = (title, detail, icon, selected, help, action)
+    init(title: LocalizedStringResource, detail: String? = nil, icon: String? = nil, selected: Bool, recommended: Bool = false,
+         help: LocalizedStringResource? = nil, action: @escaping () -> Void) {
+        (self.title, self.detail, self.icon, self.selected, self.recommended, self.help, self.action) =
+            (title, detail, icon, selected, recommended, help, action)
     }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 1) {
                 HStack(spacing: 5) {
+                    if recommended {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 9))
+                            .accessibilityLabel(Text("Recomendado"))
+                    }
                     if let icon { Image(systemName: icon) }
                     Text(title)
                 }
@@ -298,6 +322,6 @@ private struct ExportTile: View {
         .clickable()
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .modifier(HelpIfAny(help: help))
+        .modifier(HelpIfAny(help: help ?? (recommended ? "Recomendado: o melhor equilíbrio entre qualidade e tamanho do arquivo" : nil)))
     }
 }

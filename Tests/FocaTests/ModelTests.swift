@@ -174,8 +174,28 @@ private func range(_ a: Double, _ b: Double) -> TimeRange { TimeRange(start: a, 
                              hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
     let wallpaper = Background.image(URL(filePath: "/System/Library/Desktop Pictures/Sonoma.heic"))
     info.kind = .screen
-    let edits = try project.loadEdits(info: info, events: [], style: nil, background: wallpaper)
+    let edits = try project.loadEdits(info: info, events: [], style: nil, lastExport: nil, background: wallpaper)
     #expect(Style.foca(for: info, background: wallpaper).isApplied(to: edits, hasCamera: false))
+}
+
+@Test func gravacaoNovaAbreComAUltimaExportacaoEscolhida() throws {
+    let library = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: library) }
+    let project = try Project.create(in: library, date: Date(timeIntervalSince1970: 1_800_000_000))
+    var info = RecordingInfo(createdAt: .now, duration: 5, pixelWidth: 2940, pixelHeight: 1912, pixelsPerPoint: 2,
+                             hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
+    var last = ExportSettings()
+    (last.resolution, last.fps, last.codec) = (.p1440, 30, .h264)
+    var style = Style(name: "Azul", from: Edits(keep: [], zoom: []))
+    style.export.fps = 24
+    // A última escolha ganha do estilo dos vídeos novos: é a mais recente.
+    #expect(try project.loadEdits(info: info, events: [], style: style, lastExport: last).export == last)
+    #expect(try project.loadEdits(info: info, events: [], style: style, lastExport: nil).export.fps == 24)
+    // Numa gravação menor que a resolução escolhida, o Original: nunca aumenta sozinho.
+    (info.pixelWidth, info.pixelHeight) = (1280, 800)
+    #expect(try project.loadEdits(info: info, events: [], style: nil, lastExport: last).export.resolution == .original)
+    // styles.json de antes, sem `lastExport`, abre.
+    #expect(try JSONDecoder().decode(StyleBook.self, from: Data(#"{"styles":[]}"#.utf8)).lastExport == nil)
 }
 
 @Test func corDoDestaqueDaLegendaComecaAmarelaEFicaSalva() throws {
@@ -1674,10 +1694,27 @@ func message(_ body: () throws -> Void) -> String {
     #expect(fields.subtracting(saved.keys).isEmpty, "Campos que o encode não grava: \(fields.subtracting(saved.keys).sorted())")
 }
 
+@Test func recomendacaoEhFullHDSemAumentarGravacaoPequena() {
+    #expect(ExportSettings.recommendedResolution(originalShortSide: 1912) == .p1080)  // Retina: Full HD
+    #expect(ExportSettings.recommendedResolution(originalShortSide: 1080) == .p1080)
+    #expect(ExportSettings.recommendedResolution(originalShortSide: 900) == .original)  // menor que Full HD: não aumenta
+    #expect(ExportSettings.fpsChoices.contains(ExportSettings.recommendedFPS) && ExportSettings.recommendedCodec == .hevc)
+}
+
+@Test func gravacaoNovaAbreNaExportacaoRecomendada() {
+    func info(_ width: Int, _ height: Int) -> RecordingInfo {
+        RecordingInfo(createdAt: Date(), duration: 5, pixelWidth: width, pixelHeight: height, pixelsPerPoint: 2,
+                      hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
+    }
+    let retina = Edits.initial(info: info(2940, 1912), events: []).export
+    #expect(retina.resolution == .p1080 && retina.fps == 60 && retina.codec == .hevc)
+    #expect(Edits.initial(info: info(1280, 800), events: []).export.resolution == .original)  // menor que Full HD: não aumenta
+}
+
 @Test func exportacaoSemCamposAbreComOsPadroes() throws {
     let empty = try JSONDecoder().decode(ExportSettings.self, from: Data("{}".utf8))
     #expect(empty == ExportSettings())
-    #expect(empty.format == .mp4 && empty.resolution == .original && empty.fps == 60 && empty.codec == .h264)
+    #expect(empty.format == .mp4 && empty.resolution == .p1080 && empty.fps == 60 && empty.codec == .hevc)  // o recomendado
     #expect(empty.gif.loops)
     // Um edits.json de antes do GIF e do Original só tinha estes três campos.
     let old = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"resolution":720,"fps":30,"codec":"hevc"}"#.utf8))
