@@ -201,11 +201,6 @@ final class EditorModel {
             if info.hasCamera { findFace(info) }
             findStill()
             cleanVoice()
-            // Legenda já preenchida ao abrir: `captions == nil` é nunca gerada (Limpar deixa as frases vazias e não volta aqui).
-            // Em prioridade baixa: herdada da abertura, ela disputava a CPU com o vídeo que a pessoa já pode estar tocando.
-            if edits.captions == nil, info.hasMicrophone, #available(macOS 26, *) {
-                Task(priority: .utility) { generateCaptions(language: nil, visible: false) }
-            }
             if let timeObserver { player.removeTimeObserver(timeObserver) }
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 30), queue: .main) {
                 [weak self] time in

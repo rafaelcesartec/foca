@@ -56,7 +56,7 @@ A foca mora na barra de menus; grava com um atalho; anota cliques e teclas para 
   Microfone são opcionais. [README.md]
 
 ### Editor (abre sozinho depois de gravar)
-"O vídeo abre já editado, com zoom, cursor suave e legenda, e você ajusta o resto numa linha do tempo simples."
+"O vídeo abre já editado, com zoom e cursor suave, e você ajusta o resto numa linha do tempo simples."
 [editor/index.md]
 
 Zoom e cursor
@@ -79,7 +79,7 @@ Teclas, legendas e voz
 - Legendas automáticas: escritas no Mac, sem internet, palavra por palavra, com a palavra falada em destaque; seguem os
   cortes sozinhas; estilos Clássica e Caixa, Inverter, e estilos próprios (fonte, cor, borda, caixa, destaque); arrastar
   muda o lugar; exporta .srt. Idioma da fala: Detectar, Português, Inglês ou Espanhol. A fala do som do Mac ganha legenda
-  própria. Vêm prontas mas desligadas. Desde 0.1.0. Limite: exige macOS 26 ou mais recente. [editor/legendas-automaticas.md]
+  própria. Vêm desligadas e só são geradas quando a pessoa clica em Gerar legendas. Desde 0.1.0. Limite: exige macOS 26 ou mais recente. [editor/legendas-automaticas.md]
 - Voz limpa: o ruído de fundo (ventilador, ar-condicionado, rua) sai da voz por padrão, com o isolamento de voz do macOS;
   a voz original fica guardada. Leva uns 3 s por minuto de gravação. Só vale para o microfone. Desde 0.2.0.
   [editor/voz-limpa.md]

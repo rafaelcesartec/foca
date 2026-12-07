@@ -145,7 +145,7 @@ Grave a tela, uma janela ou só a câmera, com a sua voz e o som do Mac, sem sai
 
 ### [Editor de vídeo](editor/index.md)
 
-O vídeo abre já editado, com zoom, cursor suave e legenda, e você ajusta o resto numa linha do tempo simples.
+O vídeo abre já editado, com zoom e cursor suave, e você ajusta o resto numa linha do tempo simples.
 
 | Subgrupo | Funcionalidade | Em uma frase | Estado |
 |---|---|---|---|

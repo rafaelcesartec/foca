@@ -18,11 +18,11 @@ O Foca transcreve a sua fala no próprio Mac, palavra por palavra, e coloca a le
 
 ## Como funciona
 
-- Ao abrir uma gravação com microfone, o Foca já transcreve. A legenda fica pronta, mas desligada. Ligue na chave do topo da aba **Legenda**, ao lado de quantas legendas a gravação tem.
+- A legenda vem desligada e o Foca não transcreve nada sozinho: nada de processamento nem arquivo sem você pedir. Clique em **Gerar legendas** na aba **Legenda**, e ela já aparece no vídeo.
 - O Foca descobre o idioma da fala. Para escolher, mude o **Idioma da fala** (**Detectar**, **Português**, **Inglês** ou **Espanhol**) e clique em **Gerar legendas**. A lixeira ao lado apaga as legendas.
 - Corrija uma frase clicando nela na faixa, ou todas de uma vez em **Editar todas as frases…**. Arraste as bordas de uma frase para mudar o tempo. Um clique num ponto vazio da faixa escreve uma frase nova.
 - Um clique na frase leva a agulha até ali e mostra o texto dela no inspetor. O clique duplo ou o botão direito › **Editar texto** já põem o cursor no texto. **Editar todas as frases…** fica na aba **Legenda**, abaixo de **Gerar legendas**, e no menu **Vídeo**.
-- A chave do topo da aba **Legenda** mostra ou esconde a legenda no vídeo. Com a legenda escondida, as frases ficam cinza na faixa.
+- A chave do topo da aba **Legenda**, ao lado de quantas legendas a gravação tem, mostra ou esconde a legenda no vídeo. Com a legenda escondida, as frases ficam cinza na faixa.
 - A faixa **Legendas** tem uma linha só. A frase do som da tela tem o ícone do alto-falante; só quando ela cai ao mesmo tempo que uma do microfone as duas dividem a altura, com o microfone em cima.
 - Frase longa demais? **Dividir na agulha** a parte em duas no ponto da agulha, cada uma com as palavras e o tempo do seu lado. Frase quebrada no meio? **Juntar com a próxima** une as duas. Os dois ficam no painel da frase e no botão direito dela.
 - Com o cursor no texto da frase, **Tab** vai para a próxima e **⇧Tab** para a anterior, já com o cursor no texto e a agulha junto: revisar todas as frases vira uma passada pelo teclado. As setas **‹ ›** no alto do painel fazem o mesmo.

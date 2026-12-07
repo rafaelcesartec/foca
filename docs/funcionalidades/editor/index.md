@@ -1,7 +1,7 @@
 ---
 id: editor
 title: Editor de vídeo
-summary: O vídeo abre já editado, com zoom, cursor suave e legenda, e você ajusta o resto numa linha do tempo simples.
+summary: O vídeo abre já editado, com zoom e cursor suave, e você ajusta o resto numa linha do tempo simples.
 status: disponível
 order: 20
 ---
