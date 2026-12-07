@@ -22,10 +22,10 @@ O Foca guarda as teclas enquanto você grava, sem mostrar nada na sua tela. No e
 - O texto que você digita não aparece: o zoom já acompanha o que se escreve. ⇧ só para a maiúscula e ⌥ para um acento também são texto.
 - Fora de um campo de texto, uma letra sozinha é atalho do app e aparece, como o K que pausa um vídeo ou a / que abre a busca.
 - A mesma tecla apertada várias vezes seguidas vira um contador, como ⌫ ×10 ou ⌘Z ×3, até passar o tempo de **Juntar repetidas**.
-- Ligue **Mostrar teclas** e ajuste o **Tamanho**, a **Cor** e a **Posição** numa grade de nove lugares, com a **Distância da borda**.
+- Ligue **Mostrar teclas** e escolha a **Cor**, a **Posição** numa grade de nove lugares, o **Tamanho** e a **Distância da borda**. Com as teclas desligadas, as opções ficam travadas e voltam como estavam ao religar.
 - Nas gravações novas, as teclas aparecem embaixo à esquerda, com a **Distância da borda** em 25%, mais perto do canto. Um vídeo que você já editou fica com as teclas onde estavam.
-- Ajuste também **Juntar repetidas**, o **Tempo na tela** e o **Sumiço**.
-- **Mostrar cliques na pílula** também mostra os cliques do mouse como pílula.
+- Ajuste também **Juntar repetidas**, o **Tempo na tela** e o **Tempo para sumir**.
+- **Mostrar cliques junto com as teclas** mostra também os cliques do mouse.
 - Até três pílulas ficam empilhadas. Ao mudar uma opção, o vídeo mostra uma amostra das teclas por alguns segundos.
 - Limite: nada é guardado em campo de senha, e ⇧, ⌃, ⌥ ou ⌘ apertado sozinho não aparece. Gravações de antes deste recurso não guardaram as teclas e não mostram nada; as gravadas sem a permissão de Acessibilidade não sabem onde você digitava e escondem toda letra sem ⌘ ou ⌃.
 

@@ -108,7 +108,7 @@ Cortes e formato
   câmera; mexeu, a tela volta; cada ponto vira um trecho que dá para desfazer. Desde 0.2.0 (era 4 s, passou a 15 s na
   0.3.0). [editor/camera-automatica.md; changelog 0.2.0 e 0.3.0]
 - Câmera que sai da frente: a bolha desliza para o outro lado quando o mouse vai na direção dela e encolhe no zoom;
-  aparências Padrão, Desfoque suave, Ocultar e Orbe; nove posições; círculo, quadrado arredondado, retângulo largo ou alto;
+  aparências Padrão, Esfumada, Ocultar e Orbe; nove posições; círculo, quadrado arredondado, retângulo largo ou alto;
   recortar a imagem; espelhar; acompanhar o rosto. Desde 0.1.0. [editor/bolha-da-camera.md; changelog 0.3.0]
 - Proporções: Automático, 16:9, 1:1, 4:5 e 9:16 num clique, mantendo cortes, zooms e legendas de cada versão. Desde
   0.1.0. [editor/proporcoes.md]
@@ -147,7 +147,7 @@ Visual e exportação
 - NÃO há medição de economia de tokens: a revisão de copy mandou tirar "bem menos tokens" do site. [docs/revisao-copy-site.md]
 
 ### Teclas (já descritas acima em Editor; no código é uma aba do inspetor)
-Os controles do estilo KeyCastr (juntar repetidas, tempo na tela, sumiço, cliques na pílula) ficam na aba Teclas. O modo
+Os controles do estilo KeyCastr (juntar repetidas, tempo na tela, tempo para sumir, cliques junto com as teclas) ficam na aba Teclas. O modo
 "ao vivo", que mostrava as teclas na tela durante a gravação, saiu em 26/11/2026: hoje as teclas ficam só no vídeo, ligadas
 na edição. [docs/multiferramenta.md; docs/backlog.md]
 
@@ -213,7 +213,7 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 - 11 versões lançadas em 15 dias: 0.1.0 (18/11), 0.2.0, 0.2.1, 0.2.2 (28/11), 0.2.3, 0.2.4, 0.2.5 (29/11), 0.3.0 (01/12),
   0.3.1, 0.4.0, 0.4.1 (02/12/2026). [site/public/changelog/index.html; git tag -l]
 - 5 idiomas da interface e do site. [app/idiomas.md]
-- 5 proporções (Automático, 16:9, 1:1, 4:5, 9:16); 8 transições; 4 aparências do apresentador (Padrão, Desfoque suave,
+- 5 proporções (Automático, 16:9, 1:1, 4:5, 9:16); 8 transições; 4 aparências do apresentador (Padrão, Esfumada,
   Ocultar, Orbe); 9 posições; 3 formas de câmera. [editor/proporcoes.md, transicoes.md, bolha-da-camera.md]
 - Exportar: MP4 de 720p a 4K, 24/30/60 fps, H.264 ou HEVC; GIF até 10 MB, 1 a 20 s. [editor/exportar-*.md]
 - Velocidade 0,1× a 20×; ampliação do zoom 1,25× a 4× (padrão 1,5×). [velocidade.md, zoom-automatico.md]

@@ -26,7 +26,7 @@ O Foca acha os momentos em que a tela ficou parada e mostra só a câmera neles.
 - Um trecho com escolha própria de tela ou câmera ganha da regra. Para mostrar a tela num momento parado, ligue a tela só naquele trecho.
 - Cada ponto vira um trecho de verdade na linha do tempo, como se você tivesse cortado ali. Não gostou de um? Clique no trecho com o botão direito e ligue a **Tela** em **Neste trecho**: a câmera automática sai só dali. **Seguir o vídeo** a traz de volta.
 - Desligar a câmera automática não desfaz os cortes: os trechos ficam e mostram a tela.
-- Limite: só age com a tela e a câmera ligadas na faixa e com o apresentador em **Padrão** ou **Desfoque suave**. Precisa de câmera gravada e dos movimentos do mouse.
+- Limite: só age com a tela e a câmera ligadas na faixa e com o apresentador em **Padrão** ou **Esfumada**. Precisa de câmera gravada e dos movimentos do mouse.
 
 ## Onde fica
 

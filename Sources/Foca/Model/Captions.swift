@@ -121,7 +121,7 @@ extension Captions {
         Preset.allCases.first { preset in [false, true].contains { look == Self.look(preset, inverted: $0) } }
     }
 
-    /// Se a letra é escura (e a borda ou a caixa, clara): a chave "Inverter" do painel.
+    /// Se a letra é escura (e a borda ou a caixa, clara): a chave "Inverter cores" do painel.
     var inverted: Bool {
         let value = UInt32(textColor.dropFirst().prefix(6), radix: 16) ?? 0xFFFFFF
         return 0.299 * Double(value >> 16 & 0xFF) + 0.587 * Double(value >> 8 & 0xFF) + 0.114 * Double(value & 0xFF) < 128

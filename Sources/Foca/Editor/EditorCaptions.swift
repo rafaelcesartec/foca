@@ -146,9 +146,10 @@ extension Captions.Preset {
     }
 }
 
-/// A aba Legenda do inspetor, no padrão da Cena: no topo, quantas frases há e a chave de mostrar; depois gerar de novo
-/// (no Mac, no idioma da fala), apagar e corrigir todas as frases; embaixo, os estilos prontos em miniatura e os ajustes finos (tamanho, destaque,
-/// lugar). A miniatura é desenhada pelo mesmo código da legenda no vídeo (`CaptionImages.sample`).
+/// A aba Legenda do inspetor, no padrão da Cena. Sem frases: o idioma da fala e Gerar legendas. Com frases: no topo, quantas
+/// há e a chave de mostrar; depois o que se ajusta (os estilos em miniatura, tamanho, destaque, lugar) e o que se corrige (as
+/// frases, cortar pelo texto); no fim, discretos como no Zoom, gerar de novo e apagar, que trocam as correções. A miniatura é
+/// desenhada pelo mesmo código da legenda no vídeo (`CaptionImages.sample`).
 struct CaptionPanel: View {
     let model: EditorModel
     let info: RecordingInfo
@@ -169,14 +170,13 @@ struct CaptionPanel: View {
             } else {
                 Text(Captions.countTitle(0)).font(.system(size: 12, weight: .medium))
             }
-            transcription
             if let captions, count > 0 {
                 // Escondida, a legenda guarda o visual: tudo fica à mostra, travado, e volta ao religar.
                 VStack(alignment: .leading, spacing: Design.Space.xl) {
                     VStack(alignment: .leading, spacing: 12) {
                         styles(captions)
                         // Troca a cor da letra com a da borda ou da caixa; só nos fixos, um estilo próprio tem as cores dele.
-                        InspectorSwitch(title: "Inverter", isOn: Binding(get: { captions.inverted },
+                        InspectorSwitch(title: "Inverter cores", isOn: Binding(get: { captions.inverted },
                                                                         set: { on in model.change { $0.captions?.apply(captions.preset ?? .classic, inverted: on) } }))
                             .unavailable(captions.preset == nil)
                     }
@@ -212,11 +212,20 @@ struct CaptionPanel: View {
                     }
                 }
                 .disabled(!captions.visible)
+                VStack(alignment: .leading, spacing: 12) {
+                    Button("Editar todas as frases…", systemImage: "pencil") { model.editAllCaptions() }
+                        .clickable()
+                    Button("Cortar pelo texto…", systemImage: "scissors") { model.openTextCut() }
+                        .clickable()
+                }
             }
+            transcription
         }
     }
 
     // MARK: Gerar e apagar
+
+    private func generate() { model.generateCaptions(language: language.isEmpty ? nil : language) }
 
     private var canTranscribe: Bool {
         guard #available(macOS 26, *) else { return false }
@@ -247,15 +256,16 @@ struct CaptionPanel: View {
                     }
                 }
                 HStack(spacing: Design.Space.sm) {
-                    if canTranscribe {
-                        Button { model.generateCaptions(language: language.isEmpty ? nil : language) } label: {
-                            // O mesmo nome nos dois casos: com legendas, o ícone de refazer diz que é de novo.
-                            Label("Gerar legendas",
-                                  systemImage: count > 0 ? "arrow.clockwise" : "captions.bubble")
-                                .frame(maxWidth: .infinity)
+                    if canTranscribe, count == 0 {
+                        Button { generate() } label: {
+                            Label("Gerar legendas", systemImage: "captions.bubble").frame(maxWidth: .infinity)
                         }
                         .prominentButtonStyle()
                         .clickable()
+                    } else if canTranscribe {
+                        // Gerada, refazer troca as correções: botão comum, como o do Zoom, e não o principal do painel.
+                        Button("Gerar de novo", systemImage: "arrow.clockwise") { generate() }
+                            .clickable()
                     }
                     if count > 0 {
                         Button("Apagar as legendas", systemImage: "trash", role: .destructive) {
@@ -266,12 +276,6 @@ struct CaptionPanel: View {
                         .tooltip("Apagar as legendas")
                         .accessibilityLabel("Apagar as legendas")
                     }
-                }
-                if count > 0 {
-                    Button("Editar todas as frases…", systemImage: "pencil") { model.editAllCaptions() }
-                        .clickable()
-                    Button("Cortar pelo texto…", systemImage: "scissors") { model.openTextCut() }
-                        .clickable()
                 }
                 Text(canTranscribe && count > 0
                      ? String(localized: "Transcrita no próprio Mac, sem internet, com o tempo de cada palavra. Gerar de novo troca as correções; ⌘Z desfaz.")

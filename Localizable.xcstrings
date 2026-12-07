@@ -4898,6 +4898,34 @@
         }
       }
     },
+    "Clique, digitação, mouse ou a tela mudando.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicks, typing, the mouse or the screen changing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clics, escritura, el ratón o la pantalla cambiando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clics, saisie, souris ou écran qui change."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击、输入、鼠标或屏幕变化。"
+          }
+        }
+      }
+    },
     "Codificação": {
       "localizations": {
         "en": {
@@ -5627,6 +5655,34 @@
         }
       }
     },
+    "Corta a partir de %@ s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuts silences over %@ s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corta a partir de %@ s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coupe à partir de %@ s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪掉长于 %@ 秒"
+          }
+        }
+      }
+    },
     "Cortar %lld palavras · %@": {
       "localizations": {
         "en": {
@@ -5679,6 +5735,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "剪掉 1 个词 · %@"
+          }
+        }
+      }
+    },
+    "Cortar a partir de": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut silences over"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cortar a partir de"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couper à partir de"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪掉长于"
           }
         }
       }
@@ -6243,6 +6327,34 @@
         }
       }
     },
+    "Esfumada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft edge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difuminada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estompée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘渐隐"
+          }
+        }
+      }
+    },
     "Esta frase e a seguinte viram uma só": {
       "localizations": {
         "en": {
@@ -6495,6 +6607,34 @@
         }
       }
     },
+    "Inverter cores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert colors"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invertir colores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverser les couleurs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反转颜色"
+          }
+        }
+      }
+    },
     "Limpar intervalo": {
       "localizations": {
         "en": {
@@ -6519,6 +6659,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "清除范围"
+          }
+        }
+      }
+    },
+    "Manter silêncios com movimento na tela": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep silences with movement on screen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar silencios con movimiento en pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder les silences avec du mouvement à l’écran"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留屏幕有动静的静音"
           }
         }
       }
@@ -6799,6 +6967,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "模式"
+          }
+        }
+      }
+    },
+    "Mostrar cliques junto com as teclas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show clicks with the keys"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar clics junto con las teclas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les clics avec les touches"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与按键一起显示点击"
           }
         }
       }
@@ -12650,34 +12846,6 @@
         }
       }
     },
-    "Manter quando eu mexo na tela": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep when I interact with the screen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conservar si hay actividad en la pantalla"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conserver quand j’interagis avec l’écran"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "屏幕有操作时保留"
-          }
-        }
-      }
-    },
     "Mar": {
       "localizations": {
         "en": {
@@ -13094,34 +13262,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在录制中显示 Foca 的窗口"
-          }
-        }
-      }
-    },
-    "Mostrar cliques na pílula": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show clicks in the pill"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar clics en la píldora"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher les clics dans la pilule"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在胶囊中显示点击"
           }
         }
       }
@@ -18437,62 +18577,6 @@
         }
       }
     },
-    "Pausa mínima": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minimum pause"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausa mínima"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause minimale"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最短停顿"
-          }
-        }
-      }
-    },
-    "Pausa mínima %@ s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minimum pause %@ s"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausa mínima %@ s"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause minimale %@ s"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最短停顿 %@ 秒"
-          }
-        }
-      }
-    },
     "Pausado · %@ continua": {
       "localizations": {
         "en": {
@@ -21800,34 +21884,6 @@
         }
       }
     },
-    "Sumiço": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fade out"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desvanecimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disparition"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "消失时长"
-          }
-        }
-      }
-    },
     "São %lld quadros em “%@”; o máximo é %lld.": {
       "localizations": {
         "en": {
@@ -22536,6 +22592,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示时长"
+          }
+        }
+      }
+    },
+    "Tempo para sumir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to fade"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo para desaparecer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée de disparition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡出时长"
           }
         }
       }
@@ -23498,34 +23582,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "录制标题"
-          }
-        }
-      }
-    },
-    "Um silêncio com clique, digitação, mouse andando ou a tela mudando não é cortado": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A silence with a click, typing, mouse movement or screen change isn't cut"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un silencio con clic, escritura, ratón en movimiento o pantalla cambiando no se corta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un silence avec clic, saisie, mouvement de souris ou changement d’écran n’est pas coupé"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "含有点击、输入、鼠标移动或屏幕变化的静音不会被剪掉"
           }
         }
       }
@@ -25742,34 +25798,6 @@
         }
       }
     },
-    "Inverter": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invert"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invertir"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inverser"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "反色"
-          }
-        }
-      }
-    },
     "Idioma da fala": {
       "localizations": {
         "en": {
@@ -26606,34 +26634,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Mac 本机转写，无需联网，并记录每个词的时间。重新生成会替换你的修正；按 ⌘Z 可撤销。"
-          }
-        }
-      }
-    },
-    "Desfoque suave": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soft edge"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borde suave"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bord doux"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "柔和边缘"
           }
         }
       }
@@ -27866,6 +27866,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "画面变模糊，切换片段后再恢复清晰。"
+          }
+        }
+      }
+    },
+    "⌫ ⌫ ⌫ vira ⌫ ×3 quando vêm nesse intervalo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌫ ⌫ ⌫ becomes ⌫ ×3 when they come within this time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌫ ⌫ ⌫ se convierte en ⌫ ×3 si llegan dentro de este intervalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌫ ⌫ ⌫ devient ⌫ ×3 s’ils arrivent dans cet intervalle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此间隔内的 ⌫ ⌫ ⌫ 会合并为 ⌫ ×3。"
           }
         }
       }

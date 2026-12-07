@@ -196,9 +196,9 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
     let fitMask: CIImage?      // a tela inteira encaixada na área da `mask`; nil quando ela cobre a área
     let cameraMask: CIImage?   // a metade da câmera no layout dividido
     let bubbleSize: CGSize     // a bolha sem encolher, em pixels de saída (`RenderLayout.bubbleSize`)
-    let bubbleMask: CIImage    // branco dentro da forma; no Desfoque suave, sumindo até a borda
+    let bubbleMask: CIImage    // branco dentro da forma; na aparência Esfumada, sumindo até a borda
     let bubbleImage: CGRect    // onde a câmera preenche a bolha (`bubbleImage(in:look:)`)
-    let bubbleShadow: CIImage  // nenhuma no Desfoque suave: a borda esfumada some no fundo
+    let bubbleShadow: CIImage  // nenhuma na aparência Esfumada: a borda esfumada some no fundo
 
     /// `window`: gravação de uma janela com alfa; a sombra dela sai do formato da janela a cada quadro (`windowShadow`).
     init(layout: RenderLayout, frame: FrameStyle, camera: CameraStyle, hasDesktop: Bool = true, window: Bool = false) {
@@ -236,7 +236,7 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
         let box = CGRect(origin: .zero, size: bubbleSize)
         bubbleImage = Self.bubbleImage(in: box, look: camera.look)
         let soft = camera.look == .soft
-        // Desfoque suave: a forma encolhe `feather` e é desfocada; na borda da bolha o alfa já é ~0,6% e o corte não deixa degrau.
+        // Esfumada: a forma encolhe `feather` e é desfocada; na borda da bolha o alfa já é ~0,6% e o corte não deixa degrau.
         let feather = soft ? Self.feather * min(box.width, box.height) : 0
         let shape = RenderContext.draw(size: bubbleSize) { context in
             let inner = box.insetBy(dx: feather, dy: feather)
@@ -254,10 +254,10 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
             .transformed(by: CGAffineTransform(translationX: -margin, y: -margin))
     }
 
-    /// Quanto do lado menor da bolha o Desfoque suave leva para sumir por inteiro, a partir da borda.
+    /// Quanto do lado menor da bolha a aparência Esfumada leva para sumir por inteiro, a partir da borda.
     static let feather = 0.12
 
-    /// Onde a câmera preenche a bolha `box`. No Desfoque suave, só até onde a borda esfumada ainda mostra ~10% (metade do
+    /// Onde a câmera preenche a bolha `box`. Na aparência Esfumada, só até onde a borda esfumada ainda mostra ~10% (metade do
     /// `feather`): a câmera não se perde na parte que some, e a beira dela, esticada, só aparece quase transparente.
     static func bubbleImage(in box: CGRect, look: CameraStyle.Look) -> CGRect {
         guard look == .soft else { return box }

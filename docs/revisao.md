@@ -15,7 +15,7 @@ Abra com `pkill -x Foca; make run`. Marque o que conferiu.
 ## Silêncios na linha do tempo e cortes que voltam (2026-12-01)
 
 - [ ] Aba Silêncios aberta: cada silêncio que sai aparece na faixa Gravação, com tom vermelho sobre as miniaturas e listras sobre a onda. Fora da aba, somem.
-- [ ] Mexer na Pausa mínima e na chave "Manter quando eu mexo na tela" muda as marcas na hora.
+- [ ] Mexer no "Cortar a partir de" e na chave "Manter silêncios com movimento na tela" muda as marcas na hora.
 - [ ] Clicar nas listras de uma marca a mantém (contorno tracejado, sem tom): o botão vira "Cortar 4 silêncios" e a duração diminui; clicar de novo a devolve. O mouse em cima a realça e a dica diz o que o clique faz. O clique não escolhe o trecho nem marca intervalo.
 - [ ] "Cortar N silêncios" tira só os vermelhos; um ⌘Z volta tudo. A marca mantida continua tracejada e pode ser cortada depois.
 - [ ] Clicar no botão de uma emenda que esconde algo: "1,8 s cortados aqui" e Restaurar. Restaurar devolve o pedaço (os dois trechos viram um quando têm as mesmas escolhas), o trecho fica escolhido e a agulha vai ao começo do que voltou; ⌘Z desfaz. A dica do botão da emenda diz quanto foi cortado ali.
@@ -411,7 +411,7 @@ para sentir com o app aberto e o Claude Code de verdade.
 - [ ] **Corte de silêncios** (inspetor › Silêncios, a primeira seção; diz que vale para tela, câmera e sons juntos).
   - [ ] "Cortar silêncios" num vídeo com pausas de fala: as pausas saem, com uma folga natural.
   - [ ] Um trecho em silêncio em que você clica, digita ou rola a tela continua no vídeo.
-  - [ ] Desligar "Manter quando eu mexo na tela" e comparar; ⌘Z desfaz.
+  - [ ] Desligar "Manter silêncios com movimento na tela" e comparar; ⌘Z desfaz.
 - [ ] **Gravação só da câmera** (painel da barra de menus › botão Câmera): o vídeo é o seu rosto espelhado, com o áudio.
 - [ ] **Papéis de parede do Mac** (Cena › Imagens): a Papel de parede atual vem primeiro, depois as imagens da pessoa e os papéis de parede.
 - [ ] **"Tela integrada"** no lugar de "Built-in Retina Display" no painel.

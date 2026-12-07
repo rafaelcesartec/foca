@@ -1347,7 +1347,7 @@ private func timed(_ text: String, _ times: [(Double, Double)]) -> Caption {
     #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: true, last: nil) == "Procurando…")
     #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: false, last: (0, 0)) == "Nenhum silêncio cortado")
     #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: false, last: (3, 65)) == "3 cortados, 1:05 a menos")
-    #expect(InspectorGroup.silenceSummary(minimum: 1.5, running: false, last: nil).hasPrefix("Pausa mínima"))
+    #expect(InspectorGroup.silenceSummary(minimum: 1.5, running: false, last: nil).hasPrefix("Corta a partir de"))
 }
 
 @Test func limparLegendasDeixaVazioSemVoltarAGerar() {

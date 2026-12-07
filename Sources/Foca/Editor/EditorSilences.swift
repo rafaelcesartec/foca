@@ -13,11 +13,17 @@ struct EditorSilences: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.xl) {
-            ValueSlider(title: "Pausa mínima", value: $minimum, range: 0.4...3, format: .seconds, editing: { _ in },
+            // Lê-se como uma frase: "Cortar a partir de 0,8 s"; os mais curtos ficam.
+            ValueSlider(title: "Cortar a partir de", value: $minimum, range: 0.4...3, format: .seconds, editing: { _ in },
                         standard: Self.minimumDefault)
                 .help("Silêncios mais curtos que isso ficam")
-            InspectorSwitch(title: "Manter quando eu mexo na tela", isOn: $keepActivity)
-                .help("Um silêncio com clique, digitação, mouse andando ou a tela mudando não é cortado")
+            VStack(alignment: .leading, spacing: Design.Space.sm) {
+                InspectorSwitch(title: "Manter silêncios com movimento na tela", isOn: $keepActivity)
+                Text("Clique, digitação, mouse ou a tela mudando.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // O botão, o resultado e a explicação juntos, como o "Gerar legendas" da Legenda.
             VStack(alignment: .leading, spacing: 12) {
                 let cuts = model.silenceMeasure?.cuts(minimum: minimum, keepActivity: keepActivity)

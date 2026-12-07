@@ -109,10 +109,10 @@ extension InspectorGroup {
                 system ? String(localized: "Som da tela \(percent(audio.systemVolume))") : nil].compactMap(\.self).joined(separator: " · ")
     }
 
-    /// Silêncios: a pausa que vale, ou o que a procura ou o último corte fez.
+    /// Silêncios: a partir de quanto corta, ou o que a procura ou o último corte fez.
     static func silenceSummary(minimum: Double, running: Bool, last: (count: Int, saved: Double)?) -> String {
         if running { return String(localized: "Procurando…") }
-        guard let last else { return String(localized: "Pausa mínima \(minimum.formatted(.number.precision(.fractionLength(1)))) s") }
+        guard let last else { return String(localized: "Corta a partir de \(minimum.formatted(.number.precision(.fractionLength(1)))) s") }
         let saved = Format.elapsed(last.saved)
         return switch last.count {
         case 0: String(localized: "Nenhum silêncio cortado")

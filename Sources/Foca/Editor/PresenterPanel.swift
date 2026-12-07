@@ -70,7 +70,7 @@ struct PresenterPanel: View {
 
     // MARK: Aparência e forma
 
-    /// Os cartões da Cena e do Cursor, com o nome embaixo: Padrão e Desfoque suave só se distinguem lendo.
+    /// Os cartões da Cena e do Cursor, com o nome embaixo: Padrão e Esfumada só se distinguem lendo.
     private func lookTiles(selected: CameraStyle.Look) -> some View {
         ChoiceGrid {
             ForEach(looks, id: \.self) { look in
@@ -362,7 +362,7 @@ extension CameraStyle.Look {
     var title: LocalizedStringResource {
         switch self {
         case .standard: "Padrão"
-        case .soft: "Desfoque suave"
+        case .soft: "Esfumada"
         case .hidden: "Ocultar"
         case .orb: "Orbe"
         }

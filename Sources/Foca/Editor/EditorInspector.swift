@@ -170,20 +170,19 @@ struct EditorInspector: View {
     /// As teclas apertadas numa pílula, como no Screen Studio: os atalhos e as teclas especiais que a gravação guardou, sem o texto.
     private var keystrokesTab: some View {
         VStack(alignment: .leading, spacing: Design.Space.xl) {
-            Text("Ao mudar uma opção, o vídeo mostra uma amostra das teclas por alguns segundos.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            InspectorSwitch(title: "Mostrar teclas", isOn: model.binding(\.keystrokes.visible))
-            if !model.events.contains(where: { $0.keyLabel != nil }) {
-                Text("Nenhuma tecla guardada nesta gravação: as gravações de antes deste recurso não guardavam qual tecla foi.")
+            VStack(alignment: .leading, spacing: Design.Space.sm) {
+                InspectorSwitch(title: "Mostrar teclas", isOn: model.binding(\.keystrokes.visible))
+                Text(model.events.contains(where: { $0.keyLabel != nil })
+                     ? String(localized: "Ao mudar uma opção, o vídeo mostra uma amostra das teclas por alguns segundos.")
+                     : String(localized: "Nenhuma tecla guardada nesta gravação: as gravações de antes deste recurso não guardavam qual tecla foi."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Escondidas, as teclas guardam o visual: tudo fica à mostra, travado, e volta ao religar (como o Cursor).
             // `coalescing`: o seletor de cor não avisa quando termina.
             KeystrokeOptions(style: model.binding(\.keystrokes, coalescing: true), editing: gesture)
-                .unavailable(!model.edits.keystrokes.visible)
+                .disabled(!model.edits.keystrokes.visible)
         }
     }
 

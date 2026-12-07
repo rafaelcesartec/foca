@@ -341,11 +341,11 @@ com `#` (`'#FF0000'`).
 | Cursor › cor do efeito | `cursor.clickColor` | `#RRGGBB` |
 | Teclas › Mostrar teclas | `keystrokes.visible` | `true`, `false` |
 | Teclas › Tamanho / Distância da borda | `keystrokes.size` / `keystrokes.edgeDistance` | × / % |
-| Teclas › Mostrar cliques na pílula | `keystrokes.showClicks` | `true`, `false` |
-| Teclas › Juntar repetidas, Tempo na tela, Sumiço | `keystrokes.lineBreakDelay`, `.linger`, `.fadeDuration` | segundos |
+| Teclas › Mostrar cliques junto com as teclas | `keystrokes.showClicks` | `true`, `false` |
+| Teclas › Juntar repetidas, Tempo na tela, Tempo para sumir | `keystrokes.lineBreakDelay`, `.linger`, `.fadeDuration` | segundos |
 | Teclas › Posição | `keystrokes.position` | `topLeft`, `topCenter`, `topRight`, `middleLeft`, `middleCenter`, `middleRight`, `bottomLeft`, `bottomCenter`, `bottomRight` |
 | Teclas › Cor | `keystrokes.bezelColor` e `keystrokes.textColor` | `#RRGGBBAA` |
-| Apresentador › Aparência | `camera.look` | `standard` (Padrão), `soft` (Desfoque suave), `hidden` (Ocultar), `orb` (Orbe) |
+| Apresentador › Aparência | `camera.look` | `standard` (Padrão), `soft` (Esfumada), `hidden` (Ocultar), `orb` (Orbe) |
 | Apresentador › Posição / Forma / Tamanho | `camera.position` / `camera.shape` / `camera.size` | `topLeft`, `topCenter`, `topRight`, `middleLeft`, `middleCenter`, `middleRight`, `bottomLeft`, `bottomCenter`, `bottomRight` / `circle`, `square`, `wide`, `tall` / % do lado menor, 0,1 a 0,5 |
 | Apresentador › Recortar | `camera.crop.top`, `.bottom`, `.left`, `.right` | fração da imagem da câmera que sai de cada lado, 0 a 0,45 |
 | Apresentador › Distância da borda | `camera.edgeDistance` | 0 a 2 (0 encosta a bolha na borda, 1 é a margem de sempre, 2 o dobro) |

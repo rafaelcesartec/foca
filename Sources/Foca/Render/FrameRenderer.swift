@@ -441,8 +441,8 @@ enum FrameRenderer {
             return ball.composited(over: scene.bubbleShadow).transformed(by: place).composited(over: image)
         }
         guard camera.extent.width > 0, camera.extent.height > 0 else { return image }
-        // Preenche a bolha com o quadro da câmera, espelhado como num espelho de verdade: pelo meio, ou atrás do rosto. No
-        // Desfoque suave, a beira esticada (`filled`) cobre o que sobra até a borda.
+        // Preenche a bolha com o quadro da câmera, espelhado como num espelho de verdade: pelo meio, ou atrás do rosto. Na
+        // aparência Esfumada, a beira esticada (`filled`) cobre o que sobra até a borda.
         let shown = filled(camera, in: scene.bubbleImage, mirror: style.mirror, focus: face)
             .cropped(to: CGRect(origin: .zero, size: box))
             .applyingFilter("CIBlendWithAlphaMask", parameters: [
