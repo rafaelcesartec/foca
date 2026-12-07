@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <!-- Fundo da janela do Foca.dmg: dia polar, o app e Aplicativos no gelo, a trilha da bola de um para o outro. Sem texto:
+       a seta basta e não precisa de tradução. A janela fica no canto de cima à esquerda; o resto é sobra, para a
+       janela maior que o esperado (aba, barra lateral, redimensionar) mostrar mais céu e gelo, nunca branco.
+       Janela de 660 pt de largura (a altura vem do .dsstore); ícones de 128 pt centrados em (180, 195) e (480, 195). O make release e o make aurora exportam. -->
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#BFD5E4"/>
+      <stop offset="1" stop-color="#EDF3F8"/>
+    </linearGradient>
+    <!-- sol baixo de dia polar, quase no horizonte -->
+    <radialGradient id="sol" cx="560" cy="176" r="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3D6" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFE3D6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mar" x1="0" y1="174" x2="0" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FB6CE"/>
+      <stop offset="1" stop-color="#6F98B6"/>
+    </linearGradient>
+    <linearGradient id="gelo" x1="0" y1="184" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBFCFE"/>
+      <stop offset="0.25" stop-color="#EBF1F6"/>
+      <stop offset="1" stop-color="#D5E1EB"/>
+    </linearGradient>
+    <!-- a borda do bloco de gelo, mais escura, que separa o gelo do mar -->
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9C2D4"/>
+      <stop offset="1" stop-color="#C9D8E4" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="macio" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="nevoa" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#ceu)"/>
+  <rect width="1200" height="190" fill="url(#sol)"/>
+
+  <!-- neve caindo, rala -->
+  <g fill="#FFFFFF">
+    <circle cx="52" cy="38" r="1.6" opacity="0.8"/><circle cx="118" cy="96" r="1.2" opacity="0.7"/><circle cx="214" cy="30" r="1.8" opacity="0.6"/>
+    <circle cx="300" cy="74" r="1.3" opacity="0.8"/><circle cx="372" cy="22" r="1.5" opacity="0.7"/><circle cx="446" cy="88" r="1.9" opacity="0.6"/>
+    <circle cx="528" cy="40" r="1.3" opacity="0.8"/><circle cx="604" cy="104" r="1.6" opacity="0.7"/><circle cx="640" cy="28" r="1.2" opacity="0.6"/>
+    <circle cx="82" cy="140" r="1.4" opacity="0.5"/><circle cx="586" cy="150" r="1.2" opacity="0.5"/><circle cx="20" cy="112" r="1.1" opacity="0.6"/>
+    <circle cx="720" cy="60" r="1.6" opacity="0.7"/><circle cx="820" cy="120" r="1.3" opacity="0.6"/><circle cx="910" cy="40" r="1.8" opacity="0.7"/>
+    <circle cx="1010" cy="98" r="1.4" opacity="0.6"/><circle cx="1120" cy="52" r="1.6" opacity="0.7"/><circle cx="1180" cy="140" r="1.2" opacity="0.5"/>
+  </g>
+
+  <!-- montanhas de gelo ao longe, em duas camadas -->
+  <path fill="#CADBE7" d="M-20 176 L40 146 L82 158 L150 120 L214 154 L270 136 L340 162 L420 132 L470 150 L560 112 L640 152 L700 130 L790 158 L860 126 L940 154 L1020 134 L1100 156 L1220 128 L1220 180 L-20 180 Z"/>
+  <path fill="#B4CADB" d="M-20 180 L60 162 L120 172 L200 150 L260 170 L330 158 L380 174 L470 160 L540 176 L620 162 L700 176 L780 164 L860 178 L960 162 L1060 176 L1140 166 L1220 178 L1220 184 L-20 184 Z"/>
+  <rect y="176" width="1200" height="6" fill="#FFFFFF" opacity="0.5" filter="url(#nevoa)"/>
+
+  <!-- mar e o bloco de gelo onde os ícones ficam -->
+  <rect y="180" width="1200" height="20" fill="url(#mar)"/>
+  <path fill="url(#gelo)" d="M-20 194 C120 186 260 190 380 187 C520 184 640 190 780 186 C920 183 1060 189 1220 185 L1220 800 L-20 800 Z"/>
+  <path fill="url(#borda)" d="M-20 194 C120 186 260 190 380 187 C520 184 640 190 780 186 C920 183 1060 189 1220 185 L1220 202 C1060 206 920 200 780 203 C640 207 520 201 380 204 C260 207 120 203 -20 211 Z" opacity="0.7"/>
+
+  <!-- sombra de cada ícone no gelo -->
+  <ellipse cx="180" cy="256" rx="50" ry="5" fill="#3A4E78" opacity="0.22" filter="url(#macio)"/>
+  <ellipse cx="480" cy="256" rx="54" ry="5" fill="#3A4E78" opacity="0.22" filter="url(#macio)"/>
+
+  <!-- a trilha da bola que a foca equilibra: arco simétrico do meio do topo de um ícone ao meio do topo do outro -->
+  <linearGradient id="trilha" x1="180" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0E2A3B" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#0E2A3B" stop-opacity="0.5"/>
+  </linearGradient>
+  <path fill="none" stroke="url(#trilha)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 13"
+        d="M184.3 119.9 C225.3 55.5 404.0 51.0 464.3 106.4"/>
+  <path fill="none" stroke="#0E2A3B" stroke-opacity="0.5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M468.1 120.6 L480.0 128.0 L482.9 114.3"/>
+</svg>

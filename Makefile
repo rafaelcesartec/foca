@@ -138,6 +138,22 @@ notarize = $(if $(DEVID),codesign --sign "$(DEVID)" --timestamp "$(2)" \
 	&& xcrun notarytool submit "$(2)" --keychain-profile $(NOTARY) --wait \
 	&& xcrun stapler staple "$(2)" && xcrun stapler staple "$(1)" && spctl --assess --type execute "$(1)", \
 	@echo "Sem Developer ID no chaveiro: ad-hoc, sem notarização.")
+# $(call dmg,pasta,volume,nome,saída): o dmg que abre com o app e o atalho de Aplicativos lado a lado sobre a arte
+# design/<nome>.svg, numa janela de 660×440 pt. A arte vai em 1x e 2x num TIFF só, nítida na Retina. O fundo, o tamanho da
+# janela e as posições dos ícones moram no design/<nome>.dsstore, copiado como .DS_Store: o Finder o gravou uma vez, num dmg
+# com o mesmo nome de volume e a arte em .background/fundo.tiff, e a barra de abas e a altura foram trocadas à mão no arquivo.
+# Não pelo Finder a cada build: por script ele grava as opções padrão no lugar das nossas, uma vez sim e outra não. Mudar a
+# janela, as posições ou o nome do volume é gravar o .dsstore de novo (dmg gravável, arrumar a janela no Finder, copiar).
+define dmg
+mkdir -p "$(1)/.background"
+sips -s format png design/$(3).svg --out "$(1)/.background/1x.png" >/dev/null
+sed 's/width="1200" height="800"/width="2400" height="1600"/' design/$(3).svg > "$(1).svg"
+sips -s format png "$(1).svg" --out "$(1)/.background/2x.png" >/dev/null
+tiffutil -cathidpicheck "$(1)/.background/1x.png" "$(1)/.background/2x.png" -out "$(1)/.background/fundo.tiff" 2>/dev/null
+rm -f "$(1).svg" "$(1)/.background/1x.png" "$(1)/.background/2x.png"
+cp design/$(3).dsstore "$(1)/.DS_Store"
+hdiutil create -volname "$(2)" -srcfolder "$(1)" -ov -format UDZO "$(4)" >/dev/null
+endef
 # As versões ficam nas Releases do próprio repositório do código.
 REPO = rafaelcesartec/foca
 # shortcut: os Foca 0.4.0 e as Aurora até o build 350 procuram atualização no repositório antigo, então cada versão sobe nos
@@ -155,7 +171,7 @@ release:
 	mkdir -p $(REL)/dmg
 	ditto $(REL)/Foca.app $(REL)/dmg/Foca.app
 	ln -s /Applications $(REL)/dmg/Applications
-	hdiutil create -volname Foca -srcfolder $(REL)/dmg -ov -format UDZO $(REL)/Foca.dmg >/dev/null
+	$(call dmg,$(REL)/dmg,Foca,dmg,$(REL)/Foca.dmg)
 	$(call notarize,$(REL)/Foca.app,$(REL)/Foca.dmg)
 	@# O mesmo dmg com a versão no nome: é o que o botão do site baixa. O Foca.dmg fica para os endereços fixos (Homebrew, README).
 	cp $(REL)/Foca.dmg $(REL)/foca-$(VERSION).dmg
@@ -200,7 +216,7 @@ promote:
 AUR = build/aurora.noindex
 # O que vai para dentro do app: mudar isto muda a Aurora (o pre-push lê a lista com `make -s aurora-files`).
 AURORA_FILES = Sources Info.plist Package.swift Localizable.xcstrings Foca.icon FocaDev.icon Debug.entitlements Foca.entitlements Makefile \
-	docs/comando-foca.md design/agentes
+	docs/comando-foca.md design/agentes design/dmg-aurora.svg design/dmg-aurora.dsstore
 aurora-files:
 	@echo $(AURORA_FILES)
 aurora:
@@ -214,7 +230,7 @@ aurora:
 	mkdir -p $(AUR)/dmg
 	ditto "$(AUR)/Foca (Aurora).app" "$(AUR)/dmg/Foca (Aurora).app"
 	ln -s /Applications $(AUR)/dmg/Applications
-	hdiutil create -volname "Foca (Aurora)" -srcfolder $(AUR)/dmg -ov -format UDZO $(AUR)/FocaAurora.dmg >/dev/null
+	$(call dmg,$(AUR)/dmg,Foca (Aurora),dmg-aurora,$(AUR)/FocaAurora.dmg)
 	$(call notarize,$(AUR)/Foca (Aurora).app,$(AUR)/FocaAurora.dmg)
 	@# O zip depois do stapler: a atualização leva o app com o ticket.
 	ditto -c -k --sequesterRsrc --keepParent "$(AUR)/Foca (Aurora).app" $(AUR)/FocaAurora.zip
