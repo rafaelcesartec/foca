@@ -20,8 +20,8 @@ enum ZoomTuning {
     /// Clique em outra coisa (texto solto, fundo da página) só vale com clique triplo.
     /// Arrastar com o botão apertado num texto por pelo menos isso (fração da tela) é selecionar: vale zoom.
     static let selectDrag = 0.01
-    /// Onde apertar e arrastar seleciona texto (texto solto de app e de página, caixas de texto).
-    static let textRoles: Set<String> = ["AXStaticText", "AXWebArea", "AXTextArea", "AXTextField", "AXSearchField"]
+    /// Onde apertar e arrastar seleciona texto (texto solto de app e de página, títulos de página, caixas de texto).
+    static let textRoles: Set<String> = ["AXStaticText", "AXHeading", "AXWebArea", "AXTextArea", "AXTextField", "AXSearchField"]
     static let controlRoles: Set<String> = [
         "AXButton", "AXTextField", "AXTextArea", "AXSearchField", "AXComboBox", "AXPopUpButton", "AXMenuButton",
         "AXMenuItem", "AXMenuBarItem", "AXSlider", "AXCheckBox", "AXRadioButton", "AXIncrementor",

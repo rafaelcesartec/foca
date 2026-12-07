@@ -1115,6 +1115,8 @@ private func edits(_ keep: [TimeRange]) -> Edits { Edits(keep: keep, zoom: []) }
     // Clicar num texto e soltar no mesmo lugar continua sem zoom; arrastar fora de texto (janela) também.
     #expect(planZoom([down, InputEvent(t: 5.1, x: 0.2, y: 0.4, kind: .up)]).isEmpty)
     #expect(planZoom([click(5, 0.2, 0.4, role: "AXWindow"), up]).isEmpty)
+    // Num título de página o navegador devolve o título, e não o texto dentro dele.
+    #expect(planZoom([click(5, 0.2, 0.4, role: "AXHeading"), up]).count == 1)
 }
 
 @Test func cameraDeAntesAbreNoPadraoComOCantoEOFormatoMaisPerto() throws {
