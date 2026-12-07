@@ -40,9 +40,21 @@ struct ValueSlider: View {
                     .help(standard == nil ? Text(verbatim: "") : Text("Clique duplo volta ao padrão"))
                     .accessibilityHidden(true)
                 Spacer(minLength: 6)
-                if case .names = format { name } else { field }
+                if case .names = format {} else { field }
             }
-            slider
+            if case .names(let names) = format {
+                // Níveis: o Slider do sistema com passo (o polegar só para nos pontos, com as marcas do macOS) e o nome
+                // de cada um embaixo da marca dele, como a Repetição de teclas dos Ajustes do Sistema.
+                Slider(value: Binding(get: { value }, set: set), in: range, step: 1, onEditingChanged: editing)
+                    .labelsHidden()
+                    .tint(.accentColor)
+                    .grabbable()
+                    .accessibilityLabel(title)
+                    .accessibilityValue(Self.text(value, format))
+                levelNames(names)
+            } else {
+                slider
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityActions { if let standard { Button("Voltar ao padrão") { set(standard) } } }
@@ -97,15 +109,26 @@ struct ValueSlider: View {
             .accessibilityLabel("\(String(localized: title)), valor")
     }
 
-    /// O nome do passo no lugar do campo: não há número para digitar.
-    private var name: some View {
-        Text(shown)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(isEnabled ? .primary : .tertiary)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(Design.Surface.well, in: Design.shape(Design.Radius.small))
-            .accessibilityHidden(true)  // o slider já diz o valor
+    /// Os nomes dos níveis nas pontas e no meio, o escolhido em negrito; clicar num escolhe ele.
+    private func levelNames(_ names: [LocalizedStringResource]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(names.indices, id: \.self) { i in
+                if i > 0 { Spacer(minLength: 4) }
+                let chosen = Int(value.rounded()) == i
+                Text(names[i])
+                    .font(.system(size: 11, weight: chosen ? .semibold : .regular))
+                    .foregroundStyle(!isEnabled ? .tertiary : chosen ? .primary : .secondary)
+                    .lineLimit(1)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        editing(true)
+                        set(range.lowerBound + Double(i))
+                        editing(false)
+                    }
+                    .clickable()
+            }
+        }
+        .accessibilityHidden(true)  // o slider já diz o nível
     }
 
     private func commit() {
