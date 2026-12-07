@@ -188,26 +188,16 @@ private struct CenteredBar: Layout {
     }
 }
 
-/// Um bloco de zoom novo: o bloco da faixa Zoom com a lupa da aba Zoom dentro e um "+" no canto. A lupa com "+" sozinha
-/// se lia como ampliar a linha do tempo, e as setas diagonais são a tela cheia.
+/// Adicionar zoom: o ícone do Zoom (o da aba e da faixa), com um "+" fora da lente. Um bloco com uma lupa de 7 pt dentro não
+/// se lia; a lupa com "+" sozinha se lia como ampliar a linha do tempo.
 private struct AddZoomIcon: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: 3.5)
-            .strokeBorder(.foreground, lineWidth: 1.6)
-            .frame(width: 16, height: 12)
-            .overlay {
-                Image(systemName: "magnifyingglass").font(.system(size: 7.5, weight: .bold))
-            }
-            .mask {
-                Rectangle().overlay(alignment: .topTrailing) {
-                    Circle().frame(width: 10, height: 10).offset(x: 4, y: -4).blendMode(.destinationOut)
-                }
-                .compositingGroup()
-            }
+        Image(systemName: InspectorGroup.zoom.symbol)
+            .font(.system(size: 12, weight: .regular))
+            .frame(width: 17, height: 17, alignment: .bottomLeading)
             .overlay(alignment: .topTrailing) {
-                Image(systemName: "plus").font(.system(size: 8, weight: .heavy)).offset(x: 3, y: -3.5)
+                Image(systemName: "plus").font(.system(size: 7.5, weight: .heavy)).offset(x: 1.5, y: -1.5)
             }
-            .frame(width: 17, height: 17)
             .accessibilityHidden(true)
     }
 }
