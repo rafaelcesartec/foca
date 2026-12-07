@@ -1833,6 +1833,11 @@ private func writeTestMovie(to url: URL, width: Int, height: Int, halves: ((UInt
     #expect(ValueSlider.parse("abc", .percent) == nil && ValueSlider.parse("", .times) == nil)
     #expect(ValueSlider.unit(.percent, range: 0...1) == 0.01 && ValueSlider.unit(.degrees, range: 0...360) == 1)
     #expect(ValueSlider.snapped(0.123, step: 0.25, in: 0...8) == 0)
+    // Décimos em segundos e em "×": 1,76 s vira 1,8; a ampliação que começa em 1,25 anda 1,3, 1,4…
+    #expect(ValueSlider.grid(.seconds) == 0.1 && ValueSlider.grid(.times) == 0.1 && ValueSlider.grid(.percent) == nil)
+    #expect(ValueSlider.snapped(1.76, step: 0.1, in: 0.4...3) == 1.8)
+    #expect(ValueSlider.snapped(1.25, step: 0.1, in: 1.25...4) == 1.3 && ValueSlider.snapped(1.31, step: 0.1, in: 1.25...4) == 1.3)
+    #expect(ValueSlider.snapped(4, step: 0.1, in: 1.25...4) == 4)
     // Digitando, só número: letras, a segunda vírgula e o sinal de menos (sem negativos na faixa) não entram.
     #expect(ValueSlider.typeable("3a1%", .percent, negative: false) == "31")
     #expect(ValueSlider.typeable("1,5,2×", .times, negative: false) == "1,52")

@@ -107,15 +107,18 @@ struct ValueSlider: View {
 
     private var shown: String { mixed ? "—" : Self.text(value, format) }
 
+    /// O passo dado, ou o do formato (`grid`).
+    private var stepSize: Double? { step ?? Self.grid(format) }
+
     private func nudge(_ direction: Double) -> KeyPress.Result {
-        set(value + direction * (step ?? Self.unit(format, range: range)))
+        set(value + direction * (stepSize ?? Self.unit(format, range: range)))
         draft = Self.editable(value, format)
         return .handled
     }
 
     private func set(_ new: Double) {
         let clamped = min(max(new, range.lowerBound), range.upperBound)
-        let snapped = step.map { Self.snapped(clamped, step: $0, in: range) } ?? clamped
+        let snapped = stepSize.map { Self.snapped(clamped, step: $0, in: range) } ?? clamped
         if snapped != value { value = snapped }
     }
 
@@ -191,10 +194,19 @@ struct ValueSlider: View {
         }
     }
 
-    /// Arredondado ao passo (sem a sobra de ponto flutuante) e dentro da faixa.
+    /// O passo de quem não deu um: décimos em segundos e em "×" (o centésimo não se vê no vídeo e só deixa o número
+    /// quebrado). Porcentagem já anda de 1 em 1% no texto e fica livre: o recorte precisa de menos que isso.
+    nonisolated static func grid(_ format: Format) -> Double? {
+        format == .seconds || format == .times ? 0.1 : nil
+    }
+
+    /// Num múltiplo do passo (1,3, nunca 1,25 + 0,1) dentro da faixa, sem a sobra de ponto flutuante. Uma ponta fora da
+    /// grade (a ampliação começa em 1,25) vai para o múltiplo de dentro mais perto.
     nonisolated static func snapped(_ value: Double, step: Double, in range: ClosedRange<Double>) -> Double {
-        let n = ((value - range.lowerBound) / step).rounded()
-        let stepped = ((range.lowerBound + n * step) * 1e6).rounded() / 1e6
+        var n = (value / step).rounded()
+        if n * step < range.lowerBound - 1e-9 { n += 1 }
+        if n * step > range.upperBound + 1e-9 { n -= 1 }
+        let stepped = (n * step * 1e6).rounded() / 1e6
         return min(max(stepped, range.lowerBound), range.upperBound)
     }
 }

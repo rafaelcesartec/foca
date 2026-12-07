@@ -39,7 +39,7 @@ struct ScenePanel: View {
             VStack(alignment: .leading, spacing: Design.Space.xl) {
                 spacing
                 VStack(alignment: .leading, spacing: Design.Space.xl) {
-                    slider("Desfoque do fundo", \.frame.blur, 0...FrameStyle.maxBlur, step: 0.25, format: .number(2))
+                    slider("Desfoque do fundo", \.frame.blur, 0...FrameStyle.maxBlur, step: 0.5, format: .number(1))
                     slider("Sombra", \.frame.shadowStrength, 0...1)
                     radius
                 }
