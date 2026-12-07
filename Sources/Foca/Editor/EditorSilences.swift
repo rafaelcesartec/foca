@@ -14,8 +14,8 @@ struct EditorSilences: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.xl) {
             // Lê-se como uma frase: "Cortar a partir de 0,8 s"; os mais curtos ficam.
-            ValueSlider(title: "Cortar a partir de", value: $minimum, range: 0.4...3, format: .seconds, editing: { _ in },
-                        standard: Self.minimumDefault)
+            ValueSlider(title: "Cortar a partir de", value: $minimum, range: 0.4...3, format: .seconds, step: 0.1,
+                        editing: { _ in }, standard: Self.minimumDefault)  // décimos: centésimos de pausa não mudam o corte
                 .help("Silêncios mais curtos que isso ficam")
             VStack(alignment: .leading, spacing: Design.Space.sm) {
                 InspectorSwitch(title: "Manter silêncios com movimento na tela", isOn: $keepActivity)
