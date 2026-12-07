@@ -137,8 +137,8 @@ struct CameraPath: Sendable {
     }
 }
 
-/// Desvio da bolha da câmera como função do tempo da gravação (0 no canto original, 1 no outro canto
-/// do mesmo lado), calculado uma vez para sair da frente do cursor no quadro final sem piscar.
+/// Desvio da bolha da câmera como função do tempo da gravação (0 na posição original, 1 na borda oposta, ver
+/// `RenderLayout.bubbleRect`), calculado uma vez para sair da frente do cursor no quadro final sem piscar.
 struct BubblePath: Sendable {
     let spans: [TimeRange]  // de quando começa a sair até quando começa a voltar
 
@@ -149,7 +149,7 @@ struct BubblePath: Sendable {
         let lead = ZoomTuning.bubbleLead, slide = ZoomTuning.bubbleSlide, hold = ZoomTuning.bubbleHold
         let dt = 1 / Simulation.rate
         let count = min(cursor.samples.count, camera.samples.count)
-        var raw: [TimeRange] = []
+        var visits: [(from: Double, to: Double, open: Bool)] = []
         var enter: Double?
         for i in 0..<count {
             let c = cursor.samples[i]
@@ -164,13 +164,18 @@ struct BubblePath: Sendable {
             }
             let t = Double(i) * dt
             if inside, enter == nil {
-                enter = i == 0 ? -slide : t - lead
-            } else if !inside, let start = enter {
-                raw.append(TimeRange(start: start, end: max(start + slide, t + hold)))
+                enter = t
+            } else if !inside, let from = enter {
+                visits.append((from, t, false))
                 enter = nil
             }
         }
-        if let start = enter { raw.append(TimeRange(start: start, end: .infinity)) }
+        if let from = enter { visits.append((from, Double(count) * dt, true)) }
+        // Só a visita que fica: o mouse que passa por cima a caminho de outro lugar, ou o zoom que o arrasta pela bolha, não a tiram.
+        let raw = visits.filter { $0.to - $0.from >= ZoomTuning.bubbleDwell }.map { visit in
+            let start = visit.from == 0 ? -slide : visit.from - lead
+            return TimeRange(start: start, end: visit.open ? .infinity : max(start + slide, visit.to + hold))
+        }
         var merged: [TimeRange] = []
         for span in raw {
             // Não começa a voltar se já precisaria sair de novo antes de pousar no canto original.

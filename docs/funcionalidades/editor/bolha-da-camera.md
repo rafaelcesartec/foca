@@ -14,7 +14,7 @@ Gravo um tutorial com a câmera no canto e, bem na hora importante, o meu rosto 
 
 ## O que faz
 
-A câmera aparece numa bolha sobre o vídeo. Quando o mouse vai na direção dela, a bolha desliza para o outro lado da mesma coluna e volta quando você termina. Durante um zoom, ela pode encolher para não roubar espaço.
+A câmera aparece numa bolha sobre o vídeo. Quando o mouse para sobre ela, a bolha desliza para a borda oposta e volta quando você termina. Durante um zoom, ela pode encolher para não roubar espaço.
 
 ## Como funciona
 

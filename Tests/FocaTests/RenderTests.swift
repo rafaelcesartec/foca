@@ -1683,6 +1683,24 @@ private func baseComEmenda() -> Edits {
     #expect(BubblePath(cursor: cursor, camera: zoomed, layout: layout, style: cameraStyle).dodge(at: 3) == 1)
 }
 
+@Test func bolhaNaoSaiQuandoOCursorSoPassaPorCima() {
+    var cursorStyle = CursorStyle()
+    cursorStyle.smoothing = 0
+    var frame = FrameStyle()
+    frame.spacing = Sides()
+    let layout = RenderLayout(output: CGSize(width: 1920, height: 1080), source: CGSize(width: 1920, height: 1080), style: frame)
+    func dodge(staying: Double) -> Double {
+        let events = [InputEvent(t: 0, x: 0.2, y: 0.5, kind: .move), InputEvent(t: 2, x: 0.95, y: 0.5, kind: .move),
+                      InputEvent(t: 2 + staying, x: 0.95, y: 0.95, kind: .move)]
+        let cursor = CursorTrack(events: events, duration: 6, style: cursorStyle)
+        let camera = CameraPath(zoom: [], cursor: cursor, duration: 6, viewRatio: layout.viewRatio)
+        return BubblePath(cursor: cursor, camera: camera, layout: layout, style: CameraStyle(position: .middleRight)).dodge(at: 2.1)
+    }
+    // No meio da direita, o mouse que fica só um instante a caminho do canto de baixo não a tira; o que fica, sim.
+    #expect(dodge(staying: 0.1) == 0)
+    #expect(dodge(staying: 1) == 1)
+}
+
 // Cópia reaproveitada divide o buffer; cálculo novo não.
 private func sameStorage<T>(_ a: [T], _ b: [T]) -> Bool {
     a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { $0.baseAddress == x.baseAddress } }
@@ -1820,14 +1838,19 @@ private func caminhosBase() -> (info: RecordingInfo, events: [InputEvent], edits
     #expect(!same { $0.smoothing = 0.1 } && !same { $0.hideWhenIdle.toggle() } && !same { $0.hideWhileTyping.toggle() })
 }
 
-@Test func bolhaDeslizaNaMesmaColunaNosFormatosHorizontalEVertical() throws {
+@Test func bolhaSaiParaABordaOpostaNosFormatosHorizontalEVertical() throws {
     let layout = RenderLayout(output: CGSize(width: 1920, height: 1080), source: CGSize(width: 1920, height: 1080), style: FrameStyle())
-    // De cima vai para baixo; do meio e de baixo, para cima. A coluna não muda.
-    for position in GridPosition.allCases {
-        let (column, row) = position.cell
-        let away = GridPosition.allCases[(row == 0 ? 2 : 0) * 3 + column]
-        #expect(layout.bubbleRect(style: CameraStyle(position: position), zoom: 1, dodge: 1)
-                == layout.bubbleRect(style: CameraStyle(position: away), zoom: 1, dodge: 0))
+    let upright = RenderLayout(output: CGSize(width: 1080, height: 1920), source: CGSize(width: 1920, height: 1080), style: FrameStyle())
+    // Meio de um lado vai ao outro lado; topo e baixo trocam; o centro sobe; o canto troca pelo lado mais curto do vídeo.
+    let wide: [GridPosition: GridPosition] = [.middleLeft: .middleRight, .middleRight: .middleLeft, .topCenter: .bottomCenter,
+                                              .bottomCenter: .topCenter, .middleCenter: .topCenter, .topLeft: .bottomLeft,
+                                              .topRight: .bottomRight, .bottomLeft: .topLeft, .bottomRight: .topRight]
+    let uprightAways = wide.merging([.topLeft: .topRight, .topRight: .topLeft, .bottomLeft: .bottomRight, .bottomRight: .bottomLeft]) { $1 }
+    for (layout, aways) in [(layout, wide), (upright, uprightAways)] {
+        for (position, away) in aways {
+            #expect(layout.bubbleRect(style: CameraStyle(position: position), zoom: 1, dodge: 1)
+                    == layout.bubbleRect(style: CameraStyle(position: away), zoom: 1, dodge: 0), "\(position)")
+        }
     }
     // A distância da borda multiplica a margem: em 0 a bolha encosta no canto, em 2 fica ao dobro; fora de 0...2, prende.
     let usual = layout.bubbleRect(style: CameraStyle(position: .bottomLeft), zoom: 1).origin

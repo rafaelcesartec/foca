@@ -15,6 +15,7 @@ enum ZoomTuning {
     static let bubbleSlide = 0.35 // segundos para a bolha deslizar de um canto ao outro
     static let bubbleHold = 0.8   // segundos fora da área original antes de a bolha voltar
     static let bubblePad = 48.0   // folga em volta da bolha (pixels em 1080p)
+    static let bubbleDwell = 0.3  // segundos que o cursor fica sobre a bolha para ela sair: passar por cima ou o zoom varrer não conta
     /// Controles em que um clique vale zoom: botão, campo de texto, seletor, menu, slider, caixa de marcar, link.
     /// Clique em outra coisa (texto solto, fundo da página) só vale com clique triplo.
     /// Arrastar com o botão apertado num texto por pelo menos isso (fração da tela) é selecionar: vale zoom.

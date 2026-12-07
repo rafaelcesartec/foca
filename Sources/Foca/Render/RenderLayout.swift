@@ -228,18 +228,31 @@ struct RenderLayout: Equatable, Sendable {
     }
 
     /// Onde a bolha da câmera fica em pixels de saída (origem embaixo), na posição da grade 3×3, a 24 pt da borda vezes
-    /// `CameraStyle.edgeDistance`. `dodge`
-    /// (0...1) desliza na vertical, na mesma coluna: da linha de cima para a de baixo e das outras duas para a de cima.
+    /// `CameraStyle.edgeDistance`. `dodge` (0...1) desliza até a borda oposta (`dodgeCell`).
     func bubbleRect(style: CameraStyle, zoom: Double, dodge: Double = 0) -> CGRect {
         let shrink = style.shrinkWhenZoomed ? 1 - (1 - 1 / max(zoom, 1)) * 0.4 : 1
         let box = bubbleSize(style)
         let margin = 24 * unit * min(max(style.edgeDistance, CameraStyle.edgeDistances.lowerBound), CameraStyle.edgeDistances.upperBound)
         let size = CGSize(width: box.width * shrink, height: box.height * shrink)
         let (column, row) = style.position.cell
+        let away = dodgeCell(style.position)
         let xs = [margin, (output.width - size.width) / 2, output.width - margin - size.width]
         let ys = [output.height - margin - size.height, (output.height - size.height) / 2, margin]  // de cima para baixo
-        let home = ys[row], away = ys[row == 0 ? 2 : 0]
-        return CGRect(x: xs[column], y: home + (away - home) * dodge, width: size.width, height: size.height)
+        return CGRect(x: xs[column] + (xs[away.column] - xs[column]) * dodge, y: ys[row] + (ys[away.row] - ys[row]) * dodge,
+                      width: size.width, height: size.height)
+    }
+
+    /// Para onde a bolha sai da frente do cursor: sempre para a borda oposta. No meio de um lado, o outro lado; no topo e
+    /// embaixo, a outra borda; no canto, pelo lado mais curto do vídeo (cima ↔ baixo no deitado, esquerda ↔ direita no em pé);
+    /// no centro, sem borda, para cima.
+    func dodgeCell(_ position: GridPosition) -> (column: Int, row: Int) {
+        let (column, row) = position.cell
+        switch (column, row) {
+        case (1, 1): return (1, 0)
+        case (_, 1): return (2 - column, 1)
+        case (1, _): return (1, 2 - row)
+        default: return output.height > output.width ? (2 - column, row) : (column, 2 - row)
+        }
     }
 }
 
