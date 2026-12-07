@@ -1714,6 +1714,15 @@ private func baseComEmenda() -> Edits {
     #expect(BubblePath(cursor: cursor, camera: zoomed, layout: layout, style: cameraStyle).dodge(at: 3) == 1)
 }
 
+@Test func desfoqueSuavePoeACameraOndeElaAindaAparece() {
+    let box = CGRect(x: 0, y: 0, width: 180, height: 320)
+    #expect(SceneAssets.bubbleImage(in: box, look: .standard) == box)
+    // O esfumado leva 12% do lado menor; a câmera vai até a metade dele, igual nos quatro lados.
+    let soft = SceneAssets.bubbleImage(in: box, look: .soft)
+    #expect(abs(soft.minX - 10.8) < 0.001 && abs(soft.minY - 10.8) < 0.001)
+    #expect(abs(soft.width - (180 - 21.6)) < 0.001 && abs(soft.height - (320 - 21.6)) < 0.001)
+}
+
 @Test func bolhaNaoSaiQuandoOCursorSoPassaPorCima() {
     var cursorStyle = CursorStyle()
     cursorStyle.smoothing = 0

@@ -197,6 +197,7 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
     let cameraMask: CIImage?   // a metade da câmera no layout dividido
     let bubbleSize: CGSize     // a bolha sem encolher, em pixels de saída (`RenderLayout.bubbleSize`)
     let bubbleMask: CIImage    // branco dentro da forma; no Desfoque suave, sumindo até a borda
+    let bubbleImage: CGRect    // onde a câmera preenche a bolha (`bubbleImage(in:look:)`)
     let bubbleShadow: CIImage  // nenhuma no Desfoque suave: a borda esfumada some no fundo
 
     /// `window`: gravação de uma janela com alfa; a sombra dela sai do formato da janela a cada quadro (`windowShadow`).
@@ -233,6 +234,7 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
 
         bubbleSize = layout.bubbleSize(camera)
         let box = CGRect(origin: .zero, size: bubbleSize)
+        bubbleImage = Self.bubbleImage(in: box, look: camera.look)
         let soft = camera.look == .soft
         // Desfoque suave: a forma encolhe `feather` e é desfocada; na borda da bolha o alfa já é ~0,6% e o corte não deixa degrau.
         let feather = soft ? Self.feather * min(box.width, box.height) : 0
@@ -254,6 +256,14 @@ struct SceneAssets: @unchecked Sendable {  // só lets; CIImage é imutável
 
     /// Quanto do lado menor da bolha o Desfoque suave leva para sumir por inteiro, a partir da borda.
     static let feather = 0.12
+
+    /// Onde a câmera preenche a bolha `box`. No Desfoque suave, só até onde a borda esfumada ainda mostra ~10% (metade do
+    /// `feather`): a câmera não se perde na parte que some, e a beira dela, esticada, só aparece quase transparente.
+    static func bubbleImage(in box: CGRect, look: CameraStyle.Look) -> CGRect {
+        guard look == .soft else { return box }
+        let inset = feather * min(box.width, box.height) / 2
+        return box.insetBy(dx: inset, dy: inset)
+    }
 
     /// As duas camadas da sombra do vídeo gravado, para um quadro de `width` pixels: deslocamento para baixo, desfoque (o `blur`
     /// do CSS, que vale dois sigmas) e opacidade. A 50% e 640 de largura: a larga desce 12, desfoca 28, 24%; a justa desce 2,

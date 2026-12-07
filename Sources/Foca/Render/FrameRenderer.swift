@@ -118,7 +118,7 @@ enum FrameRenderer {
             image = place(camera, filling: area, over: image, mask: mask, view: .identity, mirror: state.cameraStyle.mirror)
         } else if shot == .orb || shot == .bubble && camera != nil {
             image = bubble(shot == .orb ? nil : camera, over: image, scene: scene, zoom: pose.scale, dodge: state.bubble.dodge(at: time),
-                           style: state.cameraStyle, time: orbTime, voice: state.orbVoice, face: face(in: scene.bubbleSize))
+                           style: state.cameraStyle, time: orbTime, voice: state.orbVoice, face: face(in: scene.bubbleImage.size))
         }
         return image
     }
@@ -441,15 +441,10 @@ enum FrameRenderer {
             return ball.composited(over: scene.bubbleShadow).transformed(by: place).composited(over: image)
         }
         guard camera.extent.width > 0, camera.extent.height > 0 else { return image }
-        // Preenche a bolha com o quadro da câmera, espelhado como num espelho de verdade: pelo meio, ou atrás do rosto.
-        let fill = max(box.width / camera.extent.width, box.height / camera.extent.height)
-        let half = CGSize(width: camera.extent.width * fill / 2, height: camera.extent.height * fill / 2)
-        let center = cameraCenter(focus: face ?? CGPoint(x: 0.5, y: 0.5), in: CGRect(origin: .zero, size: box),
-                                  half: half, mirror: style.mirror)
-        let transform = CGAffineTransform(translationX: -camera.extent.midX, y: -camera.extent.midY)
-            .concatenating(CGAffineTransform(scaleX: style.mirror ? -fill : fill, y: fill))
-            .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
-        let shown = camera.transformed(by: transform)
+        // Preenche a bolha com o quadro da câmera, espelhado como num espelho de verdade: pelo meio, ou atrás do rosto. No
+        // Desfoque suave, a beira esticada (`filled`) cobre o que sobra até a borda.
+        let shown = filled(camera, in: scene.bubbleImage, mirror: style.mirror, focus: face)
+            .cropped(to: CGRect(origin: .zero, size: box))
             .applyingFilter("CIBlendWithAlphaMask", parameters: [
                 kCIInputBackgroundImageKey: CIImage.empty(),
                 kCIInputMaskImageKey: scene.bubbleMask,
