@@ -102,8 +102,9 @@ Muda o que as seções "Opções no inspetor" e "Clique e botão direito" abaixo
 - [ ] Esc ou clique no vazio da faixa: volta à aba em que você estava. Um ícone de aba com um item escolhido vai para a aba e o item continua escolhido (o próximo clique num trecho não traz o painel de volta).
 - [ ] Inspetor recolhido: clique duplo, Return e Opções… abrem o inspetor já no painel do item; o clique simples num zoom não abre.
 - [ ] Frase: clique duplo e Editar texto põem o cursor no texto do painel; digitar espaço, J, K, L e ⌫ vai para o texto (não apaga a frase); Return confirma e devolve as teclas ao vídeo.
+- [ ] Coluna de abas: Cena, Apresentador, Cursor, Teclas e Som (o estilo, ajustado uma vez); a divisória; Zoom, Legenda e Silêncios (o que sai da gravação, revisado a cada vídeo).
 - [ ] Aba **Zoom** (lupa com setas, só em gravação com tela): Ampliação de todos (com "N zooms com ampliação própria · Usar em todos"), Gerar de novo e a lixeira, que some sem zooms.
-- [ ] Aba **Som** (alto-falante, depois da divisória, só com som da tela ou microfone): Som da tela (chave e volume), Microfone (chave, Volume da voz, Remover ruído), Entrada suave e Saída suave, com os rótulos inteiros; volume travado com a fonte desligada.
+- [ ] Aba **Som** (alto-falante, a última antes da divisória, só com som da tela ou microfone): Som da tela (chave e volume), Microfone (chave, Volume da voz, Remover ruído), Entrada suave e Saída suave, com os rótulos inteiros; volume travado com a fonte desligada.
 - [ ] Aba **Apresentador**: Tela e Câmera no topo; nunca as duas desligadas; com Ocultar ou Orbe e a tela ligada, a chave da câmera some.
 - [ ] Aba **Legenda**: Editar todas as frases… abaixo de Gerar legendas.
 - [ ] À esquerda das faixas, ícone e nome em cinza ("Gravação", "Zoom", "Legendas", "Áudio"), sem cara de botão e sem balão; na Legendas, o olho mostra ou esconde a legenda no vídeo (a mesma chave do topo da aba Legenda), com dica. Com a linha do tempo estreita (menos de 720 pt), só os ícones.

@@ -89,9 +89,9 @@ struct EditorInspector: View {
             // Numa janela baixa as abas rolam, em vez de as últimas sumirem.
             ScrollView(.vertical) {
                 VStack(spacing: Design.Space.sm) {
-                    ForEach(tabs.filter(\.isVisual), id: \.self) { tabButton($0, item: item) }
-                    Rectangle().fill(Design.Surface.divider).frame(width: 20, height: 1)  // o som e o corte do vídeo todo, não o visual
-                    ForEach(tabs.filter { !$0.isVisual }, id: \.self) { tabButton($0, item: item) }
+                    ForEach(tabs.filter(\.isStyle), id: \.self) { tabButton($0, item: item) }
+                    Rectangle().fill(Design.Surface.divider).frame(width: 20, height: 1)  // o que sai da gravação, revisado a cada vídeo
+                    ForEach(tabs.filter { !$0.isStyle }, id: \.self) { tabButton($0, item: item) }
                 }
             }
             .softScrollEdge()

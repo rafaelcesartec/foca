@@ -1331,13 +1331,14 @@ private func timed(_ text: String, _ times: [(Double, Double)]) -> Caption {
     // A Cena (fundo, espaçamento, sombra e raio) vale para toda gravação; a aba Moldura saiu.
     // Só a câmera: sem Zoom, Cursor e Teclas; sem som: sem a aba Som; Silêncios sempre, no fim.
     #expect(InspectorGroup.tabs(kind: .camera, presence: false, captions: false, sound: false) == [.scene, .silences])
-    #expect(InspectorGroup.tabs(kind: .camera, presence: true, captions: true, sound: true) == [.scene, .camera, .captions, .sound, .silences])
+    #expect(InspectorGroup.tabs(kind: .camera, presence: true, captions: true, sound: true) == [.scene, .camera, .sound, .captions, .silences])
     #expect(InspectorGroup.tabs(kind: .screen, presence: true, captions: true, sound: true)
-            == [.scene, .zoom, .cursor, .keystrokes, .camera, .captions, .sound, .silences])
-    #expect(InspectorGroup.tabs(kind: .window, presence: false, captions: false, sound: false) == [.scene, .zoom, .cursor, .keystrokes, .silences])
+            == [.scene, .camera, .cursor, .keystrokes, .sound, .zoom, .captions, .silences])
+    #expect(InspectorGroup.tabs(kind: .window, presence: false, captions: false, sound: false) == [.scene, .cursor, .keystrokes, .zoom, .silences])
     #expect(InspectorGroup.tabs(kind: nil, presence: false, captions: false, sound: false).first == .scene)
-    #expect([InspectorGroup.scene, .zoom, .cursor, .keystrokes, .camera, .captions].allSatisfy { $0.isVisual })
-    #expect(!InspectorGroup.sound.isVisual && !InspectorGroup.silences.isVisual)  // depois da divisória
+    // O estilo, ajustado uma vez, vem antes da divisória; o que sai da gravação e se revisa a cada vídeo, depois.
+    #expect([InspectorGroup.scene, .camera, .cursor, .keystrokes, .sound].allSatisfy { $0.isStyle })
+    #expect([InspectorGroup.zoom, .captions, .silences].allSatisfy { !$0.isStyle })
     #expect(Set([InspectorGroup.scene, .zoom, .cursor, .keystrokes, .camera, .captions, .sound, .silences].map { $0.symbol }).count == 8)  // nenhum ícone repetido
     #expect(String(localized: InspectorGroup.scene.title) == "Cena")
 }

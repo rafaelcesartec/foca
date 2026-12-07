@@ -5,15 +5,18 @@ import SwiftUI
 enum InspectorGroup: Hashable {
     case scene, zoom, cursor, keystrokes, camera, captions, sound, silences
 
-    /// As abas desta gravação, na ordem da coluna. Zoom, Cursor e Teclas só com tela; Apresentador com câmera ou microfone
-    /// (`presence`); Som com som da tela ou microfone (`sound`). Som e Silêncios ficam depois da divisória (`isVisual`).
+    /// As abas desta gravação, na ordem da coluna: o estilo, ajustado uma vez (`isStyle`), e, depois da divisória, o que
+    /// sai da gravação e se revisa a cada vídeo. Zoom, Cursor e Teclas só com tela; Apresentador com câmera ou microfone
+    /// (`presence`); Som com som da tela ou microfone (`sound`).
     static func tabs(kind: RecordingInfo.Kind?, presence: Bool, captions: Bool, sound: Bool) -> [InspectorGroup] {
-        [.scene] + (kind != .camera ? [.zoom, .cursor, .keystrokes] : []) + (presence ? [.camera] : []) + (captions ? [.captions] : [])
-            + (sound ? [.sound] : []) + [.silences]
+        let screen = kind != .camera
+        return [.scene] + (presence ? [.camera] : []) + (screen ? [.cursor, .keystrokes] : []) + (sound ? [.sound] : [])
+            + (screen ? [.zoom] : []) + (captions ? [.captions] : []) + [.silences]
     }
 
-    /// Som e Silêncios mexem no som e no corte do vídeo todo, não no que se vê.
-    var isVisual: Bool { self != .sound && self != .silences }
+    /// Estilo: ajustado uma vez, vale como ficou. Zoom, Legenda e Silêncios saem da gravação (cliques, fala, pausas) e se
+    /// revisam a cada vídeo.
+    var isStyle: Bool { self != .zoom && self != .captions && self != .silences }
 
     var title: LocalizedStringResource {
         switch self {
