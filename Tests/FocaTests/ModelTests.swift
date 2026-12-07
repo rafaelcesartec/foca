@@ -1121,12 +1121,12 @@ private func edits(_ keep: [TimeRange]) -> Edits { Edits(keep: keep, zoom: []) }
 
 @Test func acompanharORostoTemTresNiveisNosDoisCamposDeAntes() {
     var camera = CameraStyle()
-    #expect(camera.faceFollow == 1)  // o padrão: suave
-    camera.faceFollow = 2
+    #expect(camera.faceFollow == .gentle)  // o padrão
+    camera.faceFollow = .locked
     #expect(camera.followFace && camera.centersFace)
-    camera.faceFollow = 0
-    #expect(!camera.followFace && !camera.centersFace && camera.faceFollow == 0)
-    camera.faceFollow = 1
+    camera.faceFollow = .off
+    #expect(!camera.followFace && !camera.centersFace && camera.faceFollow == .off)
+    camera.faceFollow = .gentle
     #expect(camera.followFace && !camera.centersFace)
 }
 

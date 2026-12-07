@@ -12,7 +12,6 @@ struct ValueSlider: View {
         case times             // 1,5×
         case degrees           // 135°
         case number(Int)       // casas decimais
-        case names([LocalizedStringResource])  // um nome por passo inteiro (0, 1, 2…): o valor só se escolhe arrastando
     }
 
     let title: LocalizedStringResource
@@ -40,16 +39,9 @@ struct ValueSlider: View {
                     .help(standard == nil ? Text(verbatim: "") : Text("Clique duplo volta ao padrão"))
                     .accessibilityHidden(true)
                 Spacer(minLength: 6)
-                if case .names = format {} else { field }
+                field
             }
-            if case .names(let names) = format {
-                // Níveis: o mesmo slider, com a faixa azul, preso nos pontos pelo `step` (o `step:` do sistema troca o
-                // desenho no macOS 26 por um polegar em pílula sem a faixa), um ponto em cada nível e o nome embaixo.
-                slider.overlay { levelDots(names.count) }
-                levelNames(names)
-            } else {
-                slider
-            }
+            slider
         }
         .accessibilityElement(children: .contain)
         .accessibilityActions { if let standard { Button("Voltar ao padrão") { set(standard) } } }
@@ -104,47 +96,6 @@ struct ValueSlider: View {
             .accessibilityLabel("\(String(localized: title)), valor")
     }
 
-    /// Um ponto em cada nível sobre a faixa: claro na parte azul, cinza no resto; o do nível escolhido fica sob o polegar.
-    private func levelDots(_ count: Int) -> some View {
-        GeometryReader { geometry in
-            // O meio do polegar nas pontas fica a meia largura dele (20 pt) da beira da faixa.
-            let inset = 10.0, chosen = Int((value - range.lowerBound).rounded())
-            ForEach(0..<count, id: \.self) { i in
-                if i != chosen {
-                    Circle()
-                        .fill(i < chosen ? Color.white.opacity(0.7) : Color.secondary)
-                        .frame(width: 4, height: 4)
-                        .position(x: inset + (geometry.size.width - 2 * inset) * Double(i) / Double(max(count - 1, 1)),
-                                  y: geometry.size.height / 2)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    /// Os nomes dos níveis nas pontas e no meio, o escolhido em negrito; clicar num escolhe ele.
-    private func levelNames(_ names: [LocalizedStringResource]) -> some View {
-        HStack(spacing: 0) {
-            ForEach(names.indices, id: \.self) { i in
-                if i > 0 { Spacer(minLength: 4) }
-                let chosen = Int(value.rounded()) == i
-                Text(names[i])
-                    .font(.system(size: 11, weight: chosen ? .semibold : .regular))
-                    .foregroundStyle(!isEnabled ? .tertiary : chosen ? .primary : .secondary)
-                    .lineLimit(1)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        editing(true)
-                        set(range.lowerBound + Double(i))
-                        editing(false)
-                    }
-                    .clickable()
-            }
-        }
-        .accessibilityHidden(true)  // o slider já diz o nível
-    }
-
     private func commit() {
         if let parsed = Self.parse(draft, format), parsed != value {
             editing(true)
@@ -180,7 +131,6 @@ struct ValueSlider: View {
         case .times: "\(value.formatted(.number.precision(.fractionLength(1))))×"
         case .degrees: "\(Int(value.rounded()))°"
         case .number(let places): value.formatted(.number.precision(.fractionLength(0...places)))
-        case .names(let names): names.isEmpty ? "" : String(localized: names[min(max(Int(value.rounded()), 0), names.count - 1)])
         }
     }
 

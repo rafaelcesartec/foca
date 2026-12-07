@@ -42,9 +42,7 @@ struct PresenterPanel: View {
             if bubble, !stacked { InspectorSwitch(title: "Diminuir durante o zoom", isOn: model.binding(\.camera.shrinkWhenZoomed)) }
             if cameraShown {
                 InspectorSwitch(title: "Espelhar", isOn: model.binding(\.camera.mirror))
-                ValueSlider(title: "Acompanhar o rosto", value: model.binding(\.camera.faceFollow), range: 0...2,
-                            format: .names(["Desligado", "Suave", "Fixo"]), step: 1, editing: gesture, standard: 1)
-                    .tooltip("Suave: a câmera só anda quando o rosto vai saindo. Fixo: o rosto fica no meio o tempo todo.")
+                faceFollow
             }
             if look == .orb { section("Cores do orbe") { AuraPicker(model: model, current: edits.camera.auraColors) } }
             if cameraShown { soloSize }
@@ -109,6 +107,20 @@ struct PresenterPanel: View {
                         .frame(width: size.width, height: size.height)
                 }
             }
+        }
+    }
+
+    /// Três comportamentos diferentes, não mais e menos de um: o segmentado mostra os três de uma vez, e a linha embaixo
+    /// diz o que o escolhido faz.
+    private var faceFollow: some View {
+        section("Acompanhar o rosto") {
+            Picker("Acompanhar o rosto", selection: model.binding(\.camera.faceFollow)) {
+                ForEach(CameraStyle.FaceFollow.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .clickable()
+            note(edits.camera.faceFollow.summary)
         }
     }
 
@@ -361,6 +373,24 @@ extension CameraStyle.Look {
         case .soft: "Você na bolha, com a borda esfumada sumindo no fundo."
         case .hidden: hasCamera ? "Sem a câmera no vídeo: só a tela." : "Só a tela."
         case .orb: "No lugar da câmera, uma esfera que pulsa com a sua voz, sobre a tela."
+        }
+    }
+}
+
+extension CameraStyle.FaceFollow {
+    var title: LocalizedStringResource {
+        switch self {
+        case .off: "Desligado"
+        case .gentle: "Suave"
+        case .locked: "Fixo"
+        }
+    }
+
+    var summary: LocalizedStringResource {
+        switch self {
+        case .off: "A câmera fica parada, no meio."
+        case .gentle: "A câmera só anda quando o rosto vai saindo do quadro."
+        case .locked: "O rosto fica no meio o tempo todo, para onde você for."
         }
     }
 }

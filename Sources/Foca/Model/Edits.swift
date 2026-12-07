@@ -640,10 +640,10 @@ struct CameraStyle: Codable, Equatable, Sendable {
     /// `maxCrop`, na imagem como foi gravada (sem espelhar, origem em cima). Zero em tudo: a imagem inteira.
     var crop = Sides()
 
-    /// "Acompanhar o rosto" em três níveis (0 desligado, 1 suave, 2 fixo no meio), gravado em `followFace` e `centersFace`.
-    var faceFollow: Double {
-        get { followFace ? (centersFace ? 2 : 1) : 0 }
-        set { (followFace, centersFace) = (newValue >= 0.5, newValue >= 1.5) }
+    /// "Acompanhar o rosto" em três níveis, gravado em `followFace` e `centersFace`.
+    var faceFollow: FaceFollow {
+        get { followFace ? (centersFace ? .locked : .gentle) : .off }
+        set { (followFace, centersFace) = (newValue != .off, newValue == .locked) }
     }
 
     static let maxCrop = 0.45
@@ -651,6 +651,8 @@ struct CameraStyle: Codable, Equatable, Sendable {
 
     /// Círculo, quadrado arredondado e retângulos arredondados largo (16:9) e alto (9:16) (`RenderLayout.bubbleSize`).
     enum Shape: String, Codable, CaseIterable, Sendable { case circle, square, wide, tall }
+    /// Desligado; suave, com a folga em que o rosto balança sem mexer o corte; fixo, com o rosto sempre no meio.
+    enum FaceFollow: CaseIterable, Sendable { case off, gentle, locked }
     /// `hidden` ("Ocultar", nomeada pela ação) e `orb` tiram a câmera do vídeo; o orbe vai sobre a tela, no lugar dela.
     enum Look: String, Codable, CaseIterable, Sendable {
         case standard, soft, hidden, orb

@@ -1578,6 +1578,62 @@
         }
       }
     },
+    "A câmera fica parada, no meio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera stays still, in the middle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara se queda quieta, en el centro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra reste immobile, au centre."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜头保持不动，位于中间。"
+          }
+        }
+      }
+    },
+    "A câmera só anda quando o rosto vai saindo do quadro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera only moves when your face starts to leave the frame."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara solo se mueve cuando tu rostro empieza a salir del cuadro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra ne bouge que lorsque votre visage commence à sortir du cadre."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有当你的脸开始离开画面时，镜头才会移动。"
+          }
+        }
+      }
+    },
     "A exportação falhou: %@.": {
       "localizations": {
         "en": {
@@ -6939,6 +6995,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法拆分：请把播放头移到这句之内，远离两端。"
+          }
+        }
+      }
+    },
+    "O rosto fica no meio o tempo todo, para onde você for.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your face stays in the middle all the time, wherever you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu rostro se queda en el centro todo el tiempo, vayas donde vayas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre visage reste au centre en permanence, où que vous alliez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无论你移到哪里，你的脸始终保持在中间。"
           }
         }
       }
@@ -21740,34 +21824,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "轻柔"
-          }
-        }
-      }
-    },
-    "Suave: a câmera só anda quando o rosto vai saindo. Fixo: o rosto fica no meio o tempo todo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gentle: the camera only moves when your face starts to leave. Locked: your face stays in the middle all the time."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suave: la cámara solo se mueve cuando tu rostro empieza a salir. Fijo: tu rostro se queda en el centro todo el tiempo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doux : la caméra ne bouge que lorsque votre visage commence à sortir. Fixe : votre visage reste au centre en permanence."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻柔：只有当你的脸开始离开画面时镜头才会移动。固定：你的脸始终保持在中间。"
           }
         }
       }
