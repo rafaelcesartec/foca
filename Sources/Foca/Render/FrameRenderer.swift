@@ -41,7 +41,8 @@ enum FrameRenderer {
         // O rosto para uma área que a câmera preenche: a folga dele depende do pedaço da câmera que ela mostra.
         func face(in area: CGSize) -> CGPoint? {
             guard state.cameraStyle.followFace, let path = state.face, let camera else { return nil }
-            return inCrop(path.center(at: time, window: FacePath.window(showing: area, of: camera.extent.size, crop: crop)), crop)
+            return inCrop(path.center(at: time, window: FacePath.window(showing: area, of: camera.extent.size, crop: crop),
+                                     locked: state.cameraStyle.centersFace), crop)
         }
         let scene = state.scene(size, shot)
         let layout = scene.layout

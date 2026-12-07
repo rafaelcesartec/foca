@@ -44,6 +44,10 @@ struct PresenterPanel: View {
                 InspectorSwitch(title: "Espelhar", isOn: model.binding(\.camera.mirror))
                 InspectorSwitch(title: "Acompanhar o rosto", isOn: model.binding(\.camera.followFace))
                     .tooltip("Na bolha e no vertical só com a câmera, o corte vai atrás do seu rosto")
+                if edits.camera.followFace {
+                    InspectorSwitch(title: "Sempre no centro", isOn: model.binding(\.camera.centersFace))
+                        .tooltip("O rosto fica no meio o tempo todo; desligado, mexidas pequenas não movem a câmera")
+                }
             }
             if look == .orb { section("Cores do orbe") { AuraPicker(model: model, current: edits.camera.auraColors) } }
             if cameraShown { soloSize }

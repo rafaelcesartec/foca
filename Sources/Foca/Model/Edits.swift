@@ -633,6 +633,7 @@ struct CameraStyle: Codable, Equatable, Sendable {
     /// câmera desligada na faixa ganha de tudo menos do trecho (`Edits.isOn`).
     var look = Look.standard
     var followFace = true  // na bolha e no vertical só com a câmera, o corte vai atrás do rosto, dentro do `crop`
+    var centersFace = false  // com `followFace`: o rosto sempre no meio, sem a folga em que ele balança parado (`FacePath`)
     var soloSize = 1.0     // só a câmera no vertical (0...1): 1 preenche o 9:16; menos, ela encolhe até a largura do vídeo sobre preto
     var auraColors = ["#FFC48A", "#E2562B"]  // as duas cores do degradê do orbe, `#RRGGBB`
     /// A parte da imagem da câmera que vale em tudo (bolha, só a câmera, dividido): o quanto sai de cada lado, de 0 a
@@ -684,6 +685,7 @@ extension CameraStyle {
         shrinkWhenZoomed = try c.decodeIfPresent(Bool.self, forKey: .shrinkWhenZoomed) ?? d.shrinkWhenZoomed
         look = (try? c.decodeIfPresent(Look.self, forKey: .look)) ?? d.look
         followFace = try c.decodeIfPresent(Bool.self, forKey: .followFace) ?? d.followFace
+        centersFace = try c.decodeIfPresent(Bool.self, forKey: .centersFace) ?? d.centersFace
         soloSize = try c.decodeIfPresent(Double.self, forKey: .soloSize) ?? d.soloSize
         auraColors = try c.decodeIfPresent([String].self, forKey: .auraColors) ?? d.auraColors
         let crop = (try? c.decodeIfPresent(Sides.self, forKey: .crop)) ?? d.crop

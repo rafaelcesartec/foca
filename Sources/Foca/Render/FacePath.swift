@@ -4,7 +4,8 @@ import Synchronization
 /// O corte da câmera atrás do rosto ao longo da gravação. O rosto balança à vontade numa folga em volta do meio do corte
 /// sem mexê-lo; ao passar dela, o corte vai junto, sem ficar para trás (lê o rosto um pouco à frente: a gravação já
 /// existe); e quando o rosto para depois de andar de verdade, o corte volta a centrá-lo. A folga é uma fração do pedaço
-/// da câmera que aparece (`window`), então cada forma tem a sua; cada janela é calculada uma vez e guardada.
+/// da câmera que aparece (`window`), então cada forma tem a sua; cada janela é calculada uma vez e guardada. Travado
+/// (`locked`), o corte é o próprio rosto, só sem o tremido da detecção.
 final class FacePath: Sendable {
     static let stiffness = 120.0
     static let damping = 2 * stiffness.squareRoot()  // crítico: chega sem passar do ponto
@@ -13,6 +14,8 @@ final class FacePath: Sendable {
     static let lead = 0.25    // segundos à frente em que o corte lê o rosto: anda junto em vez de correr atrás
     static let settle = 0.6   // segundos sem puxar o corte para ele voltar a centrar o rosto
     static let gap = 0.5      // sem rosto por mais que isso, o corte segura o último lugar em vez de deslizar até o próximo
+    /// Travado: a média do rosto em ±isso (segundos), centrada no instante, tira o tremido da detecção sem atrasar.
+    static let lockSmoothing = 0.15
 
     private let points: [FaceTrack.Point]
     private let duration: Double
@@ -35,17 +38,41 @@ final class FacePath: Sendable {
     }
 
     /// O meio do corte em `t` (0...1 no quadro da câmera, origem em cima) para uma janela `window` (`window(showing:)`).
-    func center(at t: Double, window: SIMD2<Double>) -> CGPoint {
-        // Centésimos: arrastar o recorte ou o tamanho não enche o guardado de janelas quase iguais.
-        let key = SIMD2(Int((window.x * 100).rounded()), Int((window.y * 100).rounded()))
+    /// `locked`: o rosto sempre no meio, para onde for (`CameraStyle.centersFace`), no lugar da folga.
+    func center(at t: Double, window: SIMD2<Double>, locked: Bool = false) -> CGPoint {
+        // Centésimos: arrastar o recorte ou o tamanho não enche o guardado de janelas quase iguais. Travado, a janela não
+        // importa: um caminho só.
+        let key = locked ? SIMD2(-1, -1) : SIMD2(Int((window.x * 100).rounded()), Int((window.y * 100).rounded()))
         let samples = paths.withLock { $0[key] } ?? {
-            let made = path(window: SIMD2(Double(key.x), Double(key.y)) / 100)
+            let made = locked ? lockedPath() : path(window: SIMD2(Double(key.x), Double(key.y)) / 100)
             // Um vídeo usa duas ou três janelas; arrastar o tamanho ou o recorte passa por dezenas, que não ficam guardadas.
             paths.withLock { if $0.count >= 4 { $0.removeAll() }; $0[key] = made }
             return made
         }()
         let s = interpolate(samples, at: t)
         return CGPoint(x: Double(s.x), y: Double(s.y))
+    }
+
+    /// O rosto em cada amostra, com a média centrada de `lockSmoothing`: como a gravação já existe, ver um pouco à frente
+    /// e um pouco atrás tira o tremido sem o corte ficar para trás.
+    private func lockedPath() -> [SIMD4<Float>] {
+        let dt = 1 / Simulation.rate
+        let count = Int((max(duration, 0) * Simulation.rate).rounded(.up)) + 2
+        var index = 0
+        let raw = (0..<count).map { i -> SIMD2<Double> in
+            let t = Double(i) * dt
+            while index < points.count, points[index].t <= t { index += 1 }
+            return faceNear(index, at: t)
+        }
+        var sums = [SIMD2<Double>.zero]  // somas acumuladas: cada média sai em tempo constante
+        sums.reserveCapacity(count + 1)
+        for p in raw { sums.append(sums[sums.count - 1] + p) }
+        let half = Int((Self.lockSmoothing * Simulation.rate).rounded())
+        return (0..<count).map { i in
+            let from = max(i - half, 0), to = min(i + half, count - 1)
+            let mean = (sums[to + 1] - sums[from]) / Double(to - from + 1)
+            return SIMD4(Float(mean.x), Float(mean.y), 0, 0)
+        }
     }
 
     private func path(window: SIMD2<Double>) -> [SIMD4<Float>] {

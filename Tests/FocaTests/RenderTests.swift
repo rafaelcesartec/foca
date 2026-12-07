@@ -673,6 +673,11 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     }
     #expect(abs(path.center(at: 5, window: narrow).x - 0.8) < 0.005)  // parou: o rosto volta ao meio do corte
 
+    // Travado: o meio do corte é o rosto em todo instante, no meio da ida e parado, sem folga e sem atraso.
+    #expect(abs(path.center(at: 1, window: narrow, locked: true).x - 0.4) < 0.001)
+    #expect(abs(path.center(at: 2.25, window: narrow, locked: true).x - 0.6) < 0.005)
+    #expect(abs(path.center(at: 5, window: circle, locked: true).x - 0.8) < 0.001)
+
     // A câmera 16:9 num quadro em pé: o rosto vai para o meio, até onde a câmera ainda cobre tudo.
     let area = CGRect(x: 0, y: 0, width: 1080, height: 1920)
     let half = CGSize(width: 1707, height: 960)          // 3413×1920 / 2
