@@ -1,10 +1,11 @@
 import AVFoundation
 import SwiftUI
 
-/// A aba Apresentador do inspetor, no desenho da Cena e do Cursor: no topo, a tela e a câmera ligadas no vídeo todo (o
-/// trecho que escolheu diferente ganha); depois a aparência (a regra do vídeo todo), a posição, a forma, o tamanho e o
-/// recorte da câmera, e as opções que continuam valendo. O que não vale na aparência escolhida some. Gravada só a câmera,
-/// ela é o vídeo: sobram o recorte, espelhar, o rosto e o tamanho no vertical.
+/// A aba Apresentador do inspetor, no desenho da Cena e do Cursor, em quatro blocos na ordem em que se pensa: o que aparece
+/// (tela e câmera no vídeo todo, a câmera automática e o tamanho quando só você aparece no vertical); como aparece (a
+/// aparência, com as cores logo abaixo no orbe, e a forma); onde fica (posição, tamanho e distância da bolha, ou, no 9:16
+/// Dividido, no mesmo lugar, o bloco da câmera); e a imagem da câmera (recorte, rosto, espelhar). O que não vale agora some.
+/// Gravada só a câmera, ela é o vídeo: sobram o tamanho no vertical e a imagem.
 struct PresenterPanel: View {
     let model: EditorModel
     let info: RecordingInfo
@@ -26,28 +27,28 @@ struct PresenterPanel: View {
         let bubble = !cameraOnly && look != .hidden  // a bolha da câmera, ou o orbe no lugar dela
         let cameraShown = info.hasCamera && (cameraOnly || look.showsCamera)
         return VStack(alignment: .leading, spacing: Design.Space.xl) {
+            // O que aparece no vídeo, e quando.
             sources
+            if info.hasCamera, !cameraOnly, look.showsCamera { autoCamera }
+            if cameraShown { soloSize }
+            // Como aparece: a escolha e, logo abaixo, o que ela abre.
             if looks.count > 1 { section("Aparência") { lookTiles(selected: look) } }
-            if stacked, bubble {
-                note(look == .orb ? "No 9:16 Dividido o orbe fica num bloco, em cima ou embaixo; a bolha volta no Flutuante e nas outras proporções."
-                     : "No 9:16 Dividido você aparece num bloco, em cima ou embaixo; a bolha volta no Flutuante e nas outras proporções.")
-            }
+            if look == .orb { section("Cores do orbe") { AuraPicker(model: model, current: edits.camera.auraColors) } }
+            if bubble, !stacked, cameraShown { section("Forma") { shapeTiles } }
+            // Onde fica: a bolha, ou o bloco do Dividido no mesmo lugar.
             if bubble, !stacked {
                 section("Posição") { PositionGrid(selection: model.binding(\.camera.position)) }
-                if cameraShown { section("Forma") { shapeTiles } }
                 slider("Tamanho", \.camera.size, 0.1...0.5, .percent)
                 slider("Distância da borda", \.camera.edgeDistance, CameraStyle.edgeDistances, .percent)
+                InspectorSwitch(title: "Diminuir durante o zoom", isOn: model.binding(\.camera.shrinkWhenZoomed))
             }
-            if cameraShown { crop }
-            if bubble, !stacked { InspectorSwitch(title: "Diminuir durante o zoom", isOn: model.binding(\.camera.shrinkWhenZoomed)) }
-            if cameraShown {
-                InspectorSwitch(title: "Espelhar", isOn: model.binding(\.camera.mirror))
-                faceFollow
-            }
-            if look == .orb { section("Cores do orbe") { AuraPicker(model: model, current: edits.camera.auraColors) } }
-            if cameraShown { soloSize }
             if stacked, bubble { stackedCamera }
-            if info.hasCamera, !cameraOnly, look.showsCamera { autoCamera }
+            // A imagem da câmera.
+            if cameraShown {
+                crop
+                faceFollow
+                InspectorSwitch(title: "Espelhar", isOn: model.binding(\.camera.mirror))
+            }
         }
     }
 

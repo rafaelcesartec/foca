@@ -14286,62 +14286,6 @@
         }
       }
     },
-    "No 9:16 Dividido o orbe fica num bloco, em cima ou embaixo; a bolha volta no Flutuante e nas outras proporções.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 9:16 Split the orb sits in a block, on top or on the bottom; the bubble returns in Floating and in the other aspect ratios."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En el 9:16 Dividido el orbe queda en un bloque, arriba o abajo; la burbuja vuelve en el Flotante y en las demás proporciones."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En 9:16 Divisé, l’orbe occupe un bloc, en haut ou en bas ; la bulle revient en Flottant et dans les autres proportions."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 9:16 分屏中，光球位于顶部或底部的一个区块里；在悬浮和其他比例中，气泡会恢复。"
-          }
-        }
-      }
-    },
-    "No 9:16 Dividido você aparece num bloco, em cima ou embaixo; a bolha volta no Flutuante e nas outras proporções.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 9:16 Split you appear in a block, on top or on the bottom; the bubble returns in Floating and in the other aspect ratios."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En el 9:16 Dividido apareces en un bloque, arriba o abajo; la burbuja vuelve en el Flotante y en las demás proporciones."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En 9:16 Divisé, vous apparaissez dans un bloc, en haut ou en bas ; la bulle revient en Flottant et dans les autres proportions."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 9:16 分屏中，你显示在顶部或底部的一个区块里；在悬浮和其他比例中，气泡会恢复。"
-          }
-        }
-      }
-    },
     "No centro": {
       "localizations": {
         "en": {
