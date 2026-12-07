@@ -573,12 +573,12 @@ extension CursorStyle {
 /// As teclas apertadas, como pílulas por cima do vídeo (`KeystrokeTrack`). A gravação guarda todas as teclas e cliques; o que
 /// aparece segue uma regra só (`KeyLabel.isShortcut`): atalhos e teclas especiais, nunca o texto digitado.
 struct KeystrokeStyle: Codable, Equatable, Sendable {
-    var visible = true
+    var visible = false  // a pessoa liga quando quer; gravação antiga guarda o que tinha
     var size = 1.0         // multiplica o tamanho da pílula, de `sizes.lowerBound` a `sizes.upperBound`
     var position = GridPosition.bottomLeft
     var lineBreakDelay = 1.0    // segundos entre duas vezes a mesma tecla que ainda juntam na pílula ("⌫ ×3")
     var linger = 1.5            // segundos que a pílula fica depois da última tecla dela
-    var fadeDuration = 0.25     // segundos que ela leva para sumir; 0 = some na hora
+    var fadeDuration = 0.3      // segundos que ela leva para sumir; 0 = some na hora
     var bezelColor = KeystrokeStyle.dark.bezel  // o fundo da pílula, `#RRGGBBAA`
     var textColor = KeystrokeStyle.dark.text    // a letra, `#RRGGBBAA`
     var showClicks = false      // os cliques do mouse também viram pílula ("Click", "⌘ Click")

@@ -2241,7 +2241,7 @@ private func stroke(_ t: Double, _ label: String, _ modifiers: String? = nil) ->
     #expect(track.text(at: 1) == "⌘K" && track.shown(at: 2.4).first?.opacity == 1)
     let fading = track.shown(at: end + style.fadeDuration / 2).first
     #expect(fading?.text == "⌘K" && abs((fading?.opacity ?? 0) - 0.5) < 1e-9)
-    #expect(track.shown(at: end + style.fadeDuration).isEmpty)
+    #expect(track.shown(at: end + style.fadeDuration + 1e-9).isEmpty)
 }
 
 @Test func mesmoAtalhoEmSequenciaRapidaJuntaNumaPilulaComContador() {
@@ -2263,14 +2263,14 @@ private func stroke(_ t: Double, _ label: String, _ modifiers: String? = nil) ->
 
 @Test func cadaPilulaDaPilhaSomeNoSeuTempoSemMexerNasOutras() {
     let events = [stroke(1, "A", "⌘"), stroke(1.5, "B", "⌘"), stroke(2, "C", "⌘")]
-    let track = KeystrokeTrack(events: events, style: KeystrokeStyle())  // cada uma vive 1,5 s e some em 0,25 s
+    let track = KeystrokeTrack(events: events, style: KeystrokeStyle())  // cada uma vive 1,5 s e some em 0,3 s
     #expect(track.shown(at: 2.6).map(\.text) == ["⌘C", "⌘B", "⌘A"])
-    let fading = track.shown(at: 2.6).last
-    #expect(abs((fading?.opacity ?? 0) - 0.4 * 0.6) < 1e-9)  // a da posição vezes a do fade
-    let later = track.shown(at: 2.8)  // a mais velha já sumiu; as outras ficam onde estão
+    let fading = track.shown(at: 2.65).last
+    #expect(abs((fading?.opacity ?? 0) - 0.4 * 0.5) < 1e-9)  // a da posição vezes a do fade, na metade dele
+    let later = track.shown(at: 2.85)  // a mais velha já sumiu; as outras ficam onde estão
     #expect(later.map(\.text) == ["⌘C", "⌘B"] && later.map(\.position) == [0, 1])
-    #expect(track.shown(at: 3.3).map(\.text) == ["⌘C"])
-    #expect(track.shown(at: 3.8).isEmpty)
+    #expect(track.shown(at: 3.35).map(\.text) == ["⌘C"])
+    #expect(track.shown(at: 3.85).isEmpty)
 }
 
 @Test func pilulaNovaEmpurraAsOutrasUmLugarEmMeioSegundoFracionadoSemPular() {
@@ -2398,6 +2398,7 @@ private func caret(_ t: Double) -> InputEvent { InputEvent(t: t, x: 0.5, y: 0.5,
     var edits = Edits(keep: [TimeRange(start: 0, end: 10)], zoom: [])
     edits.frame.spacing = Sides()
     edits.cursor.visible = false
+    edits.keystrokes.visible = true  // vêm desligadas por padrão
     (edits.keystrokes.position, edits.keystrokes.edgeDistance) = (.bottomCenter, 1)  // o lugar que as contas abaixo esperam
     let events = [stroke(1, "K", "⌘")]
     let screen = CIImage(color: CIColor(red: 0, green: 1, blue: 0)).cropped(to: CGRect(x: 0, y: 0, width: 1000, height: 1000))
@@ -2415,7 +2416,7 @@ private func caret(_ t: Double) -> InputEvent { InputEvent(t: t, x: 0.5, y: 0.5,
     #expect(green(edits, at: 5, x: 233, y: 455) == 255)    // sem tecla recente
     edits.keystrokes.visible = false
     #expect(green(edits, at: 1.1, x: 233, y: 455) == 255)
-    edits.keystrokes = KeystrokeStyle(position: .topLeft)
+    edits.keystrokes = KeystrokeStyle(visible: true, position: .topLeft)
     #expect(green(edits, at: 1.1, x: 233, y: 455) == 255)  // em cima à esquerda, não embaixo
 }
 
@@ -2439,6 +2440,7 @@ private func caret(_ t: Double) -> InputEvent { InputEvent(t: t, x: 0.5, y: 0.5,
     var edits = Edits(keep: [TimeRange(start: 0, end: 10)], zoom: [])
     edits.frame.spacing = Sides()
     edits.cursor.visible = false
+    edits.keystrokes.visible = true  // vêm desligadas por padrão
     (edits.keystrokes.position, edits.keystrokes.edgeDistance) = (.bottomCenter, 1)  // o lugar que a conta abaixo espera
     let screen = CIImage(color: CIColor(red: 0, green: 1, blue: 0)).cropped(to: CGRect(x: 0, y: 0, width: 1000, height: 1000))
     func dimmed(_ edits: Edits, sample: Bool) -> Bool {  // alguma parte da pílula, embaixo no centro, escurece o verde

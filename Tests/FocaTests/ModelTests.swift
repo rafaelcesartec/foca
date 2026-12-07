@@ -1286,8 +1286,8 @@ private func info(camera: Bool, microphone: Bool, kind: RecordingInfo.Kind? = ni
     let old = try JSONDecoder().decode(Edits.self, from: Data(#"{"keep":[{"start":0,"end":3}],"cursor":{"size":2}}"#.utf8))
     #expect(old.keystrokes == KeystrokeStyle())
     let style = old.keystrokes
-    #expect(style.visible && style.size == 1 && style.position == .bottomLeft)  // o padrão: embaixo à esquerda, a 25% da margem
-    #expect(style.lineBreakDelay == 1 && style.linger == 1.5 && style.fadeDuration == 0.25 && !style.showClicks)
+    #expect(!style.visible && style.size == 1 && style.position == .bottomLeft)  // o padrão: desligadas, embaixo à esquerda, a 25% da margem
+    #expect(style.lineBreakDelay == 1 && style.linger == 1.5 && style.fadeDuration == 0.3 && !style.showClicks)
     #expect(style.bezelColor == "#000000BF" && style.textColor == "#FFFFFFFF" && style.edgeDistance == 0.25)
     // Um `keystrokes` salvo antes do padrão novo, sem o lugar ou a margem, fica onde estava.
     let before = try keystrokes(#"{"visible":true}"#)
@@ -1297,7 +1297,7 @@ private func info(camera: Bool, microphone: Bool, kind: RecordingInfo.Kind? = ni
     #expect(pinned.edgeDistance == 0)
 
     // Parte dos campos, valores fora da faixa e uma posição que não existe: o resto vale, o que não presta vira padrão.
-    let edited = try keystrokes(#"{"position":"neon","size":9,"linger":99,"fadeDuration":-1,"lineBreakDelay":0,"showClicks":true}"#)
+    let edited = try keystrokes(#"{"visible":true,"position":"neon","size":9,"linger":99,"fadeDuration":-1,"lineBreakDelay":0,"showClicks":true}"#)
     #expect(edited.position == .bottomCenter && edited.size == 2 && edited.visible)
     #expect(edited.linger == 5 && edited.fadeDuration == 0 && edited.lineBreakDelay == 0.2 && edited.showClicks)
 
