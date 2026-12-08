@@ -7,7 +7,8 @@ import Observation
 @MainActor @Observable
 final class ExportJob {
     /// Quantas exportações rodam agora, em qualquer janela: o atualizador não troca o app no meio de uma.
-    static private(set) var running = 0
+    static private(set) var running = 0 { didSet { NotificationCenter.default.post(name: runningChanged, object: nil) } }
+    nonisolated static let runningChanged = Notification.Name("app.foca.exportRunningChanged")
     var progress: Double? {
         didSet { if (oldValue == nil) != (progress == nil) { Self.running += progress == nil ? -1 : 1 } }
     }
@@ -30,6 +31,7 @@ final class ExportJob {
         finished = nil
         finishedBytes = nil
         error = nil
+        Usage.exportStarted.post(["format": .name(settings.format)])
         task = Task {
             do {
                 var video = video
@@ -47,10 +49,12 @@ final class ExportJob {
                 onFinish?()
                 // Só a marca na biblioteca: um library.json ilegível não estraga a exportação que deu certo.
                 try? Library.markExported(project)
+                Usage.exportFinished.post(["format": .name(settings.format), "seconds": .number(Date.now.timeIntervalSince(startedAt).rounded())])
                 Self.announce(failed: false)
             } catch {
                 if !Task.isCancelled, !(error is CancellationError) {
                     self.error = error.localizedDescription
+                    Usage.exportFailed.post(["format": .name(settings.format)], error: error)
                     Self.announce(failed: true)
                 }
             }

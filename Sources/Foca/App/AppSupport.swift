@@ -25,6 +25,7 @@ enum SettingsKey {
     static let skippedVersion = "skippedVersion"    // a versão em que a pessoa disse "Agora não"
     // Sem controle na tela: `defaults write app.foca.Foca testChannel -bool true` no Mac de quem testa antes de todo mundo.
     static let testChannel = "testChannel"    // recebe também as versões de pré-lançamento (`make publish`, antes do `make promote`)
+    static let sharesUsage = "sharesUsage"    // manda dados anônimos de uso e de falhas (`Telemetry`); ausente: nunca perguntado
 }
 
 /// Abrir o Foca ao iniciar o Mac (Ajustes do Sistema > Geral > Itens de Início). Quem guarda a escolha é o macOS,

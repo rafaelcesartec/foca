@@ -816,3 +816,37 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(throws: FocaError.self) { try FocaCommand.captionStyles(["remove", "5"], in: library) }
     #expect(throws: FocaError.self) { try FocaCommand.captionStyles(["apagar", "1"], in: library) }
 }
+
+@Test func aceiteDosDadosDeUsoTemTresEstados() throws {
+    let defaults = try #require(UserDefaults(suiteName: "foca.teste.aceite"))
+    defaults.removePersistentDomain(forName: "foca.teste.aceite")
+    #expect(Telemetry.sharesUsage(defaults: defaults) == nil)  // nunca perguntado
+    defaults.set(true, forKey: SettingsKey.sharesUsage)
+    #expect(Telemetry.sharesUsage(defaults: defaults) == true)
+    defaults.set(false, forKey: SettingsKey.sharesUsage)
+    #expect(Telemetry.sharesUsage(defaults: defaults) == false)
+    defaults.removePersistentDomain(forName: "foca.teste.aceite")
+}
+
+@Test func limpezaTrocaAPastaPessoalPorTilEMantemOsCaminhosDoSistema() {
+    let home = "/Users/rafa"
+    #expect(Telemetry.scrubbed("/Users/alguem/Applications/Foca.app/Contents/MacOS/Foca", home: home) == "~/Applications/Foca.app/Contents/MacOS/Foca")
+    #expect(Telemetry.scrubbed("/Users/rafa/Filmes/Foca", home: home) == "~/Filmes/Foca")
+    #expect(Telemetry.scrubbed("/var/home/rafa/x", home: "/var/home/rafa") == "~/x")  // pasta pessoal fora de /Users
+    #expect(Telemetry.scrubbed("/System/Library/Frameworks/AppKit.framework/AppKit", home: home) == "/System/Library/Frameworks/AppKit.framework/AppKit")
+    #expect(Telemetry.scrubbed("/Applications/Foca.app/Contents/MacOS/Foca", home: home) == "/Applications/Foca.app/Contents/MacOS/Foca")
+}
+
+@Test func cpuEmPorcentagemEntreDuasAmostras() {
+    #expect(Telemetry.cpuPercent(used: 2.5, elapsed: 5) == 50)
+    #expect(Telemetry.cpuPercent(used: 10, elapsed: 5) == 200)  // dois núcleos cheios
+    #expect(Telemetry.cpuPercent(used: 1, elapsed: 0) == 0)
+    #expect(Telemetry.cpuPercent(used: -1, elapsed: 5) == 0)
+}
+
+@Test func gravacaoVenceExportacaoQueVenceEdicao() {
+    #expect(Telemetry.activity(recording: true, exporting: true, editing: true) == .recording)
+    #expect(Telemetry.activity(recording: false, exporting: true, editing: true) == .exporting)
+    #expect(Telemetry.activity(recording: false, exporting: false, editing: true) == .editing)
+    #expect(Telemetry.activity(recording: false, exporting: false, editing: false) == .idle)
+}

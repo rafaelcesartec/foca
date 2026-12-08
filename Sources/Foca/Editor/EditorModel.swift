@@ -196,6 +196,7 @@ final class EditorModel {
             let video = try await EditedVideo.make(project: project, info: info, events: events, edits: edits)
             guard !Task.isCancelled, case .loading = state else { return }  // a aba fechou enquanto carregava
             state = .ready(info)
+            Usage.editorOpened.post()
             install(video, at: 0)
             warnMissingMedia()
             if info.hasCamera { findFace(info) }
@@ -941,6 +942,7 @@ final class EditorModel {
 
     /// Um ícone da coluna: a aba no lugar do painel do item, que continua escolhido.
     func showTab(_ tab: InspectorGroup) {
+        Usage.inspectorTabOpened.post(["tab": .name(tab)])
         inspectorTab = tab
         inspected = nil
         tabChosen = true

@@ -67,7 +67,7 @@ Just ask:
 For bigger jobs ("edit the whole video"), it reads the transcript, cuts stutters and restarts word by word, reorders
 parts, fixes the captions and checks the zooms. Every command is in [docs/comando-foca.md](docs/comando-foca.md) (written in Portuguese, which is what the agent reads).
 
-Nothing leaves your Mac except what your own agent already sends to its provider.
+Your recordings do not leave your Mac, except for what your own agent already sends to its provider.
 
 ## Free and open source
 
@@ -113,8 +113,8 @@ To uninstall, drag Foca to the Trash. Your recordings stay in `~/Movies/Foca`.
 
 ## Privacy
 
-No telemetry and no account. Recording, editing, captions and export all happen on your Mac. The only network use is
-checking GitHub for a new release, and downloading it when you ask.
+No account. Recording, editing, captions and export all happen on your Mac. The network is used to check GitHub for a new
+release, to download it when you ask, and, only if you accept, to send anonymous usage data and problem reports.
 
 ## Build from source
 

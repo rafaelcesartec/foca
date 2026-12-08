@@ -21,7 +21,7 @@ final class AppModel {
     /// Muda quando a biblioteca em disco muda; a janela da biblioteca recarrega.
     private(set) var libraryRevision = 0
     /// O projeto aberto na janela; nil é a página Início. Um só de cada vez: o editor de um projeto não fica vivo atrás de outro.
-    var openProject: URL?
+    var openProject: URL? { didSet { reportActivity() } }
     /// A página Início mostra os Ajustes no lugar dos projetos (o item Ajustes da barra lateral).
     var showsSettingsAtHome = false
 
@@ -40,6 +40,9 @@ final class AppModel {
     @ObservationIgnored private var sourcesLoaded = false
     @ObservationIgnored private var starting = false
     @ObservationIgnored private var didLaunchCheck = false
+    @ObservationIgnored private var askedSharesUsage = false
+    /// A recuperação das gravações interrompidas ao abrir; devolve quantas voltaram.
+    @ObservationIgnored private var recovery: Task<Int, Never>?
 
     init() {
         Settings.migrate()
@@ -59,6 +62,9 @@ final class AppModel {
         answerOpenRequests()
         Task.detached(priority: .utility) { AgentSetup.apply() }  // a skill e o comando nos agentes, refeitos a cada abertura
         recoverInterrupted()
+        NotificationCenter.default.addObserver(forName: ExportJob.runningChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reportActivity() }
+        }
         // Com o Dock desligado, o ícone ainda aparece enquanto houver uma janela aberta: abrir ou fechar uma recalcula.
         for name in [NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -167,25 +173,45 @@ final class AppModel {
 
     /// Gravações que o app deixou pela metade (caiu, o Mac desligou) voltam para o Início ao abrir.
     private func recoverInterrupted() {
-        Task.detached(priority: .utility) {
-            let count = await RecordingSession.recoverInterrupted()
+        let recovery = Task.detached(priority: .utility) { await RecordingSession.recoverInterrupted() }
+        self.recovery = recovery
+        Task {
+            let count = await recovery.value
             guard count > 0 else { return }
-            await MainActor.run {
-                self.libraryRevision += 1
-                Dialogs.info(count == 1 ? "1 gravação interrompida foi recuperada. Ela está no Início."
-                                        : "\(count) gravações interrompidas foram recuperadas. Elas estão no Início.",
-                             title: "Gravação recuperada")
-            }
+            libraryRevision += 1
+            Dialogs.info(count == 1 ? "1 gravação interrompida foi recuperada. Ela está no Início."
+                                    : "\(count) gravações interrompidas foram recuperadas. Elas estão no Início.",
+                         title: "Gravação recuperada")
         }
     }
 
-    /// Roda uma vez por execução, quando a primeira janela aparece.
+    /// Quando a janela aparece: as permissões uma vez por execução; a pergunta dos dados de uso, até ser feita.
     func launchCheck() {
-        guard !didLaunchCheck else { return }
-        didLaunchCheck = true
-        let screen = CGPreflightScreenCaptureAccess()
-        log.notice("Permissões ao abrir: tela=\(screen) acessibilidade=\(AXIsProcessTrusted())")
-        if !screen { show(.permissions) }
+        if !didLaunchCheck {
+            didLaunchCheck = true
+            let screen = CGPreflightScreenCaptureAccess()
+            log.notice("Permissões ao abrir: tela=\(screen) acessibilidade=\(AXIsProcessTrusted())")
+            if !screen { show(.permissions) }
+        }
+        askSharesUsage()
+    }
+
+    /// Uma vez por execução, com a janela aberta: se pode mandar dados anônimos. Vale para quem instala agora (já na primeira
+    /// abertura, antes das permissões) e para quem atualiza de uma versão sem a pergunta. Aberto sem janela, pergunta quando
+    /// uma abrir; com outro aviso ou o painel de opções na tela, fica para a próxima abertura.
+    private func askSharesUsage() {
+        guard !askedSharesUsage, Telemetry.isConfigured, Telemetry.sharesUsage() == nil else { return }
+        Task {
+            // Espera o painel da primeira vez e o fechamento da janela na abertura sem janela se assentarem.
+            try? await Task.sleep(for: .seconds(1))
+            guard !askedSharesUsage, hasWindow else { return }
+            askedSharesUsage = true
+            // Nunca no meio de uma gravação (a primeira janela pode abrir depois de um começo pelo atalho).
+            guard session.state == .idle, await recovery?.value == 0, NSApp.modalWindow == nil,
+                  !NSApp.windows.contains(where: { $0.isVisible && $0 is NSPanel }) else { return }
+            // Fora da fila principal: um alerta modal aberto de dentro de uma Task segura todo o resto do MainActor até a resposta.
+            RunLoop.main.perform { MainActor.assumeIsolated { Telemetry.setSharesUsage(Dialogs.askSharesUsage()) } }
+        }
     }
 
     // MARK: Gravação
@@ -231,9 +257,13 @@ final class AppModel {
                 let config = Settings.config(for: target, sources: sources, excludedWindows: [cameraMirror.windowID])
                 currentTarget = config.target  // com o Mac desligado, é a câmera: a contagem e o espelho vão para a tela principal
                 try await session.start(config)
+                Usage.recordingStarted.post(["target": .name(TargetKind(config.target)), "camera": .flag(config.camera != nil),
+                                             "microphone": .flag(config.microphone != nil), "system_audio": .flag(config.systemAudio),
+                                             "countdown": .number(Double(config.countdown))])
             } catch is CancellationError {
                 // Cancelar a contagem é escolha da pessoa, não erro: só volta ao estado parado.
             } catch {
+                Usage.recordingFailed.post(error: error)
                 Dialogs.error(error, title: "Não foi possível gravar")
             }
         }
@@ -241,12 +271,15 @@ final class AppModel {
 
     func stop() {
         guard case .recording = session.state else { return }
+        let seconds = session.elapsed(at: .now)
         Task {
             do {
                 let project = try await session.stop()
+                Usage.recordingFinished.post(["seconds": .number(seconds.rounded())])
                 libraryRevision += 1
                 show(.editor(project.folder))
             } catch {
+                Usage.recordingFailed.post(error: error)
                 Dialogs.error(error, title: "Não foi possível salvar a gravação")
             }
         }
@@ -317,7 +350,7 @@ final class AppModel {
         panel.prompt = String(localized: "Escolher")
         NSApp.activate()
         let old = Library.folder
-        guard panel.runModal() == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
+        guard Telemetry.modal(panel.runModal) == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
         let count = Library.movables(in: old).filter { $0.pathExtension == "foca" }.count
         if count > 0, !Dialogs.confirmMove(count: count, to: new) { return }
         do {
@@ -446,6 +479,13 @@ final class AppModel {
                 Dialogs.error(FocaError.message(message), title: "A gravação foi interrompida")
             }
         }
+        reportActivity()
+    }
+
+    /// O que o Foca está fazendo, para o contexto de uma falha (`Telemetry`).
+    private func reportActivity() {
+        Telemetry.setActivity(Telemetry.activity(recording: session.state != .idle, exporting: ExportJob.running > 0,
+                                                 editing: openProject != nil))
     }
 
     // MARK: Telas e janelas do sistema
@@ -521,7 +561,7 @@ enum Dialogs {
             ? error.localizedDescription
             : String(localized: "Tente de novo. Se continuar acontecendo, feche e abra o Foca.\n\nDetalhe: \(error.localizedDescription)")
         NSApp.activate()
-        alert.runModal()
+        _ = Telemetry.modal(alert.runModal)
     }
 
     static func info(_ message: LocalizedStringResource, title: LocalizedStringResource) {
@@ -530,7 +570,21 @@ enum Dialogs {
         alert.messageText = String(localized: title)
         alert.informativeText = String(localized: message)
         NSApp.activate()
-        alert.runModal()
+        _ = Telemetry.modal(alert.runModal)
+    }
+
+    /// "Ajudar a melhorar o Foca?": devolve se a pessoa aceitou. O botão de ajuda abre a política de privacidade.
+    static func askSharesUsage() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Ajudar a melhorar o Foca?")
+        alert.informativeText = String(localized: "O Foca pode enviar dados anônimos de uso e relatórios de falhas e travamentos. Eles nunca levam a sua tela, a sua voz, nomes de arquivos nem o que você digita. Dá para mudar depois nos Ajustes.")
+        alert.addButton(withTitle: String(localized: "Compartilhar"))
+        alert.addButton(withTitle: String(localized: "Não compartilhar")).keyEquivalent = "\u{1b}"  // Esc
+        let help = PrivacyHelp()
+        alert.showsHelp = true
+        alert.delegate = help
+        NSApp.activate()
+        return withExtendedLifetime(help) { Telemetry.modal(alert.runModal) == .alertFirstButtonReturn }  // o delegate do alerta é fraco
     }
 
     /// "As N gravações vão junto para a nova pasta."
@@ -541,7 +595,7 @@ enum Dialogs {
         alert.addButton(withTitle: String(localized: "Mover"))
         alert.addButton(withTitle: String(localized: "Cancelar")).keyEquivalent = "\u{1b}"  // Esc
         NSApp.activate()
-        return alert.runModal() == .alertFirstButtonReturn
+        return Telemetry.modal(alert.runModal) == .alertFirstButtonReturn
     }
 
     /// "Mover para o Lixo?" com a caixa "Não perguntar de novo"; a pergunta volta pelos Ajustes. Uma pergunta só para
@@ -559,9 +613,28 @@ enum Dialogs {
         alert.showsSuppressionButton = true
         alert.suppressionButton?.title = String(localized: "Não perguntar de novo")
         NSApp.activate()
-        let confirmed = alert.runModal() == .alertFirstButtonReturn
+        let confirmed = Telemetry.modal(alert.runModal) == .alertFirstButtonReturn
         // Só vale se confirmou: marcar a caixa e cancelar não deve fazer a próxima apagar sem perguntar.
         if confirmed, alert.suppressionButton?.state == .on { defaults.set(false, forKey: SettingsKey.confirmTrash) }
         return confirmed
+    }
+}
+
+private final class PrivacyHelp: NSObject, NSAlertDelegate {
+    func alertShowHelp(_ alert: NSAlert) -> Bool {
+        NSWorkspace.shared.open(Telemetry.privacyURL)
+    }
+}
+
+/// O tipo do que se grava, sem o id da tela ou da janela: é o que o `recording_started` leva.
+private enum TargetKind: String, CaseIterable {
+    case display, window, camera
+
+    init(_ target: CaptureTarget) {
+        switch target {
+        case .display: self = .display
+        case .window: self = .window
+        case .camera: self = .camera
+        }
     }
 }

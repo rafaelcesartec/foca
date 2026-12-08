@@ -5207,6 +5207,62 @@
         }
       }
     },
+    "Compartilhar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享"
+          }
+        }
+      }
+    },
+    "Compartilhar dados anônimos de uso e de problemas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share anonymous usage and problem data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos anónimos de uso y de problemas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager des données anonymes d’utilisation et de problèmes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享匿名使用和问题数据"
+          }
+        }
+      }
+    },
     "Confira a conexão e tente de novo.": {
       "localizations": {
         "en": {
@@ -7415,6 +7471,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放头"
+          }
+        }
+      }
+    },
+    "Ajuda a encontrar falhas e a saber o que mais se usa. Nunca leva a sua tela, a sua voz, nomes de arquivos nem o que você digita.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps find bugs and see what gets used most. It never includes your screen, your voice, file names, or what you type."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda a encontrar fallos y a saber qué se usa más. Nunca incluye tu pantalla, tu voz, nombres de archivos ni lo que escribes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide à trouver les bugs et à savoir ce qui sert le plus. N’inclut jamais votre écran, votre voix, les noms de fichiers ni ce que vous tapez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助发现问题，了解哪些功能最常用。绝不包含你的屏幕、你的声音、文件名或你输入的内容。"
+          }
+        }
+      }
+    },
+    "Ajudar a melhorar o Foca?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Foca?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ayudar a mejorar Foca?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aider à améliorer Foca ?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助改进 Foca？"
           }
         }
       }
@@ -14790,6 +14902,34 @@
         }
       }
     },
+    "Não compartilhar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t Share"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compartir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas partager"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不共享"
+          }
+        }
+      }
+    },
     "Não dá para trocar a pasta agora": {
       "localizations": {
         "en": {
@@ -17056,6 +17196,34 @@
         }
       }
     },
+    "O Foca pode enviar dados anônimos de uso e relatórios de falhas e travamentos. Eles nunca levam a sua tela, a sua voz, nomes de arquivos nem o que você digita. Dá para mudar depois nos Ajustes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca can send anonymous usage data and crash and hang reports. They never include your screen, your voice, file names, or what you type. You can change this later in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca puede enviar datos anónimos de uso e informes de fallos y bloqueos. Nunca incluyen tu pantalla, tu voz, nombres de archivos ni lo que escribes. Puedes cambiarlo después en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca peut envoyer des données anonymes d’utilisation et des rapports de plantages et de blocages. Ils n’incluent jamais votre écran, votre voix, les noms de fichiers ni ce que vous tapez. Vous pourrez changer d’avis plus tard dans les Réglages."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca 可以发送匿名使用数据以及崩溃和卡顿报告。它们绝不包含你的屏幕、你的声音、文件名或你输入的内容。之后可以在设置中更改。"
+          }
+        }
+      }
+    },
     "O Foca precisa da sua permissão": {
       "localizations": {
         "en": {
@@ -18997,6 +19165,34 @@
         }
       }
     },
+    "Política de privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        }
+      }
+    },
     "Ponto": {
       "localizations": {
         "en": {
@@ -19329,6 +19525,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "黑色"
+          }
+        }
+      }
+    },
+    "Privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私"
           }
         }
       }

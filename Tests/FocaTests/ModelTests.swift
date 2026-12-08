@@ -1842,3 +1842,17 @@ func message(_ body: () throws -> Void) -> String {
     try project.save(edits)
     #expect(try project.loadEdits(info: info, events: [], style: nil).keep == [range(0, 80)])  // regra desligada: nada é cortado
 }
+
+@Test func usoLevaSoNumeroSimNaoNomeDeEnumEODominioECodigoDoErro() {
+    let error = NSError(domain: "AVFoundationErrorDomain", code: -11800,
+                        userInfo: [NSLocalizedDescriptionKey: "Falhou em /Users/alguem/Filmes/segredo.foca"])
+    let report = Usage.exportFailed.report(["format": .name(ExportSettings.Format.gif), "seconds": .number(12), "camera": .flag(true)],
+                                           error: error)
+    #expect(report.event.rawValue == "export_failed")
+    #expect(report.properties["format"]?.plain as? String == "gif")
+    #expect(report.properties["seconds"]?.plain as? Double == 12)
+    #expect(report.properties["camera"]?.plain as? Bool == true)
+    #expect(report.error?.domain == "AVFoundationErrorDomain")
+    #expect(report.error?.code == -11800)
+    #expect(Usage.editorOpened.report().error == nil)
+}

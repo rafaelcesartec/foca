@@ -83,6 +83,7 @@ extension EditorModel {
                     }
                 }
                 change { $0.startCaptions(spoken: spoken, lines: lines, visible: visible) }
+                Usage.captionsGenerated.post()
             } catch is CancellationError {
             } catch {
                 guard !Task.isCancelled else { return }

@@ -3,7 +3,8 @@
 Leia inteiro antes de mexer no código. Vale para qualquer IA ou pessoa que trabalhe aqui.
 
 Foca grava a tela no macOS e edita o vídeo com zoom automático. Só macOS 15+, Swift 6 nativo,
-SwiftUI + AppKit, **zero dependências externas** (só frameworks da Apple).
+SwiftUI + AppKit, **quase sem dependências externas**: frameworks da Apple, mais o Sentry (falhas e travamentos) e o
+PostHog (dados de uso), que só ligam com o aceite da pessoa.
 
 ## Como trabalhar aqui (Ponytail)
 
@@ -18,7 +19,7 @@ alcançar (quem chama, testes, `Info.plist`, `Makefile`) e o que ela pode quebra
 1. Precisa existir? Pule recurso, opção e flexibilidade que ninguém pediu, e diga numa linha o que pulou.
 2. Já existe no projeto (um tipo, helper, padrão)? Use do jeito que o código ao redor usa.
 3. Tem no SDK da Apple? Use. Uma peça da casa (`Glass.swift`, `FocaError`) ganha da nativa.
-4. Nunca adicione dependência externa.
+4. Dependência externa é a última opção: só quando resolver sem ela não dá ou dá muito mais trabalho, e com o ok do dono.
 5. Cabe numa linha que se entende de primeira? Uma linha.
 6. Senão, o mínimo de código que funciona.
 
@@ -129,6 +130,10 @@ Regra de bolso: **se o export precisa, é `Render`; se é salvo no disco, é `Mo
   camada de AppKit por janela (`CursorLayer`), por cima e fora do SwiftUI, junta as marcas e declara as áreas de cursor
   (a de cima vence; `CursorAreas`). Mudar esse mecanismo exige testar na Aurora, com o mouse de verdade, todos os casos:
   passar andando e parado, clicar, arrastar, rolar.
+- **Dados de uso e de falhas:** só `App/Telemetry.swift` importa o Sentry e o PostHog, e nada liga sem o aceite da pessoa
+  (`SettingsKey.sharesUsage`). As outras camadas avisam com `Usage.x.post(…)` (`Model/Usage.swift`), que só aceita número,
+  sim/não e caso de enum: nunca texto da pessoa, caminho, título ou nome de arquivo. Os dois projetos ficam na União Europeia
+  (Sentry `foca-7x/foca`, PostHog em `eu.posthog.com`), como a política de privacidade promete.
 - **Lógica fora das views.** View chama funções; a regra fica em função pura testável (`extension Edits`, `enum` namespace).
 
 ## Adicionar ou remover uma funcionalidade
@@ -157,10 +162,10 @@ swift build          # compila
 swift test           # roda os testes
 make run             # monta a Aurora local (build/FocaDev.app) assinada, fecha a que estiver aberta e abre a nova
 make release VERSION=x.y.z  # monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais
-make publish VERSION=x.y.z  # sobe a versão montada como pré-lançamento: só o Foca no canal de teste a recebe
+make publish VERSION=x.y.z  # sobe a versão montada como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
 make promote VERSION=x.y.z  # libera a mesma versão para todo mundo e envia o código (o site publica o changelog)
 make aurora          # testa e monta a Aurora para distribuir (FocaAurora.dmg, .zip e .json em build/aurora.noindex), do commit
-make aurora-publish  # envia a Aurora montada para a Release `aurora`; o git push na main roda os dois sozinho
+make aurora-publish  # envia a Aurora montada para a Release `aurora`; o git push na main roda os dois sozinho; envia os símbolos ao Sentry
 make icon            # regenera o ícone a partir de design/foca.svg
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
 make cli             # instala o comando `foca-aurora` (o da Aurora local) e a skill `foca` no Claude Code e no Codex

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// As abas do inspetor: o que vale para o vídeo inteiro (o visual, o som e as ações que mexem nele todo). Uma aparece por
 /// vez; o valor atual de cada uma vai na coluna de ícones, para leitores de tela.
-enum InspectorGroup: Hashable {
+enum InspectorGroup: String, CaseIterable {
     case scene, zoom, cursor, keystrokes, camera, captions, sound, silences
 
     /// As abas desta gravação, na ordem da coluna: o estilo, ajustado uma vez (`isStyle`), e, depois da divisória, o que

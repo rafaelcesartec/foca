@@ -225,18 +225,25 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 
 ## 6. Privacidade
 
-- Gravar, editar, legendar e exportar acontecem no Mac. Sem conta, sem nuvem, sem telemetria, sem análise de uso.
-  [README.md; docs/revisao-copy-site.md; site/public/privacy/index.html; site/i18n/pt-br.json: privacy.p.2]
-- A rede só é usada para ver se há versão nova no GitHub (ao abrir e uma vez por dia) e para baixar a atualização quando a
-  pessoa pede. O GitHub vê o IP, como em qualquer visita. [privacy.li.1, privacy.li.2]
-- Só sai o que a pessoa mesma manda ao Claude Code ou ao Codex; o que acontece com isso depende do fornecedor do agente.
-  [privacy.p.5; home.privacy.lead; README.md]
+- Gravar, editar, legendar e exportar acontecem no Mac. Sem conta e sem nuvem; as gravações, a tela e a voz nunca são
+  recebidas. [README.md; docs/revisao-copy-site.md; site/public/privacy/index.html; site/i18n/pt-br.json: privacy.p.2]
+- A rede é usada para ver se há versão nova no GitHub (ao abrir e uma vez por dia), para baixar a atualização quando a
+  pessoa pede e, só se ela aceitar, para enviar dados de uso e relatórios de problemas. O GitHub vê o IP, como em qualquer
+  visita. [privacy.li.1, privacy.li.2, privacy.li.3]
+- Telemetria opcional: na primeira abertura o Foca pergunta; sem o aceite nada é coletado nem enviado, e a escolha muda em
+  Ajustes > Privacidade. Dados de uso (o que foi usado, versões do Foca e do macOS, modelo do Mac, idioma) vão para o
+  PostHog; relatórios de falhas e travamentos (onde no código, CPU, memória, temperatura) vão para o Sentry. Servidores na
+  União Europeia, apagados em até 1 ano, identificador aleatório por instalação, IP não guardado; nunca tela, voz,
+  gravações, nomes de arquivo, títulos nem o que se digita. [privacy.h2.usage, privacy.p.usage.1 a 3]
+- As gravações só saem se a pessoa mesma mandar ao Claude Code ou ao Codex; o que acontece com isso depende do fornecedor
+  do agente. [privacy.p.5; home.privacy.lead; README.md]
 - Teclas: nada guardado em campo de senha; o texto digitado não aparece no vídeo. [editor/teclas-na-tela.md]
 - Site: sem análise de uso, anúncios nem cookies de rastreio, sem scripts nem fontes de terceiros; um único cookie, `lang`,
   guarda o idioma. Hospedado na Cloudflare. [privacy.p.6]
 - Seguem a LGPD. [privacy.p.8]
-- Telemetria ("saber o que mais se usa") está só como ideia futura, desligada até a pessoa aceitar; hoje o plano e o site
-  dizem "sem telemetria". [docs/backlog.md]
+- A frase "sem telemetria" saiu do site (home, política, llms.txt, README), sem substituto: só a política de privacidade
+  explica a coleta, porque a lei exige. Também saiu "sem dependências" (o app usa os SDKs do Sentry e do PostHog).
+  [docs/backlog.md]
 
 ## 7. Decisões de copy (docs/revisao-copy-site.md e docs/marca.html)
 

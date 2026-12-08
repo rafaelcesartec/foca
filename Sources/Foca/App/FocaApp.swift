@@ -38,7 +38,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PopoverTyping.install()
         // Aberto sozinho ao iniciar o Mac (ou reaberto para ficar leve): a janela que o SwiftUI abre no começo fecha, e o Foca fica no ícone. O
         // evento de abertura só chega depois do `willFinishLaunching`: é aqui que ele pode ser lido.
-        guard LoginItem.launchedAtLogin || CommandLine.arguments.contains(Relaunch.argument) else { return }
+        let quiet = LoginItem.launchedAtLogin || CommandLine.arguments.contains(Relaunch.argument)
+        Telemetry.launch(quiet: quiet)
+        guard quiet else { return }
         Task { @MainActor in
             for window in NSApp.windows where window.isVisible && window.canBecomeMain { window.close() }
         }

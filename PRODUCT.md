@@ -37,7 +37,7 @@ O site fala 5 idiomas (en, pt-BR, es, fr, zh); o inglês é a fonte e as traduç
 - Ferramentas: Gravar, Editor, Teclas na tela, comando `foca` para agentes. Em planejamento: copiar texto (OCR),
   tudo em um, capturar tela, fundo na captura (`docs/multiferramenta.md`).
 - Legenda automática pede macOS 26. Exporta até 4K, em 16:9, 1:1, 4:5, 9:16 e GIF.
-- Tudo acontece no Mac: sem nuvem, sem conta, sem telemetria.
+- Tudo acontece no Mac: sem nuvem e sem conta. Dados de uso e de problemas só saem com o aceite da pessoa.
 - Só macOS. Sem versão para Windows ou Linux.
 
 ## Brand Commitments

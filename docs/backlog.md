@@ -37,11 +37,12 @@ fazer as teclas. Na ordem combinada:
 
 Pedidos em 27/11/2026, para depois de lançar (não antes):
 
-- **Telemetria de uso.** Saber o que as pessoas e os agentes mais usam: quais botões, painéis e comandos `foca`,
-  quanto se exporta, onde se desiste (permissões, primeira gravação). Talvez PostHog, pela API HTTP dele, sem o SDK
-  (zero dependências). Em aberto: pedir consentimento na primeira abertura (desligada até a pessoa aceitar) e dizer
-  isso na página de privacidade; nunca mandar conteúdo da gravação, nomes de arquivo nem texto da tela, só eventos
-  (`exportou gif`, `foca cut-silences`). Hoje o plano de lançamento diz "sem telemetria": muda quando isto entrar.
+- ~~**Telemetria de uso.** Saber o que as pessoas e os agentes mais usam: quais botões, painéis e comandos `foca`,
+  quanto se exporta, onde se desiste (permissões, primeira gravação).~~ Feito em dezembro de 2026: na primeira abertura
+  o Foca pergunta se a pessoa aceita; sem o aceite nada é coletado nem enviado. Dados de uso vão para o PostHog e
+  falhas e travamentos para o Sentry (SDKs deles, as duas primeiras dependências externas); a escolha muda em
+  Ajustes > Privacidade, e a política de privacidade explica a coleta. A frase "sem telemetria" saiu do site, sem
+  substituto. Fica para depois: o uso do comando `foca` (comandos de agentes) e mais acontecimentos (onde se desiste).
 - **Links do autor no app.** O GitHub e o site do Rafael em algum lugar do app (Início, editor, Sobre ou Ajustes:
   decidir), para o Foca divulgar quem o fez. Junto: "Contrate quem fez". (A doação, "Apoiar o Foca", saiu com o
   lançamento pago.)

@@ -130,6 +130,7 @@ extension EditorModel {
             return
         }
         lastSilenceCut = (hits, before - duration)
+        Usage.silencesCut.post(["seconds": .number((before - duration).rounded())])
     }
 
     func cancelSilenceCut() { silenceTask?.cancel() }

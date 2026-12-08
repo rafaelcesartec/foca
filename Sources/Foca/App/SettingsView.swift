@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = AppAppearance.system
     @AppStorage(SettingsKey.agentSkills) private var agentSkills = Settings.defaultAgentSkills
     @AppStorage(SettingsKey.recordingsFolder) private var recordingsFolder = ""
+    @AppStorage(SettingsKey.sharesUsage) private var sharesUsage = false
     @State private var opensAtLogin = LoginItem.isOn
     @State private var loginError: String?
     @State private var language = AppLanguage.chosen
@@ -123,6 +124,22 @@ struct SettingsView: View {
                     Text("Ao trocar a pasta, as gravações vão junto. Para trocar, termine antes a gravação em andamento.")
                 }
                 .foregroundStyle(.secondary)
+            }
+            if Telemetry.isConfigured {
+                Section {
+                    Toggle("Compartilhar dados anônimos de uso e de problemas",
+                           isOn: Binding(get: { sharesUsage }, set: { Telemetry.setSharesUsage($0) }))
+                        .clickable()
+                } header: {
+                    Text("Privacidade")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Ajuda a encontrar falhas e a saber o que mais se usa. Nunca leva a sua tela, a sua voz, nomes de arquivos nem o que você digita.")
+                        Link("Política de privacidade", destination: Telemetry.privacyURL)
+                            .clickable()
+                    }
+                    .foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)

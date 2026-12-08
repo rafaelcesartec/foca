@@ -24,7 +24,7 @@
 O **Foca** grava a tela do Mac, e o vídeo já sai editado. Enquanto você grava, ele anota onde você clicou, o que digitou
 e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda já estão no lugar. Se quiser mexer, o editor tem só o essencial; se não quiser, é só exportar.
 
-É um app nativo, escrito em Swift com SwiftUI e AppKit, sem nenhuma dependência de terceiros.
+É um app nativo, escrito em Swift com SwiftUI e AppKit.
 
 ## Recursos
 
@@ -94,8 +94,8 @@ Para desinstalar, arraste o Foca para o Lixo. As gravações ficam em `~/Movies/
 
 ## Privacidade
 
-Sem telemetria e sem conta. Gravar, editar, legendar e exportar acontece tudo no seu Mac. A rede só serve para ver se
-há versão nova no GitHub e baixá-la quando você pedir.
+Sem conta. Gravar, editar, legendar e exportar acontece tudo no seu Mac. A rede serve para ver se há versão nova no
+GitHub, baixá-la quando você pedir e, só se você aceitar, enviar dados de uso e relatórios de problemas anônimos.
 
 ## Para agentes de IA
 

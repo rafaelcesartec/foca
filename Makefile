@@ -29,6 +29,8 @@ app:
 	# Apaga antes de copiar: o Foca aberto segue com o arquivo dele, e copiar por cima o derrubaria.
 	rm -f $(APP)/Contents/MacOS/Foca
 	cp $(BIN) $(APP)/Contents/MacOS/Foca
+	# Os símbolos do build distribuído ficam ao lado do app: o Sentry precisa deles para mostrar função e linha nos relatórios.
+	$(if $(RELEASE)$(AURORA),ditto $(BIN).dSYM $(dir $(APP))Foca.dSYM)
 	cp Info.plist $(APP)/Contents/Info.plist
 	# Na tela a Aurora se chama "Foca (Aurora)": no menu pelo CFBundleName. No Dock e no Finder, a distribuída pelo nome do arquivo;
 	# a local (FocaDev.app) pelo InfoPlist.strings de cada idioma (escrito mais abaixo), que o macOS só aceita com
@@ -74,7 +76,9 @@ STRINGS_DIR = build/strings
 strings:
 	rm -rf $(STRINGS_DIR); mkdir -p $(STRINGS_DIR)/data
 	swift build --build-path $(STRINGS_DIR)/build -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc $(CURDIR)/$(STRINGS_DIR)/data
-	xcrun xcstringstool sync Localizable.xcstrings --stringsdata $(STRINGS_DIR)/data/*.stringsdata
+	# Só os textos do Foca: o -emit-localized-strings vale também para os pacotes (PostHog), que não entram no catálogo.
+	xcrun xcstringstool sync Localizable.xcstrings --stringsdata $$(for f in Sources/Foca/*/*.swift; do \
+		d=$(STRINGS_DIR)/data/$$(basename $$f .swift).stringsdata; [ -f $$d ] && echo $$d; done)
 
 # Regenera as camadas do Foca.icon (versionadas) a partir do SVG. Só precisa rodar quando o desenho muda.
 # O SVG é a foca do tema escuro; a do tema claro é o mesmo desenho com as cores trocadas, na ordem:
@@ -160,6 +164,10 @@ REPO = rafaelcesartec/foca
 # dois; tirar o OLD_REPO e apagar o foca-releases quando a 0.4.1 estiver no ar há algumas semanas.
 OLD_REPO = rafaelcesartec/foca-releases
 REL = build/release.noindex
+# Envia ao Sentry os símbolos da versão montada: sem eles os relatórios de falha chegam só com endereços. Usa o login da CLI
+# `sentry` deste Mac; se falhar só avisa, porque a publicação não depende disto e o dSYM fica na pasta para enviar depois.
+symbols = SENTRY_ORG=foca-7x SENTRY_PROJECT=foca sentry debug-files upload --type dsym $(1)/Foca.dSYM \
+	|| echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && SENTRY_ORG=foca-7x SENTRY_PROJECT=foca sentry debug-files upload $(1)/Foca.dSYM"
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
@@ -197,6 +205,7 @@ publish:
 	@test "$$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)" = "$(VERSION)" -a -f $(REL)/publish.sh \
 		|| { echo "rode antes: make release VERSION=$(VERSION)"; exit 1; }
 	sh $(REL)/publish.sh
+	@$(call symbols,$(REL))
 	@echo "\nFoca $(VERSION) no ar só para o canal de teste (uma vez: defaults write app.foca.Foca testChannel -bool true)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
 	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes (e --repo $(OLD_REPO)), git tag -d v$(VERSION), conserte e lance a versão seguinte."
@@ -267,6 +276,7 @@ aurora-publish:
 		gh release view $(AURORA_TAG) --repo $(REPO) --json assets -q '.assets[].name' | grep '^foca-aurora-.*\.dmg$$' | grep -vx "$$novo" \
 			| while read -r velho; do gh release delete-asset $(AURORA_TAG) "$$velho" --repo $(REPO) --yes; done; \
 		echo "Aurora $$(build < $(AUR)/FocaAurora.json) publicada."
+	@$(call symbols,$(AUR))
 
 clean:
 	rm -rf .build build
