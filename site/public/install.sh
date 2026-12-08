@@ -17,7 +17,7 @@ main() {
   esac
 
   tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp" "${new:-$tmp}"' EXIT
+  trap 'rm -rf "$tmp"' EXIT
 
   echo "Downloading $name..."
   fetch "${FOCA_ZIP:-$zip}" "$tmp/app.zip" || die "download failed."
@@ -50,11 +50,9 @@ main() {
     ! pgrep -f "$dest/Contents/MacOS/Foca" >/dev/null || die "$name is still open, quit it and run this again."
   fi
 
-  new="$dest.new"
-  rm -rf "$new"
-  ditto "$tmp/x/$name.app" "$new"
+  # Entra já com o nome final: copiado como "Foca.app.new" e renomeado, o Spotlight (e a busca do Apps) o via como pasta por minutos.
   rm -rf "$dest"
-  mv "$new" "$dest"
+  mv "$tmp/x/$name.app" "$dest"
 
   echo "$name installed in $apps."
   [ -n "${FOCA_NO_OPEN:-}" ] || open "$dest"
