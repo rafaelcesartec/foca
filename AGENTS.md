@@ -133,7 +133,7 @@ Regra de bolso: **se o export precisa, é `Render`; se é salvo no disco, é `Mo
 - **Dados de uso e de falhas:** só `App/Telemetry.swift` importa o Sentry e o PostHog, e nada liga sem o aceite da pessoa
   (`SettingsKey.sharesUsage`). As outras camadas avisam com `Usage.x.post(…)` (`Model/Usage.swift`), que só aceita número,
   sim/não e caso de enum: nunca texto da pessoa, caminho, título ou nome de arquivo. Os dois projetos ficam na União Europeia
-  (Sentry `foca-7x/foca`, PostHog em `eu.posthog.com`), como a política de privacidade promete.
+  (Sentry `foca-aurora/foca`, PostHog em `eu.posthog.com`), como a política de privacidade promete.
 - **Lógica fora das views.** View chama funções; a regra fica em função pura testável (`extension Edits`, `enum` namespace).
 
 ## Adicionar ou remover uma funcionalidade

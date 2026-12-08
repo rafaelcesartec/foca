@@ -166,8 +166,9 @@ OLD_REPO = rafaelcesartec/foca-releases
 REL = build/release.noindex
 # Envia ao Sentry os símbolos da versão montada: sem eles os relatórios de falha chegam só com endereços. Usa o login da CLI
 # `sentry` deste Mac; se falhar só avisa, porque a publicação não depende disto e o dSYM fica na pasta para enviar depois.
-symbols = SENTRY_ORG=foca-7x SENTRY_PROJECT=foca sentry debug-files upload --type dsym $(1)/Foca.dSYM \
-	|| echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && SENTRY_ORG=foca-7x SENTRY_PROJECT=foca sentry debug-files upload $(1)/Foca.dSYM"
+# A organização vai pelo número, e não pelo nome: o nome (`foca-aurora`) pode ser trocado no painel, e o envio quebraria.
+SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files upload --type dsym
+symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
