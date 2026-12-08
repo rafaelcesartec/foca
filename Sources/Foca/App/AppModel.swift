@@ -350,7 +350,7 @@ final class AppModel {
         panel.prompt = String(localized: "Escolher")
         NSApp.activate()
         let old = Library.folder
-        guard Telemetry.modal(panel.runModal) == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
+        guard Usage.modal(panel.runModal) == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
         let count = Library.movables(in: old).filter { $0.pathExtension == "foca" }.count
         if count > 0, !Dialogs.confirmMove(count: count, to: new) { return }
         do {
@@ -561,7 +561,7 @@ enum Dialogs {
             ? error.localizedDescription
             : String(localized: "Tente de novo. Se continuar acontecendo, feche e abra o Foca.\n\nDetalhe: \(error.localizedDescription)")
         NSApp.activate()
-        _ = Telemetry.modal(alert.runModal)
+        _ = Usage.modal(alert.runModal)
     }
 
     static func info(_ message: LocalizedStringResource, title: LocalizedStringResource) {
@@ -570,7 +570,7 @@ enum Dialogs {
         alert.messageText = String(localized: title)
         alert.informativeText = String(localized: message)
         NSApp.activate()
-        _ = Telemetry.modal(alert.runModal)
+        _ = Usage.modal(alert.runModal)
     }
 
     /// "Ajudar a melhorar o Foca?": devolve se a pessoa aceitou. O botão de ajuda abre a política de privacidade.
@@ -584,7 +584,7 @@ enum Dialogs {
         alert.showsHelp = true
         alert.delegate = help
         NSApp.activate()
-        return withExtendedLifetime(help) { Telemetry.modal(alert.runModal) == .alertFirstButtonReturn }  // o delegate do alerta é fraco
+        return withExtendedLifetime(help) { Usage.modal(alert.runModal) == .alertFirstButtonReturn }  // o delegate do alerta é fraco
     }
 
     /// "As N gravações vão junto para a nova pasta."
@@ -595,7 +595,7 @@ enum Dialogs {
         alert.addButton(withTitle: String(localized: "Mover"))
         alert.addButton(withTitle: String(localized: "Cancelar")).keyEquivalent = "\u{1b}"  // Esc
         NSApp.activate()
-        return Telemetry.modal(alert.runModal) == .alertFirstButtonReturn
+        return Usage.modal(alert.runModal) == .alertFirstButtonReturn
     }
 
     /// "Mover para o Lixo?" com a caixa "Não perguntar de novo"; a pergunta volta pelos Ajustes. Uma pergunta só para
@@ -613,7 +613,7 @@ enum Dialogs {
         alert.showsSuppressionButton = true
         alert.suppressionButton?.title = String(localized: "Não perguntar de novo")
         NSApp.activate()
-        let confirmed = Telemetry.modal(alert.runModal) == .alertFirstButtonReturn
+        let confirmed = Usage.modal(alert.runModal) == .alertFirstButtonReturn
         // Só vale se confirmou: marcar a caixa e cancelar não deve fazer a próxima apagar sem perguntar.
         if confirmed, alert.suppressionButton?.state == .on { defaults.set(false, forKey: SettingsKey.confirmTrash) }
         return confirmed

@@ -56,7 +56,7 @@ extension EditorModel {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.gif]
         panel.nameFieldStringValue = String(localized: "\(exportTitle) (trecho).gif")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         exportJob.start(video, excerpt: excerpt, settings: settings, gif: choice.option, to: url, project: project)
         gifExported = window
         gifWindow = nil

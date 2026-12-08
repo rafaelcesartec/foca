@@ -210,7 +210,7 @@ struct ExportPanel: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.mpeg4Movie]
         panel.nameFieldStringValue = "\(model.exportTitle).\(settings.format.rawValue)"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         model.updateStyles { $0.lastExport = settings }  // a usada para exportar, mesmo vinda de um estilo aplicado
         // A legenda é gravada depois que o vídeo termina (uma exportação cancelada não deixa .srt solto).
         job.start(video, settings: settings, to: url, project: model.project) {
@@ -229,7 +229,7 @@ struct ExportPanel: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = UTType(filenameExtension: "srt").map { [$0] } ?? []
         panel.nameFieldStringValue = "\(model.exportTitle).\(language).srt"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         do {
             try SRT.format(cues).write(to: url, atomically: true, encoding: .utf8)
             model.exporting = false

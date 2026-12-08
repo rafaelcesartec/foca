@@ -93,7 +93,7 @@ struct ClickEffectOptions: View {
         panel.canChooseDirectories = true
         panel.allowedContentTypes = ClickPack.extensions.compactMap { UTType(filenameExtension: $0) }
         panel.message = String(localized: "Escolha a animação (JXL, WebP ou PNG animado, com transparência) ou a pasta de um pacote de efeito, ou uma pasta de quadros PNG")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         install([url])
     }
 

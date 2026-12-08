@@ -219,7 +219,7 @@ struct ScenePanel: View {
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = true
         panel.message = String(localized: "Escolha as imagens para o fundo")
-        guard panel.runModal() == .OK else { return }
+        guard Usage.modal(panel.runModal) == .OK else { return }
         storeImages(panel.urls)
     }
 
@@ -238,7 +238,7 @@ struct ScenePanel: View {
         panel.allowedContentTypes = [.movie]
         panel.allowsMultipleSelection = true
         panel.message = String(localized: "Escolha os vídeos para o fundo")
-        guard panel.runModal() == .OK else { return }
+        guard Usage.modal(panel.runModal) == .OK else { return }
         storeVideos(panel.urls)
     }
 

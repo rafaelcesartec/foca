@@ -40,6 +40,16 @@ enum Usage: String, CaseIterable, Sendable {
         return Report(event: self, properties: properties, error: ns.map { ($0.domain, $0.code) })
     }
 
+    static let modalNotification = Notification.Name("app.foca.modal")
+
+    /// Roda um alerta ou painel modal avisando o App ao abrir (`true`) e ao fechar (`false`), para ele pausar o detector de
+    /// travamento: aberto de dentro de uma Task, o modal segura a fila principal até a resposta, e ler o alerta viraria travamento.
+    static func modal<T>(_ run: () -> T) -> T {
+        NotificationCenter.default.post(name: modalNotification, object: true)
+        defer { NotificationCenter.default.post(name: modalNotification, object: false) }
+        return run()
+    }
+
     func post(_ properties: [String: Value] = [:], error: Error? = nil) {
         NotificationCenter.default.post(name: Self.notification, object: report(properties, error: error))
     }

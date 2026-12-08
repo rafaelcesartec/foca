@@ -794,7 +794,7 @@ final class EditorModel {
         let alert = NSAlert()
         alert.messageText = String(localized: "Não foi possível salvar as últimas edições")
         alert.informativeText = "\(problem ?? "")\n\n\(project.editsURL.path)"
-        alert.runModal()
+        _ = Usage.modal(alert.runModal)
     }
 
     func saveNow() {

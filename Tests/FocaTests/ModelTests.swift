@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 @testable import Foca
 
@@ -1855,4 +1856,14 @@ func message(_ body: () throws -> Void) -> String {
     #expect(report.error?.domain == "AVFoundationErrorDomain")
     #expect(report.error?.code == -11800)
     #expect(Usage.editorOpened.report().error == nil)
+}
+
+@Test func modalAvisaAoAbrirEAoFecharEDevolveAResposta() {
+    let seen = OSAllocatedUnfairLock(initialState: [Bool]())
+    let token = NotificationCenter.default.addObserver(forName: Usage.modalNotification, object: nil, queue: nil) { note in
+        seen.withLock { $0.append(note.object as? Bool ?? false) }
+    }
+    defer { NotificationCenter.default.removeObserver(token) }
+    #expect(Usage.modal { seen.withLock { $0 } == [true] ? 7 : 0 } == 7)  // aberto: só o primeiro aviso chegou
+    #expect(seen.withLock { $0 } == [true, false])
 }

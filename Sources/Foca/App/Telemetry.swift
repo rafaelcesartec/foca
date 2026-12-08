@@ -53,10 +53,14 @@ enum Telemetry {
 
     private static var channel: String { UpdateChannel(info: Bundle.main.infoDictionary)?.rawValue ?? "local" }
 
-    /// Ao abrir o app: escuta os `Usage`, liga se a pessoa já aceitou e conta a abertura. `quiet`: abriu sem janela.
+    /// Ao abrir o app: escuta os `Usage` (e os modais, para pausar o detector de travamento), liga se a pessoa já aceitou e conta a abertura. `quiet`: abriu sem janela.
     static func launch(quiet: Bool) {
         NotificationCenter.default.addObserver(forName: Usage.notification, object: nil, queue: nil) { note in
             if let report = note.object as? Usage.Report { record(report) }
+        }
+        NotificationCenter.default.addObserver(forName: Usage.modalNotification, object: nil, queue: nil) { note in
+            guard !sentryDSN.isEmpty, state.withLock({ $0.on }) else { return }
+            note.object as? Bool == true ? SentrySDK.pauseAppHangTracking() : SentrySDK.resumeAppHangTracking()
         }
         if sharesUsage() == true { start() }
         Usage.appOpened.post(["quiet": .flag(quiet)])
@@ -73,15 +77,6 @@ enum Telemetry {
     static func setSharesUsage(_ on: Bool, defaults: UserDefaults = .standard) {
         defaults.set(on, forKey: SettingsKey.sharesUsage)
         on ? start() : stop()
-    }
-
-    /// Roda um alerta ou painel modal com o detector de travamento em pausa: aberto de dentro de uma Task, o modal segura a
-    /// fila principal até a resposta, e o Sentry leria a pessoa lendo o alerta como travamento.
-    static func modal<T>(_ run: () -> T) -> T {
-        let on = !sentryDSN.isEmpty && state.withLock { $0.on }
-        if on { SentrySDK.pauseAppHangTracking() }
-        defer { if on { SentrySDK.resumeAppHangTracking() } }
-        return run()
     }
 
     static func setActivity(_ activity: Activity) {

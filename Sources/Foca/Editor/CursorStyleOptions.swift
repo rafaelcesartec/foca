@@ -72,7 +72,7 @@ struct CursorStyleOptions: View {
         panel.allowedContentTypes = [.png, .svg]
         panel.allowsMultipleSelection = true
         panel.message = String(localized: "Escolha a pasta de um pacote de cursor ou as imagens (PNG ou SVG)")
-        guard panel.runModal() == .OK else { return }
+        guard Usage.modal(panel.runModal) == .OK else { return }
         install(panel.urls)
     }
 
