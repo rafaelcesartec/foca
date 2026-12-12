@@ -41,6 +41,8 @@ final class AppModel {
     @ObservationIgnored private var starting = false
     @ObservationIgnored private var didLaunchCheck = false
     @ObservationIgnored private var askedSharesUsage = false
+    // Reaberto sozinho para ficar leve, a pessoa não abriu nada: não pergunta de novo, sobra o botão.
+    @ObservationIgnored private var askedUpdate = CommandLine.arguments.contains(Relaunch.argument)
     /// A recuperação das gravações interrompidas ao abrir; devolve quantas voltaram.
     @ObservationIgnored private var recovery: Task<Int, Never>?
 
@@ -55,6 +57,7 @@ final class AppModel {
         }
         // Gravando (ou salvando) ou exportando, o app não pode ser trocado: o atualizador espera.
         updater.isBusy = { [weak self] in self?.session.state != .idle || ExportJob.running > 0 }
+        updater.found = { [weak self] in self?.askUpdate(manual: $0) }
         updater.start()
         session.willStartCamera = { [cameraMirror] in cameraMirror.prepare($0) }
         cameraMirror.onClose = { [weak self] in self?.setShowsMirror(false) }
@@ -194,6 +197,30 @@ final class AppModel {
             if !screen { show(.permissions) }
         }
         askSharesUsage()
+        askUpdate()
+    }
+
+    /// "Quer atualizar?", no meio da tela: uma vez por execução, com a janela aberta e uma versão nova à espera (ao achar a
+    /// versão na abertura e quando a janela aparece). Quem diz "Agora não" fica com o botão. `manual`: a pessoa mandou procurar.
+    private func askUpdate(manual: Bool = false) {
+        guard manual || !askedUpdate, let release = updater.release else { return }
+        // A pergunta dos dados de uso vem antes e sozinha: esta fica para a próxima janela aberta.
+        if !manual, Telemetry.isConfigured, Telemetry.sharesUsage() == nil { return }
+        Task {
+            // Como em `askSharesUsage`: espera o fechamento da janela na abertura sem janela se assentar.
+            if !manual { try? await Task.sleep(for: .seconds(1)) }
+            guard Updater.asks(manual: manual, asked: askedUpdate, hasWindow: hasWindow, busy: updater.isBusy()),
+                  manual || !NSApp.windows.contains(where: { $0.isVisible && $0 is NSPanel }) else { return }
+            // Fora da fila principal, como em `askSharesUsage`. Com outro aviso na tela, fica para a próxima janela aberta.
+            RunLoop.main.perform {
+                MainActor.assumeIsolated {
+                    // De novo aqui: a versão achada e a janela aberta chegam juntas, e só uma pergunta.
+                    guard manual || !self.askedUpdate, NSApp.modalWindow == nil, self.updater.phase == .available else { return }
+                    self.askedUpdate = true
+                    if Dialogs.askUpdate(release.name) { self.updater.update() }
+                }
+            }
+        }
     }
 
     /// Uma vez por execução, com a janela aberta: se pode mandar dados anônimos. Vale para quem instala agora (já na primeira
@@ -571,6 +598,17 @@ enum Dialogs {
         alert.informativeText = String(localized: message)
         NSApp.activate()
         _ = Usage.modal(alert.runModal)
+    }
+
+    /// "Foca 1.2.0 disponível": devolve se a pessoa quer atualizar agora.
+    static func askUpdate(_ name: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Foca \(name) disponível")
+        alert.informativeText = String(localized: "Quer atualizar agora? O Foca baixa a versão nova e abre de novo sozinho.")
+        alert.addButton(withTitle: String(localized: "Atualizar"))
+        alert.addButton(withTitle: String(localized: "Agora não")).keyEquivalent = "\u{1b}"  // Esc
+        NSApp.activate()
+        return Usage.modal(alert.runModal) == .alertFirstButtonReturn
     }
 
     /// "Ajudar a melhorar o Foca?": devolve se a pessoa aceitou. O botão de ajuda abre a política de privacidade.

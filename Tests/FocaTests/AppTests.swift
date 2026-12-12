@@ -697,6 +697,14 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
     #expect(!UpdateChannel.stable.isNewer(version: "0.2.5", build: 999, than: current))
 }
 
+@Test func perguntaDeAtualizarSoUmaVezComJanelaESemGravar() {
+    #expect(Updater.asks(manual: false, asked: false, hasWindow: true, busy: false))
+    #expect(!Updater.asks(manual: false, asked: true, hasWindow: true, busy: false))   // já perguntou nesta execução: sobra o botão
+    #expect(!Updater.asks(manual: false, asked: false, hasWindow: false, busy: false))  // só na barra de menus
+    #expect(!Updater.asks(manual: false, asked: false, hasWindow: true, busy: true))    // nunca no meio de uma gravação
+    #expect(Updater.asks(manual: true, asked: true, hasWindow: false, busy: true))      // a pessoa mandou procurar
+}
+
 @Test func canalDeAtualizacaoVemDaChaveDoInfoPlist() {
     #expect(UpdateChannel(info: ["FocaUpdates": "aurora"]) == .aurora)
     #expect(UpdateChannel(info: ["FocaUpdates": "stable"]) == .stable)

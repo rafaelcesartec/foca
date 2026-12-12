@@ -133,9 +133,6 @@ struct LibraryView: View {
 
     private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if model.updater.release != nil {
-                UpdateBanner(updater: model.updater).padding([.horizontal, .top], Self.padding)
-            }
             header
             content
         }

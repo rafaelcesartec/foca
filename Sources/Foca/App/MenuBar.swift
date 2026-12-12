@@ -48,8 +48,10 @@ struct MenuContent: View {
                 .frame(height: 1)
                 .padding(.horizontal, Design.Space.lg)
             VStack(spacing: 2) {
-                if model.updater.release != nil {
-                    UpdateBanner(updater: model.updater).padding(.bottom, 6)
+                if let update = model.updater.button {
+                    MenuRow(title: update.title, systemImage: "arrow.down.circle.fill", hint: update.detail, accent: true) {
+                        model.updater.update()
+                    }
                 }
                 MenuRow(title: "Início", systemImage: "house") { dismissAnd { model.show(.home) } }
                 MenuRow(title: "Permissões…", systemImage: "lock.shield") { dismissAnd { model.show(.permissions) } }
@@ -376,6 +378,7 @@ private struct MenuRow: View {
     let systemImage: String
     var hint: String?
     var checked: Bool?  // linha que liga e desliga: a marca aparece ligada
+    var accent = false  // na cor de destaque: o botão de atualizar
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
@@ -386,10 +389,11 @@ private struct MenuRow: View {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
                     .font(.callout)
-                    .foregroundStyle(hovering ? .primary : .secondary)
+                    .foregroundStyle(accent ? AnyShapeStyle(.tint) : hovering ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     .frame(width: 18)
                 Text(title)
                     .font(.callout)
+                    .foregroundStyle(accent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 Spacer()
                 if let hint {
                     Text(hint)

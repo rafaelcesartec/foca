@@ -39,6 +39,13 @@ func appSnapshots() async throws {
     try await snapshot(PermissionsView(), "permissoes")
     try await snapshot(SettingsView(model: model), "ajustes", size: CGSize(width: 560, height: 640))
     try await snapshot(LibraryView(model: model), "biblioteca", size: CGSize(width: 900, height: 600))
+    // Com versão nova à espera: o botão de atualizar na barra lateral (larga e estreita) e no painel do ícone.
+    UserDefaults.standard.set("9.9.9", forKey: SettingsKey.fakeUpdate)
+    defer { UserDefaults.standard.removeObject(forKey: SettingsKey.fakeUpdate) }
+    let updating = AppModel()
+    try await snapshot(MenuContent(model: updating), "menu-atualizacao")
+    try await snapshot(LibraryView(model: updating), "biblioteca-atualizacao", size: CGSize(width: 900, height: 600))
+    try await snapshot(LibraryView(model: updating), "biblioteca-atualizacao-estreita", size: CGSize(width: 700, height: 600))
     try await snapshot(CountdownView(number: 3), "contagem", size: CGSize(width: 400, height: 400))
     try await snapshot(CountdownView(number: nil), "comecando", size: CGSize(width: 400, height: 400))
 }

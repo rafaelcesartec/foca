@@ -118,14 +118,17 @@ final class Updater {
         case downloading(Double)
         case waiting  // baixada; espera a gravação ou a exportação terminar para trocar o app
         case installing
-        case failed(String)
     }
 
-    /// A versão nova à espera da pessoa; nil sem aviso a mostrar.
+    /// A versão nova à espera da pessoa; nil sem botão a mostrar.
     private(set) var release: Release?
     private(set) var phase = Phase.available
     /// Gravando, contando ou exportando: o app não pode ser trocado agora. Quem monta o `Updater` diz.
     @ObservationIgnored var isBusy: @MainActor () -> Bool = { false }
+    /// Achou versão nova na primeira procura da execução ou a pedido (`manual`): quem monta o `Updater` pergunta à pessoa.
+    /// Nas procuras seguintes não chama: aí só o botão aparece, sem interromper quem está usando.
+    @ObservationIgnored var found: @MainActor (_ manual: Bool) -> Void = { _ in }
+    @ObservationIgnored private var hasChecked = false
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var working = false
 
@@ -139,6 +142,11 @@ final class Updater {
 
     /// Ao abrir e depois uma vez a cada 24 h.
     func start() {
+        // O build local não se atualiza; com `SettingsKey.fakeUpdate` ele mostra o botão e a pergunta, para conferir a interface.
+        if Self.channel == nil, let fake = UserDefaults.standard.string(forKey: SettingsKey.fakeUpdate) {
+            release = try? Release(json: Data(#"{"tag_name":"\#(fake)"}"#.utf8))
+            found(false)
+        }
         guard Self.channel != nil, loop == nil else { return }
         loop = Task {
             while !Task.isCancelled {
@@ -148,9 +156,29 @@ final class Updater {
         }
     }
 
-    /// `manual`: a pessoa pediu (menu do app); então responde também "está atualizado" e erro, e volta a mostrar a versão pulada.
+    /// O botão de atualizar (barra lateral do Início e painel do ícone): o rótulo e, ao lado, a versão que vem ou o quanto
+    /// já baixou. nil sem versão nova.
+    var button: (title: LocalizedStringResource, detail: String)? {
+        guard let release else { return nil }
+        return switch phase {
+        case .available: ("Atualizar", release.name)
+        case .downloading(let fraction): ("Baixando…", fraction.formatted(.percent.precision(.fractionLength(0))))
+        case .waiting: ("Instala ao terminar", "")
+        case .installing: ("Instalando…", "")
+        }
+    }
+
+    /// A pergunta "quer atualizar?" cabe agora: sempre que a pessoa mandou procurar; sozinha, uma vez por execução, com
+    /// uma janela aberta e sem gravar nem exportar.
+    nonisolated static func asks(manual: Bool, asked: Bool, hasWindow: Bool, busy: Bool) -> Bool {
+        manual || (!asked && hasWindow && !busy)
+    }
+
+    /// `manual`: a pessoa pediu (menu do app); então responde também "está atualizado" e erro.
     func check(manual: Bool = false) async {
         guard let channel = Self.channel, !working else { return }
+        let first = !hasChecked
+        hasChecked = true
         do {
             let testChannel = UserDefaults.standard.bool(forKey: SettingsKey.testChannel)
             let url = channel == .aurora ? Release.aurora : testChannel ? Release.all : Release.latest
@@ -160,12 +188,10 @@ final class Updater {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             let latest = try channel == .aurora ? Release(aurora: data) : testChannel ? Release.newest(json: data) : Release(json: data)
-            let skipped = UserDefaults.standard.string(forKey: SettingsKey.skippedVersion)
             if channel.isNewer(version: latest.version, build: latest.build ?? 0, than: Self.current) {
-                if manual || latest.name != skipped {
-                    release = latest
-                    phase = .available
-                }
+                release = latest
+                phase = .available
+                if manual || first { found(manual) }
             } else if manual {
                 Dialogs.info("Você já está com a versão mais recente do Foca.", title: "Foca está atualizado")
             }
@@ -173,13 +199,6 @@ final class Updater {
             // Sem rede ou com o GitHub fora do ar, a checagem automática fica quieta.
             if manual { Dialogs.error(FocaError.message(String(localized: "Confira a conexão e tente de novo.")), title: "Não foi possível procurar atualizações") }
         }
-    }
-
-    /// "Agora não": some o aviso e não volta para esta versão.
-    func skip() {
-        guard let release, !working else { return }
-        UserDefaults.standard.set(release.name, forKey: SettingsKey.skippedVersion)
-        self.release = nil
     }
 
     func update() {
@@ -190,7 +209,10 @@ final class Updater {
             do {
                 try await install(release)
             } catch {
-                phase = .failed(error.localizedDescription)
+                phase = .available  // o botão volta a "Atualizar": outro clique tenta de novo
+                // Nunca no meio de uma gravação; fora da Task, que seguraria o resto do MainActor até a resposta.
+                guard !isBusy() else { return }
+                RunLoop.main.perform { MainActor.assumeIsolated { Dialogs.error(error, title: "Não foi possível atualizar o Foca") } }
             }
         }
     }
@@ -233,7 +255,7 @@ final class Updater {
         while isBusy() { try await Task.sleep(for: .seconds(2)) }
     }
 
-    /// Baixa para `file` mostrando o progresso no aviso.
+    /// Baixa para `file` mostrando o progresso no botão.
     private func download(_ url: URL, to file: URL) async throws {
         var observation: NSKeyValueObservation?
         defer { observation?.invalidate() }
@@ -249,7 +271,7 @@ final class Updater {
             observation = task.progress.observe(\.fractionCompleted) { progress, _ in
                 let fraction = progress.fractionCompleted
                 Task { @MainActor in
-                    // Chega um aviso por pedaço baixado: só mostra a cada 1%.
+                    // Chega uma chamada por pedaço baixado: só mostra a cada 1%.
                     if case .downloading(let shown) = self.phase, fraction - shown >= 0.01 { self.phase = .downloading(fraction) }
                 }
             }

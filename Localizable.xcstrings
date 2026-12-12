@@ -4254,6 +4254,7 @@
       }
     },
     "Baixando a atualização…": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11892,7 +11893,36 @@
         }
       }
     },
+    "Instala ao terminar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installs when done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se instala al terminar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’installe à la fin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成后安装"
+          }
+        }
+      }
+    },
     "Instala quando a gravação ou a exportação terminar": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11921,6 +11951,7 @@
       }
     },
     "Instalando a atualização…": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11944,6 +11975,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在安装更新…"
+          }
+        }
+      }
+    },
+    "Instalando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在安装…"
           }
         }
       }
@@ -15150,6 +15209,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法打开“%@”：文件已损坏，或 macOS 无法读取此格式。"
+          }
+        }
+      }
+    },
+    "Não foi possível atualizar o Foca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t update Foca"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar Foca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de mettre à jour Foca"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新 Foca"
           }
         }
       }
@@ -20085,6 +20172,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "每秒帧数"
+          }
+        }
+      }
+    },
+    "Quer atualizar agora? O Foca baixa a versão nova e abre de novo sozinho.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update now? Foca downloads the new version and reopens on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Actualizar ahora? Foca descarga la versión nueva y se vuelve a abrir solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour maintenant ? Foca télécharge la nouvelle version et se rouvre tout seul."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在更新吗？Foca 会下载新版本并自动重新打开。"
           }
         }
       }
@@ -26522,6 +26637,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "文字背景"
+          }
+        }
+      }
+    },
+    "Baixando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载…"
           }
         }
       }
