@@ -8,7 +8,7 @@ import Testing
 // Sondas de desempenho do editor com uma gravação longa: imprimem milissegundos, não cobram nada. A gravação só é lida
 // (a interface edita uma cópia temporária dos .json).
 //   FOCA_PERF=~/Movies/Foca\ Aurora/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
-// Com FOCA_PERF_LOOP=tick|select|zoom|pinch|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
+// Com FOCA_PERF_LOOP=tick|select|zoom|pinch|scroll|scrollstep|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
 // para o `sample` mostrar onde o tempo vai. Rode uma sonda por vez: juntas, disputam o decodificador e a thread principal.
 
 private let perfProject = ProcessInfo.processInfo.environment["FOCA_PERF"].map { URL(filePath: $0) }
@@ -182,8 +182,22 @@ func sondaInterface() async throws {
         try "\(ProcessInfo.processInfo.processIdentifier)".write(to: FileManager.default.temporaryDirectory.appending(path: "foca-perf-\(loop).pid"), atomically: true, encoding: .utf8)
         let end = ContinuousClock.now + .seconds(12)
         var i = 0
+        // "scroll": com zoom 8, anda uma tela por passo, e cada passo troca a janela que as faixas desenham.
+        func all(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(all) }
+        var timeline: NSScrollView?
+        if loop.hasPrefix("scroll") {
+            model.setTimelineZoom(8)
+            view.layoutSubtreeIfNeeded(); view.display()
+            timeline = all(view).max { ($0.documentView?.frame.width ?? 0) < ($1.documentView?.frame.width ?? 0) }
+        }
         while ContinuousClock.now < end {
             switch loop {
+            case "scroll", "scrollstep":  // "scrollstep": passos de 60 pt, como o trackpad
+                if let timeline, let content = timeline.documentView?.frame.width {
+                    let page = timeline.contentSize.width, step = loop == "scroll" ? page * 1.01 : 60
+                    timeline.contentView.scroll(to: NSPoint(x: Double(i % (loop == "scroll" ? 6 : 100)) * step + (content - page * 8) / 2, y: 0))
+                    timeline.reflectScrolledClipView(timeline.contentView)
+                }
             case "tick": model.clock.time += 1.0 / 30
             case "select": model.selection = .clip(i * 30 % model.edits.keep.count)
             case "zoom": model.setTimelineZoom(1 + Double(i % 10) * 3)
@@ -232,8 +246,14 @@ func sondaInterface() async throws {
             steps.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
         }
         let sorted = steps.sorted()
-        print("[ui] rolar 8× (60 pt por passo): mediana \(String(format: "%.1f", sorted[sorted.count / 2])) ms, 5 piores \(sorted.suffix(5).map { String(format: "%.0f", $0) }.joined(separator: " ")) ms")
+        print("[ui] rolar 8× (60 pt por passo): mediana \(String(format: "%.1f", sorted[sorted.count / 2])) ms, \(sorted.filter { $0 > 16.7 }.count) de \(sorted.count) acima de um quadro (16,7 ms), 12 piores \(sorted.suffix(12).map { String(format: "%.0f", $0) }.joined(separator: " ")) ms")
         print("[ui] rolou até \(Int(scroll.contentView.bounds.minX)) de \(Int(reach)); vista \(Int(model.timelineVisible?.start ?? -1)) s")
+        // Tocando, a vista vira uma página quando a agulha sai dela: uma largura de tela por vez.
+        let from = scroll.contentView.bounds.minX
+        measure("virar a página em 8× (tocando)", times: 8) { i in
+            scroll.contentView.scroll(to: NSPoint(x: (from + Double(i + 1) * scroll.contentSize.width).truncatingRemainder(dividingBy: reach), y: 0))
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
     } else { print("[ui] rolar: não achei a rolagem horizontal") }
     model.setTimelineZoom(1)
     view.layoutSubtreeIfNeeded(); view.display()

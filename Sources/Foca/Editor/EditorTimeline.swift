@@ -30,6 +30,14 @@ struct EditorTimeline: View {
     @AppStorage(Self.thumbnailsKey) private var showsThumbnails = true
 
     static let thumbnailsKey = "editor.showThumbnails"
+
+    /// O que a faixa de trechos monta com a vista em `rect`: ela e pelo menos meia largura de folga de cada lado, presa a
+    /// uma grade de um oitavo da largura. Muda a cada oitavo de tela rolado, e os grupos de trechos entram um por vez; todos
+    /// na troca da janela grande, de uma vez, travavam a rolagem.
+    nonisolated static func nearWindow(_ rect: CGRect) -> CGRect {
+        let grid = max(rect.width / 8, 1)
+        return CGRect(x: (rect.minX / grid).rounded(.down) * grid - rect.width / 2, y: rect.minY, width: rect.width * 2 + grid, height: rect.height)
+    }
     // Mais altas que as de antes (44 e 28): o dono achava as faixas estreitas para trabalhar; 66 e 42 ficaram altas demais.
     static let filmHeight = 56.0
     static let laneHeight = 36.0  // zoom, legenda e áudio
@@ -225,6 +233,8 @@ struct EditorTimeline: View {
                 window = rect.insetBy(dx: -rect.width, dy: 0)
                 viewport.window = window
             }
+            let near = Self.nearWindow(rect)
+            if viewport.near != near { viewport.near = near }
         }
         .environment(viewport)
         .simultaneousGesture(pinch)
@@ -652,6 +662,7 @@ struct EdgeHandle: View {
 final class TimelineViewport {
     var rect = CGRect.zero
     var window = CGRect.zero  // o que as faixas desenham (`EditorTimeline.window`)
+    var near = CGRect.zero  // o que a faixa de trechos monta (`EditorTimeline.nearWindow`)
     /// Ponteiro (x na área visível) de um arrasto que está a menos de 100 pt de uma borda; nil fora dessas faixas.
     var edgePointer: Double?
     /// O tempo sob o mouse na régua ou nas faixas, para o botão direito no intervalo. Ninguém desenha a partir dele.

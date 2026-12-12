@@ -65,7 +65,11 @@ struct ZoomTrack: View {
             // O escolhido continua vivo fora da janela: sumir no meio do arrasto cancelaria o gesto.
             let selected = model.selected
             ForEach(pieces.filter { onScreen($0.range, pps: pps, visible: visible) || selected.contains(.zoom($0.segment)) }) { piece in
-                Block(model: model, pps: pps, sourceDuration: sourceDuration, visible: visible, piece: piece, segment: edits.zoom[piece.segment],
+                // O bloco recebe só o pedaço dele à vista, que não muda no bloco inteiro dentro da janela: com a janela,
+                // todos se refaziam a cada troca dela.
+                Block(model: model, pps: pps, sourceDuration: sourceDuration,
+                      span: visibleSpan(x: piece.range.start * pps, width: max(piece.range.duration * pps, 4), visible: visible),
+                      piece: piece, segment: edits.zoom[piece.segment],
                       selected: selected.contains(.zoom(piece.segment)))
             }
         }
@@ -76,7 +80,7 @@ struct ZoomTrack: View {
         let model: EditorModel
         let pps: Double
         let sourceDuration: Double
-        let visible: CGRect
+        let span: ClosedRange<Double>  // o pedaço do bloco dentro da janela das faixas
         let piece: Piece
         let segment: ZoomSegment
         let selected: Bool  // vem do pai: ler `model.selected` aqui refaria todos os blocos a cada seleção
@@ -97,7 +101,6 @@ struct ZoomTrack: View {
             let i = piece.segment
             let width = max(piece.range.duration * pps, 4)
             let shape = Design.shape(Design.Radius.clip)
-            let span = visibleSpan(x: piece.range.start * pps, width: width, visible: visible)
             let badge = ZoomTrack.badge(scale: segment.scale, automatic: !segment.manual, width: width)
             let detailed = width >= detailWidth
             return shape

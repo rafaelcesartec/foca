@@ -14,7 +14,7 @@ struct ClipsTrack: View {
     static func waveBand(thumbnails: Bool) -> Double { thumbnails ? 15 : 24 }
 
     /// A voz que a onda mostra: o microfone (sem ruído, quando já existe) ou, sem ele, o som da tela.
-    private static func voice(_ model: EditorModel) -> URL? {
+    fileprivate static func voice(_ model: EditorModel) -> URL? {
         guard let info = model.info else { return nil }
         if info.hasMicrophone { return model.cleanVoiceReady ? model.project.cleanMicrophoneURL : model.project.microphone(denoised: true) }
         return info.hasSystemAudio ? model.project.screenURL : nil
@@ -51,6 +51,16 @@ struct ClipsTrack: View {
         return first..<max(first, last)
     }
 
+    /// Quantos trechos vizinhos formam um grupo (`ClipChunk`).
+    nonisolated static let chunkSize = 16
+
+    /// Os grupos com algum trecho de `shown`, mais os dos trechos arrastados ou aparados (`lifted`), que continuam vivos
+    /// fora da janela: sumir cancelaria o gesto.
+    nonisolated static func chunks(shown: Range<Int>, lifted: [Int], size: Int = chunkSize) -> [Int] {
+        let inWindow = shown.isEmpty ? [] : Array(shown.lowerBound / size...(shown.upperBound - 1) / size)
+        return Set(inWindow + lifted.map { $0 / size }).sorted()
+    }
+
     /// O primeiro de `0..<count` em que `test` vale (`count` se nenhum), para um `test` falso e depois só verdadeiro.
     private static func firstIndex(_ count: Int, where test: (Int) -> Bool) -> Int {
         var lo = 0, hi = count
@@ -65,13 +75,10 @@ struct ClipsTrack: View {
         let keep = model.edits.keep
         let starts = model.edits.clipEditedStarts
         let moving = hover.moving
-        let hasCamera = model.info?.hasCamera == true
         let voice = Self.voice(model), band = Self.waveBand(thumbnails: thumbnails)
         let shown = Self.shown(starts: starts, total: model.duration, pps: pps, in: visible)
-        // O trecho arrastado ou aparado continua vivo fora da janela: sumir cancelaria o gesto.
-        // Ele também sobe por cima dos vizinhos e da onda da faixa: desenha a sua.
-        let lifted = [moving?.i, hover.trim?.i].compactMap { $0 }.filter { keep.indices.contains($0) }
-        let held = lifted.filter { !shown.contains($0) }
+        // O grupo do trecho arrastado ou aparado sobe por cima dos vizinhos e da onda da faixa: os trechos dele desenham a sua.
+        let raised = Set([moving?.i, hover.trim?.i].compactMap { $0 }.map { $0 / Self.chunkSize })
         ZStack(alignment: .leading) {
             Color.clear
             // O ponteiro dos trechos estreitos demais para ter o seu (a gravação longa ajustada à janela): mão aberta nas
@@ -96,35 +103,83 @@ struct ClipsTrack: View {
                     .offset(x: x + 5, y: 4)
                     .zIndex(2)
             }
-            // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
-            // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
-            ForEach(Array(shown) + held, id: \.self) { i in
-                ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps, band: band,
-                          wave: lifted.contains(i) ? voice.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: visible)) } : nil,
-                          selected: model.selected.contains(.clip(i)), chosen: model.selection == .clip(i),
-                          auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
-                          dx: moving?.i == i ? moving?.dx : nil)
-                    .zIndex(moving?.i == i || hover.trim?.i == i ? 1 : 0)  // a etiqueta do aparo passa por cima do vizinho
-            }
+            ClipChunks(model: model, hover: hover, pps: pps, band: band)
             // A onda da voz de todos os trechos num desenho só, por cima dos blocos e por baixo das marcas de silêncio.
-            ClipWaves(keep: keep, starts: starts, shown: (Array(shown) + held).filter { !lifted.contains($0) }, pps: pps, visible: visible,
+            ClipWaves(keep: keep, starts: starts, shown: shown.filter { !raised.contains($0 / Self.chunkSize) }, pps: pps, visible: visible,
                       voice: voice, selected: Array(shown).filter { model.selected.contains(.clip($0)) })
                 .frame(height: band)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
+                .zIndex(1)  // um grupo que subiu não cobre as marcas dos vizinhos do trecho aparado
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
-                ForEach(max(shown.lowerBound, 1)..<max(shown.upperBound, 1), id: \.self) { i in
-                    let roomy = min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width
-                    // Sem lugar para o botão e sem transição, ele nem aparece: não precisa existir.
-                    if model.edits.startsAtSeam(i), roomy || keep[i].transition != .none || model.inspectorItem == .seam(i) {
-                        Seam(model: model, hover: hover, clip: i, transition: keep[i].transition, cut: model.edits.cutAtSeam(i)?.duration,
-                             roomy: roomy)
-                            .frame(maxHeight: .infinity, alignment: .bottom)
-                            .padding(.bottom, band)  // a banda da onda é só dela: marcar intervalo começa até numa emenda
-                            .offset(x: starts[i] * pps - SeamTransitionButton.width / 2)
-                    }
+                let roomy = { (i: Int) in min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width }
+                // Sem lugar para o botão e sem transição, ele nem aparece: não precisa existir. Fora da lista, e não um
+                // `if` dentro dela: centenas de emendas vazias entravam e saíam a cada troca da janela.
+                let seams = (max(shown.lowerBound, 1)..<max(shown.upperBound, 1)).filter { i in
+                    model.edits.startsAtSeam(i) && (roomy(i) || keep[i].transition != .none || model.inspectorItem == .seam(i))
                 }
+                ForEach(seams, id: \.self) { i in
+                    Seam(model: model, hover: hover, clip: i, transition: keep[i].transition, cut: model.edits.cutAtSeam(i)?.duration,
+                         roomy: roomy(i))
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, band)  // a banda da onda é só dela: marcar intervalo começa até numa emenda
+                        .offset(x: starts[i] * pps - SeamTransitionButton.width / 2)
+                        .zIndex(1)  // nem as emendas deles
+                }
+            }
+        }
+    }
+}
+
+/// Os blocos dos trechos perto da vista, em grupos fixos de vizinhos que entram e saem inteiros. Com os blocos numa lista
+/// só, cada troca da janela refazia a lista e o layout de centenas deles, mesmo com quatro blocos novos; assim o SwiftUI
+/// pula os grupos que não mudaram. À parte da faixa: só isto lê `near`, que muda a cada oitavo de tela rolado.
+private struct ClipChunks: View {
+    let model: EditorModel
+    let hover: ClipHover
+    let pps: Double
+    let band: Double
+    @Environment(TimelineViewport.self) private var viewport: TimelineViewport?
+
+    var body: some View {
+        let count = model.edits.keep.count, size = ClipsTrack.chunkSize
+        let lifted = [hover.moving?.i, hover.trim?.i].compactMap { $0 }.filter { $0 < count }
+        let shown = ClipsTrack.shown(starts: model.edits.clipEditedStarts, total: model.duration, pps: pps, in: viewport?.near ?? .zero)
+        ForEach(ClipsTrack.chunks(shown: shown, lifted: lifted), id: \.self) { c in
+            ClipChunk(model: model, hover: hover, range: c * size..<min((c + 1) * size, count), pps: pps, band: band)
+                .zIndex(lifted.contains { $0 / size == c } ? 1 : 0)  // o arrastado e a etiqueta do aparo passam por cima do grupo vizinho
+        }
+    }
+}
+
+/// Um grupo: os trechos de `range`, numa camada só dele, que isola o layout dos de fora.
+private struct ClipChunk: View {
+    let model: EditorModel
+    let hover: ClipHover
+    let range: Range<Int>
+    let pps: Double
+    let band: Double
+    @Environment(TimelineViewport.self) private var viewport: TimelineViewport?
+
+    var body: some View {
+        let keep = model.edits.keep
+        let starts = model.edits.clipEditedStarts
+        let moving = hover.moving, trim = hover.trim?.i
+        let hasCamera = model.info?.hasCamera == true
+        // Com um trecho arrastado ou aparado, o grupo sobe por cima da onda da faixa (`ClipChunks`): cada um desenha a sua.
+        let voice = [moving?.i, trim].contains { $0.map(range.contains) == true } ? ClipsTrack.voice(model) : nil
+        ZStack(alignment: .leading) {
+            // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
+            // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
+            ForEach(range.clamped(to: 0..<keep.count), id: \.self) { i in
+                let lifted = moving?.i == i || trim == i
+                ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps, band: band,
+                          wave: voice.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: viewport?.window ?? .zero)) },
+                          selected: model.selected.contains(.clip(i)), chosen: model.selection == .clip(i),
+                          auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
+                          dx: moving?.i == i ? moving?.dx : nil)
+                    .zIndex(lifted ? 1 : 0)  // a etiqueta do aparo passa por cima do vizinho
             }
         }
     }

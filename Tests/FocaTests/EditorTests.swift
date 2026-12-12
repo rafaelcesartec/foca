@@ -2373,6 +2373,24 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     #expect(ClipsTrack.shown(starts: starts, total: 40, pps: 10, in: .zero).isEmpty)  // janela ainda não medida
 }
 
+@Test func trechosEntramEmGruposEOArrastadoContinuaVivo() {
+    #expect(ClipsTrack.chunks(shown: 30..<70, lifted: [], size: 16) == [1, 2, 3, 4])
+    #expect(ClipsTrack.chunks(shown: 0..<16, lifted: [], size: 16) == [0])    // o último do grupo não puxa o seguinte
+    #expect(ClipsTrack.chunks(shown: 0..<17, lifted: [], size: 16) == [0, 1])
+    #expect(ClipsTrack.chunks(shown: 30..<70, lifted: [200, 40], size: 16) == [1, 2, 3, 4, 12])  // arrastado para longe da janela
+    #expect(ClipsTrack.chunks(shown: 0..<0, lifted: [], size: 16).isEmpty)
+}
+
+@Test func janelaDosTrechosTemMeiaTelaDeFolgaETrocaACadaOitavo() {
+    func near(_ x: Double) -> CGRect { EditorTimeline.nearWindow(CGRect(x: x, y: 0, width: 800, height: 50)) }
+    #expect(near(1000) == CGRect(x: 600, y: 0, width: 1700, height: 50))
+    #expect(near(1099) == near(1000))  // dentro do mesmo oitavo (100 pt) não muda
+    #expect(near(1100) != near(1000))
+    for x in [0.0, 37, 999, 1099, 1100] {
+        #expect(near(x).minX <= x - 400 && near(x).maxX >= x + 800 + 400)
+    }
+}
+
 @Test func itemEscolhidoEstreitoGanhaMarcaNaRegua() {
     // A 2 pt/s: 3 s dão 6 pt (marca de 12 pt centrada); 5 s dão 10 pt (o contorno basta).
     let marks = EditorTimeline.narrowMarks([range(10, 13), range(20, 25)], pps: 2)
