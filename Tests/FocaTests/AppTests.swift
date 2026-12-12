@@ -714,6 +714,26 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
     #expect(UpdateChannel(info: nil) == nil)
 }
 
+@Test func atualizacaoAssinadaSemOCertificadoDoTimeEhRecusada() throws {
+    // O ataque: um app com o identificador do Foca, assinado sem certificado (ad-hoc), como qualquer um faz.
+    let app = FileManager.default.temporaryDirectory.appending(path: "foca-falso-\(UUID().uuidString).app")
+    defer { try? FileManager.default.removeItem(at: app) }
+    let macOS = app.appending(path: "Contents/MacOS")
+    try FileManager.default.createDirectory(at: macOS, withIntermediateDirectories: true)
+    try FileManager.default.copyItem(at: URL(filePath: "/usr/bin/true"), to: macOS.appending(path: "Foca"))
+    let info: [String: Any] = ["CFBundleIdentifier": "app.foca.Foca", "CFBundleExecutable": "Foca", "CFBundlePackageType": "APPL"]
+    try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: app.appending(path: "Contents/Info.plist"))
+    let sign = try Process.run(URL(filePath: "/usr/bin/codesign"), arguments: ["--force", "--sign", "-", app.path])
+    sign.waitUntilExit()
+    #expect(sign.terminationStatus == 0)
+    #expect(!Updater.hasValidSignature(app, identifier: "app.foca.Foca"))
+    // O Foca instalado, quando existe, é do time e passa: a regra não barra a atualização de verdade.
+    let installed = URL(filePath: "/Applications/Foca.app")
+    if FileManager.default.fileExists(atPath: installed.path) {
+        #expect(Updater.hasValidSignature(installed, identifier: "app.foca.Foca"))
+    }
+}
+
 @Test func somaSha256ConfereComOuSemONomeDoArquivo() throws {
     let file = FileManager.default.temporaryDirectory.appending(path: "foca-sha-\(UUID().uuidString)")
     try Data("abc".utf8).write(to: file)

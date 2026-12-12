@@ -109,8 +109,8 @@ struct Release: Equatable, Sendable {
     }
 }
 
-/// Procura Releases novas e instala a escolhida, sem Sparkle e sem notarização: o que protege é o SHA-256 e a conferência da
-/// assinatura e do identificador antes de trocar o app.
+/// Procura Releases novas e instala a escolhida, sem Sparkle: o que protege é o SHA-256 e a conferência da assinatura (o
+/// identificador e o time do Developer ID) antes de trocar o app.
 @MainActor @Observable
 final class Updater {
     enum Phase: Equatable {
@@ -296,16 +296,21 @@ final class Updater {
         return fresh
     }
 
-    /// A assinatura está íntegra em todas as arquiteturas e nos códigos de dentro, e é a do identificador do Foca.
-    nonisolated private static func hasValidSignature(_ app: URL, identifier: String) -> Bool {
+    /// A assinatura está íntegra em todas as arquiteturas e nos códigos de dentro, é do identificador do Foca e foi feita
+    /// pelo certificado do time do Foca: só o identificador qualquer um assina, sem certificado, com o SHA-256 batendo.
+    nonisolated static func hasValidSignature(_ app: URL, identifier: String) -> Bool {
         var code: SecStaticCode?
         var requirement: SecRequirement?
+        let rule = "identifier \"\(identifier)\" and anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\""
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
-              SecRequirementCreateWithString("identifier \"\(identifier)\"" as CFString, [], &requirement) == errSecSuccess
+              SecRequirementCreateWithString(rule as CFString, [], &requirement) == errSecSuccess
         else { return false }
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate)
         return SecStaticCodeCheckValidity(code, flags, requirement) == errSecSuccess
     }
+
+    /// O time do Developer ID que assina o Foca e a Aurora (`make release` e `make aurora`).
+    nonisolated static let teamID = "S49SZJJ32D"
 
     /// Roda um programa e devolve o código de saída.
     nonisolated private static func run(_ tool: String, _ arguments: [String], environment: [String: String] = [:]) async throws -> Int32 {

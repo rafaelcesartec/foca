@@ -171,6 +171,7 @@ SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files uplo
 symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
+	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \
 		-e '/<key>CFBundleVersion/{n;s|<string>.*</string>|<string>$(BUILD)</string>|;}' Info.plist
@@ -231,6 +232,7 @@ aurora-files:
 	@echo $(AURORA_FILES)
 aurora:
 	@# O publicado tem de ser exatamente o commit: o json diz qual.
+	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
 	@test -z "$$(git status --porcelain -- $(AURORA_FILES))" \
 		|| { echo "A Aurora sai do commit: faça commit ou descarte as mudanças antes de montar:"; git status --short -- $(AURORA_FILES); exit 1; }
 	swift test
