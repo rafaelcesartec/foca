@@ -162,8 +162,7 @@ gravações salvas com o campo antigo ainda abrem. Se remover algo exige mexer e
 swift build          # compila
 swift test           # roda os testes
 make run             # monta a Aurora local (build/FocaDev.app) assinada, fecha a que estiver aberta e abre a nova
-make release VERSION=x.y.z  # monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais
-make publish VERSION=x.y.z  # sobe a versão montada como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
+make release VERSION=x.y.z  # monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais, e sobe como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
 make promote VERSION=x.y.z  # libera a mesma versão para todo mundo e envia o código (o site publica o changelog)
 make aurora          # testa e monta a Aurora para distribuir (FocaAurora.dmg, .zip e .json em build/aurora.noindex), do commit
 make aurora-publish  # envia a Aurora montada para a Release `aurora`; o git push na main roda os dois sozinho; envia os símbolos ao Sentry
@@ -183,7 +182,7 @@ Aurora usa o mesmo azul do sistema que o Foca (sem cor de destaque própria: o v
 
 **Uma branch só: a `main`.** O commit vai direto na `main` local e não publica nada; quem publica é o push (a Aurora e o
 site), que só sai com o "pode" do dono. O push na `main` atualiza a Aurora; o Foca estável só muda com uma versão lançada da
-`main` (`make release`, `publish` e `promote`, abaixo), então tudo que entra na `main` vai na versão seguinte. Recurso que deve
+`main` (`make release` e `make promote`, abaixo), então tudo que entra na `main` vai na versão seguinte. Recurso que deve
 ficar só na Aurora: uma condição que lê a chave `FocaUpdates` (`aurora`), criada quando o primeiro precisar. Correção no
 estável com a `main` cheia de coisa pela metade: uma branch tirada da última versão (`git switch -c correcao-0.4.x v0.4.1`),
 lançada dali e apagada depois; o `make promote` envia a branch, e não a `main`, então a correção e o changelog voltam à `main`
@@ -197,10 +196,10 @@ A Aurora instalada se atualiza pelo número do build (commits na `main`); o buil
 se atualiza. Quem decide é a chave `FocaUpdates` que o Makefile põe no app (`stable`, `aurora` ou nenhuma).
 
 **Toda versão passa pelo canal de teste antes de sair.** O Foca instalado no Mac de quem desenvolve fica no canal de teste
-(`defaults write app.foca.Foca testChannel -bool true`, uma vez) e recebe o que o `make publish` sobe; os outros só veem a
-versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `publish` e o `promote`
+(`defaults write app.foca.Foca testChannel -bool true`, uma vez) e recebe o que o `make release` sobe; os outros só veem a
+versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `release` e o `promote`
 não dê `git push`: o changelog iria para o site antes da versão. Versão de teste com defeito é apagada
-(o `make publish` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
+(o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
 `make release` recusa app que ainda não saiu na Aurora (diferente da `origin/main`), e o `make promote` recusa versão com
 menos de 24 horas no canal de teste (`SOAK`) ou com falha aberta no Sentry naquela versão. `FORCE=1` passa pelas duas, só
 para correção urgente (a branch tirada de uma versão também precisa dele). As versões ficam nas Releases do

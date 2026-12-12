@@ -15,7 +15,7 @@ ADHOC_REQ = $(if $(filter -,$(SIGN)),-r='designated => identifier "$(ID)"')
 # (02/12/2026), no build 346, e os commits novos contam a partir daí.
 BUILD = $(shell echo $$(( $$(git rev-list --count HEAD) + 346 )))
 
-.PHONY: app icon banner run clean cli strings release publish promote aurora aurora-publish aurora-files
+.PHONY: app icon banner run clean cli strings release promote aurora aurora-publish aurora-files
 
 # UNIVERSAL=1 compila para Apple Silicon e Intel (o `make release` usa); no dia a dia, só a arquitetura deste Mac, mais rápido.
 ARCHS = $(if $(UNIVERSAL),--arch arm64 --arch x86_64)
@@ -122,20 +122,17 @@ cli: app
 VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
 
 # Versão para baixar, em build/release.noindex: o Foca.dmg (o que a pessoa baixa no site) e o Foca.zip + SHA-256 (o que o
-# Foca instalado baixa para se atualizar). Não publica nada: imprime os passos e deixa o `make publish` (depois de conferir)
-# executar. Uso: make release VERSION=0.2.0
-# São três passos: release monta, publish sobe como pré-lançamento (só o Foca no canal de teste vê: `SettingsKey.testChannel`)
-# e promote libera o mesmo arquivo para todo mundo. O que foi testado é o que sai, sem compilar de novo.
-# Com o certificado "Developer ID Application" no chaveiro, assina com ele e notariza o dmg (a Apple confere e devolve o
-# ticket, grampeado no dmg e no app): o Foca abre de primeira no Mac dos outros. Uma vez, antes: guardar a senha de app
+# Foca instalado baixa para se atualizar), e já sobe como pré-lançamento. Uso: make release VERSION=0.2.0
+# São dois passos: release monta e sobe como pré-lançamento (só o Foca no canal de teste vê: `SettingsKey.testChannel`), e
+# promote libera o mesmo arquivo para todo mundo. O que foi testado é o que sai, sem compilar de novo.
+# Exige o certificado "Developer ID Application" no chaveiro: assina com ele e notariza o dmg (a Apple confere e devolve o
+# ticket, grampeado no dmg e no app), e o Foca abre de primeira no Mac dos outros. Uma vez, antes: guardar a senha de app
 # (account.apple.com › Senhas de app) no chaveiro com
 #   xcrun notarytool store-credentials foca --apple-id <e-mail da conta> --team-id <Team ID>
-# Sem o certificado, ad-hoc como antes: na primeira abertura o macOS bloqueia e a pessoa libera em Ajustes › Privacidade e
-# Segurança. As versões ad-hoc aceitam a assinada como atualização: o Updater e as permissões conferem só o identificador.
+# O Updater só aceita como atualização o app assinado por esse time.
 # Pelo SHA-1 e não pelo nome: o "é" do nome volta do chaveiro com outra codificação e o codesign não acha o certificado.
 DEVID := $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ { print $$2; exit }')
 NOTARY = foca
-COMMA = ,
 # $(call notarize,app,dmg): assina o dmg e o notariza (uma notarização só vale também para o app de dentro), e grampeia o
 # ticket nos dois; o stapler falha se a Apple recusou. O release e a Aurora usam.
 notarize = $(if $(DEVID),codesign --sign "$(DEVID)" --timestamp "$(2)" \
@@ -197,35 +194,25 @@ release:
 	@# O zip depois do stapler: a atualização leva o app com o ticket.
 	ditto -c -k --sequesterRsrc --keepParent $(REL)/Foca.app $(REL)/Foca.zip
 	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
-	printf 'Foca %s\n\nDownload foca-$(VERSION).dmg, open it and drag Foca to Applications.%s See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
-		"$(VERSION)" "$(if $(DEVID),, The first time$(COMMA) macOS blocks it: open System Settings › Privacy & Security and click Open Anyway.)" \
-		"$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
-	printf '%s\n' 'set -e' \
-		'git add Info.plist' \
-		'git commit -m "Foca $(VERSION)"' \
-		'git tag v$(VERSION)' \
-		'git push origin v$(VERSION)' \
-		'gh release create v$(VERSION) $(REL)/foca-$(VERSION).dmg $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' \
-		'gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md' > $(REL)/publish.sh
-	@echo "\n$(REL)/Foca.dmg pronto ($$(lipo -archs $(REL)/Foca.app/Contents/MacOS/Foca), $(if $(DEVID),notarizado,ad-hoc SEM notarização)). Para subir como teste, confira e rode 'make publish VERSION=$(VERSION)', que executa:\n"
-	@cat $(REL)/publish.sh
-
-# Executa os passos que o `make release` imprimiu: a tag no código, enviada sozinha (a Release precisa dela no GitHub; a main
-# só vai no `make promote`), e a Release de pré-lançamento com o dmg e o zip. Só para a versão já montada.
-publish:
-	@test "$$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)" = "$(VERSION)" -a -f $(REL)/publish.sh \
-		|| { echo "rode antes: make release VERSION=$(VERSION)"; exit 1; }
-	sh $(REL)/publish.sh
+	printf 'Foca %s\n\nDownload foca-$(VERSION).dmg, open it and drag Foca to Applications. See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
+		"$(VERSION)" "$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
+	@# Sobe como pré-lançamento: a tag vai sozinha (a Release precisa dela no GitHub; a main só vai no `make promote`).
+	git add Info.plist
+	git commit -m "Foca $(VERSION)"
+	git tag v$(VERSION)
+	git push origin v$(VERSION)
+	gh release create v$(VERSION) $(REL)/foca-$(VERSION).dmg $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
+	gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
 	@$(call symbols,$(REL))
 	@echo "\nFoca $(VERSION) no ar só para o canal de teste (uma vez: defaults write app.foca.Foca testChannel -bool true)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
 	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes (e --repo $(OLD_REPO)), git tag -d v$(VERSION), conserte e lance a versão seguinte."
 
-# Libera para todo mundo a versão que o `make publish` subiu: envia o código e a tag (o site publica o changelog) e tira a
+# Libera para todo mundo a versão que o `make release` subiu: envia o código e a tag (o site publica o changelog) e tira a
 # marca de pré-lançamento. O envio vem antes: se ele falha, nada foi liberado.
 promote:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make promote VERSION=x.y.z"; exit 1; }
-	@gh release view v$(VERSION) --repo $(REPO) >/dev/null || { echo "rode antes: make publish VERSION=$(VERSION)"; exit 1; }
+	@gh release view v$(VERSION) --repo $(REPO) >/dev/null || { echo "rode antes: make release VERSION=$(VERSION)"; exit 1; }
 	@# Trava: a versão passou $(SOAK) horas no canal de teste e não tem falha aberta no Sentry. FORCE=1 libera mesmo assim.
 	@[ -n "$(FORCE)" ] || { \
 		published=$$(gh release view v$(VERSION) --repo $(REPO) --json publishedAt -q .publishedAt) || exit 1; \
