@@ -169,9 +169,18 @@ REL = build/release.noindex
 # A organização vai pelo número, e não pelo nome: o nome (`foca-aurora`) pode ser trocado no painel, e o envio quebraria.
 SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files upload --type dsym
 symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
+# Horas mínimas no canal de teste antes do `make promote` liberar a versão para todo mundo.
+SOAK = 24
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
 	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
+	@# Trava: nada chega à estável sem ter saído antes na Aurora, ou seja, o app daqui é o da origin/main.
+	@# shortcut: o Info.plist fica de fora porque um release que falhou já trocou a versão nele; muda pouco e à mão.
+	@[ -n "$(FORCE)" ] || { git fetch -q origin main && test -z "$$(git status --porcelain -- $(AURORA_FILES) ':!Info.plist')" \
+		&& git diff --quiet origin/main -- $(AURORA_FILES) ':!Info.plist'; } || { \
+		echo "O app daqui ainda não saiu na Aurora: faça commit e git push (o push publica a Aurora) e deixe-a rodar antes de lançar."; \
+		git diff --stat origin/main -- $(AURORA_FILES) ':!Info.plist'; git status --short -- $(AURORA_FILES) ':!Info.plist'; \
+		echo "Correção urgente, de propósito: make release VERSION=$(VERSION) FORCE=1"; exit 1; }
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \
 		-e '/<key>CFBundleVersion/{n;s|<string>.*</string>|<string>$(BUILD)</string>|;}' Info.plist
@@ -217,6 +226,19 @@ publish:
 promote:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make promote VERSION=x.y.z"; exit 1; }
 	@gh release view v$(VERSION) --repo $(REPO) >/dev/null || { echo "rode antes: make publish VERSION=$(VERSION)"; exit 1; }
+	@# Trava: a versão passou $(SOAK) horas no canal de teste e não tem falha aberta no Sentry. FORCE=1 libera mesmo assim.
+	@[ -n "$(FORCE)" ] || { \
+		published=$$(gh release view v$(VERSION) --repo $(REPO) --json publishedAt -q .publishedAt) || exit 1; \
+		hours=$$(( ($$(date +%s) - $$(date -juf %Y-%m-%dT%H:%M:%SZ "$$published" +%s)) / 3600 )); \
+		[ $$hours -ge $(SOAK) ] || { echo "Foca $(VERSION) está há $${hours}h no canal de teste; o mínimo é $(SOAK)h."; \
+			echo "Correção urgente, de propósito: make promote VERSION=$(VERSION) FORCE=1"; exit 1; }; \
+		release="app.foca.Foca@$(VERSION)+$$(git show v$(VERSION):Info.plist | plutil -extract CFBundleVersion raw -o - -)"; \
+		json=$$(sentry issue list 4512562273255424/foca --query "is:unresolved release:$$release" --period 90d --json --fields shortId,title) \
+			&& issues=$$(printf '%s' "$$json" | jq -r '.data[] | "  \(.shortId)  \(.title)"') \
+			|| { echo "Não deu para ler o Sentry (sentry auth login). Para liberar sem conferir: FORCE=1"; exit 1; }; \
+		[ -z "$$issues" ] || { echo "Falhas abertas no Sentry em $$release:"; echo "$$issues"; \
+			echo "Resolva ou ignore no Sentry, ou libere mesmo assim: make promote VERSION=$(VERSION) FORCE=1"; exit 1; }; \
+		echo "Trava ok: $${hours}h no canal de teste e nenhuma falha aberta em $$release."; }
 	git push origin HEAD v$(VERSION)
 	gh release edit v$(VERSION) --repo $(REPO) --prerelease=false --latest
 	gh release edit v$(VERSION) --repo $(OLD_REPO) --prerelease=false --latest

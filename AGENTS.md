@@ -200,7 +200,10 @@ se atualiza. Quem decide é a chave `FocaUpdates` que o Makefile põe no app (`s
 (`defaults write app.foca.Foca testChannel -bool true`, uma vez) e recebe o que o `make publish` sobe; os outros só veem a
 versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `publish` e o `promote`
 não dê `git push`: o changelog iria para o site antes da versão. Versão de teste com defeito é apagada
-(o `make publish` imprime os comandos) e a correção sai com o número seguinte. As versões ficam nas Releases do
+(o `make publish` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
+`make release` recusa app que ainda não saiu na Aurora (diferente da `origin/main`), e o `make promote` recusa versão com
+menos de 24 horas no canal de teste (`SOAK`) ou com falha aberta no Sentry naquela versão. `FORCE=1` passa pelas duas, só
+para correção urgente (a branch tirada de uma versão também precisa dele). As versões ficam nas Releases do
 `rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
 
 `make release VERSION=x.y.z` vem junto com a versão nova no topo de `site/public/changelog/index.html` e as chaves
