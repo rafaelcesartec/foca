@@ -24,6 +24,7 @@ struct ClipsTrack: View {
     /// `icon`: o ícone de escolhas próprias vai junto. `measure`: a largura do texto.
     static func badge(duration: Double, speed: Double, icon: Bool, width: Double,
                       measure: (String) -> Double = { textWidth($0, size: 10) }) -> String? {
+        guard width > 22 else { return nil }  // nem o recuo cabe: poupa medir o texto de centenas de trechos estreitos
         let text = formatTime(duration) + (speed == 1 ? "" : " · " + formatSpeed(speed))
         return measure(text) + (icon ? 15 : 0) + 22 <= width ? text : nil  // 22: o recuo do selo e o dele no bloco
     }
@@ -39,14 +40,45 @@ struct ClipsTrack: View {
         start ? clip.start <= 1e-6 : clip.end >= duration - 1e-6
     }
 
+    /// Os trechos que tocam `visible` (pontos da linha do tempo), de `starts` (começo de cada um no vídeo editado, em
+    /// ordem) e `total` (o fim do último). Só eles viram vista: numa gravação longa com centenas de trechos, montar todos
+    /// pesava cada quadro tocando.
+    static func shown(starts: [Double], total: Double, pps: Double, in visible: CGRect) -> Range<Int> {
+        guard pps > 0, !visible.isEmpty else { return 0..<0 }
+        // O primeiro que termina depois do começo da janela; o fim de um é o começo do seguinte.
+        let first = firstIndex(starts.count) { ($0 + 1 < starts.count ? starts[$0 + 1] : total) * pps > visible.minX }
+        let last = firstIndex(starts.count) { starts[$0] * pps >= visible.maxX }
+        return first..<max(first, last)
+    }
+
+    /// O primeiro de `0..<count` em que `test` vale (`count` se nenhum), para um `test` falso e depois só verdadeiro.
+    private static func firstIndex(_ count: Int, where test: (Int) -> Bool) -> Int {
+        var lo = 0, hi = count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if test(mid) { hi = mid } else { lo = mid + 1 }
+        }
+        return lo
+    }
+
     var body: some View {
         let keep = model.edits.keep
         let starts = model.edits.clipEditedStarts
         let moving = hover.moving
         let hasCamera = model.info?.hasCamera == true
         let voice = Self.voice(model), band = Self.waveBand(thumbnails: thumbnails)
+        let shown = Self.shown(starts: starts, total: model.duration, pps: pps, in: visible)
+        // O trecho arrastado ou aparado continua vivo fora da janela: sumir cancelaria o gesto.
+        let held = [moving?.i, hover.trim?.i].compactMap { $0 }.filter { keep.indices.contains($0) && !shown.contains($0) }
         ZStack(alignment: .leading) {
             Color.clear
+            // O ponteiro dos trechos estreitos demais para ter o seu (a gravação longa ajustada à janela): mão aberta nas
+            // miniaturas, cursor de texto na onda. Embaixo dos trechos: o de um trecho largo fica por cima.
+            VStack(spacing: 0) {
+                Color.clear.grabbable()
+                Color.clear.frame(height: band).cursor(.iBeam)
+            }
+            .frame(width: model.duration * pps)  // só sobre os trechos, nunca no vazio depois do fim
             // Onde o trecho arrastado vai cair.
             if let moving {
                 let j = model.edits.clipJunction(nearest: moving.at)
@@ -64,7 +96,7 @@ struct ClipsTrack: View {
             }
             // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
             // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
-            ForEach(keep.indices, id: \.self) { i in
+            ForEach(Array(shown) + held, id: \.self) { i in
                 ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps,
                           span: visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: visible),
                           voice: voice, band: band,
@@ -76,10 +108,12 @@ struct ClipsTrack: View {
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
-                ForEach(1..<max(keep.count, 1), id: \.self) { i in
-                    if model.edits.startsAtSeam(i) {
+                ForEach(max(shown.lowerBound, 1)..<max(shown.upperBound, 1), id: \.self) { i in
+                    let roomy = min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width
+                    // Sem lugar para o botão e sem transição, ele nem aparece: não precisa existir.
+                    if model.edits.startsAtSeam(i), roomy || keep[i].transition != .none || model.inspectorItem == .seam(i) {
                         Seam(model: model, hover: hover, clip: i, transition: keep[i].transition, cut: model.edits.cutAtSeam(i)?.duration,
-                             roomy: min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width)
+                             roomy: roomy)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                             .padding(.bottom, band)  // a banda da onda é só dela: marcar intervalo começa até numa emenda
                             .offset(x: starts[i] * pps - SeamTransitionButton.width / 2)
@@ -111,6 +145,7 @@ private struct ClipBlock: View {
 
     var body: some View {
         let width = max(clip.editedDuration * pps - 2, 2)
+        let detailed = width >= detailWidth  // senão, o ponteiro e o balão são os da faixa (`ClipsTrack`)
         let clipShape = Design.shape(Design.Radius.track)
         let own = clip.hasOwnChoices  // o trecho escolheu fontes ou velocidade diferentes da faixa
         // As miniaturas aparecem por baixo: o bloco é só o contorno, um véu leve e a duração.
@@ -150,9 +185,9 @@ private struct ClipBlock: View {
                 Color.clear
                     .frame(height: max(0, ClipBlock.height - band))
                     .contentShape(Rectangle())
-                    .grabbable(dragging: dx != nil)
+                    .grabbable(dragging: dx != nil, when: detailed || dx != nil)
             }
-            .overlay(alignment: .bottom) { MarkBand(model: model, pps: pps).frame(height: band) }
+            .overlay(alignment: .bottom) { MarkBand(model: model, pps: pps, decorated: detailed).frame(height: band) }
             // Alças só no trecho escolhido ou sob o mouse, as das pontas também: alças vizinhas não brigam pelo lugar. Só na
             // altura das miniaturas: a banda da onda fica inteira para marcar intervalo.
             .overlay(alignment: .topLeading) {
@@ -214,14 +249,15 @@ private struct ClipBlock: View {
 private struct MarkBand: View {
     let model: EditorModel
     let pps: Double
+    let decorated: Bool  // com ponteiro e balão próprios; num trecho estreito, valem os da faixa
     @Environment(\.timelineEdgeDrag) private var edgeDrag
     @State private var marking = false
 
     var body: some View {
         Color.clear
             .contentShape(Rectangle())
-            .cursor(.iBeam)
-            .tooltip("Arraste para marcar um intervalo")
+            .cursor(.iBeam, when: decorated)
+            .tooltip("Arraste para marcar um intervalo", when: decorated)
             .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named(timelineSpace))
                 .onChanged { value in
                     marking = true

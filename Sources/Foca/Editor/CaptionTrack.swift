@@ -6,7 +6,7 @@ struct CaptionTrack: View {
     let model: EditorModel
     let pps: Double
     let sourceDuration: Double
-    let visible: CGRect  // sem uso aqui: as etiquetas ficam à vista por `stickyLeading`; o init segue aceito para a linha do tempo
+    let visible: CGRect  // a janela que as faixas desenham: só as frases nela viram vista
     @State private var display = Display()
 
     /// O que cada frase mostra, refeito só quando as frases ou os trechos mudam: arrastar outro item não refaz as contas das ~150 frases.
@@ -66,7 +66,8 @@ struct CaptionTrack: View {
             }
             // Uma pista só; a frase sobreposta a outra de outra fonte divide a altura: em cima o microfone, embaixo o som da tela.
             let hidden = edits.captions?.visible == false
-            ForEach(display.items) { item in
+            // A escolhida continua viva fora da janela: sumir no meio do arrasto cancelaria o gesto.
+            ForEach(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.id)) }) { item in
                 Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.id, text: item.text, piece: item.piece,
                      selected: selected.contains(.caption(item.id)), system: item.system, hidden: hidden)
                     .frame(height: item.half ? 13.5 : nil)
@@ -173,7 +174,7 @@ struct CaptionTrack: View {
                 .itemOptions(.caption(i), model: model)
                 .help(system ? String(localized: "Do som da tela: \(text)") : text)
                 // Antes do `.offset`: depois dele a área de cursor do AppKit fica no começo da faixa e a mão pisca com a seta.
-                .grabbable(dragging: moving)
+                .grabbable(dragging: moving, when: width >= detailWidth || moving)
                 .offset(x: piece.start * pps)
                 // Um gesto só, com o número de cliques do evento: com um de clique duplo, o simples esperaria por ele.
                 .onTapGesture(coordinateSpace: .named(timelineSpace)) { location in

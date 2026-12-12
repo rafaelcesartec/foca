@@ -2352,6 +2352,20 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     #expect(ClipsTrack.badge(duration: 1.8, speed: 1, icon: true, width: 60, measure: measure) == nil)  // o ícone também conta
 }
 
+@MainActor @Test func soOsTrechosNaJanelaViramVista() {
+    // Trechos de 0–10, 10–15, 15–30 e 30–40 s, a 10 pt/s.
+    let starts = [0.0, 10, 15, 30]
+    func shown(_ minX: Double, _ maxX: Double) -> Range<Int> {
+        ClipsTrack.shown(starts: starts, total: 40, pps: 10, in: CGRect(x: minX, y: 0, width: maxX - minX, height: 1))
+    }
+    #expect(shown(0, 400) == 0..<4)
+    #expect(shown(120, 160) == 1..<3)   // 12–16 s: o fim do segundo e o começo do terceiro
+    #expect(shown(150, 290) == 2..<3)   // encostar na ponta não conta: 15 s é o fim do segundo
+    #expect(shown(395, 500) == 3..<4)
+    #expect(shown(410, 500).isEmpty)    // depois do fim
+    #expect(ClipsTrack.shown(starts: starts, total: 40, pps: 10, in: .zero).isEmpty)  // janela ainda não medida
+}
+
 @Test func itemEscolhidoEstreitoGanhaMarcaNaRegua() {
     // A 2 pt/s: 3 s dão 6 pt (marca de 12 pt centrada); 5 s dão 10 pt (o contorno basta).
     let marks = EditorTimeline.narrowMarks([range(10, 13), range(20, 25)], pps: 2)

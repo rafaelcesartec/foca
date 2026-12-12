@@ -62,8 +62,11 @@ struct ZoomTrack: View {
                     .padding(.leading, 12)
                     .allowsHitTesting(false)
             }
-            ForEach(pieces) { piece in
-                Block(model: model, pps: pps, sourceDuration: sourceDuration, visible: visible, piece: piece, segment: edits.zoom[piece.segment])
+            // O escolhido continua vivo fora da janela: sumir no meio do arrasto cancelaria o gesto.
+            let selected = model.selected
+            ForEach(pieces.filter { onScreen($0.range, pps: pps, visible: visible) || selected.contains(.zoom($0.segment)) }) { piece in
+                Block(model: model, pps: pps, sourceDuration: sourceDuration, visible: visible, piece: piece, segment: edits.zoom[piece.segment],
+                      selected: selected.contains(.zoom(piece.segment)))
             }
         }
     }
@@ -76,6 +79,7 @@ struct ZoomTrack: View {
         let visible: CGRect
         let piece: Piece
         let segment: ZoomSegment
+        let selected: Bool  // vem do pai: ler `model.selected` aqui refaria todos os blocos a cada seleção
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.timelineEdgeDrag) private var edgeDrag
         @GestureState private var moving = false
@@ -91,11 +95,11 @@ struct ZoomTrack: View {
 
         var body: some View {
             let i = piece.segment
-            let selected = model.selected.contains(.zoom(i))
             let width = max(piece.range.duration * pps, 4)
             let shape = Design.shape(Design.Radius.clip)
             let span = visibleSpan(x: piece.range.start * pps, width: width, visible: visible)
             let badge = ZoomTrack.badge(scale: segment.scale, automatic: !segment.manual, width: width)
+            let detailed = width >= detailWidth
             return shape
                 .fill(Design.TrackColor.zoom)
                 .overlay {
@@ -119,9 +123,10 @@ struct ZoomTrack: View {
                 .overlay(alignment: .topLeading) {
                     if moving || trimming { TimeBadge(time: piece.range.duration).padding(5) }
                 }
+                // As alças só no bloco escolhido ou sob o mouse, como nas frases: sempre montadas, eram 220 à toa.
                 .overlay(alignment: .leading) {
-                    if piece.first {
-                        EdgeHandle(showsGrip: selected || hovering, blockWidth: width) { dx in
+                    if piece.first, selected || hovering {
+                        EdgeHandle(blockWidth: width) { dx in
                             model.selection = .zoom(i)
                             trimming = true
                             model.drag { edits in
@@ -137,8 +142,8 @@ struct ZoomTrack: View {
                     }
                 }
                 .overlay(alignment: .trailing) {
-                    if piece.last {
-                        EdgeHandle(showsGrip: selected || hovering, blockWidth: width) { dx in
+                    if piece.last, selected || hovering {
+                        EdgeHandle(blockWidth: width) { dx in
                             model.selection = .zoom(i)
                             trimming = true
                             model.drag { edits in
@@ -161,7 +166,7 @@ struct ZoomTrack: View {
                 .itemOptions(.zoom(i), model: model)
                 .help(segment.manual ? Text("Zoom feito à mão: gerar os zooms de novo não o troca") : Text("Zoom automático, do clique ou da digitação"))
                 // Antes do `.offset`: depois dele a área de cursor do AppKit fica no começo da faixa e a mão pisca com a seta.
-                .grabbable(dragging: moving)
+                .grabbable(dragging: moving, when: detailed || moving)
                 .offset(x: piece.range.start * pps)
                 .onTapGesture(coordinateSpace: .named(timelineSpace)) { location in
                     model.click(.zoom(i), at: location.x / max(pps, 1e-6))

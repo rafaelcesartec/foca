@@ -25,7 +25,9 @@ struct MediaTrack: View {
                             occupied: here.map { TimeRange(start: sounds[$0].start, end: sounds[$0].start + sounds[$0].length) }) {
                 model.chooseMedia(kind, at: $0.start, lane: lane)
             }
-            ForEach(here, id: \.self) { i in
+            // O escolhido continua vivo fora da janela: sumir no meio do arrasto cancelaria o gesto.
+            ForEach(here.filter { onScreen(TimeRange(start: sounds[$0].start, end: sounds[$0].start + sounds[$0].length), pps: pps, visible: visible)
+                                  || model.selected.contains(.media(kind, $0)) }, id: \.self) { i in
                 Clip(model: model, pps: pps, kind: kind, index: i, clip: sounds[i], fileLength: fileLengths[sounds[i].file] ?? .infinity,
                      span: visibleSpan(x: sounds[i].start * pps, width: sounds[i].length * pps, visible: visible), lifted: $lifted)
             }
@@ -94,8 +96,10 @@ struct MediaTrack: View {
                 .overlay(alignment: .topLeading) {
                     if moving || trimming { TimeBadge(time: clip.length).padding(5) }
                 }
+                // As alças só no bloco escolhido ou sob o mouse, como nas frases.
                 .overlay(alignment: .leading) {
-                    EdgeHandle(showsGrip: selected || hovering, blockWidth: width) { dx in
+                    if selected || hovering {
+                    EdgeHandle(blockWidth: width) { dx in
                         model.selection = .media(kind, i)
                         trimming = true
                         let video = model.duration
@@ -105,9 +109,11 @@ struct MediaTrack: View {
                             edits.resizeMedia(kind, i, start: target, fileLength: fileLength, videoDuration: video)
                         }
                     } endGesture: { trimming = false; model.endGesture() }
+                    }
                 }
                 .overlay(alignment: .trailing) {
-                    EdgeHandle(showsGrip: selected || hovering, blockWidth: width) { dx in
+                    if selected || hovering {
+                    EdgeHandle(blockWidth: width) { dx in
                         model.selection = .media(kind, i)
                         trimming = true
                         let video = model.duration
@@ -117,6 +123,7 @@ struct MediaTrack: View {
                             edits.resizeMedia(kind, i, end: model.snapped(end, pps: pps, excluding: .media(kind, i), playhead: true), fileLength: fileLength, videoDuration: video)
                         }
                     } endGesture: { trimming = false; model.endGesture() }
+                    }
                 }
                 .frame(width: width)
                 .onHover { inside in

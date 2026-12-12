@@ -8,6 +8,15 @@ extension View {
     /// Mão aberta no que se pega e arrasta; segurando, ela fecha até soltar, mesmo com o mouse fora do item.
     func grabbable(dragging: Bool = false) -> some View { cursor(dragging ? .closedHand : .openHand) }
 
+    /// A mão só com `when`: um bloco estreito demais fica sem a marca dele (e sem a vista de AppKit que ela custa). Só a
+    /// marca entra e sai: a vista continua a mesma e um gesto no meio não se perde.
+    func grabbable(dragging: Bool, when shown: Bool) -> some View {
+        modifier(CursorModifier(cursor: dragging ? .closedHand : .openHand, shown: shown))
+    }
+
+    /// O cursor só com `when`, como `grabbable(dragging:when:)`.
+    func cursor(_ cursor: NSCursor, when shown: Bool) -> some View { modifier(CursorModifier(cursor: cursor, shown: shown)) }
+
     /// O cursor sobre esta vista. A vista só marca o lugar; quem declara o cursor ao sistema é a `CursorLayer` da janela,
     /// uma vista de AppKit por cima e fora do SwiftUI. Dentro da janela do SwiftUI, no macOS 27, todo movimento do mouse
     /// devolvia o cursor à seta, qualquer que fosse o jeito de pôr (`pointerStyle`, área de cursor, `set`): piscava. Fora
@@ -18,12 +27,13 @@ extension View {
 
 private struct CursorModifier: ViewModifier {
     let cursor: NSCursor
+    var shown = true
     @Environment(\.isEnabled) private var isEnabled
 
     // Atrás do conteúdo: a ordem das marcas segue a do desenho, e a de um item fica acima da da faixa que o contém.
     // Desabilitado, a seta: não deixa a mão de quem está embaixo aparecer.
     func body(content: Content) -> some View {
-        content.background(CursorMark(cursor: isEnabled ? cursor : .arrow))
+        content.background { if shown { CursorMark(cursor: isEnabled ? cursor : .arrow) } }
     }
 }
 

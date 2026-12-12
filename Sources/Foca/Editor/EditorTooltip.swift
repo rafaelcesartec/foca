@@ -4,23 +4,25 @@ import SwiftUI
 extension View {
     /// Nome (e atalho) de um botão só com ícone, num balão acima dele ao passar o mouse, como nos apps do sistema.
     /// A dica do sistema (`help`) demora quase dois segundos; esta aparece em meio segundo.
-    func tooltip(_ text: LocalizedStringResource, shortcut: String? = nil) -> some View {
-        modifier(Tooltip(text: text, shortcut: shortcut))
+    /// `when` falso: sem balão nem a vista de AppKit dele, sem mudar a vista (um gesto no meio não se perde).
+    func tooltip(_ text: LocalizedStringResource, shortcut: String? = nil, when shown: Bool = true) -> some View {
+        modifier(Tooltip(text: text, shortcut: shortcut, shown: shown))
     }
 }
 
 private struct Tooltip: ViewModifier {
     let text: LocalizedStringResource
     let shortcut: String?
+    let shown: Bool
     @State private var anchor = AnchorBox()
     @State private var waiting: Task<Void, Never>?
 
     func body(content: Content) -> some View {
         content
-            .background(TooltipAnchor(box: anchor))
+            .background { if shown { TooltipAnchor(box: anchor) } }
             .onHover { inside in
                 waiting?.cancel()
-                guard inside else { return TooltipWindow.shared.hide() }
+                guard inside, shown else { return TooltipWindow.shared.hide() }
                 // Vindo de outro balão, aparece na hora, como as dicas do macOS.
                 let delay = TooltipWindow.shared.recentlyShown ? 0 : 450
                 waiting = Task {

@@ -30,11 +30,3 @@ struct NewRecordingButton: View {
         .tooltip(title, when: compact)
     }
 }
-
-extension View {
-    /// O balão da casa só quando o botão está sem texto (`condition`).
-    @ViewBuilder
-    func tooltip(_ text: LocalizedStringResource, shortcut: String? = nil, when condition: Bool) -> some View {
-        if condition { tooltip(text, shortcut: shortcut) } else { self }
-    }
-}

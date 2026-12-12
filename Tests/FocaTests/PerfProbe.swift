@@ -1,0 +1,186 @@
+import AppKit
+import AVFoundation
+import SwiftUI
+import Foundation
+import Testing
+@testable import Foca
+
+// Sondas de desempenho do editor com uma gravação longa: imprimem milissegundos, não cobram nada. A gravação só é lida
+// (a interface edita uma cópia temporária dos .json).
+//   FOCA_PERF=~/Movies/Foca\ Aurora/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
+// Com FOCA_PERF_LOOP=tick|select|zoom|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
+// para o `sample` mostrar onde o tempo vai. Rode uma sonda por vez: juntas, disputam o decodificador e a thread principal.
+
+private let perfProject = ProcessInfo.processInfo.environment["FOCA_PERF"].map { URL(filePath: $0) }
+
+private func ms(_ start: ContinuousClock.Instant) -> String {
+    let d = ContinuousClock.now - start
+    return String(format: "%.0f ms", Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+}
+
+@MainActor
+private func seekTimes(_ player: AVPlayer, _ times: [Double], label: String) async {
+    var total: [Double] = []
+    for t in times {
+        let start = ContinuousClock.now
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            player.seek(to: CMTime(seconds: t, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { _ in c.resume() }
+        }
+        let d = ContinuousClock.now - start
+        total.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+    }
+    let sorted = total.sorted()
+    print("[perf] \(label): mediana \(Int(sorted[sorted.count / 2])) ms, pior \(Int(sorted.last!)) ms, média \(Int(total.reduce(0, +) / Double(total.count))) ms")
+}
+
+@MainActor
+@Test(.enabled(if: perfProject != nil))
+func sondaDesempenho() async throws {
+    let project = Project(folder: try #require(perfProject))
+    var start = ContinuousClock.now
+    let info = try project.loadInfo()
+    let events = try project.loadEvents()
+    let edits = try project.loadEdits(info: info, events: events, style: nil)
+    print("[perf] ler info/eventos/edições: \(ms(start)) — \(events.count) eventos, \(edits.keep.count) trechos, duração \(Int(info.duration)) s")
+
+    start = .now
+    let video = try await EditedVideo.make(project: project, info: info, events: events, edits: edits)
+    print("[perf] EditedVideo.make: \(ms(start))")
+
+    start = .now
+    _ = RenderState(info: info, events: events, edits: edits, sprites: [:])
+    print("[perf] RenderState (cada edição): \(ms(start))")
+
+    let duration = Timeline(keep: edits.keep).duration
+    var rng = SystemRandomNumberGenerator()
+    let jumps = (0..<15).map { _ in Double.random(in: 0..<duration, using: &rng) }
+    let scrub = (0..<30).map { 600 + Double($0) * 0.1 }
+    let back = (0..<15).map { 900 - Double($0) * 0.2 }
+
+    // Vídeo editado, como no editor.
+    let item = video.playerItem()
+    let output = AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
+    item.add(output)
+    let player = AVPlayer(playerItem: item)
+    while item.status != .readyToPlay { try await Task.sleep(for: .milliseconds(10)) }
+    await seekTimes(player, jumps, label: "editor: pulos aleatórios")
+    await seekTimes(player, scrub, label: "editor: arrasto para frente (0,1 s)")
+    await seekTimes(player, back, label: "editor: arrasto para trás (0,2 s)")
+    // Com a busca de silêncios decodificando a tela ao mesmo tempo.
+    let busy = Task.detached { _ = try? await SilenceCuts.screenDifferences(project, duration: info.duration, interval: 0.25) { _ in } }
+    try await Task.sleep(for: .seconds(2))
+    await seekTimes(player, jumps, label: "editor + busca de silêncios: pulos")
+    await seekTimes(player, back, label: "editor + busca de silêncios: arrasto para trás")
+    busy.cancel()
+
+    // Só a tela crua: separa decodificar de montar o quadro.
+    let raw = AVPlayerItem(asset: AVURLAsset(url: project.screenURL))
+    raw.add(AVPlayerItemVideoOutput(pixelBufferAttributes: nil))
+    let rawPlayer = AVPlayer(playerItem: raw)
+    while raw.status != .readyToPlay { try await Task.sleep(for: .milliseconds(10)) }
+    await seekTimes(rawPlayer, jumps.map { min($0, info.duration - 1) }, label: "tela crua: pulos aleatórios")
+    await seekTimes(rawPlayer, scrub, label: "tela crua: arrasto para frente")
+    await seekTimes(rawPlayer, back, label: "tela crua: arrasto para trás")
+}
+
+// Interface: o editor de verdade numa janela fora da tela; mede a thread principal em cada ação.
+//   FOCA_PERF=… swift test -c release --filter sondaInterface
+@MainActor
+@Test(.enabled(if: perfProject != nil))
+func sondaInterface() async throws {
+    let source = try #require(perfProject)
+    let temp = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).foca")
+    try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: temp) }
+    for name in try FileManager.default.contentsOfDirectory(atPath: source.path(percentEncoded: false)) {
+        let from = source.appending(path: name), to = temp.appending(path: name)
+        if name.hasSuffix(".json") { try FileManager.default.copyItem(at: from, to: to) }
+        else { try FileManager.default.createSymbolicLink(at: to, withDestinationURL: from) }
+    }
+    let model = EditorModel(project: Project(folder: temp))
+    var start = ContinuousClock.now
+    await model.load()
+    print("[ui] load: \(ms(start))")
+    let info = try #require(model.info)
+    let size = CGSize(width: 1512, height: 945)
+    let view = NSHostingView(rootView: EditorContent(model: model, info: info).frame(width: size.width, height: size.height))
+    view.frame = CGRect(origin: .zero, size: size)
+    let window = NSWindow(contentRect: view.frame, styleMask: [.titled], backing: .buffered, defer: false)
+    window.contentView = view
+    start = .now
+    view.layoutSubtreeIfNeeded(); view.display()
+    print("[ui] primeiro desenho: \(ms(start))")
+    try await Task.sleep(for: .seconds(4))
+    view.layoutSubtreeIfNeeded(); view.display()
+
+    func measure(_ label: String, times: Int = 20, _ action: (Int) -> Void) {
+        var all: [Double] = []
+        for i in 0..<times {
+            let s = ContinuousClock.now
+            action(i)
+            view.layoutSubtreeIfNeeded(); view.display()
+            let d = ContinuousClock.now - s
+            all.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        }
+        let sorted = all.sorted()
+        let worst = all.firstIndex(of: sorted.last!) ?? 0  // a 1ª vez costuma ser só o aquecimento; repetida no meio, é um tranco
+        print("[ui] \(label): mediana \(String(format: "%.1f", sorted[sorted.count / 2])) ms, pior \(String(format: "%.1f", sorted.last!)) ms (na \(worst + 1)ª de \(times))")
+    }
+    let d = model.duration
+    func count(_ v: NSView) -> (all: Int, marks: Int) {
+        v.subviews.reduce((1, String(describing: type(of: v)).contains("MarkView") ? 1 : 0)) { r, s in let c = count(s); return (r.all + c.all, r.marks + c.marks) }
+    }
+    func layers(_ l: CALayer) -> Int { 1 + (l.sublayers ?? []).reduce(0) { $0 + layers($1) } }
+    print("[ui] NSViews \(count(view)), camadas \(layers(view.layer!))")
+    var kinds: [String: Int] = [:]
+    func tally(_ v: NSView) { kinds[String(describing: type(of: v)).prefix(80).description, default: 0] += 1; v.subviews.forEach(tally) }
+    tally(view)
+    for (k, n) in kinds.sorted(by: { $0.value > $1.value }).prefix(8) { print("[ui]   \(n) \(k)") }
+    // FOCA_PERF_LOOP=<ação>: repete só ela por 12 s, para o `sample` pegar onde o tempo vai.
+    if let loop = ProcessInfo.processInfo.environment["FOCA_PERF_LOOP"] {
+        try "\(ProcessInfo.processInfo.processIdentifier)".write(to: FileManager.default.temporaryDirectory.appending(path: "foca-perf-\(loop).pid"), atomically: true, encoding: .utf8)
+        let end = ContinuousClock.now + .seconds(12)
+        var i = 0
+        while ContinuousClock.now < end {
+            switch loop {
+            case "tick": model.clock.time += 1.0 / 30
+            case "select": model.selection = .clip(i * 30 % model.edits.keep.count)
+            case "zoom": model.setTimelineZoom(1 + Double(i % 10) * 3)
+            default: model.seek(to: Double(i % 20) * d / 20)
+            }
+            view.layoutSubtreeIfNeeded(); view.display()
+            i += 1
+        }
+        model.close()
+        return
+    }
+    measure("tick da reprodução (clock.time)", times: 60) { _ in model.clock.time += 1.0 / 30 }
+    measure("pular (seek)") { i in model.seek(to: Double(i) * d / 20) }
+    measure("skim (mouse sobre a linha)", times: 60) { i in model.clock.skim = d / 3 + Double(i) * 0.2 }
+    measure("arrastar a agulha (scrub)", times: 60) { i in model.scrubSnapped(d / 2 + Double(i) * 0.2, pps: 2) }
+    model.endScrub()
+    measure("selecionar trecho") { i in model.selection = .clip(i * 30 % model.edits.keep.count) }
+    model.selection = nil
+    measure("zoom da linha do tempo") { i in model.setTimelineZoom(1 + Double(i % 10) * 3) }
+    model.setTimelineZoom(1)
+    measure("dividir na agulha (edição)", times: 5) { i in model.seek(to: d / 7 * Double(i + 1) + 0.37); model.splitAtPlayhead() }
+    measure("áreas de cursor (rolar, zoom, mexer)", times: 5) { _ in window.resetCursorRects() }
+
+    // Aproximado: zoom 20×, poucos trechos à vista.
+    model.setTimelineZoom(20); model.seek(to: d / 2)
+    view.layoutSubtreeIfNeeded(); view.display()
+    print("[ui] zoom 20: NSViews \(count(view))")
+    measure("zoom 20: tick", times: 60) { _ in model.clock.time += 1.0 / 30 }
+    measure("zoom 20: selecionar") { i in model.selection = .clip(400 + i) }
+    model.setTimelineZoom(1)
+
+    // O piso: o mesmo vídeo longo com um trecho só.
+    model.change { $0.keep = [TimeRange(start: 0, end: info.duration)] }
+    try await Task.sleep(for: .seconds(2))
+    view.layoutSubtreeIfNeeded(); view.display()
+    print("[ui] um trecho: NSViews \(count(view))")
+    measure("um trecho: tick", times: 60) { _ in model.clock.time += 1.0 / 30 }
+    measure("um trecho: pular") { i in model.seek(to: Double(i) * info.duration / 20) }
+    measure("um trecho: zoom") { i in model.setTimelineZoom(1 + Double(i % 10) * 3) }
+    model.close()
+}

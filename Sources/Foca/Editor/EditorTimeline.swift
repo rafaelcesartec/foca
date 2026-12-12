@@ -691,6 +691,15 @@ private struct StickyLeading: ViewModifier {
     }
 }
 
+/// O item de `range` (tempo editado) toca a janela `visible` das faixas. Só esses viram vista: numa gravação longa, montar
+/// todos pesava cada quadro tocando, cada seleção e cada zoom.
+func onScreen(_ range: TimeRange, pps: Double, visible: CGRect) -> Bool {
+    range.end * pps >= visible.minX && range.start * pps <= visible.maxX
+}
+
+/// Abaixo desta largura um bloco da linha do tempo não tem ponteiro nem alças próprios: estreito demais para pegar.
+let detailWidth = 16.0
+
 func visibleSpan(x: Double, width: Double, visible: CGRect) -> ClosedRange<Double> {
     let lo = min(max(0, visible.minX - x), width)
     return lo...max(lo, min(width, visible.maxX - x))
