@@ -69,7 +69,9 @@ struct ClipsTrack: View {
         let voice = Self.voice(model), band = Self.waveBand(thumbnails: thumbnails)
         let shown = Self.shown(starts: starts, total: model.duration, pps: pps, in: visible)
         // O trecho arrastado ou aparado continua vivo fora da janela: sumir cancelaria o gesto.
-        let held = [moving?.i, hover.trim?.i].compactMap { $0 }.filter { keep.indices.contains($0) && !shown.contains($0) }
+        // Ele também sobe por cima dos vizinhos e da onda da faixa: desenha a sua.
+        let lifted = [moving?.i, hover.trim?.i].compactMap { $0 }.filter { keep.indices.contains($0) }
+        let held = lifted.filter { !shown.contains($0) }
         ZStack(alignment: .leading) {
             Color.clear
             // O ponteiro dos trechos estreitos demais para ter o seu (a gravação longa ajustada à janela): mão aberta nas
@@ -97,14 +99,18 @@ struct ClipsTrack: View {
             // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
             // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
             ForEach(Array(shown) + held, id: \.self) { i in
-                ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps,
-                          span: visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: visible),
-                          voice: voice, band: band,
+                ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps, band: band,
+                          wave: lifted.contains(i) ? voice.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: visible)) } : nil,
                           selected: model.selected.contains(.clip(i)), chosen: model.selection == .clip(i),
                           auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
                           dx: moving?.i == i ? moving?.dx : nil)
                     .zIndex(moving?.i == i || hover.trim?.i == i ? 1 : 0)  // a etiqueta do aparo passa por cima do vizinho
             }
+            // A onda da voz de todos os trechos num desenho só, por cima dos blocos e por baixo das marcas de silêncio.
+            ClipWaves(keep: keep, starts: starts, shown: (Array(shown) + held).filter { !lifted.contains($0) }, pps: pps, visible: visible,
+                      voice: voice, selected: Array(shown).filter { model.selected.contains(.clip($0)) })
+                .frame(height: band)
+                .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
@@ -132,9 +138,8 @@ private struct ClipBlock: View {
     let clip: TimeRange
     let start: Double
     let pps: Double
-    let span: ClosedRange<Double>  // a parte do bloco à vista: só ela desenha a onda
-    let voice: URL?
     let band: Double  // altura da banda da onda
+    let wave: (voice: URL, span: ClosedRange<Double>)?  // só no trecho arrastado ou aparado; a dos outros é de `ClipWaves`
     let selected: Bool  // na seleção (pode haver vários)
     let chosen: Bool  // o único escolhido: mostra as alças do meio
     let auto: Bool  // tela parada: a câmera automática mostra só a câmera aqui
@@ -151,12 +156,13 @@ private struct ClipBlock: View {
         // As miniaturas aparecem por baixo: o bloco é só o contorno, um véu leve e a duração.
         clipShape
             .fill(Color.accentColor.opacity(selected ? 0.16 : 0.03))
-            // A voz embaixo, sobre um véu escuro que a deixa ler em cima das miniaturas e nos dois temas. Com a
-            // velocidade do trecho, a onda se comprime ou estica junto com ele.
+            // A banda da voz: um véu escuro deixa a onda branca passar de 3:1 até sobre uma miniatura branca, nos dois
+            // temas. A onda vem por cima de todos os blocos, num desenho só (`ClipWaves`).
             .overlay(alignment: .bottom) {
                 ZStack {
-                    Color.black.opacity(0.55)  // a onda branca passa de 3:1 até sobre uma miniatura branca
-                    if let voice { WaveformView(url: voice, from: clip.start, pps: pps / clip.speed, span: span, speech: true) }
+                    Color.black.opacity(0.55)
+                    // Com a velocidade do trecho, a onda se comprime ou estica junto com ele.
+                    if let wave { WaveformView(url: wave.voice, from: clip.start, pps: pps / clip.speed, span: wave.span, speech: true) }
                 }
                 .frame(height: band)
             }
@@ -200,10 +206,7 @@ private struct ClipBlock: View {
             }
             .frame(width: width)
             .onHover { hover.index = $0 ? i : (hover.index == i ? nil : hover.index) }
-            .accessibilityElement()
-            .accessibilityLabel(accessibilityText(own: own))
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction { model.click(.clip(i), at: start, count: 1, shift: false, command: false) }
+            .modifier(ClipAccessibility(model: model, i: i, clip: clip, start: start, selected: selected))
             .itemOptions(.clip(i), model: model)
             .opacity(dx != nil ? 0.75 : 1)
             .help(own ? Text("Este trecho tem tela, câmera ou som diferentes do vídeo todo. Clique duplo mostra as opções dele no inspetor; arraste para mudar a ordem")
@@ -231,10 +234,29 @@ private struct ClipBlock: View {
             .onDisappear { if hover.moving?.i == i { hover.moving = nil; edgeDrag(nil) } }  // gesto cancelado sem onEnded
     }
 
+}
+
+/// O que o VoiceOver lê e faz num trecho. À parte do bloco porque nada aqui depende da escala: a cada passo do zoom o
+/// SwiftUI refaz o bloco e pula isto, em vez de montar de novo a frase de centenas de trechos.
+private struct ClipAccessibility: ViewModifier {
+    let model: EditorModel
+    let i: Int
+    let clip: TimeRange
+    let start: Double
+    let selected: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement()
+            .accessibilityLabel(text)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { model.click(.clip(i), at: start, count: 1, shift: false, command: false) }
+    }
+
     /// Uma frase inteira por combinação, para cada idioma ordenar como quiser.
-    private func accessibilityText(own: Bool) -> String {
+    private var text: String {
         let time = formatTime(clip.editedDuration), speed = formatSpeed(clip.speed)
-        return switch (clip.speed == 1, own) {
+        return switch (clip.speed == 1, clip.hasOwnChoices) {
         case (true, false): String(localized: "Trecho \(i + 1), \(time)")
         case (true, true): String(localized: "Trecho \(i + 1), \(time), com fontes próprias")
         case (false, false): String(localized: "Trecho \(i + 1), \(time), velocidade \(speed)")

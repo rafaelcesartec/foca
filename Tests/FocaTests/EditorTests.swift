@@ -2352,7 +2352,14 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     #expect(ClipsTrack.badge(duration: 1.8, speed: 1, icon: true, width: 60, measure: measure) == nil)  // o ícone também conta
 }
 
-@MainActor @Test func soOsTrechosNaJanelaViramVista() {
+@MainActor @Test func aOndaComecaNaPrimeiraBarraAVista() {
+    #expect(WaveformView.firstBar(origin: 10, step: 2) == 0)  // o bloco começa dentro do desenho
+    #expect(WaveformView.firstBar(origin: -4, step: 2) == 4)  // a barra que cai em x = 0
+    #expect(WaveformView.firstBar(origin: -5, step: 2) == 4)  // a que atravessa a borda (de −1 a 1) ainda aparece
+    #expect(WaveformView.firstBar(origin: -3000, step: 2.5) == 3000)
+}
+
+@Test func soOsTrechosNaJanelaViramVista() {
     // Trechos de 0–10, 10–15, 15–30 e 30–40 s, a 10 pt/s.
     let starts = [0.0, 10, 15, 30]
     func shown(_ minX: Double, _ maxX: Double) -> Range<Int> {

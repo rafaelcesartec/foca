@@ -203,27 +203,39 @@ struct WaveformView: View {
         let levels = Waveforms.shared.levels[url]
         let from = from + span.lowerBound / max(pps, 1e-6)
         Canvas { context, size in
-            guard let levels, !levels.isEmpty, pps > 0 else { return }
-            let window = Waveforms.window
-            let step = max(2, window * pps)  // uma barra a cada 2 pt, no mínimo
-            if speech { context.fill(Path(CGRect(x: 0, y: size.height / 2 - 0.5, width: size.width, height: 1)), with: .color(.white.opacity(0.3))) }
-            var x = 0.0
-            while x < size.width {
-                // A barra é o mais alto do trecho que ela cobre.
-                let lo = Int(((from + x / pps) / window).rounded(.down)), hi = Int(((from + (x + step) / pps) / window).rounded(.up))
-                if hi > 0, lo < levels.count, let peak = levels[max(lo, 0)..<min(max(hi, lo + 1), levels.count)].max(), peak > 0 {
-                    let height = max(1.5, Double(peak) * (size.height - 4))
-                    let barWidth = max(1.2, step - 1)
-                    context.fill(Path(roundedRect: CGRect(x: x, y: (size.height - height) / 2, width: barWidth, height: height),
-                                      cornerRadius: barWidth / 2),
-                                 with: .color(.white.opacity(0.82)))
-                }
-                x += step
-            }
+            guard let levels else { return }
+            Self.draw(context, levels: levels, from: from, pps: pps, width: size.width, limit: size.width, height: size.height, speech: speech)
         }
         .drawn(in: span)
         .allowsHitTesting(false)
         .task(id: url) { await Waveforms.shared.load(url, speech: speech) }
+    }
+
+    /// Onde começa (a partir do bloco) a primeira barra que aparece, num bloco que começa em `origin` no desenho: as de
+    /// antes ficam fora dele, e num trecho longo com a linha do tempo ampliada seriam milhares.
+    nonisolated static func firstBar(origin: Double, step: Double) -> Double { max(0, (-origin / step).rounded(.down)) * step }
+
+    /// As barras de `levels` a partir de `from` segundos do arquivo, num bloco que começa em `origin` e tem `width` no
+    /// desenho; só as que caem em `0..<limit` (a largura do desenho).
+    static func draw(_ context: GraphicsContext, levels: [Float], from: Double, pps: Double, at origin: Double = 0, width: Double,
+                     limit: Double, height: Double, speech: Bool) {
+        guard !levels.isEmpty, pps > 0 else { return }
+        let window = Waveforms.window
+        let step = max(2, window * pps)  // uma barra a cada 2 pt, no mínimo
+        if speech { context.fill(Path(CGRect(x: origin, y: height / 2 - 0.5, width: width, height: 1)), with: .color(.white.opacity(0.3))) }
+        var x = firstBar(origin: origin, step: step)
+        while x < width, origin + x < limit {
+            // A barra é o mais alto do trecho que ela cobre.
+            let lo = Int(((from + x / pps) / window).rounded(.down)), hi = Int(((from + (x + step) / pps) / window).rounded(.up))
+            if hi > 0, lo < levels.count, let peak = levels[max(lo, 0)..<min(max(hi, lo + 1), levels.count)].max(), peak > 0 {
+                let bar = max(1.5, Double(peak) * (height - 4))
+                let barWidth = max(1.2, step - 1)
+                context.fill(Path(roundedRect: CGRect(x: origin + x, y: (height - bar) / 2, width: barWidth, height: bar),
+                                  cornerRadius: barWidth / 2),
+                             with: .color(.white.opacity(0.82)))
+            }
+            x += step
+        }
     }
 }
 

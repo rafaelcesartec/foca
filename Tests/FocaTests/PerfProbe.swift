@@ -8,7 +8,7 @@ import Testing
 // Sondas de desempenho do editor com uma gravação longa: imprimem milissegundos, não cobram nada. A gravação só é lida
 // (a interface edita uma cópia temporária dos .json).
 //   FOCA_PERF=~/Movies/Foca\ Aurora/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
-// Com FOCA_PERF_LOOP=tick|select|zoom|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
+// Com FOCA_PERF_LOOP=tick|select|zoom|pinch|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
 // para o `sample` mostrar onde o tempo vai. Rode uma sonda por vez: juntas, disputam o decodificador e a thread principal.
 
 private let perfProject = ProcessInfo.processInfo.environment["FOCA_PERF"].map { URL(filePath: $0) }
@@ -66,6 +66,25 @@ func sondaDesempenho() async throws {
     await seekTimes(player, jumps, label: "editor: pulos aleatórios")
     await seekTimes(player, scrub, label: "editor: arrasto para frente (0,1 s)")
     await seekTimes(player, back, label: "editor: arrasto para trás (0,2 s)")
+    // Da tecla de espaço ao primeiro quadro andando, em pontos diferentes do vídeo; o player como o do editor, que não espera encher a memória.
+    player.automaticallyWaitsToMinimizeStalling = false
+    for primed in [false, true] {
+        var starts: [Double] = []
+        for t in jumps.prefix(8) {
+            await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                player.seek(to: CMTime(seconds: t, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { _ in c.resume() }
+            }
+            // Com o `preroll`, o player já deixa os primeiros quadros e o som prontos enquanto está parado.
+            if primed { _ = await player.preroll(atRate: 1) }
+            let from = player.currentTime().seconds, s = ContinuousClock.now
+            player.rate = 1
+            while player.currentTime().seconds < from + 1.0 / 60, ContinuousClock.now - s < .seconds(3) { try await Task.sleep(for: .milliseconds(1)) }
+            let d = ContinuousClock.now - s
+            starts.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+            player.rate = 0
+        }
+        print("[perf] começar a tocar\(primed ? " (com preroll)" : ""): mediana \(Int(starts.sorted()[starts.count / 2])) ms, pior \(Int(starts.max()!)) ms")
+    }
     // Com a busca de silêncios decodificando a tela ao mesmo tempo.
     let busy = Task.detached { _ = try? await SilenceCuts.screenDifferences(project, duration: info.duration, interval: 0.25) { _ in } }
     try await Task.sleep(for: .seconds(2))
@@ -113,6 +132,28 @@ func sondaInterface() async throws {
     try await Task.sleep(for: .seconds(4))
     view.layoutSubtreeIfNeeded(); view.display()
 
+    // FOCA_PERF_SHOTS=<pasta>: grava a janela em PNG no ajuste e com zoom, para conferir o desenho depois de mexer nas faixas.
+    if let folder = ProcessInfo.processInfo.environment["FOCA_PERF_SHOTS"] {
+        func scrollViews(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollViews) }
+        // Além do começo, um ponto no meio com trechos de meio segundo em fila: é onde os blocos se empilham.
+        for (name, zoom, at) in [("ajuste", 1.0, 0.0), ("zoom8", 8.0, 0.0), ("zoom40", 40.0, 0.0), ("meio4", 4.0, 0.18), ("meio12", 12.0, 0.19)] {
+            model.setTimelineZoom(zoom); model.seek(to: 2); model.selection = .clip(1)
+            view.layoutSubtreeIfNeeded(); view.display()
+            if at > 0, let scroll = scrollViews(view).max(by: { ($0.documentView?.frame.width ?? 0) < ($1.documentView?.frame.width ?? 0) }),
+               let content = scroll.documentView?.frame.width {
+                scroll.contentView.scroll(to: NSPoint(x: content * at, y: 0))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                view.layoutSubtreeIfNeeded(); view.display()
+            }
+            try await Task.sleep(for: .seconds(2))
+            view.layoutSubtreeIfNeeded(); view.display()
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+        }
+        model.close()
+        return
+    }
     func measure(_ label: String, times: Int = 20, _ action: (Int) -> Void) {
         var all: [Double] = []
         for i in 0..<times {
@@ -146,6 +187,7 @@ func sondaInterface() async throws {
             case "tick": model.clock.time += 1.0 / 30
             case "select": model.selection = .clip(i * 30 % model.edits.keep.count)
             case "zoom": model.setTimelineZoom(1 + Double(i % 10) * 3)
+            case "pinch": model.setTimelineZoom(1 + Double(i % 20) * 0.025)
             default: model.seek(to: Double(i % 20) * d / 20)
             }
             view.layoutSubtreeIfNeeded(); view.display()
@@ -163,6 +205,38 @@ func sondaInterface() async throws {
     model.selection = nil
     measure("zoom da linha do tempo") { i in model.setTimelineZoom(1 + Double(i % 10) * 3) }
     model.setTimelineZoom(1)
+    // A pinça de verdade anda aos poucos: perto do ajuste todos os trechos continuam montados; de 2× a 8× eles saem da janela.
+    measure("pinça 1× → 1,5×", times: 20) { i in model.setTimelineZoom(1 + Double(i + 1) * 0.025) }
+    measure("pinça 2× → 8×", times: 30) { i in model.setTimelineZoom(2 + Double(i + 1) * 0.2) }
+    measure("pinça 8× → 2× (trechos entram)", times: 30) { i in model.setTimelineZoom(8 - Double(i + 1) * 0.2) }
+    // Rolagem com zoom 8×: a janela das faixas troca a cada largura de tela, e trechos entram e saem.
+    model.setTimelineZoom(8)
+    view.layoutSubtreeIfNeeded(); view.display()
+    func scrollers(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollers) }
+    if let scroll = scrollers(view).max(by: { ($0.documentView?.frame.width ?? 0) < ($1.documentView?.frame.width ?? 0) }),
+       let content = scroll.documentView?.frame.width, content > scroll.contentSize.width {
+        let reach = content - scroll.contentSize.width
+        // Um pulo para longe com a linha do tempo ampliada: todos os blocos à vista saem e outros entram.
+        measure("pular a vista para longe em 8×", times: 6) { i in
+            scroll.contentView.scroll(to: NSPoint(x: i % 2 == 0 ? reach : 0, y: 0))
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
+        // Rolando aos poucos: a mediana é o passo comum; os piores são as trocas de janela (uma a cada largura de tela).
+        var steps: [Double] = []
+        for i in 0..<160 {
+            let s = ContinuousClock.now
+            scroll.contentView.scroll(to: NSPoint(x: min(reach, Double(i + 1) * 60), y: 0))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            view.layoutSubtreeIfNeeded(); view.display()
+            let d = ContinuousClock.now - s
+            steps.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        }
+        let sorted = steps.sorted()
+        print("[ui] rolar 8× (60 pt por passo): mediana \(String(format: "%.1f", sorted[sorted.count / 2])) ms, 5 piores \(sorted.suffix(5).map { String(format: "%.0f", $0) }.joined(separator: " ")) ms")
+        print("[ui] rolou até \(Int(scroll.contentView.bounds.minX)) de \(Int(reach)); vista \(Int(model.timelineVisible?.start ?? -1)) s")
+    } else { print("[ui] rolar: não achei a rolagem horizontal") }
+    model.setTimelineZoom(1)
+    view.layoutSubtreeIfNeeded(); view.display()
     measure("dividir na agulha (edição)", times: 5) { i in model.seek(to: d / 7 * Double(i + 1) + 0.37); model.splitAtPlayhead() }
     measure("áreas de cursor (rolar, zoom, mexer)", times: 5) { _ in window.resetCursorRects() }
 
