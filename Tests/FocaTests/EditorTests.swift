@@ -1546,6 +1546,19 @@ private func writeTestMovie(to url: URL, width: Int, height: Int, halves: ((UInt
     #expect(FilmstripRow.frameIndex(at: 9.0, step: 0.5, count: 4) == 3)
 }
 
+@Test func telaMudandoApareceSoNoInstanteDaTroca() async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "foca-tela-\(UUID().uuidString).foca")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let project = Project(folder: folder)
+    try await writeTestMovie(to: project.screenURL, width: 320, height: 180, halves: ((0, 0, 255), (255, 0, 0)))
+    // Instantes 0, 0,25 … 1,75: de azul para vermelho entre 0,75 e 1.
+    let differences = try await SilenceCuts.screenDifferences(project, duration: 2, interval: 0.25) { _ in }
+    #expect(differences.count == 7)
+    #expect(differences[3] > 0.05)
+    #expect(differences.enumerated().allSatisfy { $0.offset == 3 || $0.element < 0.01 })
+}
+
 // MARK: Comando foca: o vídeo inteiro editado pelo agente
 
 @Test func reordenarTrechosLevaAMidiaJuntoComOConteudo() {

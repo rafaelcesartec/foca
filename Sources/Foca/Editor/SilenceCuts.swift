@@ -1,5 +1,4 @@
 import AVFoundation
-import CoreGraphics
 
 /// Corte de silêncios: o vídeo é medido em janelas de `step` segundos e uma janela só é cortada se nela não há
 /// fala, nem ação (clique, tecla, digitação, mouse andando), nem a tela mudando (vídeo tocando, rolagem). Assim
@@ -144,37 +143,76 @@ enum SilenceCuts {
         return (0..<windows).map { $0 < rms.count ? rms[$0] : 0 }
     }
 
-    /// Diferença média de brilho entre miniaturas seguidas da tela, a cada `interval` segundos.
+    /// Diferença média de brilho entre a tela a cada `interval` segundos e a seguinte. Lê o vídeo em sequência: o
+    /// decodificador passa uma vez por cada quadro, em vez de saltar para cada instante (o dobro do tempo).
     static func screenDifferences(_ project: Project, duration: Double, interval: Double,
-                                          progress: (Double) -> Void) async throws -> [Float] {
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: project.screenURL))
-        generator.maximumSize = CGSize(width: 64, height: 64)
-        generator.requestedTimeToleranceBefore = CMTime(seconds: interval / 2, preferredTimescale: 600)
-        generator.requestedTimeToleranceAfter = CMTime(seconds: interval / 2, preferredTimescale: 600)
-        let times = stride(from: 0, to: duration, by: interval).map { CMTime(seconds: $0, preferredTimescale: 600) }
+                                  progress: (Double) -> Void) async throws -> [Float] {
+        let asset = AVURLAsset(url: project.screenURL)
+        guard let track = try await asset.loadTracks(withMediaType: .video).first else { return [] }
+        let reader = try AVAssetReader(asset: asset)
+        // O formato que o decodificador já entrega: o brilho é o plano Y, sem converter cor.
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+        ])
+        output.alwaysCopiesSampleData = false
+        reader.add(output)
+        guard reader.startReading() else { throw FocaError.message(String(localized: "Não foi possível ler o vídeo da tela.")) }
+        let ticks = Int((duration / interval).rounded(.up))
         var thumbnails: [[UInt8]] = []
-        for await result in generator.images(for: times) {
-            try Task.checkCancellation()
-            progress(Double(thumbnails.count + 1) / Double(max(times.count, 1)))
-            guard let image = try? result.image else { thumbnails.append([]); continue }
-            thumbnails.append(gray(image))
+        var shown: CVPixelBuffer?, thumbnail: [UInt8]?  // o quadro na tela agora e a miniatura dele, feita só se um instante usar
+        func fill(until time: Double) {
+            while thumbnails.count < ticks, Double(thumbnails.count) * interval < time {
+                if thumbnail == nil, let shown { thumbnail = luma(shown) }
+                thumbnails.append(thumbnail ?? [])
+            }
         }
+        var reported = 0
+        while let sample = output.copyNextSampleBuffer() {
+            if Task.isCancelled {
+                reader.cancelReading()
+                throw CancellationError()
+            }
+            guard let pixels = sample.imageBuffer else { continue }
+            let time = sample.presentationTimeStamp.seconds
+            // Cada instante fica com o último quadro mostrado até ele.
+            fill(until: time)
+            shown = pixels
+            thumbnail = nil
+            if Int(time / duration * 100) > reported { reported = Int(time / duration * 100); progress(min(time / duration, 1)) }
+        }
+        // Uma leitura que falha no meio deixaria o resto da tela parada, e o corte tiraria mais do que devia.
+        guard reader.status == .completed else {
+            throw FocaError.message(String(localized: "Não foi possível ler o vídeo da tela: \(reader.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+        }
+        fill(until: .infinity)
         return zip(thumbnails, thumbnails.dropFirst()).map { a, b in
             guard a.count == b.count, !a.isEmpty else { return 0 }
             return Float(zip(a, b).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }) / Float(a.count) / 255
         }
     }
 
-    private static func gray(_ image: CGImage) -> [UInt8] {
-        let w = 32, h = 20
-        var pixels = [UInt8](repeating: 0, count: w * h)
-        pixels.withUnsafeMutableBytes { buffer in
-            guard let context = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
-                                          space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
-            else { return }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+    /// Miniatura de 32×20 do brilho: cada casa é a média de 8×8 pontos do plano Y, sem ler os milhões de pixels do quadro.
+    /// Medido numa gravação de 66 min: os segundos parados ficam a 1% dos da miniatura antiga, feita da imagem inteira.
+    private static func luma(_ buffer: CVPixelBuffer) -> [UInt8] {
+        let w = 32, h = 20, side = 8
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) else { return [] }
+        let width = CVPixelBufferGetWidthOfPlane(buffer, 0), height = CVPixelBufferGetHeightOfPlane(buffer, 0)
+        let row = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+        let y = base.assumingMemoryBound(to: UInt8.self)
+        var cells = [UInt8](repeating: 0, count: w * h)
+        for cy in 0..<h {
+            for cx in 0..<w {
+                var sum = 0
+                for sy in 0..<side {
+                    let line = ((cy * side + sy) * 2 + 1) * height / (h * side * 2)
+                    for sx in 0..<side { sum += Int(y[line * row + ((cx * side + sx) * 2 + 1) * width / (w * side * 2)]) }
+                }
+                cells[cy * w + cx] = UInt8(sum / (side * side))
+            }
         }
-        return pixels
+        return cells
     }
 }
 
