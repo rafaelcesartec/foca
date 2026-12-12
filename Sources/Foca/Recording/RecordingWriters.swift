@@ -204,7 +204,7 @@ final class RecordingWriters: @unchecked Sendable {
         spans.resume(at: CMTimeMaximum(hostEnd, stopped))
         // A tela parada não gera frames: repete o último no fim para o vídeo durar até o clique em parar.
         if let lastFrame, lastFrame.presentationTimeStamp < end, let copy = Self.retimed(lastFrame, at: end) {
-            screen.append(copy)
+            screen.appendLast(copy)
         }
         self.lastFrame = nil
         let group = DispatchGroup()
@@ -404,6 +404,16 @@ final class MovieWriter {
     func append(_ buffer: CMSampleBuffer, to input: Int = 0) -> Bool {
         guard writer.status == .writing, inputs[input].isReadyForMoreMediaData else { return false }
         return inputs[input].append(buffer)
+    }
+
+    /// No fim não há captura para atrasar: espera o codificador ocupado em vez de descartar, senão o vídeo perde a cauda parada.
+    // shortcut: passado 1 s o quadro ainda cai e o vídeo encurta, trocar por requestMediaDataWhenReady se acontecer.
+    func appendLast(_ buffer: CMSampleBuffer) {
+        let deadline = Date.now + 1
+        while writer.status == .writing, !inputs[0].isReadyForMoreMediaData, Date.now < deadline {
+            Thread.sleep(forTimeInterval: 0.005)
+        }
+        append(buffer)
     }
 
     func finish(at end: CMTime, group: DispatchGroup) {

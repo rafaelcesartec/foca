@@ -396,7 +396,7 @@ private func pausedRecording(_ project: Project, t0: Double, pauseAt: Double, re
                                     createdAt: created, pixelsPerPoint: 2, hasDesktop: true)
 
     let info = try project.loadInfo()
-    #expect(abs(info.duration - 2) < 0.02)
+    #expect(abs(info.duration - 2) < 0.02, "duração \(info.duration)")
     #expect(info.pixelWidth == 320 && info.pixelHeight == 240 && info.pixelsPerPoint == 2)
     #expect(info.hasSystemAudio && info.hasMicrophone && info.hasCamera)
     #expect(info.createdAt == created)
