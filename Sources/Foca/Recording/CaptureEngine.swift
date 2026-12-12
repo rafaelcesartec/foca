@@ -84,7 +84,9 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         // shortcut: se a janela mudar de proporção, sobram faixas no vídeo e os eventos (normalizados pelo quadro
         // da janela) ficam levemente deslocados; usar o contentRect de cada frame se isso incomodar.
         stream.scalesToFit = tracksWindow  // a janela pode crescer depois do início
-        stream.minimumFrameInterval = CMTime(value: 1, timescale: 60)
+        // Um pouco menos que 1/60 s: com o intervalo exato, o ScreenCaptureKit rejeita o quadro que chega uma fração antes e
+        // a tela de 60 Hz perde de 2 a 4% dos quadros. Com 1/65 s, uma tela de 120 Hz ainda grava 60 por segundo.
+        stream.minimumFrameInterval = CMTime(value: 1, timescale: 65)
         stream.queueDepth = 6  // folga para o codificador a 60 fps sem segurar o WindowServer
         // Com alfa: na janela, os cantos arredondados dela ficam transparentes.
         stream.pixelFormat = kCVPixelFormatType_32BGRA

@@ -258,3 +258,135 @@ func sondaInterface() async throws {
     measure("um trecho: zoom") { i in model.setTimelineZoom(1 + Double(i % 10) * 3) }
     model.close()
 }
+
+/// O gravador sem capturar nada: o que roda na thread principal a cada evento do mouse, e o que parar faz com os eventos
+/// de uma gravação longa.
+@Test(.enabled(if: perfProject != nil))
+@MainActor
+func sondaGravador() async throws {
+    let events = try Project(folder: try #require(perfProject)).loadEvents()
+    func time(_ label: String, times: Int = 1, _ work: () throws -> Void) rethrows {
+        let s = ContinuousClock.now
+        for _ in 0..<times { try work() }
+        let d = ContinuousClock.now - s
+        let ms = (Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15) / Double(times)
+        print("[rec] \(label): \(String(format: ms < 1 ? "%.3f" : "%.1f", ms)) ms")
+    }
+    // Parar: os eventos da gravação, com três pausas feitas pelo menu.
+    let last = events.last?.t ?? 0
+    let pauses = [0.2, 0.5, 0.8].map { last * $0..<(last * $0 + 10) }
+    var trimmed = events
+    time("parar: tirar as idas ao menu (\(events.count) eventos)") {
+        trimmed = EventRecorder.droppingMenuTrips(events, pauses: pauses, viaMouse: [true, true, true], resumedViaMouse: [true, true, true])
+    }
+    time("parar: fechar as pausas") { trimmed = EventRecorder.closingPauses(trimmed, pauses: pauses) }
+    time("parar: alinhar ao primeiro quadro") { trimmed = EventRecorder.align(trimmed, start: 0) }
+    let folder = FileManager.default.temporaryDirectory.appending(path: "foca-sonda-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try time("parar: gravar o events.json") { try Project(folder: folder).save(trimmed) }
+    // Gravando: o que cada evento do mouse custa na thread principal.
+    time("mouse: posição do evento", times: 5000) {
+        _ = CaptureArea.global(appKit: NSEvent.mouseLocation, primaryHeight: NSScreen.screens.first?.frame.height ?? 0)
+    }
+    let store = CursorStore(folder: folder)
+    time("cursor: ler e identificar (até 20×/s com o mouse andando)", times: 300) {
+        if let cursor = NSCursor.currentSystem { _ = try? store.id(for: cursor.image, hotSpot: cursor.hotSpot) }
+    }
+    time("cursor: só ler o cursor do sistema", times: 300) { _ = NSCursor.currentSystem }
+    let sample = Array(events.prefix(60))
+    time("diário: 60 eventos (a cada 2 s)", times: 50) {
+        var lines = Data()
+        for event in sample { if let line = try? JSONEncoder().encode(event) { lines.append(line) } }
+    }
+}
+
+/// O gravador de verdade, por alguns segundos: quanto demora para começar, quanto custa gravar e quantos quadros faltam.
+/// Só roda com `FOCA_REC=<segundos>`: grava a tela principal numa pasta temporária, que apaga no fim, e precisa da
+/// permissão de gravação de tela no terminal. Um quadrado girando no canto garante mudança em todo quadro.
+/// `FOCA_REC_CAMERA=1` liga também a câmera e o microfone padrão (se já estiverem liberados).
+@Test(.enabled(if: ProcessInfo.processInfo.environment["FOCA_REC"] != nil))
+@MainActor
+func sondaGravacao() async throws {
+    let seconds = Double(ProcessInfo.processInfo.environment["FOCA_REC"] ?? "") ?? 10
+    let withCamera = ProcessInfo.processInfo.environment["FOCA_REC_CAMERA"] == "1"
+    guard CGPreflightScreenCaptureAccess() else { print("[rec] sem permissão de gravação de tela: nada foi medido"); return }
+    func now() -> Double { RecordingSession.hostNow().seconds }
+    func cpu() -> Double {
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        return Double(usage.ru_utime.tv_sec + usage.ru_stime.tv_sec) + Double(usage.ru_utime.tv_usec + usage.ru_stime.tv_usec) / 1e6
+    }
+    func stamp(_ label: String) { print("[rec] \(String(format: "%.1f", Date.now.timeIntervalSince1970)) \(label)") }
+
+    _ = NSApplication.shared
+    let window = NSWindow(contentRect: CGRect(x: 40, y: 40, width: 200, height: 200), styleMask: .borderless, backing: .buffered, defer: false)
+    window.level = .floating
+    window.contentView?.wantsLayer = true
+    let square = CALayer()
+    square.frame = CGRect(x: 50, y: 50, width: 100, height: 100)
+    square.backgroundColor = NSColor.systemBlue.cgColor
+    window.contentView?.layer?.addSublayer(square)
+    let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+    spin.fromValue = 0; spin.toValue = Double.pi * 2; spin.duration = 1; spin.repeatCount = .infinity
+    square.add(spin, forKey: "spin")
+    window.orderFrontRegardless()
+    CATransaction.flush()
+    defer { window.close() }
+
+    stamp("parado, só o quadrado girando")
+    try await Task.sleep(for: .seconds(6))
+
+    let folder = FileManager.default.temporaryDirectory.appending(path: "foca-sonda-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let project = Project(folder: folder)
+    var config = RecordingConfig(target: .display(CGMainDisplayID()), countdown: 0, showsOwnApp: true)
+    if withCamera {
+        if AVCaptureDevice.authorizationStatus(for: .video) == .authorized { config.camera = AVCaptureDevice.default(for: .video)?.uniqueID }
+        if AVCaptureDevice.authorizationStatus(for: .audio) == .authorized { config.microphone = AVCaptureDevice.default(for: .audio)?.uniqueID }
+        print("[rec] câmera: \(config.camera != nil), microfone: \(config.microphone != nil)")
+    }
+    let t0 = now()
+    let engine = try await CaptureEngine.make(config, project: project) { print("[rec] interrompida: \($0)") }
+    let t1 = now()
+    nonisolated(unsafe) var first: Double?
+    engine.onFirstFrame { first = $0 }
+    await engine.warmUpCamera()
+    let t2 = now()
+    try await engine.start()
+    let t3 = now()
+    stamp("gravando")
+    let cpu0 = cpu()
+    try await Task.sleep(for: .seconds(seconds))
+    let used = cpu() - cpu0
+    // Noutra mesa, o quadrado não muda a tela e a falta de quadros não é perda: a rodada não vale.
+    print("[rec] quadrado na mesa ativa: \(window.isOnActiveSpace)")
+    stamp("parando")
+    let t4 = now()
+    let summary = await engine.stop(at: RecordingSession.hostNow())
+    let t5 = now()
+    func ms(_ a: Double, _ b: Double) -> String { String(format: "%.0f ms", (b - a) * 1000) }
+    print("[rec] preparar a captura (make): \(ms(t0, t1))")
+    print("[rec] aquecer a câmera: \(ms(t1, t2))")
+    print("[rec] ligar a captura (startCapture): \(ms(t2, t3))")
+    print("[rec] do pedido de ligar ao primeiro quadro: \(first.map { ms(t2, $0) } ?? "nenhum quadro")")
+    print("[rec] parar e fechar os arquivos: \(ms(t4, t5)), erro: \(summary.error ?? "nenhum")")
+    print("[rec] CPU deste processo gravando: \(String(format: "%.1f", used / seconds * 100))% de um núcleo")
+
+    // Os tempos dos quadros gravados, sem decodificar.
+    for (name, url, nominal) in [("tela", project.screenURL, 1.0 / 60), ("câmera", project.cameraURL, 1.0 / 30)] {
+        guard let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
+              let cursor = track.makeSampleCursorAtFirstSampleInDecodeOrder() else { continue }
+        var pts: [Double] = [], bytes = 0
+        repeat {
+            pts.append(cursor.presentationTimeStamp.seconds); bytes += Int(cursor.currentSampleStorageRange.length)
+        } while cursor.stepInDecodeOrder(byCount: 1) == 1
+        pts.sort()
+        let gaps = zip(pts.dropFirst(), pts).map { $0 - $1 }
+        let span = (pts.last ?? 0) - (pts.first ?? 0)
+        let long = gaps.filter { $0 > nominal * 1.5 }
+        let size = try await track.load(.naturalSize)
+        print("[rec] \(name): \(Int(size.width))×\(Int(size.height)), \(pts.count) quadros em \(String(format: "%.1f", span)) s (\(String(format: "%.1f", Double(pts.count - 1) / max(span, 0.001))) por segundo), \(String(format: "%.1f", Double(bytes) * 8 / max(span, 0.001) / 1e6)) Mbps, \(long.count) intervalos longos, o maior \(String(format: "%.0f", (gaps.max() ?? 0) * 1000)) ms, \(Int((long.reduce(0, +) / nominal).rounded()) - long.count) quadros faltando")
+    }
+}
