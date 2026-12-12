@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#75B9F0"/>
+      <stop offset=".28" stop-color="#AAD8FF"/>
+      <stop offset=".52" stop-color="#FFEDEB"/>
+      <stop offset=".67" stop-color="#FFD3C3"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx=".22" cy=".54" r=".53">
+      <stop stop-color="#FFE6C8"/>
+      <stop offset=".42" stop-color="#FFD7CA" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#FFE9E2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bank" x2="0" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".32" stop-color="#F2FAFF"/>
+      <stop offset="1" stop-color="#A3CCF2"/>
+    </linearGradient>
+    <filter id="haze" x="-.2" y="-1" width="1.4" height="3"><feGaussianBlur stdDeviation="11"/></filter>
+    <radialGradient id="cantos" r=".7">
+      <stop offset=".68" stop-color="#3567A9" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3567A9" stop-opacity=".23"/>
+    </radialGradient>
+    <linearGradient id="peaks" x2="0.24" y2="1"><stop stop-color="#FFF6F1"/><stop offset="1" stop-color="#E2F6FF"/></linearGradient>
+    <linearGradient id="blue" x2="0.3" y2="1"><stop stop-color="#B7DCF8"/><stop offset="1" stop-color="#659FD5"/></linearGradient>
+    <linearGradient id="face" x2="0.56" y2="1"><stop stop-color="#F7FFFF"/><stop offset="1" stop-color="#93C8ED"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#9FD5EE"/><stop offset="1" stop-color="#4888C1"/></linearGradient>
+    <linearGradient id="lit" x2="0.6" y2="1"><stop stop-color="#FFF8ED"/><stop offset="1" stop-color="#D4E8FF"/></linearGradient>
+    <filter id="blurWater" x="-15%" y="-200%" width="130%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <radialGradient id="light" cx=".25" cy="0" r=".64">
+      <stop stop-color="#FFF8EC" stop-opacity="0.83"/>
+      <stop offset="1" stop-color="#D9F8FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#dawn)"/>
+  <g fill="#FFF9F6" filter="url(#haze)">
+    <path opacity=".64" d="M-50 139 Q133 232 448 239 C272 252 127 235 -50 201Z"/>
+    <path opacity=".52" d="M-20 271 Q96 282 284 274 Q80 320 -20 297Z"/>
+    <path opacity=".56" d="M1050 361 Q896 417 485 427 Q875 455 1050 405Z"/>
+  </g>
+  <path fill="#D3DEE9" d="M0 698V553L168 594 267 528 319 547 409 506 458 523 538 588 710 534 825 591 1024 484V698Z"/>
+  <path fill="url(#lit)" opacity=".84" d="M338 535 409 506 458 523 538 588 458 547 431 548 404 528Z"/>
+  <path fill="url(#peaks)" d="M0 486 52 499 124 454 162 449 222 405 Q233 397 244 407 L321 482 349 490 437 580 495 599 559 656 559 698H0Z"/>
+  <path fill="url(#blue)" d="M233 402 Q239 403 244 407 L321 482 349 490 437 580 495 599 559 656V698H345L295 572 270 550 278 529 247 473Z"/>
+  <path fill="url(#face)" d="M0 486 52 499 124 454 162 449 224 407 166 479 155 521 129 529 85 647 0 652Z"/>
+  <path fill="url(#face)" d="M154 657 196 550 223 522 245 469 278 529 270 550 295 572 345 698H155Z"/>
+  <path fill="url(#peaks)" opacity=".46" d="M321 482 349 490 437 580 495 599 522 625 408 590Z"/>
+  <path fill="url(#face)" d="M0 575 103 602 150 593 219 630 261 634 382 678 455 698H0Z"/>
+  <path fill="url(#peaks)" d="M617 698 755 591 819 578 914 506 975 495 1024 459V698Z"/>
+  <path fill="url(#blue)" d="M791 698 872 616 914 506 975 495 1024 459V698Z"/>
+  <path fill="url(#face)" d="M873 698 927 608 976 557 1024 549V698Z"/>
+  <path fill="url(#lit)" d="M815 698 914 651 979 642 1024 610V698Z"/>
+  <path fill="url(#blue)" d="M985 698 1024 626V698Z"/>
+  <rect y="696" width="1024" height="172" fill="url(#water)"/>
+  <rect y="696" width="1024" height="172" fill="url(#light)"/>
+  <path fill="url(#peaks)" opacity=".55" filter="url(#blurWater)" d="M0 698H218L146 786 0 822ZM860 698H1024V750L986 741 957 808Z"/>
+  <g fill="#F9FFFF">
+    <rect y="695" width="1024" height="4" opacity=".72"/>
+    <path opacity=".62" d="M0 729 199 733 0 736ZM857 720 1024 718V724ZM770 766 965 771 753 773ZM36 776 251 771 330 778Z"/>
+    <path opacity=".42" d="M897 744 1024 740V747ZM0 756 309 763 0 764Z"/>
+  </g>
+  <path fill="url(#bank)" d="M0 802 C180 778 400 794 600 802 C780 809 900 784 1024 798 L1024 1024 L0 1024 Z"/>
+  <path fill="#FFFFFF" opacity=".61" filter="url(#haze)" d="M0 899 Q228 931 628 908 Q342 970 0 935ZM610 970 Q881 960 1024 900V942Z"/>
+  <rect width="1024" height="1024" fill="url(#cantos)"/>
+</svg>

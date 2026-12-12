@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!-- Fundo do ícone do Foca (Aurora): noite polar com a aurora em duas cortinas onduladas sobre o gelo. Desenho chapado, de ícone,
        com o acabamento em desfoque (brilho nas cristas, raios leves, reflexo no gelo). Só vetor.
-       A foca é a camada de design/foca.svg; a forma do ícone vem do FocaDev.icon (ver `make icon`). -->
+       A foca é a camada de design/foca-aurora.svg; a forma do ícone vem do FocaDev.icon (ver `make icon`). -->
   <defs>
     <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#060A1C"/>

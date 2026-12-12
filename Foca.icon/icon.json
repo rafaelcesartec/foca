@@ -50,6 +50,44 @@
         "enabled" : false,
         "value" : 0.5
       }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "fundo-dia.png",
+          "name" : "Paisagem · dia",
+          "opacity-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : 0
+            }
+          ]
+        },
+        {
+          "glass" : false,
+          "image-name" : "fundo-noite.png",
+          "name" : "Paisagem · noite",
+          "opacity-specializations" : [
+            {
+              "value" : 0
+            },
+            {
+              "appearance" : "dark",
+              "value" : 1
+            }
+          ]
+        }
+      ],
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0.5
+      },
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.5
+      }
     }
   ],
   "supported-platforms" : {

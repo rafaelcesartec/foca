@@ -17,10 +17,22 @@
       <stop offset="0" stop-color="#3A4E78" stop-opacity="0.30"/>
       <stop offset="1" stop-color="#3A4E78" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="bola" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#FF7A6E"/>
-      <stop offset="0.55" stop-color="#FF453A"/>
-      <stop offset="1" stop-color="#D92B22"/>
+    <radialGradient id="bola" cx=".5" cy=".5" r=".52" fx=".26" fy=".19">
+      <stop stop-color="#FFB0A2"/>
+      <stop offset=".28" stop-color="#FF695A"/>
+      <stop offset=".57" stop-color="#FF392F"/>
+      <stop offset=".83" stop-color="#D91C20"/>
+      <stop offset=".96" stop-color="#AF1221"/>
+      <stop offset="1" stop-color="#CC2630"/>
+    </radialGradient>
+    <radialGradient id="bounce" cx=".56" cy="1.06" r=".44">
+      <stop stop-color="#FFB4AF" stop-opacity=".64"/>
+      <stop offset=".85" stop-color="#FF716E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glint">
+      <stop stop-color="#FFF" stop-opacity=".98"/>
+      <stop offset=".47" stop-color="#FFF" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFF5EA" stop-opacity="0"/>
     </radialGradient>
     <filter id="sombra" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="1.5"/></filter>
     <filter id="contato" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="0.5"/></filter>
@@ -29,10 +41,12 @@
   <!-- Desenho em grade de 100 unidades, escalado para a tela de 1024 px do Icon Composer -->
   <g transform="scale(10.24) translate(0 3)">
     <!-- sombra no chão: uma larga e macia, e a de contato, mais curta, debaixo do corpo -->
-    <ellipse cx="48" cy="81.6" rx="33" ry="2.6" fill="#000" opacity="0.35" filter="url(#sombra)"/>
-    <ellipse cx="50" cy="81.2" rx="24" ry="1.1" fill="#000" opacity="0.35" filter="url(#contato)"/>
-    <!-- corpo: a cauda erguida à esquerda equilibra a bola à direita -->
-    <path fill="url(#pelo)" d="M26 70 C34 77 46 79 57 78 C65 77 71 73 72 66 C73 59 69 54 69 48 C69 44 71 42 74 39 L79.5 32.5 C81.5 29.5 78.5 26.5 75.5 27.5 C72.5 28.5 70.5 28 67.5 27 C61.5 25 55.5 29 54.5 36 C53.5 43 52 49 47 55 C42 61 36 64 30 64 C26 64 23 61 21 57 C19.5 53.2 16.4 50.7 13.4 50.8 C12.4 50.8 12 51.6 12.5 52.5 C13.9 55 15.4 57 16 59 C13.6 60.1 11.4 62.2 10.3 65 C9.9 66 10.4 66.6 11.4 66.9 C16 68 21.5 68.3 26 70 Z"/>
+    <ellipse cx="53" cy="80.55" rx="29" ry="1.72" fill="#062043" opacity="0.39" filter="url(#sombra)"/>
+    <g fill="#03142C" opacity="0.54" filter="url(#contato)">
+      <ellipse cx="50.6" cy="80.36" rx="15.8" ry=".88"/>
+      <ellipse cx="72" cy="81.25" rx="8.1" ry=".61"/>
+    </g>
+    <path fill="url(#pelo)" d="M26 70 C34 77.5 40 80.55 48 80.55 L53 80.55 C64 80.55 71 74.5 72 66 C73 59 69 54 69 48 C69 44 71 42 74 39 L79.5 32.5 C81.5 29.5 78.5 26.5 75.5 27.5 C72.5 28.5 70.5 28 67.5 27 C61.5 25 55.5 29 54.5 36 C53.5 43 52 49 47 55 C42 61 36 64 30 64 C26 64 23 61 21 57 C19.5 53.2 16.4 50.7 13.4 50.8 C12.4 50.8 12 51.6 12.5 52.5 C13.9 55 15.4 57 16 59 C13.6 60.1 11.4 62.2 10.3 65 C9.9 66 10.4 66.6 11.4 66.9 C16 68 21.5 68.3 26 70 Z"/>
     <!-- nadadeira da frente: mesma cor do corpo (a emenda some), com a dobra em cima e a ponta mais escura, apoiada no chão -->
     <path fill="url(#dobra)" d="M57.8 68 C62.3 66.6 66.6 68.6 70.6 72 C67 66.6 61.3 64.4 57.8 68 Z"/>
     <path fill="url(#pelo)" d="M58.5 67.5 C62.5 66.5 66.5 68.5 70 71.5 C73 74 76 76.3 78.6 77.6 C81 78.8 81 81.2 78.2 81.4 C71.5 81.9 63.5 81.2 58 77.8 C55.8 76.4 55.5 70 58.5 67.5 Z"/>
@@ -40,5 +54,7 @@
     <circle cx="66.5" cy="33.5" r="1.7" fill="#14161C"/>
     <!-- a bola é o botão de gravar -->
     <circle cx="82" cy="20" r="7.5" fill="url(#bola)"/>
+    <circle cx="82" cy="20" r="7.5" fill="url(#bounce)"/>
+    <ellipse cx="78.83" cy="16.44" rx="2.55" ry="1.21" transform="rotate(-42 78.83 16.44)" fill="url(#glint)"/>
   </g>
 </svg>

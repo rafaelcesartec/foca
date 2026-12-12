@@ -80,19 +80,23 @@ strings:
 	xcrun xcstringstool sync Localizable.xcstrings --stringsdata $$(for f in Sources/Foca/*/*.swift; do \
 		d=$(STRINGS_DIR)/data/$$(basename $$f .swift).stringsdata; [ -f $$d ] && echo $$d; done)
 
-# Regenera as camadas do Foca.icon (versionadas) a partir do SVG. Só precisa rodar quando o desenho muda.
-# O SVG é a foca do tema escuro; a do tema claro é o mesmo desenho com as cores trocadas, na ordem:
-# pelo (topo, base), ponta da pata, olho e sombra.
-# O sips é quem converte: o qlmanage pinta o fundo de branco em vez de deixar transparente.
+# As camadas são versionadas. Só a regeneração usa o Chrome, que preserva o desfoque das nuvens e das sombras.
 icon:
-	mkdir -p build Foca.icon/Assets
-	sips -s format png design/foca.svg --out Foca.icon/Assets/foca-escura.png >/dev/null
+	mkdir -p build/icon Foca.icon/Assets FocaDev.icon/Assets
+	cp design/foca.svg build/icon/foca-escura.svg
+	cp design/fundo-dia.svg design/fundo-noite.svg build/icon/
 	sed -e 's/#F6F8FC/#33446B/' -e 's/#C3CEDF/#141D33/' -e 's/#9DADC6/#3B4C73/' \
-		-e 's/#14161C/#E6EEFF/' -e 's/opacity="0.35"/opacity="0.18"/' design/foca.svg > build/foca-clara.svg
-	sips -s format png build/foca-clara.svg --out Foca.icon/Assets/foca-clara.png >/dev/null
-	@# O ícone do Foca Dev: a mesma foca do tema escuro sobre o fundo de design/aurora.svg.
-	mkdir -p FocaDev.icon/Assets
-	cp Foca.icon/Assets/foca-escura.png FocaDev.icon/Assets/foca-escura.png
+		-e 's/#14161C/#E6EEFF/' -e 's/opacity="0.39"/opacity="0.2"/' -e 's/opacity="0.54"/opacity="0.34"/' \
+		design/foca.svg > build/icon/foca-clara.svg
+	@set -e; for layer in foca-clara foca-escura fundo-dia fundo-noite; do \
+		"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+			--user-data-dir="$(CURDIR)/build/icon/chrome" --disable-background-networking --no-first-run \
+			--default-background-color=00000000 --force-device-scale-factor=1 --window-size=1024,1024 \
+			--screenshot="$(CURDIR)/build/icon/$$layer.png" "file://$(CURDIR)/build/icon/$$layer.svg" \
+			2>build/icon/chrome.log || { cat build/icon/chrome.log >&2; exit 1; }; \
+		mv "build/icon/$$layer.png" Foca.icon/Assets/; \
+	done
+	sips -s format png design/foca-aurora.svg --out FocaDev.icon/Assets/foca-escura.png >/dev/null
 	sips -s format png design/aurora.svg --out FocaDev.icon/Assets/aurora.png >/dev/null
 
 # A capa larga (design/banner.svg) em build/banner.png. Pelo Chrome porque o sips não carrega a fonte nem o ícone.
