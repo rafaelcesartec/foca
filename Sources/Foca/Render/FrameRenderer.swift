@@ -6,7 +6,7 @@ import Foundation
 enum FrameRenderer {
     /// `time` é da gravação. `shot`: o plano (tela, bolha, dividido, câmera), que o compositor tira do tempo editado;
     /// sem ele, o da primeira vez que `time` aparece no vídeo editado.
-    /// `sampleKeys`: no lugar das teclas da gravação, a amostra parada de `KeystrokeTrack.sample` (só o preview do editor).
+    /// `sampleKeys`: sem tecla da gravação à vista, a amostra parada de `KeystrokeTrack.sample` (só o preview do editor).
     /// `background`: o quadro do vídeo de fundo neste instante, quando o fundo é um vídeo (`Background.video`).
     /// `edited`: o instante do vídeo editado, que move o orbe (ele não segue os cortes); sem ele, o da primeira vez
     /// que `time` aparece.
@@ -171,7 +171,7 @@ enum FrameRenderer {
                                    sample: Bool) -> CIImage {
         let style = state.keystrokeStyle
         guard style.visible else { return image }
-        let pills = sample ? KeystrokeTrack.sample(style) : state.keystrokes.shown(at: time)
+        let pills = state.keystrokes.preview(at: time, sample: sample, style: style)
         guard !pills.isEmpty else { return image }
         let vertical = size.height > size.width
         let unit = min(size.width, size.height) / 1080

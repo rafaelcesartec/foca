@@ -198,13 +198,19 @@ struct WaveformView: View {
     let pps: Double
     let span: ClosedRange<Double>  // a parte do bloco à vista: só ela é desenhada
     var speech = false  // a voz: a pausa segue o limiar do corte de silêncios (`Waveforms.load`)
+    var gain = 1.0  // o volume que se ouve: as barras baixam junto; 0 deixa só a linha
+    var half = Half.whole
+
+    /// Onde as barras ficam: a banda inteira, ou a metade de cima (a voz) e a de baixo (o som da tela) quando há os dois.
+    enum Half { case whole, top, bottom }
 
     var body: some View {
         let levels = Waveforms.shared.levels[url]
         let from = from + span.lowerBound / max(pps, 1e-6)
         Canvas { context, size in
             guard let levels else { return }
-            Self.draw(context, levels: levels, from: from, pps: pps, width: size.width, limit: size.width, height: size.height, speech: speech)
+            Self.draw(context, levels: levels, from: from, pps: pps, width: size.width, limit: size.width, height: size.height, speech: speech,
+                      gain: gain, half: half)
         }
         .drawn(in: span)
         .allowsHitTesting(false)
@@ -218,21 +224,23 @@ struct WaveformView: View {
     /// As barras de `levels` a partir de `from` segundos do arquivo, num bloco que começa em `origin` e tem `width` no
     /// desenho; só as que caem em `0..<limit` (a largura do desenho).
     static func draw(_ context: GraphicsContext, levels: [Float], from: Double, pps: Double, at origin: Double = 0, width: Double,
-                     limit: Double, height: Double, speech: Bool) {
+                     limit: Double, height: Double, speech: Bool, gain: Double = 1, half: Half = .whole) {
         guard !levels.isEmpty, pps > 0 else { return }
         let window = Waveforms.window
         let step = max(2, window * pps)  // uma barra a cada 2 pt, no mínimo
-        if speech { context.fill(Path(CGRect(x: origin, y: height / 2 - 0.5, width: width, height: 1)), with: .color(.white.opacity(0.3))) }
+        if speech, half != .bottom { context.fill(Path(CGRect(x: origin, y: height / 2 - 0.5, width: width, height: 1)), with: .color(.white.opacity(0.3))) }
+        guard gain > 0 else { return }  // o som desligado: só a linha do meio
+        let room = half == .whole ? height - 4 : height / 2 - 2
         var x = firstBar(origin: origin, step: step)
         while x < width, origin + x < limit {
             // A barra é o mais alto do trecho que ela cobre.
             let lo = Int(((from + x / pps) / window).rounded(.down)), hi = Int(((from + (x + step) / pps) / window).rounded(.up))
             if hi > 0, lo < levels.count, let peak = levels[max(lo, 0)..<min(max(hi, lo + 1), levels.count)].max(), peak > 0 {
-                let bar = max(1.5, Double(peak) * (height - 4))
+                let bar = max(1.5, Double(peak) * room * min(gain, 1))
                 let barWidth = max(1.2, step - 1)
-                context.fill(Path(roundedRect: CGRect(x: origin + x, y: (height - bar) / 2, width: barWidth, height: bar),
-                                  cornerRadius: barWidth / 2),
-                             with: .color(.white.opacity(0.82)))
+                let y = switch half { case .whole: (height - bar) / 2; case .top: height / 2 - bar; case .bottom: height / 2 }
+                context.fill(Path(roundedRect: CGRect(x: origin + x, y: y, width: barWidth, height: bar), cornerRadius: barWidth / 2),
+                             with: .color(half == .bottom ? Design.TrackColor.screenWave : .white.opacity(0.82)))
             }
             x += step
         }

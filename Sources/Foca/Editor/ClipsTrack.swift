@@ -13,11 +13,31 @@ struct ClipsTrack: View {
     /// A banda da onda, embaixo de cada trecho: com as miniaturas, uma faixa fina sob elas; sem, ela cresce até o selo.
     static func waveBand(thumbnails: Bool) -> Double { thumbnails ? 15 : 24 }
 
-    /// A voz que a onda mostra: o microfone (sem ruído, quando já existe) ou, sem ele, o som da tela.
-    fileprivate static func voice(_ model: EditorModel) -> URL? {
-        guard let info = model.info else { return nil }
-        if info.hasMicrophone { return model.cleanVoiceReady ? model.project.cleanMicrophoneURL : model.project.microphone(denoised: true) }
-        return info.hasSystemAudio ? model.project.screenURL : nil
+    /// Um som da banda: o arquivo e o quanto se ouve dele em cada trecho (0: desligado).
+    struct Wave: Equatable {
+        let url: URL
+        let source: Edits.Source
+        let gains: [Double]
+        func gain(_ i: Int) -> Double { gains.indices.contains(i) ? gains[i] : 1 }
+    }
+
+    /// Os sons da banda, na ordem: a voz (sem ruído, quando já existe) e o som da tela.
+    fileprivate static func waves(_ model: EditorModel) -> [Wave] {
+        guard let info = model.info else { return [] }
+        let voice = info.hasMicrophone ? (model.cleanVoiceReady ? model.project.cleanMicrophoneURL : model.project.microphone(denoised: true)) : nil
+        let screen = info.hasSystemAudio ? model.project.screenURL : nil
+        return [(voice, Edits.Source.microphone), (screen, .system)].compactMap { url, source in
+            url.map { Wave(url: $0, source: source, gains: model.edits.keep.indices.map { model.edits.audible(source, clip: $0, hasCamera: info.hasCamera) }) }
+        }
+    }
+
+    /// Os que se desenham e onde: só os já lidos, sem o som da tela mudo a gravação toda (nada tocou); com dois, a voz
+    /// em cima e o som da tela embaixo, e um só ocupa a banda inteira.
+    static func drawn(_ waves: [Wave]) -> [(wave: Wave, levels: [Float], half: WaveformView.Half)] {
+        let ready = waves.compactMap { wave in
+            Waveforms.shared.levels[wave.url].flatMap { wave.source == .system && !$0.contains { $0 > 0 } ? nil : (wave, $0) }
+        }
+        return ready.enumerated().map { n, item in (item.0, item.1, ready.count == 1 ? .whole : n == 0 ? .top : .bottom) }
     }
 
     /// O selo do trecho ("0:21.3 · 2×") quando ele cabe inteiro no bloco de `width`; nil quando não cabe, em vez de "0:0…".
@@ -75,7 +95,7 @@ struct ClipsTrack: View {
         let keep = model.edits.keep
         let starts = model.edits.clipEditedStarts
         let moving = hover.moving
-        let voice = Self.voice(model), band = Self.waveBand(thumbnails: thumbnails)
+        let waves = Self.waves(model), band = Self.waveBand(thumbnails: thumbnails)
         let shown = Self.shown(starts: starts, total: model.duration, pps: pps, in: visible)
         // O grupo do trecho arrastado ou aparado sobe por cima dos vizinhos e da onda da faixa: os trechos dele desenham a sua.
         let raised = Set([moving?.i, hover.trim?.i].compactMap { $0 }.map { $0 / Self.chunkSize })
@@ -106,7 +126,7 @@ struct ClipsTrack: View {
             ClipChunks(model: model, hover: hover, pps: pps, band: band)
             // A onda da voz de todos os trechos num desenho só, por cima dos blocos e por baixo das marcas de silêncio.
             ClipWaves(keep: keep, starts: starts, shown: shown.filter { !raised.contains($0 / Self.chunkSize) }, pps: pps, visible: visible,
-                      voice: voice, selected: Array(shown).filter { model.selected.contains(.clip($0)) })
+                      waves: waves, selected: Array(shown).filter { model.selected.contains(.clip($0)) })
                 .frame(height: band)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
@@ -168,14 +188,14 @@ private struct ClipChunk: View {
         let moving = hover.moving, trim = hover.trim?.i
         let hasCamera = model.info?.hasCamera == true
         // Com um trecho arrastado ou aparado, o grupo sobe por cima da onda da faixa (`ClipChunks`): cada um desenha a sua.
-        let voice = [moving?.i, trim].contains { $0.map(range.contains) == true } ? ClipsTrack.voice(model) : nil
+        let waves = [moving?.i, trim].contains { $0.map(range.contains) == true } ? ClipsTrack.waves(model) : nil
         ZStack(alignment: .leading) {
             // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
             // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
             ForEach(range.clamped(to: 0..<keep.count), id: \.self) { i in
                 let lifted = moving?.i == i || trim == i
                 ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps, band: band,
-                          wave: voice.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: viewport?.window ?? .zero)) },
+                          wave: waves.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: viewport?.window ?? .zero)) },
                           selected: model.selected.contains(.clip(i)), chosen: model.selection == .clip(i),
                           auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
                           dx: moving?.i == i ? moving?.dx : nil)
@@ -194,7 +214,7 @@ private struct ClipBlock: View {
     let start: Double
     let pps: Double
     let band: Double  // altura da banda da onda
-    let wave: (voice: URL, span: ClosedRange<Double>)?  // só no trecho arrastado ou aparado; a dos outros é de `ClipWaves`
+    let wave: (waves: [ClipsTrack.Wave], span: ClosedRange<Double>)?  // só no trecho arrastado ou aparado; a dos outros é de `ClipWaves`
     let selected: Bool  // na seleção (pode haver vários)
     let chosen: Bool  // o único escolhido: mostra as alças do meio
     let auto: Bool  // tela parada: a câmera automática mostra só a câmera aqui
@@ -217,7 +237,12 @@ private struct ClipBlock: View {
                 ZStack {
                     Color.black.opacity(0.55)
                     // Com a velocidade do trecho, a onda se comprime ou estica junto com ele.
-                    if let wave { WaveformView(url: wave.voice, from: clip.start, pps: pps / clip.speed, span: wave.span, speech: true) }
+                    if let wave {
+                        ForEach(ClipsTrack.drawn(wave.waves), id: \.wave.url) { w in
+                            WaveformView(url: w.wave.url, from: clip.start, pps: pps / clip.speed, span: wave.span, speech: true,
+                                         gain: w.wave.gain(i), half: w.half)
+                        }
+                    }
                 }
                 .frame(height: band)
             }

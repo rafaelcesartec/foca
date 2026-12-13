@@ -190,6 +190,12 @@ extension Edits {
         keep.indices.contains(i) ? keep[i].volumes[source] ?? trackVolume(source) : trackVolume(source)
     }
 
+    /// O quanto se ouve do som da tela ou da voz no trecho `i`: o volume dele, ou 0 com a fonte desligada no trecho ou na faixa.
+    func audible(_ source: Source, clip i: Int, hasCamera: Bool) -> Double {
+        guard keep.indices.contains(i) else { return 0 }
+        return keep[i].sources[source] ?? onInTrack(source, hasCamera: hasCamera) ? volume(source, clip: i) : 0
+    }
+
     /// Onde o volume da fonte muda no vídeo editado (tempo editado) e para quanto: um por trecho, do primeiro ao último.
     func volumeSteps(_ source: Source) -> [(start: Double, volume: Double)] {
         zip(clipEditedStarts, keep.indices).map { ($0, volume(source, clip: $1)) }

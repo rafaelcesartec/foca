@@ -1299,6 +1299,20 @@ private func info(camera: Bool, microphone: Bool, kind: RecordingInfo.Kind? = ni
     #expect(edits.presenter(recording) == .hidden)
 }
 
+@Test func ondaDoSomSegueOVolumeEOLigaDesligaDeCadaTrecho() {
+    var edits = Edits(keep: [TimeRange(start: 0, end: 2), TimeRange(start: 2, end: 4), TimeRange(start: 4, end: 6)], zoom: [])
+    edits.audio.systemVolume = 0.5
+    edits.setVolume(.system, 0.2, clip: 1)
+    edits.keep[2].sources[.system] = false
+    #expect(edits.audible(.system, clip: 0, hasCamera: false) == 0.5)
+    #expect(edits.audible(.system, clip: 1, hasCamera: false) == 0.2)
+    #expect(edits.audible(.system, clip: 2, hasCamera: false) == 0)
+    edits.shown.remove(.system)  // desligado no vídeo todo; o trecho que ligou à mão continua
+    edits.keep[0].sources[.system] = true
+    #expect(edits.audible(.system, clip: 0, hasCamera: false) == 0.5 && edits.audible(.system, clip: 1, hasCamera: false) == 0)
+    #expect(edits.audible(.system, clip: 9, hasCamera: false) == 0)
+}
+
 @Test func volumeDoTrechoSalvaSoQuandoDiferenteDaFaixa() throws {
     var edits = Edits(keep: [TimeRange(start: 0, end: 2), TimeRange(start: 2, end: 4)], zoom: [])
     edits.audio.systemVolume = 0.8

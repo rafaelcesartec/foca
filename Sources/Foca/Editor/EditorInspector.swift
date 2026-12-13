@@ -53,9 +53,9 @@ struct EditorInspector: View {
                 }
             }
         }
-        // Mudar uma opção das teclas mostra uma amostra delas no vídeo, que some 5 s depois da última mudança.
+        // Mudar uma opção das teclas com o vídeo parado mostra uma amostra delas onde a gravação não tem nenhuma, por 5 s.
         .onChange(of: model.edits.keystrokes) {
-            guard keystrokesShown else { return }
+            guard keystrokesShown, !model.clock.isPlaying else { return }  // tocando, valem as teclas da gravação
             hideSample?.cancel()
             model.sampleKeys = true
             hideSample = Task {

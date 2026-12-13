@@ -2244,6 +2244,14 @@ private func stroke(_ t: Double, _ label: String, _ modifiers: String? = nil) ->
     InputEvent(t: t, x: 0.5, y: 0.5, kind: .key, keyLabel: label, modifiers: modifiers)
 }
 
+@Test func previaDasTeclasUsaAsDaGravacaoEAAmostraSoSemNenhuma() {
+    let style = KeystrokeStyle()
+    let track = KeystrokeTrack(events: [stroke(1, "K", "⌘")], style: style)
+    #expect(track.preview(at: 1.2, sample: true, style: style) == track.shown(at: 1.2))  // com tecla à vista, ela
+    #expect(track.preview(at: 60, sample: true, style: style) == KeystrokeTrack.sample(style))
+    #expect(track.preview(at: 60, sample: false, style: style).isEmpty)
+}
+
 @Test func atalhoViraPilulaFicaUmSegundoEMeioEDepoisSomeComFade() {
     let style = KeystrokeStyle(), end = 1 + style.linger
     let track = KeystrokeTrack(events: [stroke(1, "K", "⌘")], style: style)

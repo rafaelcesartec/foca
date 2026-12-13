@@ -143,6 +143,12 @@ struct KeystrokeTrack: Sendable {
         return stack
     }
 
+    /// O que o preview mostra em `t`: as teclas da gravação, já no estilo novo; com `sample` e nenhuma à vista, a amostra.
+    func preview(at t: Double, sample: Bool, style: KeystrokeStyle) -> [Pill] {
+        let real = shown(at: t)
+        return sample && real.isEmpty ? Self.sample(style) : real
+    }
+
     /// Uma amostra parada das teclas, para a pessoa ver o estilo enquanto o edita: sempre 3 pílulas, com ⌃⌥⇧⌘P por cima.
     /// Passa pela mesma regra de sempre, então cliques, tamanho e cores valem nela: ⌫ ×3 e ⌘A embaixo, ou ⌘A e o clique.
     /// A permanência e o fade não valem: a amostra não some com o tempo.

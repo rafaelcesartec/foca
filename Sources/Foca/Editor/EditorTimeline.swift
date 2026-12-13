@@ -733,6 +733,8 @@ extension Design {
         static var zoom: Color { adaptive((0.42, 0.36, 0.78, 1), (0.40, 0.34, 0.74, 1)) }
         static var caption: Color { adaptive((0.17, 0.43, 0.62, 1), (0.18, 0.44, 0.64, 1)) }
         static var audio: Color { adaptive((0.14, 0.46, 0.33, 1), (0.15, 0.47, 0.34, 1)) }
+        /// O som da tela na metade de baixo da onda, sob a voz: verde claro, sobre o véu escuro da banda.
+        static let screenWave = Color(red: 0.62, green: 0.9, blue: 0.75)
         /// A frase com a legenda escondida no vídeo: cinza, sem apagar o texto.
         static var hidden: Color { adaptive((0.42, 0.43, 0.46, 1), (0.40, 0.41, 0.44, 1)) }
         static var playhead: Color { adaptive((0.90, 0.23, 0.23, 1), (1.0, 0.32, 0.31, 1)) }

@@ -61,7 +61,8 @@ final class EditorModel {
     /// O papel de parede do Mac que a foto da mesa da gravação mostra, que a galeria da Cena compara uma vez por gravação
     /// aberta: nil antes de comparar, `.some(nil)` quando nenhum bateu.
     var desktopWallpaper: WallpaperMatch.Found??
-    /// Uma opção das teclas acabou de mudar: o preview (nunca a exportação) mostra a amostra das teclas no lugar das da gravação.
+    /// Uma opção das teclas acabou de mudar com o vídeo parado: o preview (nunca a exportação) mostra a amostra das teclas
+    /// onde a gravação não tem nenhuma à vista.
     var sampleKeys = false {
         didSet {
             guard oldValue != sampleKeys else { return }
@@ -388,6 +389,7 @@ final class EditorModel {
     private func tick(_ seconds: Double) {
         let playing = player.rate != 0
         if clock.isPlaying != playing { clock.isPlaying = playing }
+        if playing, sampleKeys { sampleKeys = false }  // tocando, valem as teclas da gravação: a amostra é só para o vídeo parado
         if clock.rate != player.rate { clock.rate = player.rate }  // zera sozinho no fim do vídeo
         // Pausado, o tempo é o que a pessoa escolheu; o player ainda pode reportar seeks antigos. Arrastando com o
         // vídeo tocando também: o tempo do player ainda é o de antes do seek e puxaria a linha de volta.
