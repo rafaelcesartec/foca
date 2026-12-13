@@ -158,12 +158,11 @@ pre code { font: inherit }
 .nav .wrap > * { flex-shrink: 0 }
 .nav nav a { white-space: nowrap }
 .nav.menu .menu-celular { display: grid; place-items: center; width: 32px; height: 42px }
-.nav.menu nav { display: none; position: absolute; top: calc(100% + 6px); right: 0; width: max-content; min-width: 220px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px var(--shadow); padding: 10px 0; align-items: stretch; gap: 4px; flex-direction: column }
+.nav.menu nav { display: none; position: absolute; top: calc(100% + 6px); right: 0; width: max-content; min-width: 220px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px var(--shadow); padding: 10px 0; align-items: start; overflow: hidden; gap: 4px; flex-direction: column }
 .nav.menu nav.aberto { display: flex; animation: aparecer .25s var(--ease) }
-/* a linha inteira é o alvo do toque; o sublinhado fica só sob a palavra */
-.nav.menu nav a { font-size: 17px; min-height: 48px; display: flex; align-items: center; padding: 0 24px }
-.nav.menu nav a::after { display: none }
-.nav.menu nav a:is(:hover,[aria-current]) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px }
+/* o link tem a largura da palavra (o sublinhado anima só sob ela); o ::before estende o toque à linha toda, cortado pelo painel */
+.nav.menu nav a { font-size: 17px; min-height: 44px; margin-inline: 24px }
+.nav.menu nav a::before { content: ""; position: absolute; inset: 0 -100vw 0 -24px }
 .nav.sem-seta .lingua svg:last-of-type,.nav.sem-github .github,.nav.sem-globo .lingua svg { display: none }
 @media (max-width: 1020px) {
   :root { --top: 68px }
