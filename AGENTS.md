@@ -164,7 +164,7 @@ swift test           # roda os testes
 make run             # monta o Foca Dev (build/FocaDev.app) assinado, fecha o que estiver aberto e abre o novo
 make release VERSION=x.y.z  # roda os testes, monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais, e sobe como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
 make promote VERSION=x.y.z  # libera a mesma versão para todo mundo e envia o código (o site publica o changelog)
-make icon            # regenera o ícone a partir de design/foca.svg
+make icon            # regenera as camadas do ícone e o carimbo DEV a partir dos SVGs em design/
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
 make cli             # instala o comando `foca-dev` (o do Foca Dev) e a skill `foca` no Claude Code e no Codex
 node site/idiomas.test.mjs                     # confere as traduções do site
@@ -173,7 +173,8 @@ git push (com mudança em site/)                              # publica foca.raf
 
 **Dois apps no mesmo Mac.** O que se compila é o **Foca Dev** (`app.foca.Foca.dev`, comando `foca-dev`, gravações em
 Filmes/Foca Dev, permissões próprias), o build de desenvolvimento, que nunca se atualiza; o **Foca** (`app.foca.Foca`, comando
-`foca`) é o que todo mundo instala, pelo `Foca.dmg` do site. Os dois têm o mesmo ícone e o mesmo visual: só o nome os separa.
+`foca`) é o que todo mundo instala, pelo `Foca.dmg` do site. Só o Foca Dev leva o carimbo vermelho DEV sobre o ícone
+nos temas claro e escuro. O Makefile aplica o carimbo em uma cópia local de `Foca.icon`.
 Teste recurso novo no Foca Dev; teste a versão que vai sair no Foca, pelo canal de teste. Existe uma versão só, a estável:
 a Aurora deixou de ser canal (dezembro de 2026) e o nome ficou para o tema escuro, a noite polar.
 

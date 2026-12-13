@@ -4,6 +4,7 @@
 # Spotlight ignora.
 APP = $(if $(RELEASE),build/release.noindex/Foca.app,build/FocaDev.app)
 ID = app.foca.Foca$(if $(RELEASE),,.dev)
+ICON = $(if $(RELEASE),Foca.icon,build/icon/Foca.icon)
 # Usa o certificado "Apple Development" do chaveiro, se existir. Sem ele a assinatura é ad-hoc
 # e o macOS pede a permissão de gravação de tela de novo a cada build.
 SIGN ?= $(or $(shell security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1),-)
@@ -46,8 +47,16 @@ app:
 	touch $(APP)/Contents/Resources/pt-BR.lproj/Localizable.strings
 	$(if $(RELEASE),,for l in $(APP)/Contents/Resources/*.lproj; do \
 		printf '"CFBundleDisplayName" = "Foca Dev";\n"CFBundleName" = "Foca Dev";\n' > $$l/InfoPlist.strings; done)
+ifndef RELEASE
+	# O carimbo cobre os dois temas só na cópia local, sem tocar no catálogo de produção.
+	mkdir -p $(ICON)/Assets
+	cp Foca.icon/Assets/*.png design/carimbo-dev.png $(ICON)/Assets/
+	jq --argjson stamp '{"name":"DEV","image-name":"carimbo-dev.png","glass":false}' \
+		'.groups |= [{layers: [$$stamp], shadow: {kind: "none", opacity: 0.5}, specular: false, translucency: {enabled: false, value: 0.5}}] + .' \
+		Foca.icon/icon.json > $(ICON)/icon.json
+endif
 	# Compila o ícone com as versões clara e escura (Assets.car) e o .icns dos macOS antigos. Exige o Xcode.
-	xcrun actool Foca.icon \
+	xcrun actool $(ICON) \
 		--compile $(APP)/Contents/Resources --app-icon Foca --platform macosx \
 		--minimum-deployment-target 15.0 --output-partial-info-plist build/icon.plist >/dev/null
 	# Só no build local (fora do RELEASE), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
@@ -71,18 +80,19 @@ strings:
 icon:
 	mkdir -p build/icon Foca.icon/Assets
 	cp design/foca.svg build/icon/foca-escura.svg
-	cp design/fundo-dia.svg design/fundo-noite.svg build/icon/
+	cp design/fundo-dia.svg design/fundo-noite.svg design/carimbo-dev.svg build/icon/
 	sed -e 's/#F6F8FC/#33446B/' -e 's/#C3CEDF/#141D33/' -e 's/#9DADC6/#3B4C73/' \
 		-e 's/#14161C/#E6EEFF/' -e 's/opacity="0.39"/opacity="0.2"/' -e 's/opacity="0.54"/opacity="0.34"/' \
 		design/foca.svg > build/icon/foca-clara.svg
-	@set -e; for layer in foca-clara foca-escura fundo-dia fundo-noite; do \
+	@set -e; for layer in foca-clara foca-escura fundo-dia fundo-noite carimbo-dev; do \
 		"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
 			--user-data-dir="$(CURDIR)/build/icon/chrome" --disable-background-networking --no-first-run \
 			--default-background-color=00000000 --force-device-scale-factor=1 --window-size=1024,1024 \
 			--screenshot="$(CURDIR)/build/icon/$$layer.png" "file://$(CURDIR)/build/icon/$$layer.svg" \
 			2>build/icon/chrome.log || { cat build/icon/chrome.log >&2; exit 1; }; \
-		mv "build/icon/$$layer.png" Foca.icon/Assets/; \
 	done
+	mv build/icon/foca-clara.png build/icon/foca-escura.png build/icon/fundo-dia.png build/icon/fundo-noite.png Foca.icon/Assets/
+	mv build/icon/carimbo-dev.png design/
 
 # A capa larga (design/banner.svg) em build/banner.png. Pelo Chrome porque o sips não carrega a fonte nem o ícone.
 banner:
