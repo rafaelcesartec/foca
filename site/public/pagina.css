@@ -488,26 +488,26 @@ pre code { font: inherit }
 /* o Pix ocupa a linha toda; quem lê em português o vê primeiro. O destaque é o botão de copiar: o código aparece numa linha só */
 .pix { grid-column: 1/-1; min-width: 0 }
 :lang(pt) .pix { order: -1 }
-.pix .opcao { flex-wrap: wrap; align-items: flex-start; gap: 22px 18px; border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
+/* grade: no computador o QR code fica à direita; no celular desce para antes da linha de copiar */
+.pix .opcao { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icone corpo qr" ". copia qr"; align-items: start; gap: 18px; border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
 .pix .opcao:hover { transform: none; box-shadow: none }
-.pix .corpo { flex: 1 1 200px; min-width: 0 }
-/* o símbolo oficial do Pix, na cor da marca */
-.pix .servico { color: #32bcad; background: #dcf5f1 }
-.copiavel { display: flex; align-items: center; gap: 12px; max-width: 580px; margin-top: 18px; padding: 6px 6px 6px 18px; border-radius: 100px; background: var(--chip) }
+.pix .servico { grid-area: icone; color: #32bcad; background: #dcf5f1 }
+.pix .corpo { grid-area: corpo; min-width: 0 }
+.copiavel { grid-area: copia; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 580px; padding: 6px 6px 6px 18px; border-radius: 100px; background: var(--chip) }
 .copiavel code { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 13px var(--mono); color: var(--soft) }
-.pix .copiar { width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
+.pix .copiar { flex: none; width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
 .pix .copiar:hover,.pix .copiar.copiado { background: var(--text) }
-.pix .qr { flex: none; width: 140px; height: 140px; margin-left: auto; padding: 9px; border-radius: 14px; background: #fff; border: 1px solid var(--line) }
+.pix .qr { grid-area: qr; width: 140px; height: 140px; padding: 9px; border-radius: 14px; background: #fff; border: 1px solid var(--line) }
 @media (max-width: 800px) {
   .opcoes { grid-template-columns: 1fr; gap: 12px }
   .opcao { padding: 22px 16px; gap: 14px }
   .opcao h2 { font-size: 19px }
   .opcao p { font-size: 15px }
   .servico { width: 44px; height: 44px; border-radius: 13px }
-  .copiavel { flex-wrap: wrap; border-radius: 18px; padding: 14px 12px 12px }
-  .copiavel code { flex-basis: 100%; padding: 0 4px }
-  .pix .copiar { width: 100%; justify-content: center }
-  .pix .qr { margin: 0 auto }
+  .pix .opcao { grid-template-columns: auto 1fr; grid-template-areas: "icone corpo" "qr qr" "copia copia"; gap: 16px 14px }
+  .pix .qr { justify-self: center }
+  .copiavel { padding-left: 14px; gap: 8px }
+  .pix .copiar { min-height: 42px; padding: 0 16px; font-size: 15px }
 }
 
 .rodape { border-top: 1px solid var(--line); padding: 64px 0 28px; background: var(--page) }

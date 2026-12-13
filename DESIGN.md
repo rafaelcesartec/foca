@@ -175,9 +175,11 @@ mão, salvo as exceções nomeadas abaixo.
 - **Versões (aba Lançados):** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
 - **Doar:** o quadrado de cada serviço leva a cor do serviço (azul, amarelo e coral), em tom claro.
 - **Pix (Doar):** cartão da largura toda, com borda verde-água; no quadradinho, como os outros, só o símbolo oficial do
-  Pix (do arquivo do Banco Central, na cor da marca, #32bcad); o código do Pix Copia e Cola numa linha só, cortado com
-  reticências, ao lado do botão "Copiar código Pix", que é o destaque, e o QR code (`pix.svg`, sobre branco nos dois temas).
-  Vem primeiro em português (`:lang(pt)`) e por último nos outros idiomas; no celular o botão ocupa a largura e o QR code desce.
+  Pix (do arquivo do Banco Central, na cor da marca, #32bcad) e uma frase só ("Qualquer valor, sem taxa."). Embaixo, uma
+  linha com o código do Pix Copia e Cola, cortado com reticências, e o botão "Copiar código Pix" no fim dela; o QR code
+  (`pix.svg`, sobre branco nos dois temas) fica à direita no computador e, no celular, entre o texto e a linha de copiar,
+  como nos apps de banco. Vem primeiro em português (`:lang(pt)`) e por último nos outros idiomas.
+- **Textos de doação:** os quatro serviços aceitam doar uma vez ou todo mês, e cada cartão diz isso.
 - **Privacidade na inicial:** a foto do gelo visto de baixo com véu escuro e texto branco, nos dois temas.
 
 ### Named Rules
