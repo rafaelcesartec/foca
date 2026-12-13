@@ -180,6 +180,11 @@ mão, salvo as exceções nomeadas abaixo.
   (`pix.svg`, sobre branco nos dois temas) fica à direita e só desce quando a frase quase encosta nele (cartão de até 428 px,
   por `@container`); aí o QR code e o botão ficam no centro, o QR em cima. Vem primeiro em português (`:lang(pt)`) e por
   último nos outros idiomas.
+- **Liquid (Doar):** logo abaixo do Pix e com o mesmo molde (as classes de `.carteira` valem para os dois), borda
+  verde-água clara e, no quadradinho, a marca oficial da Liquid (a onda no círculo, do liquid.net). Embaixo da frase "Só pela
+  rede Liquid.", uma fileira com as moedas que o endereço recebe, cada uma com a marca dela: Bitcoin (Wikimedia Commons),
+  USDt (o símbolo do Tether, sem a palavra) e DePix (o desenho do favicon do depix.info). O botão "Copiar endereço" leva o
+  endereço no `data-copia`, e o QR code é `liquid.svg`.
 - **Textos de doação:** os quatro serviços aceitam doar uma vez ou todo mês, e cada cartão diz isso.
 - **Privacidade na inicial:** a foto do gelo visto de baixo com véu escuro e texto branco, nos dois temas.
 

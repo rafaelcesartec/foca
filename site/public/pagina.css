@@ -485,30 +485,37 @@ pre code { font: inherit }
 .opcoes li:nth-child(2) .servico { color: #254fa9; background: #e0ebff }
 .opcoes li:nth-child(3) .servico { color: #614c0b; background: #fff0af }
 .opcoes li:nth-child(4) .servico { color: #b13b31; background: #ffe6de }
-/* o Pix ocupa a linha toda; quem lê em português o vê primeiro. O destaque é o botão de copiar: o código aparece numa linha só */
-.pix { grid-column: 1/-1; min-width: 0; container-type: inline-size }
-:lang(pt) .pix { order: -1 }
+/* Pix e Liquid ocupam a linha toda; quem lê em português os vê primeiro. O destaque é o botão de copiar e o QR code */
+.carteira { grid-column: 1/-1; min-width: 0; container-type: inline-size }
+:lang(pt) .carteira { order: -1 }
 /* grade: no computador o QR code fica à direita; no celular desce para antes da linha de copiar */
-.pix .opcao { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icone corpo qr" ". copia qr"; align-items: start; gap: 18px; border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
-.pix .opcao:hover { transform: none; box-shadow: none }
-.pix .servico { grid-area: icone; color: #32bcad; background: #dcf5f1 }
-.pix .corpo { grid-area: corpo; min-width: 0 }
-.pix .copiar { grid-area: copia; justify-self: start; width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
-.pix .copiar:hover,.pix .copiar.copiado { background: var(--text) }
-.pix .qr { grid-area: qr; width: 140px; height: 140px; padding: 9px; border-radius: 14px; background: #fff; border: 1px solid var(--line) }
+.carteira .opcao { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icone corpo qr" ". copia qr"; align-items: start; gap: 18px }
+.carteira .opcao:hover { transform: none; box-shadow: none }
+.carteira .servico { grid-area: icone }
+.pix .opcao { border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
+.pix .servico { color: #32bcad; background: #dcf5f1 }
+.liquid .opcao { border-color: color-mix(in srgb,#22e1c9 40%,var(--line)) }
+.liquid .servico { background: #dff7f3 }
+.carteira .corpo { grid-area: corpo; min-width: 0 }
+.carteira .copiar { grid-area: copia; justify-self: start; width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
+.carteira .copiar:hover,.carteira .copiar.copiado { background: var(--text) }
+.carteira .qr { grid-area: qr; width: 140px; height: 140px; padding: 9px; border-radius: 14px; background: #fff; border: 1px solid var(--line) }
+/* as moedas que o endereço Liquid recebe, cada uma com a marca dela */
+.moedas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none }
+.moedas li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 100px; background: var(--chip); font: 500 14px var(--sans); color: var(--text) }
 @media (max-width: 800px) {
   .opcoes { grid-template-columns: 1fr; gap: 12px }
   .opcao { padding: 22px 16px; gap: 14px }
   .opcao h2 { font-size: 19px }
   .opcao p { font-size: 15px }
   .servico { width: 44px; height: 44px; border-radius: 13px }
-  .pix .copiar { min-height: 42px; padding: 0 16px; font-size: 15px }
+  .carteira .copiar { min-height: 42px; padding: 0 16px; font-size: 15px }
 }
 /* o QR code só desce quando a frase quase encosta nele (medido pela largura do cartão); aí ele e a linha de copiar ficam no centro */
 @container (max-width: 428px) {
-  .pix .opcao { grid-template-columns: auto 1fr; grid-template-areas: "icone corpo" "qr qr" "copia copia"; gap: 16px 14px }
-  .pix .qr { justify-self: center }
-  .pix .copiar { justify-self: center }
+  .carteira .opcao { grid-template-columns: auto 1fr; grid-template-areas: "icone corpo" "qr qr" "copia copia"; gap: 16px 14px }
+  .carteira .qr { justify-self: center }
+  .carteira .copiar { justify-self: center }
 }
 
 .rodape { border-top: 1px solid var(--line); padding: 64px 0 28px; background: var(--page) }
