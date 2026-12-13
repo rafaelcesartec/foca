@@ -518,7 +518,7 @@
   "donate.liquid": "Solo por la red Liquid.",
   "donate.liquid-copy": "Copiar dirección",
   "donate.liquid-qr": "Código QR de la dirección Liquid para donar a Foca",
-  "donate.note": "Sin presión: Foca sigue siendo gratis de todas formas. Una estrella en <a href=\"https://github.com/rafaelcesartec/foca\">GitHub</a> también ayuda.",
+  "donate.note": "Sin presión: una estrella en <a href=\"https://github.com/rafaelcesartec/foca\">GitHub</a> también ayuda.",
   "roadmap.site.t": "Día y noche en la web",
   "roadmap.site.d": "El sitio sigue tu tema y reúne las opciones de instalación en la página de inicio.",
   "roadmap.copy-text.t": "Copiar texto de la pantalla",

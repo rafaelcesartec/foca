@@ -518,7 +518,7 @@
   "donate.liquid": "仅限 Liquid 网络。",
   "donate.liquid-copy": "复制地址",
   "donate.liquid-qr": "向 Foca 捐款的 Liquid 地址二维码",
-  "donate.note": "没有压力：无论如何，Foca 都会一直免费。在 <a href=\"https://github.com/rafaelcesartec/foca\">GitHub</a> 上点个星也是一种帮助。",
+  "donate.note": "没有压力：在 <a href=\"https://github.com/rafaelcesartec/foca\">GitHub</a> 上点个星也有帮助。",
   "roadmap.site.t": "网站日夜主题",
   "roadmap.site.d": "网站跟随你的主题，并在首页集中展示所有安装方式。",
   "roadmap.copy-text.t": "复制屏幕上的文字",
