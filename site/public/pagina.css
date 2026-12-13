@@ -185,8 +185,9 @@ pre code { font: inherit }
 .paisagem { overflow: hidden; z-index: -1; background: var(--sky) }
 .paisagem > div { background: var(--scene) var(--position,60% center) / cover no-repeat; transition: opacity .75s ease }
 .dia { --scene: url(/img/dia.webp) }
-/* O zoom acompanha a rolagem da página nos dois temas. overflow: hidden criaria uma rolagem própria. */
-.hero .paisagem { overflow: visible; clip-path: inset(0 0 -40%); background: transparent }
+/* O zoom acompanha a rolagem da página nos dois temas. overflow: hidden criaria uma rolagem própria; o clip corta só
+   os lados, porque o clip-path esconde a sobra do zoom mas a página ainda rolaria na horizontal. */
+.hero .paisagem { overflow: visible; overflow-x: clip; clip-path: inset(0 0 -40%); background: transparent }
 [data-theme="dark"] .hero .paisagem { clip-path: inset(-40% 0) }
 .hero .noite {
   --scene: url(/img/noite-base.webp);
