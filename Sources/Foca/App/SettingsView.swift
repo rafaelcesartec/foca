@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.agentSkills) private var agentSkills = Settings.defaultAgentSkills
     @AppStorage(SettingsKey.recordingsFolder) private var recordingsFolder = ""
     @AppStorage(SettingsKey.sharesUsage) private var sharesUsage = false
+    @AppStorage(SettingsKey.testChannel) private var earlyUpdates = false
     @State private var opensAtLogin = LoginItem.isOn
     @State private var loginError: String?
     @State private var language = AppLanguage.chosen
@@ -124,6 +125,20 @@ struct SettingsView: View {
                     Text("Ao trocar a pasta, as gravações vão junto. Para trocar, termine antes a gravação em andamento.")
                 }
                 .foregroundStyle(.secondary)
+            }
+            if Updater.isUpdatable {
+                Section {
+                    Toggle("Receber as novidades antes", isOn: Binding(get: { earlyUpdates }, set: { on in
+                        earlyUpdates = on
+                        Task { await model.updater.check() }
+                    }))
+                    .clickable()
+                } header: {
+                    Text("Atualizações")
+                } footer: {
+                    Text("Cada versão nova chega assim que sai, uma semana antes de todo mundo, e pode ter defeitos. Ao desligar, você continua na versão que tem até sair uma mais nova para todos.")
+                        .foregroundStyle(.secondary)
+                }
             }
             if Telemetry.isConfigured {
                 Section {

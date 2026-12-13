@@ -122,7 +122,7 @@ VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' 
 
 # Versão para baixar, em build/release.noindex: o Foca.dmg (o que a pessoa baixa no site) e o Foca.zip + SHA-256 (o que o
 # Foca instalado baixa para se atualizar), e já sobe como pré-lançamento. Uso: make release VERSION=0.2.0
-# São dois passos: release monta e sobe como pré-lançamento (só o Foca no canal de teste vê: `SettingsKey.testChannel`), e
+# São dois passos: release monta e sobe como pré-lançamento (só quem liga "Receber as novidades antes" nos Ajustes vê: `SettingsKey.testChannel`), e
 # promote libera o mesmo arquivo para todo mundo. O que foi testado é o que sai, sem compilar de novo.
 # Exige o certificado "Developer ID Application" no chaveiro: assina com ele e notariza o dmg (a Apple confere e devolve o
 # ticket, grampeado no dmg e no app), e o Foca abre de primeira no Mac dos outros. Uma vez, antes: guardar a senha de app
@@ -165,8 +165,9 @@ REL = build/release.noindex
 # A organização vai pelo número, e não pelo nome: o nome (`foca-aurora`) pode ser trocado no painel, e o envio quebraria.
 SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files upload --type dsym
 symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
-# Horas mínimas no canal de teste antes do `make promote` liberar a versão para todo mundo.
-SOAK = 24
+# Horas mínimas no canal de teste antes do `make promote` liberar a versão para todo mundo: uma semana, o padrão do mercado
+# (o lançamento em fases da App Store leva 7 dias; o 1Password lança como estável a beta da semana anterior).
+SOAK = 168
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
 	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
@@ -201,7 +202,7 @@ release:
 	gh release create v$(VERSION) $(REL)/foca-$(VERSION).dmg $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
 	gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
 	@$(call symbols,$(REL))
-	@echo "\nFoca $(VERSION) no ar só para o canal de teste (uma vez: defaults write app.foca.Foca testChannel -bool true)."
+	@echo "\nFoca $(VERSION) no ar só para o canal de teste (Ajustes › Receber as novidades antes)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
 	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes (e --repo $(OLD_REPO)), git tag -d v$(VERSION), conserte e lance a versão seguinte."
 

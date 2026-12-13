@@ -110,6 +110,10 @@ final class Updater {
     /// nil fora de um app montado para distribuir (testes, `swift run`, `make run`), onde não há o que atualizar.
     nonisolated private static let channel = UpdateChannel(info: Bundle.main.infoDictionary)
     nonisolated private static let current = version(of: Bundle.main.infoDictionary)
+    /// Os Ajustes só mostram as opções de atualização onde há atualização; no build local, com `fakeUpdate`, para conferir a tela.
+    nonisolated static var isUpdatable: Bool {
+        channel != nil || UserDefaults.standard.string(forKey: SettingsKey.fakeUpdate) != nil
+    }
 
     nonisolated private static func version(of info: [String: Any]?) -> String {
         info?["CFBundleShortVersionString"] as? String ?? ""
@@ -165,8 +169,10 @@ final class Updater {
                 release = latest
                 phase = .available
                 if manual || first { found(manual) }
-            } else if manual {
-                Dialogs.info("Você já está com a versão mais recente do Foca.", title: "Foca está atualizado")
+            } else {
+                // Quem desligou as versões antecipadas não fica com o botão de uma versão que não é mais para ele.
+                if phase == .available { release = nil }
+                if manual { Dialogs.info("Você já está com a versão mais recente do Foca.", title: "Foca está atualizado") }
             }
         } catch {
             // Sem rede ou com o GitHub fora do ar, a checagem automática fica quieta.

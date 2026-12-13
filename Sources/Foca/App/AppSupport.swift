@@ -22,8 +22,8 @@ enum SettingsKey {
     static let appearance = "appearance"      // Claro, Escuro ou Sistema (`AppAppearance`)
     static let showsMirror = "showsMirror"    // o espelho da câmera aparece enquanto grava
     static let agentSkills = "agentSkills"    // onde a skill do Foca vale no Claude Code e no Codex (`AgentSetup.Scope`)
-    // Sem controle na tela: `defaults write app.foca.Foca testChannel -bool true` no Mac de quem testa antes de todo mundo.
-    static let testChannel = "testChannel"    // recebe também as versões de pré-lançamento (`make publish`, antes do `make promote`)
+    // "Receber as novidades antes" nos Ajustes: recebe também as versões de pré-lançamento (`make release`, antes do `make promote`).
+    static let testChannel = "testChannel"
     // Só no build local, sem controle na tela: `defaults write app.foca.Foca.dev fakeUpdate 9.9.9` finge uma versão nova.
     static let fakeUpdate = "fakeUpdate"
     static let sharesUsage = "sharesUsage"    // manda dados anônimos de uso e de falhas (`Telemetry`); ausente: nunca perguntado

@@ -28320,6 +28320,90 @@
           }
         }
       }
+    },
+    "Atualizações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        }
+      }
+    },
+    "Receber as novidades antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get new features early"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibir las novedades antes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recevoir les nouveautés en avant-première"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抢先获取新功能"
+          }
+        }
+      }
+    },
+    "Cada versão nova chega assim que sai, uma semana antes de todo mundo, e pode ter defeitos. Ao desligar, você continua na versão que tem até sair uma mais nova para todos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each new version arrives as soon as it comes out, a week before everyone else, and may have bugs. If you turn this off, you stay on the version you have until a newer one comes out for everyone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada versión nueva llega en cuanto sale, una semana antes que a todo el mundo, y puede tener fallos. Si lo desactivas, te quedas con la versión que tienes hasta que salga una más nueva para todos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque nouvelle version arrive dès sa sortie, une semaine avant tout le monde, et peut contenir des bugs. Si vous désactivez cette option, vous gardez votre version jusqu’à ce qu’une plus récente sorte pour tout le monde."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个新版本一发布就会送达，比其他人早一周，可能会有问题。关闭后，你会停留在当前版本，直到面向所有人的更新版本发布。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
