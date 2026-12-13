@@ -73,8 +73,8 @@ Your recordings do not leave your Mac, except for what your own agent already se
 
 Foca is free, with everything unlocked, no account and no sign-in. The code is open under the [MIT license](LICENSE).
 
-If Foca saves you time, you can [donate](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a
-Coffee or Ko-fi. Donations pay, for example, for the Apple developer account that keeps Foca signed and notarized.
+If Foca saves you time, you can [donate](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Ko-fi,
+Pix or Liquid. Donations pay, for example, for the Apple developer account that keeps Foca signed and notarized.
 
 ## Install
 

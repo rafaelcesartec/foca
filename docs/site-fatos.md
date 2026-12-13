@@ -179,7 +179,7 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 - Preço: grátis, tudo liberado, sem conta, sem login, sem período de teste, sem anúncio. Licença MIT; o nome Foca e o ícone
   da foca ficam fora da licença (um fork precisa de outro nome e ícone). Grátis desde a 0.4.0 (02/12/2026). [README.md;
   docs/multiferramenta.md "Licença"; changelog 0.4.0; TRADEMARK.md citado]
-- Doações opcionais: GitHub Sponsors, PayPal, Buy Me a Coffee e Ko-fi (página /donate). Pagam o que mantém o projeto, por
+- Doações opcionais: Pix, Liquid (Bitcoin, USDt ou DePix), GitHub Sponsors, PayPal e Ko-fi (página /donate). Pagam o que mantém o projeto, por
   exemplo a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado. "Sem pressão: o Foca continua grátis de
   qualquer jeito." [site/i18n/pt-br.json: donate.*, home.support.*]
 - Instalar: baixar o Foca.dmg (sempre a versão mais recente) e arrastar para Aplicativos; ou por Homebrew

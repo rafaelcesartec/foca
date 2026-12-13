@@ -58,8 +58,8 @@ edições vão para um `edits.json` ao lado, então dá para voltar atrás a qua
 
 O Foca é grátis, com tudo liberado, sem conta e sem login. O código é aberto, sob a [licença MIT](LICENSE).
 
-Se o Foca te poupa tempo, você pode [doar](https://foca.rafaelcesar.com/pt-br/donate/) pelo GitHub Sponsors, PayPal, Buy Me a
-Coffee ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado.
+Se o Foca te poupa tempo, você pode [doar](https://foca.rafaelcesar.com/pt-br/donate/) pelo Pix, Liquid, GitHub Sponsors,
+PayPal ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado.
 
 ## Instalar
 

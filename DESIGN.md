@@ -173,7 +173,7 @@ mão, salvo as exceções nomeadas abaixo.
 ### Exceções
 - **Terminal** (`#081B2E`): o bloco do código aberto é escuro nos dois temas, com o `$` em menta e o comentário apagado.
 - **Versões (aba Lançados):** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
-- **Doar:** o quadrado de cada serviço leva a cor do serviço (azul, amarelo e coral), em tom claro.
+- **Doar:** o quadrado de cada serviço leva a cor do serviço (azul no PayPal, coral no Ko-fi), em tom claro.
 - **Pix (Doar):** cartão da largura toda, com borda verde-água; no quadradinho, como os outros, só o símbolo oficial do
   Pix (do arquivo do Banco Central, na cor da marca, #32bcad) e uma frase só ("Qualquer valor, sem taxa."). O código do Pix
   Copia e Cola não aparece na tela, como nos apps de banco: fica no `data-copia` do botão "Copiar código Pix". O QR code

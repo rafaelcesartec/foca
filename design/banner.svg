@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 3000 1000" width="3000" height="1000">
-  <!-- Capa larga (3:1) para PayPal.Me, Ko-fi, Buy Me a Coffee e redes. A marca fica no meio e um pouco acima,
+  <!-- Capa larga (3:1) para PayPal.Me, Ko-fi e redes. A marca fica no meio e um pouco acima,
        porque a foto de perfil cobre o canto de baixo à esquerda. Exportar: make banner. -->
   <defs>
     <style>
