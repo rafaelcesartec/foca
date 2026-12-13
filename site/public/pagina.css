@@ -146,10 +146,11 @@ pre code { font: inherit }
 .lingua:focus-within:not(.clicado),.versoes:focus-within:not(.clicado) { outline: 2px solid var(--accent); outline-offset: 3px }
 .github { gap: 6px }
 .estrelas { font-variant-numeric: tabular-nums; font-size: 14px }
-.tema { width: 74px; height: 38px; justify-content: space-around; padding: 0 2px; border-radius: 22px; background: color-mix(in srgb,var(--text) 10%,transparent); box-shadow: inset 0 0 0 1px var(--line); position: relative }
-.tema::before { content: ""; position: absolute; left: 4px; width: 30px; height: 30px; background: var(--panel); border-radius: 50%; box-shadow: 0 1px 5px #0a244c30; transition: transform .4s var(--ease) }
-[data-theme="dark"] .tema::before { transform: translateX(36px); background: #34526c }
-.tema svg { z-index: 1 }
+/* um botão só, com o ícone do tema atual: o clique alterna e deixa de seguir o sistema (tema.js) */
+.tema { width: 40px; height: 40px; justify-content: center; border-radius: 50%; background: color-mix(in srgb,var(--text) 10%,transparent); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .25s }
+.tema:hover { background: color-mix(in srgb,var(--text) 16%,transparent) }
+.tema svg + svg,[data-theme="dark"] .tema svg:first-child { display: none }
+[data-theme="dark"] .tema svg + svg { display: block }
 .menu-celular,.movel { display: none }
 @media (max-width: 1020px) {
   :root { --top: 68px }
@@ -243,7 +244,7 @@ pre code { font: inherit }
   .instalar summary svg:first-child { display: none }
 }
 [data-theme="dark"] .hero :is(.lead, .fine) { color: #e4effa }
-[data-theme="dark"] .tema { background: #081c32a6 }
+[data-theme="dark"] .tema:not(:hover) { background: #081c32a6 }
 .hero:has(.instalar[open]) .ver { visibility: hidden }
 
 /* Demonstração com as duas gravações reais sincronizadas. */
