@@ -1,9 +1,8 @@
-# Dois apps no mesmo Mac: a Foca (Aurora) e o Foca que todo mundo instala (make release). A Aurora tem outra identidade
-# (app.foca.Foca.dev), outro nome e outra pasta de gravações (Filmes/Foca Aurora): preferências, permissões e gravações
-# não se misturam com o Foca instalado. Ela é o build local (make app, make run) e também um canal público (make aurora), que
-# recebe a `main` antes de virar versão. Os para distribuir ficam numa pasta .noindex, que o Spotlight ignora.
-# A Aurora para distribuir é montada com um nome sem espaço (o $(APP) vai sem aspas) e vira "Foca (Aurora).app" ao empacotar.
-APP = $(if $(RELEASE),build/release.noindex/Foca.app,$(if $(AURORA),build/aurora.noindex/FocaAurora.app,build/FocaDev.app))
+# Dois apps no mesmo Mac: o Foca Dev (make app, make run), o build de desenvolvimento, e o Foca que todo mundo instala
+# (make release). O Foca Dev tem outra identidade (app.foca.Foca.dev), outro nome e outra pasta de gravações (Filmes/Foca Dev):
+# preferências, permissões e gravações não se misturam com o Foca instalado. O release fica numa pasta .noindex, que o
+# Spotlight ignora.
+APP = $(if $(RELEASE),build/release.noindex/Foca.app,build/FocaDev.app)
 ID = app.foca.Foca$(if $(RELEASE),,.dev)
 # Usa o certificado "Apple Development" do chaveiro, se existir. Sem ele a assinatura é ad-hoc
 # e o macOS pede a permissão de gravação de tela de novo a cada build.
@@ -11,41 +10,32 @@ SIGN ?= $(or $(shell security find-identity -v -p codesigning | sed -n 's/.*"\(A
 # Ad-hoc, o macOS identifica o app pelo hash do binário e esquece as permissões a cada build.
 # shortcut: fixar só o bundle ID vale para qualquer binário com esse ID; com certificado não é usado.
 ADHOC_REQ = $(if $(filter -,$(SIGN)),-r='designated => identifier "$(ID)"')
-# O número do build só cresce: a Aurora instalada compara por ele. O histórico recomeçou do zero ao abrir o código
+# O número do build só cresce: o Sentry separa as versões por ele. O histórico recomeçou do zero ao abrir o código
 # (02/12/2026), no build 346, e os commits novos contam a partir daí.
 BUILD = $(shell echo $$(( $$(git rev-list --count HEAD) + 346 )))
 
-.PHONY: app icon banner run clean cli strings release promote aurora aurora-publish aurora-files
+.PHONY: app icon banner run clean cli strings release promote
 
 # UNIVERSAL=1 compila para Apple Silicon e Intel (o `make release` usa); no dia a dia, só a arquitetura deste Mac, mais rápido.
 ARCHS = $(if $(UNIVERSAL),--arch arm64 --arch x86_64)
 BIN = $(if $(UNIVERSAL),.build/out/Products/Release/Foca,.build/release/Foca)
 
 app:
-	# O hook versionado (.githooks/pre-push publica a Aurora a cada push na main) só vale com esta configuração do repositório.
-	$(if $(RELEASE)$(AURORA),,git config core.hooksPath .githooks)
 	swift build -c release $(ARCHS)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	# Apaga antes de copiar: o Foca aberto segue com o arquivo dele, e copiar por cima o derrubaria.
 	rm -f $(APP)/Contents/MacOS/Foca
 	cp $(BIN) $(APP)/Contents/MacOS/Foca
 	# Os símbolos do build distribuído ficam ao lado do app: o Sentry precisa deles para mostrar função e linha nos relatórios.
-	$(if $(RELEASE)$(AURORA),ditto $(BIN).dSYM $(dir $(APP))Foca.dSYM)
+	$(if $(RELEASE),ditto $(BIN).dSYM $(dir $(APP))Foca.dSYM)
 	cp Info.plist $(APP)/Contents/Info.plist
-	# Na tela a Aurora se chama "Foca (Aurora)": no menu pelo CFBundleName. No Dock e no Finder, a distribuída pelo nome do arquivo;
-	# a local (FocaDev.app) pelo InfoPlist.strings de cada idioma (escrito mais abaixo), que o macOS só aceita com
-	# LSHasLocalizedDisplayName e o CFBundleDisplayName igual ao nome do arquivo.
-	# FocaUpdates diz de onde o app se atualiza (UpdateChannel); o build local não tem a chave e nunca se atualiza.
-	# A distribuída leva o BUILD, que só cresce: é por ele que a Aurora sabe que há uma nova.
+	# Na tela o build local se chama "Foca Dev": no menu pelo CFBundleName; no Dock e no Finder pelo InfoPlist.strings de cada
+	# idioma (escrito mais abaixo), que o macOS só aceita com LSHasLocalizedDisplayName e o CFBundleDisplayName igual ao nome
+	# do arquivo. FocaUpdates diz que o app se atualiza (UpdateChannel); o build local não tem a chave e nunca se atualiza.
 	$(if $(RELEASE),/usr/libexec/PlistBuddy -c 'Add :FocaUpdates string stable' $(APP)/Contents/Info.plist,/usr/libexec/PlistBuddy \
-		-c 'Set :CFBundleIdentifier $(ID)' -c 'Set :CFBundleName "Foca (Aurora)"' -c 'Add :FocaLibraryName string "Foca Aurora"' \
-		$(if $(AURORA),-c 'Add :CFBundleDisplayName string "Foca (Aurora)"' -c 'Add :FocaUpdates string aurora' \
-			-c "Set :CFBundleVersion $(BUILD)", \
-			-c 'Add :CFBundleDisplayName string "$(basename $(notdir $(APP)))"' -c 'Add :LSHasLocalizedDisplayName bool true') \
+		-c 'Set :CFBundleIdentifier $(ID)' -c 'Set :CFBundleName "Foca Dev"' -c 'Add :FocaLibraryName string "Foca Dev"' \
+		-c 'Add :CFBundleDisplayName string "$(basename $(notdir $(APP)))"' -c 'Add :LSHasLocalizedDisplayName bool true' \
 		$(APP)/Contents/Info.plist)
-	# A hora do build vai só no Info.plist do app montado; o `make aurora` a copia para o FocaAurora.json.
-	/usr/libexec/PlistBuddy -c "Set :FocaBuildDate $$(date +%s)" $(APP)/Contents/Info.plist 2>/dev/null \
-		|| /usr/libexec/PlistBuddy -c "Add :FocaBuildDate integer $$(date +%s)" $(APP)/Contents/Info.plist
 	# O guia do comando foca vai junto: o chat do editor passa ele para o agente.
 	cp docs/comando-foca.md $(APP)/Contents/Resources/comando-foca.md
 	cp design/agentes/clawd.svg design/agentes/codex.svg $(APP)/Contents/Resources/
@@ -54,19 +44,16 @@ app:
 	xcrun xcstringstool compile Localizable.xcstrings -o $(APP)/Contents/Resources
 	mkdir -p $(APP)/Contents/Resources/pt-BR.lproj
 	touch $(APP)/Contents/Resources/pt-BR.lproj/Localizable.strings
-	$(if $(RELEASE)$(AURORA),,for l in $(APP)/Contents/Resources/*.lproj; do \
-		printf '"CFBundleDisplayName" = "Foca (Aurora)";\n"CFBundleName" = "Foca (Aurora)";\n' > $$l/InfoPlist.strings; done)
-	# A Aurora tem ícone próprio (FocaDev.icon: a foca numa noite com aurora), para não ser confundida com o Foca instalado
-	# no Dock e no ⌘Tab. Entra com o nome Foca.icon: o actool e o Info.plist procuram o ícone por esse nome.
-	$(if $(RELEASE),,rm -rf build/dev && mkdir -p build/dev && cp -R FocaDev.icon build/dev/Foca.icon)
+	$(if $(RELEASE),,for l in $(APP)/Contents/Resources/*.lproj; do \
+		printf '"CFBundleDisplayName" = "Foca Dev";\n"CFBundleName" = "Foca Dev";\n' > $$l/InfoPlist.strings; done)
 	# Compila o ícone com as versões clara e escura (Assets.car) e o .icns dos macOS antigos. Exige o Xcode.
-	xcrun actool $(if $(RELEASE),Foca.icon,build/dev/Foca.icon) \
+	xcrun actool Foca.icon \
 		--compile $(APP)/Contents/Resources --app-icon Foca --platform macosx \
 		--minimum-deployment-target 15.0 --output-partial-info-plist build/icon.plist >/dev/null
-	# Só no build local (fora do RELEASE e do AURORA), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
+	# Só no build local (fora do RELEASE), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
 	# Com Developer ID, o runtime protegido que a notarização exige; nele, câmera e microfone só funcionam pelo Foca.entitlements.
-	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE)$(AURORA),,--entitlements Debug.entitlements) \
-		$(if $(RELEASE)$(AURORA),$(if $(filter-out -,$(SIGN)),--options runtime --timestamp --entitlements Foca.entitlements)) $(APP)
+	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE),,--entitlements Debug.entitlements) \
+		$(if $(RELEASE),$(if $(filter-out -,$(SIGN)),--options runtime --timestamp --entitlements Foca.entitlements)) $(APP)
 	# O Dock e o Finder guardam o ícone pela data da pasta do app: sem isto, um ícone novo só aparece depois de reiniciar o Mac.
 	touch $(APP)
 
@@ -82,7 +69,7 @@ strings:
 
 # As camadas são versionadas. Só a regeneração usa o Chrome, que preserva o desfoque das nuvens e das sombras.
 icon:
-	mkdir -p build/icon Foca.icon/Assets FocaDev.icon/Assets
+	mkdir -p build/icon Foca.icon/Assets
 	cp design/foca.svg build/icon/foca-escura.svg
 	cp design/fundo-dia.svg design/fundo-noite.svg build/icon/
 	sed -e 's/#F6F8FC/#33446B/' -e 's/#C3CEDF/#141D33/' -e 's/#9DADC6/#3B4C73/' \
@@ -96,8 +83,6 @@ icon:
 			2>build/icon/chrome.log || { cat build/icon/chrome.log >&2; exit 1; }; \
 		mv "build/icon/$$layer.png" Foca.icon/Assets/; \
 	done
-	sips -s format png design/foca-aurora.svg --out FocaDev.icon/Assets/foca-escura.png >/dev/null
-	sips -s format png design/aurora.svg --out FocaDev.icon/Assets/aurora.png >/dev/null
 
 # A capa larga (design/banner.svg) em build/banner.png. Pelo Chrome porque o sips não carrega a fonte nem o ícone.
 banner:
@@ -112,15 +97,15 @@ run: app
 	@if $(RUNNING); then pkill -f "$(CURDIR)/$(APP)/Contents/MacOS/Foca"; while $(RUNNING); do sleep 0.1; done; fi
 	open $(APP)
 
-# Instala o comando `foca-aurora` no terminal: um link para o binário da Aurora local. O `foca` é o do Foca instalado.
+# Instala o comando `foca-dev` no terminal: um link para o binário do Foca Dev. O `foca` é o do Foca instalado.
 cli: app
 	mkdir -p $(HOME)/.local/bin
-	ln -sf "$(CURDIR)/$(APP)/Contents/MacOS/Foca" $(HOME)/.local/bin/foca-aurora
+	ln -sf "$(CURDIR)/$(APP)/Contents/MacOS/Foca" $(HOME)/.local/bin/foca-dev
 	@# O guia do comando vira skill: o Claude Code e o Codex aprendem a usar o Foca em qualquer pasta.
 	mkdir -p $(HOME)/.claude/skills/foca $(HOME)/.codex/skills/foca
 	ln -sf "$(CURDIR)/docs/comando-foca.md" $(HOME)/.claude/skills/foca/SKILL.md
 	ln -sf "$(CURDIR)/docs/comando-foca.md" $(HOME)/.codex/skills/foca/SKILL.md
-	@echo "foca-aurora instalado em ~/.local/bin/foca-aurora (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca no Claude Code e no Codex"
+	@echo "foca-dev instalado em ~/.local/bin/foca-dev (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca no Claude Code e no Codex"
 
 # A versão do Info.plist; `make release VERSION=x.y.z` a troca.
 VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
@@ -138,7 +123,7 @@ VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' 
 DEVID := $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ { print $$2; exit }')
 NOTARY = foca
 # $(call notarize,app,dmg): assina o dmg e o notariza (uma notarização só vale também para o app de dentro), e grampeia o
-# ticket nos dois; o stapler falha se a Apple recusou. O release e a Aurora usam.
+# ticket nos dois; o stapler falha se a Apple recusou.
 notarize = $(if $(DEVID),codesign --sign "$(DEVID)" --timestamp "$(2)" \
 	&& xcrun notarytool submit "$(2)" --keychain-profile $(NOTARY) --wait \
 	&& xcrun stapler staple "$(2)" && xcrun stapler staple "$(1)" && spctl --assess --type execute "$(1)", \
@@ -161,7 +146,7 @@ hdiutil create -volname "$(2)" -srcfolder "$(1)" -ov -format UDZO "$(4)" >/dev/n
 endef
 # As versões ficam nas Releases do próprio repositório do código.
 REPO = rafaelcesartec/foca
-# shortcut: os Foca 0.4.0 e as Aurora até o build 350 procuram atualização no repositório antigo, então cada versão sobe nos
+# shortcut: os Foca 0.4.0 procuram atualização no repositório antigo, então cada versão sobe nos
 # dois; tirar o OLD_REPO e apagar o foca-releases quando a 0.4.1 estiver no ar há algumas semanas.
 OLD_REPO = rafaelcesartec/foca-releases
 REL = build/release.noindex
@@ -175,13 +160,11 @@ SOAK = 24
 release:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make release VERSION=x.y.z"; exit 1; }
 	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
-	@# Trava: nada chega à estável sem ter saído antes na Aurora, ou seja, o app daqui é o da origin/main.
+	@# A versão sai do commit: a tag tem de ser exatamente o app montado.
 	@# shortcut: o Info.plist fica de fora porque um release que falhou já trocou a versão nele; muda pouco e à mão.
-	@[ -n "$(FORCE)" ] || { git fetch -q origin main && test -z "$$(git status --porcelain -- $(AURORA_FILES) ':!Info.plist')" \
-		&& git diff --quiet origin/main -- $(AURORA_FILES) ':!Info.plist'; } || { \
-		echo "O app daqui ainda não saiu na Aurora: faça commit e git push (o push publica a Aurora) e deixe-a rodar antes de lançar."; \
-		git diff --stat origin/main -- $(AURORA_FILES) ':!Info.plist'; git status --short -- $(AURORA_FILES) ':!Info.plist'; \
-		echo "Correção urgente, de propósito: make release VERSION=$(VERSION) FORCE=1"; exit 1; }
+	@test -z "$$(git status --porcelain -- $(APP_FILES) ':!Info.plist')" \
+		|| { echo "A versão sai do commit: faça commit ou descarte as mudanças antes de lançar:"; git status --short -- $(APP_FILES) ':!Info.plist'; exit 1; }
+	swift test
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \
 		-e '/<key>CFBundleVersion/{n;s|<string>.*</string>|<string>$(BUILD)</string>|;}' Info.plist
@@ -234,65 +217,9 @@ promote:
 	gh release edit v$(VERSION) --repo $(REPO) --prerelease=false --latest
 	gh release edit v$(VERSION) --repo $(OLD_REPO) --prerelease=false --latest
 
-# A Aurora para distribuir, em build/aurora.noindex: o FocaAurora.dmg (o que a pessoa baixa no site), o FocaAurora.zip (o que a
-# Aurora instalada baixa para se atualizar) e o FocaAurora.json (build, versão, commit, data e SHA-256 do zip, que ela lê).
-# Assinada e notarizada como o release (ou ad-hoc sem o Developer ID), sem o Debug.entitlements. Não publica: o `make aurora-publish` envia; o .githooks/pre-push roda os dois.
-AUR = build/aurora.noindex
-# O que vai para dentro do app: mudar isto muda a Aurora (o pre-push lê a lista com `make -s aurora-files`).
-AURORA_FILES = Sources Info.plist Package.swift Localizable.xcstrings Foca.icon FocaDev.icon Debug.entitlements Foca.entitlements Makefile \
-	docs/comando-foca.md design/agentes design/dmg-aurora.svg design/dmg-aurora.dsstore
-aurora-files:
-	@echo $(AURORA_FILES)
-aurora:
-	@# O publicado tem de ser exatamente o commit: o json diz qual.
-	@test -n "$(DEVID)" || { echo "Sem o certificado Developer ID no chaveiro: o atualizador recusa app sem ele, então nada sai ad-hoc."; exit 1; }
-	@test -z "$$(git status --porcelain -- $(AURORA_FILES))" \
-		|| { echo "A Aurora sai do commit: faça commit ou descarte as mudanças antes de montar:"; git status --short -- $(AURORA_FILES); exit 1; }
-	swift test
-	rm -rf $(AUR); mkdir -p $(AUR)
-	$(MAKE) app UNIVERSAL=1 AURORA=1 SIGN="$(or $(DEVID),-)"
-	mv $(AUR)/FocaAurora.app "$(AUR)/Foca (Aurora).app"
-	mkdir -p $(AUR)/dmg
-	ditto "$(AUR)/Foca (Aurora).app" "$(AUR)/dmg/Foca (Aurora).app"
-	ln -s /Applications $(AUR)/dmg/Applications
-	$(call dmg,$(AUR)/dmg,Foca (Aurora),dmg-aurora,$(AUR)/FocaAurora.dmg)
-	$(call notarize,$(AUR)/Foca (Aurora).app,$(AUR)/FocaAurora.dmg)
-	@# O zip depois do stapler: a atualização leva o app com o ticket.
-	ditto -c -k --sequesterRsrc --keepParent "$(AUR)/Foca (Aurora).app" $(AUR)/FocaAurora.zip
-	@# Build e data saem do Info.plist do app montado: são os números que a Aurora instalada compara.
-	info="$(AUR)/Foca (Aurora).app/Contents/Info.plist"; printf '{"build": %s, "version": "%s", "commit": "%s", "date": %s, "sha256": "%s"}\n' \
-		"$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$$info")" "$(VERSION)" "$$(git rev-parse --short HEAD)" \
-		"$$(/usr/libexec/PlistBuddy -c 'Print :FocaBuildDate' "$$info")" "$$(shasum -a 256 $(AUR)/FocaAurora.zip | cut -d' ' -f1)" > $(AUR)/FocaAurora.json
-	@# O mesmo dmg com versão e build no nome (as builds seguidas têm a mesma versão): é o que o botão do site baixa.
-	cp $(AUR)/FocaAurora.dmg $(AUR)/foca-aurora-$(VERSION)-$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$(AUR)/Foca (Aurora).app/Contents/Info.plist").dmg
-	@echo "\n$(AUR)/FocaAurora.dmg pronto ($$(lipo -archs "$(AUR)/Foca (Aurora).app/Contents/MacOS/Foca")): $$(cat $(AUR)/FocaAurora.json)"
-
-# Envia a Aurora que o `make aurora` montou para a Release fixa `aurora-latest` (pré-lançamento, para nunca virar a `latest` do
-# Foca; não `aurora`, que é o nome da branch): os endereços não mudam, .../releases/download/aurora-latest/FocaAurora.dmg (e .zip,
-# .json). Se o build publicado já é este, não faz nada. O json sobe por último: a Aurora instalada nunca lê um json que aponta
-# para um zip que ainda não subiu. Sobe também na Release `aurora` do OLD_REPO, onde as Aurora antigas procuram.
-AURORA_TAG = aurora-latest
-AURORA_URL = https://github.com/$(REPO)/releases/download/$(AURORA_TAG)
-aurora-publish:
-	@test -f $(AUR)/FocaAurora.json || { echo "rode antes: make aurora"; exit 1; }
-	@grep -q '"commit": "'"$$(git rev-parse --short HEAD)"'"' $(AUR)/FocaAurora.json \
-		|| { echo "A Aurora montada não é a deste commit: rode make aurora de novo."; exit 1; }
-	@build() { sed -n 's/.*"build": *\([0-9]*\).*/\1/p'; }; \
-		if [ "$$(curl -fsL $(AURORA_URL)/FocaAurora.json | build)" = "$$(build < $(AUR)/FocaAurora.json)" ]; then \
-			echo "A Aurora deste commit já está publicada."; exit 0; fi; \
-		set -e; \
-		for target in "$(REPO) $(AURORA_TAG)" "$(OLD_REPO) aurora"; do set -- $$target; \
-			gh release view $$2 --repo $$1 >/dev/null 2>&1 || gh release create $$2 --repo $$1 --target main --prerelease \
-				--title "Foca (Aurora)" --notes "Foca (Aurora): the latest from main, before it becomes a release. Download FocaAurora.dmg."; \
-			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.dmg $(AUR)/FocaAurora.zip; \
-			gh release upload $$2 --repo $$1 --clobber $(AUR)/FocaAurora.json; \
-		done; \
-		novo=$$(basename $(AUR)/foca-aurora-*.dmg); \
-		gh release upload $(AURORA_TAG) --repo $(REPO) --clobber $(AUR)/$$novo; \
-		gh release view $(AURORA_TAG) --repo $(REPO) --json assets -q '.assets[].name' | grep '^foca-aurora-.*\.dmg$$' | grep -vx "$$novo" \
-			| while read -r velho; do gh release delete-asset $(AURORA_TAG) "$$velho" --repo $(REPO) --yes; done; \
-		echo "Aurora $$(build < $(AUR)/FocaAurora.json) publicada."
-	@$(call symbols,$(AUR))
+# O que vai para dentro do app: com mudança sem commit aqui, o `make release` não sai (a tag tem de ser o app montado).
+APP_FILES = Sources Info.plist Package.swift Package.resolved Localizable.xcstrings Foca.icon Debug.entitlements Foca.entitlements \
+	Makefile docs/comando-foca.md design/agentes design/dmg.svg design/dmg.dsstore
 
 clean:
 	rm -rf .build build

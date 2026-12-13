@@ -58,12 +58,12 @@ Download (mesmas chaves).
 
 ## Download
 
-Mantém todas as chaves download.* e home.open.* (o passo a passo da primeira abertura, que passa a morar aqui), aviso.*.
+Mantém as chaves download.* (menos as do seletor de canal, que saíram) e home.open.* (o passo a passo da primeira abertura, que passa a morar aqui), aviso.*.
 
 | Chave | en | pt-BR |
 |---|---|---|
 | download.h1 | mantém ("Download Foca") | mantém |
-| download.lead | mantém | mantém |
+| download.lead | Foca is free and open source. | O Foca é grátis e de código aberto. |
 
 ## Roadmap (página nova, /roadmap/)
 
@@ -78,7 +78,6 @@ Mantém todas as chaves download.* e home.open.* (o passo a passo da primeira ab
 | roadmap.col.planned | Planned | Planejado |
 | roadmap.col.ideas | Ideas | Ideias |
 | roadmap.version | Version {v} | Versão {v} |
-| roadmap.aurora | Already in Aurora | Já na Aurora |
 | roadmap.idea.h2 | Missing something? | Sentiu falta de algo? |
 | roadmap.idea.text | Suggest it on GitHub, in English or Portuguese. | Sugira no GitHub, em português ou inglês. |
 | roadmap.idea.btn | Suggest an idea | Sugerir uma ideia |

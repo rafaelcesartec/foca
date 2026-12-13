@@ -128,7 +128,7 @@ Regra de bolso: **se o export precisa, é `Render`; se é salvo no disco, é `Mo
   própria: dentro da janela do SwiftUI (macOS 27), cada movimento do mouse devolve o cursor à seta, e qualquer desses
   caminhos pisca ou nem aparece. O que funciona é o de `Pointer.swift`: a peça só deixa uma marca (`MarkView`), e uma
   camada de AppKit por janela (`CursorLayer`), por cima e fora do SwiftUI, junta as marcas e declara as áreas de cursor
-  (a de cima vence; `CursorAreas`). Mudar esse mecanismo exige testar na Aurora, com o mouse de verdade, todos os casos:
+  (a de cima vence; `CursorAreas`). Mudar esse mecanismo exige testar no Foca Dev, com o mouse de verdade, todos os casos:
   passar andando e parado, clicar, arrastar, rolar.
 - **Dados de uso e de falhas:** só `App/Telemetry.swift` importa o Sentry e o PostHog, e nada liga sem o aceite da pessoa
   (`SettingsKey.sharesUsage`). As outras camadas avisam com `Usage.x.post(…)` (`Model/Usage.swift`), que só aceita número,
@@ -161,48 +161,36 @@ gravações salvas com o campo antigo ainda abrem. Se remover algo exige mexer e
 ```bash
 swift build          # compila
 swift test           # roda os testes
-make run             # monta a Aurora local (build/FocaDev.app) assinada, fecha a que estiver aberta e abre a nova
-make release VERSION=x.y.z  # monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais, e sobe como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
+make run             # monta o Foca Dev (build/FocaDev.app) assinado, fecha o que estiver aberto e abre o novo
+make release VERSION=x.y.z  # roda os testes, monta o Foca.dmg (o que a pessoa baixa) e o Foca.zip + SHA-256 (a atualização), universais, e sobe como pré-lançamento: só o Foca no canal de teste a recebe; envia os símbolos (dSYM) ao Sentry
 make promote VERSION=x.y.z  # libera a mesma versão para todo mundo e envia o código (o site publica o changelog)
-make aurora          # testa e monta a Aurora para distribuir (FocaAurora.dmg, .zip e .json em build/aurora.noindex), do commit
-make aurora-publish  # envia a Aurora montada para a Release `aurora`; o git push na main roda os dois sozinho; envia os símbolos ao Sentry
 make icon            # regenera o ícone a partir de design/foca.svg
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
-make cli             # instala o comando `foca-aurora` (o da Aurora local) e a skill `foca` no Claude Code e no Codex
+make cli             # instala o comando `foca-dev` (o do Foca Dev) e a skill `foca` no Claude Code e no Codex
 node site/idiomas.test.mjs                     # confere as traduções do site
 git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Pages, projeto foca)
 ```
 
-**Dois apps no mesmo Mac.** O que se compila é a **Foca (Aurora)** (`app.foca.Foca.dev`, comando `foca-aurora`, gravações em
-Filmes/Foca Aurora, permissões próprias); o **Foca** (`app.foca.Foca`, comando `foca`) é o que todo mundo instala, pelo
-`Foca.dmg` do site. Teste recurso novo na Aurora; teste a instalação no Foca. A Aurora tem ícone próprio (`FocaDev.icon`, com o
-fundo de `design/aurora.svg`), o degradê da aurora só nos pontos que já o usam (`Design.accent` e `Design.accentFill`, botão
-principal em degradê) e a foca em degradê na barra de menus, para ninguém confundir os dois abertos. Fora desses pontos, a
-Aurora usa o mesmo azul do sistema que o Foca (sem cor de destaque própria: o verde não combinava).
+**Dois apps no mesmo Mac.** O que se compila é o **Foca Dev** (`app.foca.Foca.dev`, comando `foca-dev`, gravações em
+Filmes/Foca Dev, permissões próprias), o build de desenvolvimento, que nunca se atualiza; o **Foca** (`app.foca.Foca`, comando
+`foca`) é o que todo mundo instala, pelo `Foca.dmg` do site. Os dois têm o mesmo ícone e o mesmo visual: só o nome os separa.
+Teste recurso novo no Foca Dev; teste a versão que vai sair no Foca, pelo canal de teste. Existe uma versão só, a estável:
+a Aurora deixou de ser canal (dezembro de 2026) e o nome ficou para o tema escuro, a noite polar.
 
-**Uma branch só: a `main`.** O commit vai direto na `main` local e não publica nada; quem publica é o push (a Aurora e o
-site), que só sai com o "pode" do dono. O push na `main` atualiza a Aurora; o Foca estável só muda com uma versão lançada da
-`main` (`make release` e `make promote`, abaixo), então tudo que entra na `main` vai na versão seguinte. Recurso que deve
-ficar só na Aurora: uma condição que lê a chave `FocaUpdates` (`aurora`), criada quando o primeiro precisar. Correção no
-estável com a `main` cheia de coisa pela metade: uma branch tirada da última versão (`git switch -c correcao-0.4.x v0.4.1`),
-lançada dali e apagada depois; o `make promote` envia a branch, e não a `main`, então a correção e o changelog voltam à `main`
-à mão.
-
-**A Aurora é também um canal público.** Quem quiser instala o `FocaAurora.dmg` ao lado do Foca e recebe a `main` antes de virar
-versão. Todo `git push` que leva à `main` mudança no app roda o `.githooks/pre-push`: `make aurora`
-(testes, build universal ad-hoc, `FocaAurora.dmg`, `.zip` e `.json`) e `make aurora-publish` (a Release fixa `aurora-latest`
-de `rafaelcesartec/foca`, com endereços que não mudam; na transição, também a `aurora` do antigo `foca-releases`). Falhou, o push é barrado; `git push --no-verify` envia sem publicar.
-A Aurora instalada se atualiza pelo número do build (commits na `main`); o build local (`make run`, `build/FocaDev.app`) nunca
-se atualiza. Quem decide é a chave `FocaUpdates` que o Makefile põe no app (`stable`, `aurora` ou nenhuma).
+**Uma branch só: a `main`.** O commit vai direto na `main` local e não publica nada; o push publica só o site e só sai com o
+"pode" do dono. O Foca muda com uma versão lançada da `main` (`make release` e `make promote`, abaixo), então tudo que entra
+na `main` vai na versão seguinte. Correção no estável com a `main` cheia de coisa pela metade: uma branch tirada da última
+versão (`git switch -c correcao-0.4.x v0.4.1`), lançada dali e apagada depois; o `make promote` envia a branch, e não a
+`main`, então a correção e o changelog voltam à `main` à mão.
 
 **Toda versão passa pelo canal de teste antes de sair.** O Foca instalado no Mac de quem desenvolve fica no canal de teste
 (`defaults write app.foca.Foca testChannel -bool true`, uma vez) e recebe o que o `make release` sobe; os outros só veem a
 versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `release` e o `promote`
 não dê `git push`: o changelog iria para o site antes da versão. Versão de teste com defeito é apagada
 (o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
-`make release` recusa app que ainda não saiu na Aurora (diferente da `origin/main`), e o `make promote` recusa versão com
-menos de 24 horas no canal de teste (`SOAK`) ou com falha aberta no Sentry naquela versão. `FORCE=1` passa pelas duas, só
-para correção urgente (a branch tirada de uma versão também precisa dele). As versões ficam nas Releases do
+`make release` roda os testes e recusa mudança sem commit nos arquivos do app (`APP_FILES`), porque a tag tem de ser o app
+montado; o `make promote` recusa versão com menos de 24 horas no canal de teste (`SOAK`) ou com falha aberta no Sentry
+naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do
 `rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
 
 `make release VERSION=x.y.z` vem junto com a versão nova no topo de `site/public/changelog/index.html` e as chaves

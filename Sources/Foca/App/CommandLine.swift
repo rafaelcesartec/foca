@@ -5,16 +5,7 @@ import Foundation
 /// Ponto de entrada: com um subcomando (`Foca export …`), roda sem janela e sai; sem, abre o app.
 @main
 enum Main {
-    /// O Foca Dev (`make run`), que convive no mesmo Mac com o Foca instalado.
-    static let isDev = Design.isAurora
-
     static func main() {
-        // A Aurora segue a cor de destaque do sistema, como o Foca: o verde que versões antigas gravaram nas preferências
-        // dela ganharia do sistema.
-        if isDev {
-            UserDefaults.standard.removeObject(forKey: "AppleAccentColor")
-            UserDefaults.standard.removeObject(forKey: "AppleHighlightColor")
-        }
         // Pelo link ~/.local/bin/foca o Bundle.main não acha o .app: as preferências (pasta, idioma) viram outro
         // domínio. Roda de novo pelo caminho real, antes de ler qualquer preferência.
         if let path = Bundle.main.executablePath, case let real = URL(filePath: path).resolvingSymlinksInPath().path, real != path {

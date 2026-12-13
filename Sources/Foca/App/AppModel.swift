@@ -217,7 +217,7 @@ final class AppModel {
                     // De novo aqui: a versão achada e a janela aberta chegam juntas, e só uma pergunta.
                     guard manual || !self.askedUpdate, NSApp.modalWindow == nil, self.updater.phase == .available else { return }
                     self.askedUpdate = true
-                    if Dialogs.askUpdate(release.name) { self.updater.update() }
+                    if Dialogs.askUpdate(release.version) { self.updater.update() }
                 }
             }
         }

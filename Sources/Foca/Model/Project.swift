@@ -329,7 +329,7 @@ enum Library {
 
     static var folder: URL { chosen.withLock { $0 } ?? standardFolder }
 
-    /// Filmes/Foca. A Aurora usa Filmes/Foca Aurora (o Makefile põe `FocaLibraryName` no Info.plist dela): um build em teste nunca
+    /// Filmes/Foca. O Foca Dev usa Filmes/Foca Dev (o Makefile põe `FocaLibraryName` no Info.plist dele): um build em teste nunca
     /// abre nem salva as gravações de verdade, que um app mais antigo poderia estragar ao salvar sem um ajuste novo.
     static var standardFolder: URL {
         FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask)[0]

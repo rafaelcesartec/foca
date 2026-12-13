@@ -102,11 +102,6 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 26px"
     height: "50px"
-  button-aurora:
-    backgroundColor: "{colors.mint}"
-    textColor: "#062A1F"
-    rounded: "{rounded.pill}"
-    height: "50px"
   chip:
     backgroundColor: "{colors.chip-light}"
     textColor: "{colors.ink}"
@@ -174,13 +169,13 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 ### Tertiary
 - **Vermelho REC** (rec): o vermelho do gravar. Aparece em dois lugares e só neles: a bola que boia no shader e o ponto
   parado antes de "Em andamento" no roadmap.
-- **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é o botão do canal Aurora no Download (com o palco
-  em noite), a borda do cartão de doação no hover e a foto do céu com a aurora (`img/aurora-*.webp`); a violeta vive só nesse céu.
+- **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é a borda do cartão de doação no hover e a foto do
+  céu com a aurora (`img/aurora-*.webp`); a violeta vive só nesse céu.
 
 ### Neutral
 - **Tinta suave** (ink-soft) e **cinza foca** (seal): texto de apoio e notas na superfície.
 - **Gelo suave** (ice-soft) e **gelo apagado** (ice-faint): os mesmos papéis no fundo.
-- **Pílula clara** (chip-light): fundo de chip, de comando e do seletor de canal na superfície; no fundo vira gelo a 10%.
+- **Pílula clara** (chip-light): fundo de chip e de comando na superfície; no fundo vira gelo a 10%.
 - **Água funda** (deep-water): fundo liso de sob o gelo, atrás do topo e das seções antes do primeiro quadro.
 - **Noite polar** (night): fundo liso da noite.
 - Linhas: tinta do mar a 14% (fio) e 30% (contorno do botão fantasma) na superfície; gelo a 16% e 34% no fundo.
@@ -188,8 +183,7 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 ### Named Rules
 **The Red Is Recording Rule.** O vermelho REC marca só o que é gravar: a bola e o ponto do que está sendo feito agora. Nunca botão, link, alerta, destaque de texto nem decoração.
 
-**The Aurora At Night Rule.** Menta e violeta só aparecem quando o palco é a noite polar (rodapé, Doar, o canal Aurora no
-Download). Na superfície e sob o gelo, a cor de ação é tinta do mar ou gelo.
+**The Aurora At Night Rule.** Menta e violeta só aparecem quando o palco é a noite polar (rodapé, Doar). Na superfície e sob o gelo, a cor de ação é tinta do mar ou gelo.
 
 **The Depth Sets The Tone Rule.** Toda superfície declara sua profundidade (`data-depth` no body) ou seu tom
 (`data-tone="light|dark"` numa seção) e herda dele texto, linha, painel, botão e foco. Cor de texto escrita à mão fora
@@ -257,7 +251,6 @@ sobre a foto.
 - **Moldura do vídeo** (`inset 0 0 0 1px rgba(245,248,250,.22), 0 30px 60px -30px rgba(2,14,26,.6)`): o antes e depois.
 - **Folha** (`0 18px 32px rgba(5,20,34,.18)`): o menu de celular.
 - **Puxador** (`0 4px 14px rgba(2,14,26,.35)`): o botão redondo da linha do antes e depois.
-- **Pílula ativa** (`0 1px 3px rgba(14,42,59,.18)`): o canal escolhido no Download.
 
 ### Named Rules
 **The Veil Not Box Rule.** Texto claro sobre foto ganha um véu desfocado e uma sombra de texto, nunca uma caixa sólida
@@ -283,12 +276,10 @@ Uma família só, em pílula, firme e sem enfeite.
 - **Hover / Focus:** muda só a cor de fundo em 0,18 s; ao apertar encolhe para 97%. Foco é um contorno de 2 px na cor do
   texto, afastado 3 px.
 - **Ghost:** transparente com contorno de 1,5 px; no hover o contorno ganha a cor do texto.
-- **Aurora:** só no canal Aurora do Download, em menta com texto verde-escuro.
 
 ### Chips
 - **Style:** pílula em gelo a 10% (fundo) ou pílula clara (superfície), texto 600 de 13,5 a 15 px.
 - **Sobre o vídeo:** pílula de tinta do mar a 62% com desfoque e texto em gelo ("Como foi gravado", "Como o Foca exporta").
-- **Selo:** "Já na Aurora" no cartão do roadmap.
 
 ### Cards / Containers
 - **Corner Style:** 16 px (roadmap), 20 px (recurso, doação), 24 px (palcos da inicial).
@@ -300,7 +291,6 @@ Uma família só, em pílula, firme e sem enfeite.
 ### Inputs / Fields
 - **Seletor de idioma:** pílula transparente com seta desenhada em SVG; no hover ganha o fundo de chip. Abaixo de 1000 px
   vira o globo, e o `<select>` continua inteiro para o leitor de tela.
-- **Seletor de canal:** duas pílulas dentro de uma trilha de chip; a escolhida tem o fundo do painel e a sombra leve.
 
 ### Navigation
 - Topo fixo de 68 px com a foca e o nome à esquerda, as páginas em 15,5 px de peso 600 (cor suave, cor do texto no hover e
@@ -360,11 +350,11 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na inicial; topo das páginas sob o gelo | idem |
 | `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |
 | `img/rodape-1600.webp`, `img/rodape-2560.webp` | a noite polar com a aurora: fim da inicial e rodapé | foto do Ártico já licenciada no site antes (45a0d93) |
-| `img/aurora-900.webp`, `img/aurora-1600.webp` | o céu com a aurora: topo da página de download no canal Aurora e das páginas da noite (doar) | a foto `img/ceu-2400.webp` virada noite com aurora boreal no ElevenLabs (Seedream 5.5, 03/12/2026), fluxo "Foca — céu da Aurora" |
+| `img/aurora-900.webp`, `img/aurora-1600.webp` | o céu com a aurora: topo das páginas da noite (doar) | a foto `img/ceu-2400.webp` virada noite com aurora boreal no ElevenLabs (Seedream 5.5, 03/12/2026), fluxo "Foca — céu da Aurora" |
 | `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=2`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do topo com a marca e o título, tirada de `design/og.html` (03/12/2026; o comando está no arquivo) |
-| `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca (Aurora) em 03/12/2026 no TextEdit |
+| `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca Dev em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
 
-Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `icone-aurora.svg`, `claude-code.svg` e
+Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `claude-code.svg` e
 `codex.svg` (os logos originais dos agentes). Na pasta, sem uso em nenhuma página: `img/ceu-2400.webp`,
 `img/frente-mascara.webp` e `img/editor-800/1200/2000.webp`.

@@ -1,6 +1,6 @@
 # Revisão: copy do site do Foca (foca.rafaelcesar.com)
 
-Feita em 2026-12-02, sobre a versão que está na pasta de trabalho (branch `aurora`, com as mudanças ainda sem commit).
+Feita em 2026-12-02, sobre a versão que estava na pasta de trabalho (com as mudanças ainda sem commit).
 Li o texto em português (`site/i18n/pt-br.json`) e o HTML em inglês de `site/public/`. A nota é da página inicial;
 as outras páginas entram na tabela.
 

@@ -1,6 +1,5 @@
 #!/bin/bash
 # Instala o Foca: curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
-# A Aurora:       curl -fsSL https://foca.rafaelcesar.com/install.sh | bash -s aurora
 # Para testar: FOCA_ZIP=<arquivo ou URL do zip> (o .sha256 vem ao lado), FOCA_APPS_DIR=<pasta>, FOCA_NO_OPEN=1.
 set -euo pipefail
 
@@ -9,26 +8,16 @@ main() {
   [ "$(uname)" = Darwin ] || die "Foca runs on macOS only."
   [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 15 ] || die "Foca needs macOS 15 or newer."
 
-  local base=https://github.com/rafaelcesartec/foca/releases
-  case "${1:-}" in
-    "") name="Foca"; id="app.foca.Foca"; zip="$base/latest/download/Foca.zip" ;;
-    aurora) name="Foca (Aurora)"; id="app.foca.Foca.dev"; zip="$base/download/aurora-latest/FocaAurora.zip" ;;
-    *) die "unknown channel '$1'. Use no argument for Foca, or 'aurora'." ;;
-  esac
+  name="Foca"; id="app.foca.Foca"
+  zip=https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.zip
 
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
 
   echo "Downloading $name..."
   fetch "${FOCA_ZIP:-$zip}" "$tmp/app.zip" || die "download failed."
-  # A Aurora não tem o .sha256 ao lado: o SHA-256 dela vem no FocaAurora.json, o mesmo que o atualizador lê.
-  if [ -z "${FOCA_ZIP:-}" ] && [ "${1:-}" = aurora ]; then
-    fetch "${zip%.zip}.json" "$tmp/info" || die "download of the checksum failed."
-    expected=$(sed -n 's/.*"sha256": *"\([0-9a-f]\{64\}\)".*/\1/p' "$tmp/info")
-  else
-    fetch "${FOCA_ZIP:-$zip}.sha256" "$tmp/info" || die "download of the checksum failed."
-    expected=$(head -c 64 "$tmp/info")
-  fi
+  fetch "${FOCA_ZIP:-$zip}.sha256" "$tmp/info" || die "download of the checksum failed."
+  expected=$(head -c 64 "$tmp/info")
   actual=$(shasum -a 256 "$tmp/app.zip" | cut -d' ' -f1)
   [ "$expected" = "$actual" ] || die "checksum mismatch, nothing was installed."
 

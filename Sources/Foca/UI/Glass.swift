@@ -23,37 +23,10 @@ enum Design {
         static let xl: CGFloat = 20
     }
 
-    /// A Foca (Aurora), o canal das novidades antes: no lugar da cor única de destaque, as cores da aurora do ícone.
-    /// FOCA_AURORA=1 deixa os testes de imagem verem a Aurora.
-    static let isAurora = Bundle.main.bundleIdentifier == "app.foca.Foca.dev" || ProcessInfo.processInfo.environment["FOCA_AURORA"] == "1"
-
-    /// A aurora de design/aurora.svg, da esquerda para a direita: menta, azul-água e violeta.
-    static let auroraColors: [UInt32] = [0x36E6A0, 0x3CC8FF, 0x9A62FF]
-    /// A mesma aurora em tons fundos, que seguram texto branco (pelo menos 4,5:1; o teste cobra).
-    static let auroraFillColors: [UInt32] = [0x0B7D66, 0x2B63DA, 0x7C4DEB]
-
     /// Destaque desenhado sem texto por cima: preenchimento, contorno de seleção, alças.
-    static var accent: AnyShapeStyle { isAurora ? aurora(auroraColors) : AnyShapeStyle(Color.accentColor) }
+    static var accent: AnyShapeStyle { AnyShapeStyle(Color.accentColor) }
     /// Superfície com texto ou ícone branco por cima: botão principal, etiqueta selecionada.
-    static var accentFill: AnyShapeStyle { isAurora ? aurora(auroraFillColors) : AnyShapeStyle(Color.accentColor) }
-
-    private static func aurora(_ colors: [UInt32]) -> AnyShapeStyle {
-        AnyShapeStyle(LinearGradient(colors: colors.map(color), startPoint: .leading, endPoint: .trailing))
-    }
-
-    static func color(_ hex: UInt32) -> Color {
-        Color(.sRGB, red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-    }
-
-    /// Contraste WCAG entre duas cores sRGB (1 a 21): texto pequeno pede 4,5.
-    static func contrast(_ a: UInt32, _ b: UInt32) -> Double {
-        func luminance(_ hex: UInt32) -> Double {
-            let c = [16, 8, 0].map { Double(hex >> $0 & 0xFF) / 255 }.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-        }
-        let (l1, l2) = (luminance(a), luminance(b))
-        return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
-    }
+    static var accentFill: AnyShapeStyle { AnyShapeStyle(Color.accentColor) }
 
     static func shape(_ radius: CGFloat) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -117,12 +90,10 @@ extension View {
     }
 
     /// Estilo da ação primária da tela (uma só por tela): `.glassProminent` no 26+, `.borderedProminent` no 15 (e com
-    /// `glass: false`, onde o vidro já está em outro botão da tela); na Aurora, o degradê da aurora.
+    /// `glass: false`, onde o vidro já está em outro botão da tela).
     @ViewBuilder
     func prominentButtonStyle(glass: Bool = true) -> some View {
-        if Design.isAurora {
-            buttonStyle(AuroraProminentButtonStyle())
-        } else if #available(macOS 26, *), glass {
+        if #available(macOS 26, *), glass {
             buttonStyle(.glassProminent)
         } else {
             buttonStyle(.borderedProminent)
@@ -193,45 +164,6 @@ private struct ChromeButtonModifier: ViewModifier {
             .onHover { inside in
                 withAnimation(Design.snappy(reduceMotion)) { hovering = inside }
             }
-    }
-}
-
-/// O botão principal da Aurora: o degradê fundo da aurora com texto branco, na altura e no respiro do botão do sistema.
-private struct AuroraProminentButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { AuroraProminentButton(configuration: configuration) }
-}
-
-private struct AuroraProminentButton: View {
-    let configuration: ButtonStyleConfiguration
-    @Environment(\.controlSize) private var controlSize
-    @Environment(\.isEnabled) private var isEnabled
-
-    /// Altura e respiro do botão do sistema em cada tamanho: no Mac, o do SwiftUI tem as medidas do NSButton.
-    @MainActor private static let metrics: [ControlSize: (height: CGFloat, horizontal: CGFloat, vertical: CGFloat)] = {
-        let sizes: [(ControlSize, NSControl.ControlSize)] = [(.mini, .mini), (.small, .small), (.regular, .regular), (.large, .large)]
-        return Dictionary(uniqueKeysWithValues: sizes.map { size, native in
-            let button = NSButton(title: "Foca", target: nil, action: nil)
-            button.controlSize = native
-            button.font = .systemFont(ofSize: NSFont.systemFontSize(for: native))
-            let fitting = button.fittingSize, title = button.attributedTitle.size()
-            return (size, (fitting.height, ((fitting.width - title.width) / 2).rounded(), ((fitting.height - title.height) / 2).rounded()))
-        })
-    }()
-
-    var body: some View {
-        let metrics = Self.metrics[controlSize] ?? Self.metrics[.large]!  // .extraLarge, que nenhum botão principal usa
-        // No 26+ o botão do sistema é uma pílula; no 15, um retângulo de cantos pequenos.
-        let radius: CGFloat = if #available(macOS 26, *) { metrics.height / 2 } else { metrics.height / 4 }
-        let shape = Design.shape(radius)
-        configuration.label
-            .foregroundStyle(.white)
-            .padding(.horizontal, metrics.horizontal)
-            .padding(.vertical, metrics.vertical)  // um rótulo mais alto que o texto cresce o botão, como no do sistema
-            .frame(minHeight: metrics.height)
-            .fixedSize(horizontal: false, vertical: true)  // a altura não cede num VStack apertado, como a do NSButton
-            .background { shape.fill(Design.accentFill).brightness(configuration.isPressed ? -0.12 : 0) }
-            .contentShape(shape)
-            .opacity(isEnabled ? 1 : 0.45)
     }
 }
 

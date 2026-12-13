@@ -90,8 +90,6 @@ Or with one line in the Terminal:
 curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
 ```
 
-For Foca (Aurora), the development builds that get new features first: `brew install --cask rafaelcesartec/foca/foca-aurora` (with the `foca-aurora` command), or `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash -s aurora`.
-
 Foca is signed with Apple's Developer ID and notarized, so it opens on the first try. Every release ships with a SHA-256 checksum.
 
 Foca updates itself: when a new version is out, it offers to update.
@@ -121,7 +119,7 @@ release, to download it when you ask, and, only if you accept, to send anonymous
 ```bash
 swift build   # compile
 swift test    # run the tests
-make run      # build, sign and open Foca (Aurora) locally (build/FocaDev.app): a separate app, with its own permissions and recordings folder
+make run      # build, sign and open Foca Dev locally (build/FocaDev.app): a separate app, with its own permissions and recordings folder
 ```
 
 You need Xcode 26: the app icon and the translated strings are compiled with its tools. Read [AGENTS.md](AGENTS.md) first.

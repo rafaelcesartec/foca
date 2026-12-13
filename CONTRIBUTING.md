@@ -9,11 +9,11 @@ You need Xcode 26: the app icon and the translated strings are compiled with its
 ```bash
 swift build   # compile
 swift test    # run the tests
-make run      # build, sign and open Foca (Aurora) at build/FocaDev.app
+make run      # build, sign and open Foca Dev at build/FocaDev.app
 ```
 
-`make run` builds a separate app (`app.foca.Foca.dev`, "Foca (Aurora)") with its own permissions and its own
-recordings folder (`~/Movies/Foca Aurora`), so it never touches an installed Foca. Without an Apple Development
+`make run` builds a separate app (`app.foca.Foca.dev`, "Foca Dev", command `foca-dev`) with its own permissions and its own
+recordings folder (`~/Movies/Foca Dev`), so it never touches an installed Foca. Without an Apple Development
 certificate it is signed ad hoc, and macOS asks for the screen recording permission again after each build.
 
 ## Before you change code

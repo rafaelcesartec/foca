@@ -7,7 +7,7 @@ import Testing
 
 // Sondas de desempenho do editor com uma gravação longa: imprimem milissegundos, não cobram nada. A gravação só é lida
 // (a interface edita uma cópia temporária dos .json).
-//   FOCA_PERF=~/Movies/Foca\ Aurora/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
+//   FOCA_PERF=~/Movies/Foca\ Dev/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
 // Com FOCA_PERF_LOOP=tick|select|zoom|pinch|scroll|scrollstep|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
 // para o `sample` mostrar onde o tempo vai. Rode uma sonda por vez: juntas, disputam o decodificador e a thread principal.
 

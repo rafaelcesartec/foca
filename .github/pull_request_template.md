@@ -13,4 +13,4 @@
 
 ## How I tested
 
-<!-- What you recorded or clicked in Foca (Aurora) to check it. Screenshots or a short video help. -->
+<!-- What you recorded or clicked in Foca Dev to check it. Screenshots or a short video help. -->

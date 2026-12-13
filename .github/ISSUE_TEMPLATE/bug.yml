@@ -36,7 +36,6 @@ body:
       label: App
       options:
         - Foca
-        - Foca (Aurora)
         - Built from source
     validations:
       required: true

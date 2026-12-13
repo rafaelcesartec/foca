@@ -30,27 +30,14 @@ enum MenuBarIcon {
             // Desenhado na hora, com a aparência da barra de menus: preto na barra clara, branco na escura.
             // Numa camada só: a cor do texto é semitransparente e escureceria onde a nadadeira cruza o corpo.
             // A cor sai opaca dentro da camada e a transparência vai na camada inteira.
-            // Na Aurora a foca tem o degradê da aurora: com os dois apps abertos, há duas focas na barra de menus.
-            if Main.isDev {
-                // Uma forma de cada vez, com o mesmo degradê na tela inteira: juntas num caminho só, onde a nadadeira cruza
-                // o corpo ficava um buraco.
-                let gradient = NSGradient(colors: Design.auroraColors.map { NSColor(Design.color($0)) })
-                for shape in [path(body), path(flipper)] {
-                    NSGraphicsContext.saveGraphicsState()
-                    shape.addClip()
-                    gradient?.draw(in: canvas, angle: 0)
-                    NSGraphicsContext.restoreGraphicsState()
-                }
-            } else {
-                let color = (lit ? NSColor.labelColor : .black).usingColorSpace(.sRGB) ?? .black
-                context.setAlpha(color.alphaComponent)
-                context.beginTransparencyLayer(auxiliaryInfo: nil)
-                color.withAlphaComponent(1).setFill()
-                path(body).fill()
-                path(flipper).fill()
-                context.endTransparencyLayer()
-                context.setAlpha(1)
-            }
+            let color = (lit ? NSColor.labelColor : .black).usingColorSpace(.sRGB) ?? .black
+            context.setAlpha(color.alphaComponent)
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            color.withAlphaComponent(1).setFill()
+            path(body).fill()
+            path(flipper).fill()
+            context.endTransparencyLayer()
+            context.setAlpha(1)
             if lit {
                 let r = ball.radius
                 context.setBlendMode(.clear)
@@ -62,7 +49,7 @@ enum MenuBarIcon {
             }
             return true
         }
-        image.isTemplate = !lit && !Main.isDev
+        image.isTemplate = !lit
         image.accessibilityDescription = lit ? String(localized: "Foca gravando") : String(localized: "Foca")
         return image
     }

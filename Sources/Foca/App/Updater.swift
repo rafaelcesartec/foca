@@ -6,26 +6,17 @@ import Security
 /// De onde este app se atualiza, pela chave `FocaUpdates` que o Makefile põe no app montado.
 enum UpdateChannel: String, Sendable {
     case stable  // o Foca: a Release `latest`, ou a lista com as de pré-lançamento no canal de teste
-    case aurora  // a Foca (Aurora): o build da `main`, sempre no mesmo endereço
 
     /// Sem a chave (o build local do `make run`), nil: nunca procura, porque trocar o build em teste por um publicado o apagaria.
     init?(info: [String: Any]?) {
         guard let raw = info?["FocaUpdates"] as? String else { return nil }
         self.init(rawValue: raw)
     }
-
-    /// Na Aurora conta o build (`CFBundleVersion`, que só cresce): a versão se repete por vários builds. No estável, a versão.
-    func isNewer(version: String, build: Int, than current: (version: String, build: Int)) -> Bool {
-        self == .aurora ? build > current.build : Release.isNewer(version, than: current.version)
-    }
 }
 
 /// Uma Release do GitHub e as contas puras da atualização: versão e soma de verificação.
 struct Release: Equatable, Sendable {
     let version: String  // "1.2.0", sem o "v"
-    /// Só na Aurora: o número do build e o SHA-256 do zip, que vêm no `FocaAurora.json`.
-    private(set) var build: Int?
-    private(set) var sha256: String?
 
     /// As Releases do repositório do código: os Foca instalados procuram atualização aqui.
     static let repository = "rafaelcesartec/foca"
@@ -33,8 +24,6 @@ struct Release: Equatable, Sendable {
     /// O canal de teste lê a lista: a `latest` nunca devolve uma Release de pré-lançamento.
     // shortcut: só as 100 primeiras Releases (o máximo por página), paginar quando o repositório passar disso.
     static let all = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=100")!
-    /// A Aurora fica numa Release fixa, de tag `aurora-latest` (`aurora` é o nome da branch): o `make aurora-publish` troca os arquivos dela.
-    static let aurora = URL(string: "https://github.com/\(repository)/releases/download/aurora-latest/FocaAurora.json")!
 
     private struct Payload: Decodable { let tag_name: String }
 
@@ -49,17 +38,9 @@ struct Release: Equatable, Sendable {
     /// Lê a resposta de `releases/latest`; só a tag (`vX.Y.Z`) interessa.
     init(json: Data) throws { self.init(try Self.decode(Payload.self, from: json)) }
 
-    private struct AuroraPayload: Decodable { let build: Int; let version: String; let sha256: String }
-
-    /// Lê o `FocaAurora.json`: `{"build": 312, "version": "0.2.5", "commit": "…", "date": <segundos Unix>, "sha256": "…"}`.
-    init(aurora json: Data) throws {
-        let payload = try JSONDecoder().decode(AuroraPayload.self, from: json)
-        (version, build, sha256) = (payload.version, payload.build, payload.sha256)
-    }
-
     /// A maior versão da lista de `releases`, com as de pré-lançamento; lista vazia é erro.
     // Pela versão e não pela ordem da lista: a ordem do GitHub não é a das versões.
-    // Só as tags `v<número>`: a Release da Aurora mora no mesmo repositório e não é versão do Foca.
+    // Só as tags `v<número>`: outra Release que exista no repositório não é versão do Foca.
     static func newest(json: Data) throws -> Release {
         guard let newest = try decode([Payload].self, from: json)
             .filter({ $0.tag_name.hasPrefix("v") && $0.tag_name.dropFirst().first?.isNumber == true })
@@ -68,16 +49,10 @@ struct Release: Equatable, Sendable {
         return newest
     }
 
-    /// Como aparece para a pessoa e é lembrada ao pular: na Aurora, com o build, que muda quando a versão não muda.
-    var name: String { build.map { "\(version) (\($0))" } ?? version }
-
     /// Um arquivo da Release (`Foca.zip`, `Foca.zip.sha256`).
     func asset(_ name: String) -> URL {
         URL(string: "https://github.com/\(Self.repository)/releases/download/v\(version)/\(name)")!
     }
-
-    /// O zip que atualiza o app.
-    var zip: URL { build == nil ? asset("Foca.zip") : Self.aurora.deletingLastPathComponent().appending(path: "FocaAurora.zip") }
 
     /// `1.10.0` é maior que `1.9.2`; o `v` é ignorado e o que falta vale 0.
     /// shortcut: sufixo como `-beta` é ignorado; a Release "latest" do GitHub nunca é pré-lançamento, melhorar se isso mudar.
@@ -136,8 +111,8 @@ final class Updater {
     nonisolated private static let channel = UpdateChannel(info: Bundle.main.infoDictionary)
     nonisolated private static let current = version(of: Bundle.main.infoDictionary)
 
-    nonisolated private static func version(of info: [String: Any]?) -> (version: String, build: Int) {
-        (info?["CFBundleShortVersionString"] as? String ?? "", Int(info?["CFBundleVersion"] as? String ?? "") ?? 0)
+    nonisolated private static func version(of info: [String: Any]?) -> String {
+        info?["CFBundleShortVersionString"] as? String ?? ""
     }
 
     /// Ao abrir e depois uma vez a cada 24 h.
@@ -161,7 +136,7 @@ final class Updater {
     var button: (title: LocalizedStringResource, detail: String)? {
         guard let release else { return nil }
         return switch phase {
-        case .available: ("Atualizar", release.name)
+        case .available: ("Atualizar", release.version)
         case .downloading(let fraction): ("Baixando…", fraction.formatted(.percent.precision(.fractionLength(0))))
         case .waiting: ("Instala ao terminar", "")
         case .installing: ("Instalando…", "")
@@ -176,19 +151,17 @@ final class Updater {
 
     /// `manual`: a pessoa pediu (menu do app); então responde também "está atualizado" e erro.
     func check(manual: Bool = false) async {
-        guard let channel = Self.channel, !working else { return }
+        guard Self.channel != nil, !working else { return }
         let first = !hasChecked
         hasChecked = true
         do {
             let testChannel = UserDefaults.standard.bool(forKey: SettingsKey.testChannel)
-            let url = channel == .aurora ? Release.aurora : testChannel ? Release.all : Release.latest
-            // Sem cache: o FocaAurora.json muda no mesmo endereço.
-            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
-            if channel == .stable { request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept") }  // só a API do GitHub
+            var request = URLRequest(url: testChannel ? Release.all : Release.latest, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            let latest = try channel == .aurora ? Release(aurora: data) : testChannel ? Release.newest(json: data) : Release(json: data)
-            if channel.isNewer(version: latest.version, build: latest.build ?? 0, than: Self.current) {
+            let latest = try testChannel ? Release.newest(json: data) : Release(json: data)
+            if Release.isNewer(latest.version, than: Self.current) {
                 release = latest
                 phase = .available
                 if manual || first { found(manual) }
@@ -229,15 +202,15 @@ final class Updater {
         let work = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
         defer { try? FileManager.default.removeItem(at: work) }
         let zip = work.appending(path: "Foca.zip")
-        var sum = release.sha256
+        let sum: String
         do {
-            if sum == nil { sum = String(decoding: try await URLSession.shared.data(from: release.asset("Foca.zip.sha256")).0, as: UTF8.self) }
+            sum = String(decoding: try await URLSession.shared.data(from: release.asset("Foca.zip.sha256")).0, as: UTF8.self)
             phase = .downloading(0)
-            try await download(release.zip, to: zip)
+            try await download(release.asset("Foca.zip"), to: zip)
         } catch {
             throw FocaError.message(String(localized: "Não foi possível baixar a atualização. Confira a conexão e tente de novo."))
         }
-        let fresh = try await Self.unpack(zip, checksum: sum ?? "", into: work)
+        let fresh = try await Self.unpack(zip, checksum: sum, into: work)
         try await waitUntilIdle()
         phase = .installing
         do {
@@ -280,18 +253,17 @@ final class Updater {
     }
 
     /// Confere a soma, descompacta e só devolve o app novo se a assinatura vale, o identificador é o deste app e a versão
-    /// (na Aurora, o build) é maior.
+    /// é maior.
     nonisolated private static func unpack(_ zip: URL, checksum: String, into work: URL) async throws -> URL {
         let invalid = FocaError.message(String(localized: "A atualização baixada não passou na verificação e foi descartada."))
         guard try Release.checksumMatches(file: zip, expected: checksum) else { throw invalid }
         let folder = work.appending(path: "novo")
         guard try await run("/usr/bin/ditto", ["-x", "-k", zip.path, folder.path]) == 0 else { throw invalid }
-        // O app de dentro do zip pelo tipo, não pelo nome ("Foca.app", "Foca (Aurora).app"): vale também com o app renomeado.
+        // O app de dentro do zip pelo tipo, não pelo nome: vale também com o app renomeado.
         let fresh = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first { $0.pathExtension == "app" }
         let bundle = fresh.flatMap(Bundle.init(url:))
-        let new = version(of: bundle?.infoDictionary)
-        guard let fresh, let channel, let id = Bundle.main.bundleIdentifier, bundle?.bundleIdentifier == id,
-              channel.isNewer(version: new.version, build: new.build, than: current),
+        guard let fresh, channel != nil, let id = Bundle.main.bundleIdentifier, bundle?.bundleIdentifier == id,
+              Release.isNewer(version(of: bundle?.infoDictionary), than: current),
               hasValidSignature(fresh, identifier: id) else { throw invalid }
         return fresh
     }
@@ -309,7 +281,7 @@ final class Updater {
         return SecStaticCodeCheckValidity(code, flags, requirement) == errSecSuccess
     }
 
-    /// O time do Developer ID que assina o Foca e a Aurora (`make release` e `make aurora`).
+    /// O time do Developer ID que assina o Foca (`make release`).
     nonisolated static let teamID = "S49SZJJ32D"
 
     /// Roda um programa e devolve o código de saída.

@@ -58,8 +58,7 @@ private struct GlowBorder: View {
         TimelineView(.animation(paused: reduceMotion)) { context in
             let turn = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) / 2
             let shape = RoundedRectangle(cornerRadius: cornerRadius + 2)
-            let c = Design.isAurora ? Design.auroraColors.map(Design.color) : [.accentColor, .accentColor, .accentColor]
-            let light = AngularGradient(colors: [c[0], .white, c[1], c[2].opacity(0.35), c[0]],
+            let light = AngularGradient(colors: [.accentColor, .white, .accentColor, .accentColor.opacity(0.35), .accentColor],
                                         center: .center, angle: .degrees(turn * 360))
             shape
                 .strokeBorder(light, lineWidth: 4)

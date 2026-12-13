@@ -16,14 +16,6 @@ import Testing
     #expect(Format.elapsed(-3) == "0:00")
 }
 
-@Test func textoBrancoSeLeEmCadaCorDoDegradeDaAurora() {
-    #expect(abs(Design.contrast(0xFFFFFF, 0x000000) - 21) < 0.01)
-    #expect(abs(Design.contrast(0x777777, 0xFFFFFF) - 4.48) < 0.01)  // o cinza que fica logo abaixo do 4,5
-    for color in Design.auroraFillColors {
-        #expect(Design.contrast(0xFFFFFF, color) >= 4.5, "#\(String(color, radix: 16))")
-    }
-}
-
 // Duas telas: a principal (1440×900) e uma 1920×1080 à direita e mais alta, como no Ajustes de Telas.
 // No AppKit a origem fica embaixo à esquerda da principal, então a segunda tem y de -180 a 900.
 private let primary = CGRect(x: 0, y: 0, width: 1440, height: 900)
@@ -509,12 +501,12 @@ private typealias Item = Foca.LibraryItem  // o SwiftUI também tem um LibraryIt
     apply(.everywhere)
     #expect(try String(contentsOf: own, encoding: .utf8) == "minha")
 
-    // A Aurora só põe o foca-aurora: o foca e a skill continuam do Foca instalado.
+    // O Foca Dev só põe o foca-dev: o foca e a skill continuam do Foca instalado.
     try files.removeItem(at: own)
     apply(.everywhere)
     let dev = root.appending(path: "FocaDev.app/Contents/MacOS/Foca")
-    AgentSetup.apply(.everywhere, home: home, recordings: recordings, guide: guide, executable: dev, command: "foca-aurora", skills: false)
-    #expect(target(".local/bin/foca-aurora") == dev.path)
+    AgentSetup.apply(.everywhere, home: home, recordings: recordings, guide: guide, executable: dev, command: "foca-dev", skills: false)
+    #expect(target(".local/bin/foca-dev") == dev.path)
     #expect(target(".local/bin/foca") == executable.path)
     #expect(target(".claude/skills/foca/SKILL.md") == guide.path)
 }
@@ -666,35 +658,17 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
 
 @Test func canalDeTesteEscolheAMaiorVersaoDaListaEmQualquerOrdem() throws {
     // /releases traz as de pré-lançamento e não vem em ordem de versão.
-    // A Release "aurora-latest" mora no mesmo repositório e não conta: sem o filtro, ela viraria a versão 0 ou passaria na frente.
-    let json = Data(#"[{"tag_name":"aurora-latest","prerelease":true,"published_at":"2026-11-29T12:00:00Z"},{"tag_name":"v0.2.9","prerelease":false,"published_at":"2026-11-27T12:00:00Z"},{"tag_name":"v0.2.10","prerelease":true,"published_at":"2026-11-28T12:00:00Z"},{"tag_name":"v0.2.5","prerelease":false,"published_at":"2026-11-20T12:00:00Z"}]"#.utf8)
+    // Uma Release sem tag de versão no mesmo repositório não conta: sem o filtro, ela viraria a versão 0 ou passaria na frente.
+    let json = Data(#"[{"tag_name":"nightly","prerelease":true,"published_at":"2026-11-29T12:00:00Z"},{"tag_name":"v0.2.9","prerelease":false,"published_at":"2026-11-27T12:00:00Z"},{"tag_name":"v0.2.10","prerelease":true,"published_at":"2026-11-28T12:00:00Z"},{"tag_name":"v0.2.5","prerelease":false,"published_at":"2026-11-20T12:00:00Z"}]"#.utf8)
     #expect(try Release.newest(json: json).version == "0.2.10")
     #expect(throws: (any Error).self) { try Release.newest(json: Data("[]".utf8)) }
-    #expect(throws: (any Error).self) { try Release.newest(json: Data(#"[{"tag_name":"aurora-latest","published_at":"2026-11-29T12:00:00Z"}]"#.utf8)) }
+    #expect(throws: (any Error).self) { try Release.newest(json: Data(#"[{"tag_name":"nightly","published_at":"2026-11-29T12:00:00Z"}]"#.utf8)) }
 }
 
-@Test func auroraLeOJsonComBuildESoma() throws {
-    let json = Data(#"{"build": 312, "version": "0.2.5", "commit": "2ca3eaa", "date": 1795780800, "sha256": "ba78"}"#.utf8)
-    let build = try Release(aurora: json)
-    #expect(build.version == "0.2.5")
-    #expect(build.build == 312)
-    #expect(build.name == "0.2.5 (312)")  // o que aparece no aviso e é lembrado ao pular: muda a cada build
-    #expect(build.sha256 == "ba78")
-    #expect(build.zip.absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/aurora-latest/FocaAurora.zip")
-    #expect(throws: (any Error).self) { try Release(aurora: Data(#"{"build": 312}"#.utf8)) }
-    // No estável o nome é a versão, e o zip é o da tag.
-    let stable = try Release(json: Data(#"{"tag_name":"v1.4.0","published_at":"2026-11-27T12:00:00Z"}"#.utf8))
-    #expect(stable.name == "1.4.0")
-    #expect(stable.zip.absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/v1.4.0/Foca.zip")
-}
-
-@Test func auroraComparaPeloBuildEEstavelPelaVersao() {
-    let current = (version: "0.2.5", build: 300)
-    #expect(UpdateChannel.aurora.isNewer(version: "0.2.5", build: 301, than: current))
-    #expect(!UpdateChannel.aurora.isNewer(version: "0.2.5", build: 300, than: current))
-    #expect(!UpdateChannel.aurora.isNewer(version: "0.3.0", build: 299, than: current))  // a versão não conta na Aurora
-    #expect(UpdateChannel.stable.isNewer(version: "0.2.6", build: 0, than: current))
-    #expect(!UpdateChannel.stable.isNewer(version: "0.2.5", build: 999, than: current))
+@Test func zipEASomaDaAtualizacaoVemDaTagDaVersao() throws {
+    let release = try Release(json: Data(#"{"tag_name":"v1.4.0","published_at":"2026-11-27T12:00:00Z"}"#.utf8))
+    #expect(release.asset("Foca.zip").absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/v1.4.0/Foca.zip")
+    #expect(release.asset("Foca.zip.sha256").absoluteString == "https://github.com/rafaelcesartec/foca/releases/download/v1.4.0/Foca.zip.sha256")
 }
 
 @Test func perguntaDeAtualizarSoUmaVezComJanelaESemGravar() {
@@ -706,8 +680,8 @@ func todaChaveDoCatalogoTemTraducaoNosIdiomas() throws {
 }
 
 @Test func canalDeAtualizacaoVemDaChaveDoInfoPlist() {
-    #expect(UpdateChannel(info: ["FocaUpdates": "aurora"]) == .aurora)
     #expect(UpdateChannel(info: ["FocaUpdates": "stable"]) == .stable)
+    #expect(UpdateChannel(info: ["FocaUpdates": "aurora"]) == nil)  // o canal antigo deixou de existir
     // O build local não tem a chave: nunca procura.
     #expect(UpdateChannel(info: ["CFBundleIdentifier": "app.foca.Foca.dev"]) == nil)
     #expect(UpdateChannel(info: ["FocaUpdates": "beta"]) == nil)

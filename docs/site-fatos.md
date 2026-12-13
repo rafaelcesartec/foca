@@ -47,7 +47,7 @@ A foca mora na barra de menus; grava com um atalho; anota cliques e teclas para 
   [gravador/controles-de-gravacao.md; changelog 0.1.0]
 - Contagem regressiva (sem contagem, 3 s que é o padrão, ou 5 s), também em tela externa, e prévia da câmera ao vivo que
   nunca entra no vídeo. Desde 0.1.0. [gravador/contagem-e-espelho.md; changelog 0.3.0]
-- Prévia da câmera (só na Aurora, 03/12): lembra o tamanho, redimensiona pela borda mantendo a proporção, imagem de
+- Prévia da câmera (03/12, ainda sem versão lançada): lembra o tamanho, redimensiona pela borda mantendo a proporção, imagem de
   espelho, "x" para esconder. [git log 2026-12-03; Sources/Foca/App/CameraMirror.swift]
 - Gravação protegida: avisa "Sem som" depois de 3 s de microfone mudo; se o Foca fechar no meio, recupera a gravação na
   próxima abertura; se parar sozinho, salva o que tinha e diz o motivo; com menos de 2 GB livres não começa a gravar.
@@ -186,8 +186,8 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
   `brew install --cask rafaelcesartec/foca/foca`, que também instala o comando `foca`; ou com uma linha no Terminal,
   `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash` (site/public/install.sh: baixa o Foca.zip, confere o SHA-256
   e o Team ID da assinatura e põe o app em Aplicativos). [README.md; changelog 0.2.2, 0.4.1]
-- Primeira abertura: desde a 0.4.2 (03/12/2026) o Foca e a Aurora são assinados com o Developer ID da Apple e
-  notarizados, então abrem de primeira, sem o "Abrir Mesmo Assim". [README.md; changelog 0.4.2]
+- Primeira abertura: desde a 0.4.2 (03/12/2026) o Foca é assinado com o Developer ID da Apple e
+  notarizado, então abre de primeira, sem o "Abrir Mesmo Assim". [README.md; changelog 0.4.2]
 - Cada versão sai assinada e com soma de verificação SHA-256; o atualizador confere soma e assinatura antes de instalar.
   Isso preenche a lacuna "{{o que é conferido em cada versão}}" que a revisão de copy deixou aberta (hoje o site diz só
   "assinada e conferida"). [README.md; app/atualizacao-automatica.md; docs/revisao-copy-site.md]
@@ -195,15 +195,11 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 - Permissões pedidas na primeira vez: Gravação de Tela (obrigatória), Acessibilidade, Câmera, Microfone (opcionais).
   [README.md]
 
-## 4. Canais: Foca estável e Aurora
+## 4. Versão: o Foca estável
 
-- Foca (estável): a versão que todo mundo usa; "a certa se você estiver em dúvida"; se atualiza sozinha quando sai versão
-  nova; comando `foca`; gravações em Filmes/Foca. [site/i18n/pt-br.json: download.stable.*; AGENTS.md]
-- Foca (Aurora): app separado, ícone próprio (fundo de aurora), recebe as novidades antes, direto do desenvolvimento
-  ("algo pode falhar de vez em quando"); dá para ter os dois instalados, com gravações (Filmes/Foca Aurora) e permissões
-  separadas; se atualiza a cada mudança publicada. Comando `foca-aurora`. Download: FocaAurora.dmg ou
-  `brew install --cask rafaelcesartec/foca/foca-aurora` ou `curl -fsSL https://foca.rafaelcesar.com/install.sh | bash -s aurora`
-  (o SHA-256 vem do FocaAurora.json). [site/i18n/pt-br.json: download.aurora.*; README.md; AGENTS.md]
+- Foca: uma versão só, a que todo mundo usa; se atualiza sozinha quando sai versão nova; comando `foca`; gravações em
+  Filmes/Foca. Não há canal de novidades antes; o build local de desenvolvimento é o Foca Dev
+  (comando `foca-dev`, gravações em Filmes/Foca Dev) e não é para copy. [site/i18n/pt-br.json: download.stable.*; AGENTS.md]
 - Fluxo interno de versão (não é para copy): toda versão passa por um canal de teste antes de sair para todos.
   [AGENTS.md]
 
@@ -382,5 +378,4 @@ Frases de dor fora dos docs de funcionalidades:
     entrada nova (0.4.0). Quem lê a página inteira ainda vê a história antiga.
 11. `docs/fork-gravador.md` é um plano de um fork "só gravador" (pasta crua para a IA editar) que "nada foi criado"; não faz parte
     do produto e não entrou em nada abaixo.
-12. A frase "a Aurora também é canal público" e o fluxo de teste são internos; no site o que existe é a escolha Estável ou Aurora
-    na página de Download.
+12. O fluxo de teste da versão é interno; no site existe uma versão só, o Foca estável, na página de Download.

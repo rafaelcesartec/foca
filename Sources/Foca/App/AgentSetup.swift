@@ -18,10 +18,10 @@ enum AgentSetup {
     static func apply(_ scope: Scope = stored, bundle: Bundle = .main) {
         guard bundle.bundleURL.pathExtension == "app", let executable = bundle.executableURL,
               let guide = bundle.url(forResource: "comando-foca", withExtension: "md") else { return }
-        // A Aurora só põe o `foca-aurora` no terminal: o `foca` e a skill dos agentes são do Foca instalado.
+        // O Foca Dev só põe o `foca-dev` no terminal: o `foca` e a skill dos agentes são do Foca instalado.
         let dev = bundle.bundleIdentifier != "app.foca.Foca"
         apply(scope, home: FileManager.default.homeDirectoryForCurrentUser, recordings: Library.folder, guide: guide,
-              executable: executable, command: dev ? "foca-aurora" : "foca", skills: !dev)
+              executable: executable, command: dev ? "foca-dev" : "foca", skills: !dev)
     }
 
     static func apply(_ scope: Scope, home: URL, recordings: URL, guide: URL, executable: URL, command: String = "foca", skills: Bool = true) {
