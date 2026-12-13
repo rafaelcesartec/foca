@@ -169,8 +169,8 @@ Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho s�
 ### Tertiary
 - **Vermelho REC** (rec): o vermelho do gravar. Aparece em dois lugares e só neles: a bola que boia no shader e o ponto
   parado antes de "Em andamento" no roadmap.
-- **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é a borda do cartão de doação no hover e a foto do
-  céu com a aurora (`img/aurora-*.webp`); a violeta vive só nesse céu.
+- **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é a borda do cartão de doação no hover e a aurora
+  da cena da noite (`img/noite.webp`); a violeta vive só nesse céu.
 
 ### Neutral
 - **Tinta suave** (ink-soft) e **cinza foca** (seal): texto de apoio e notas na superfície.
@@ -345,16 +345,13 @@ Todo raster que o site usa, e de onde veio. O que o dono não informou fica só 
 
 | Arquivo (`site/public/`) | Onde aparece | Origem |
 |---|---|---|
-| `img/frente-1400.webp`, `img/frente-2200.webp` | foto do amanhecer no lugar do shader (sem WebGL de placa de vídeo ou com menos movimento) | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
-| `img/ceu-900.webp`, `img/ceu-1600.webp` | topo das páginas internas da superfície | idem |
-| `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na inicial; topo das páginas sob o gelo | idem |
-| `img/privacidade-2400.webp` | o gelo visto de baixo em tela grande | gerada da mesma foto, a partir de `build/site-imagens-opcoes/full/privacidade.png` (commit e0897d2) |
-| `img/rodape-1600.webp`, `img/rodape-2560.webp` | a noite polar com a aurora: fim da inicial e rodapé | foto do Ártico já licenciada no site antes (45a0d93) |
-| `img/aurora-900.webp`, `img/aurora-1600.webp` | o céu com a aurora: topo das páginas da noite (doar) | a foto `img/ceu-2400.webp` virada noite com aurora boreal no ElevenLabs (Seedream 5.5, 03/12/2026), fluxo "Foca — céu da Aurora" |
-| `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=2`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do topo com a marca e o título, tirada de `design/og.html` (03/12/2026; o comando está no arquivo) |
+| `img/dia.webp`, `img/noite.webp` | a cena do topo: a foca com a bola no gelo, de dia e de noite com a aurora (o tema escolhe) | ilustração fotorrealista, o mesmo enquadramento nas duas (commit 8165892, 13/12/2026) |
+| `img/gelo-dia.webp`, `img/gelo-noite.webp` | o gelo do fim da inicial e do topo das páginas internas, de dia e de noite | idem |
+| `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na seção de privacidade | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
+| `img/editor-800/1200/2000/2784.webp` | a captura do editor na inicial (a de 2784 abre ao clicar) | captura real do Foca |
+| `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=3`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do dia (`img/dia.webp`) com a marca e o título, tirada de `design/og.html` (13/12/2026; o comando está no arquivo) |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca Dev em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
 
 Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `claude-code.svg` e
-`codex.svg` (os logos originais dos agentes). Na pasta, sem uso em nenhuma página: `img/ceu-2400.webp`,
-`img/frente-mascara.webp` e `img/editor-800/1200/2000.webp`.
+`codex.svg` (os logos originais dos agentes); `icone-noite.svg`, a foca da noite.
