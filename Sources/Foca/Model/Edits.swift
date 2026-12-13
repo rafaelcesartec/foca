@@ -53,8 +53,6 @@ struct Edits: Codable, Equatable, Sendable {
         // "Fundo" desligado em toda gravação nova (proporção Automático e sem espaçamento): o vídeo enche o quadro.
         // Ligar traz o espaçamento padrão de volta (`showBackground`).
         edits.frame.spacing = Sides()
-        edits.export.resolution = ExportSettings.recommendedResolution(
-            originalShortSide: min(info.originalSize.width, info.originalSize.height))
         return edits
     }
 }
@@ -728,9 +726,9 @@ extension AudioMix {
 }
 
 struct ExportSettings: Codable, Equatable, Sendable {
-    // O padrão é o recomendado (Full HD · 60 · HEVC); um edits.json salvo guarda o seu, então só vídeo novo o recebe.
+    // O padrão é o recomendado (Original · 60 · HEVC); um edits.json salvo guarda o seu, então só vídeo novo o recebe.
     var format = Format.mp4
-    var resolution = Resolution.p1080
+    var resolution = recommendedResolution
     var fps = recommendedFPS
     var codec = recommendedCodec
     var gif = GIFSettings()
@@ -766,15 +764,12 @@ struct ExportSettings: Codable, Equatable, Sendable {
         gif = (try? c.decodeIfPresent(GIFSettings.self, forKey: .gif)) ?? d.gif
     }
 
-    // O que o painel marca como recomendado, o equilíbrio entre qualidade e peso: 60 fps deixa o cursor e o zoom fluidos, e o
-    // HEVC pesa ~30% menos que o H.264 na mesma qualidade.
+    // O que o painel marca como recomendado, o equilíbrio entre qualidade e peso: o Original mantém cada pixel da tela (reduzir
+    // borra o texto) e, como a tela fica quase sempre parada, pesa só ~65% mais que o Full HD; 60 fps deixa o cursor e o zoom
+    // fluidos, e o HEVC pesa ~30% menos que o H.264 na mesma qualidade.
+    static let recommendedResolution = Resolution.original
     static let recommendedFPS = 60
     static let recommendedCodec = Codec.hevc
-
-    /// Full HD; a gravação menor que ele fica no Original, porque o Full HD só a aumentaria.
-    static func recommendedResolution(originalShortSide: Double) -> Resolution {
-        ExportSettings().fitting(originalShortSide: originalShortSide).resolution
-    }
 
     /// Estas escolhas num vídeo novo: a resolução maior que a gravação vira o Original, para nunca aumentá-la sozinha.
     func fitting(originalShortSide: Double) -> ExportSettings {

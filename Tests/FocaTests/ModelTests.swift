@@ -1824,10 +1824,8 @@ func message(_ body: () throws -> Void) -> String {
     #expect(fields.subtracting(saved.keys).isEmpty, "Campos que o encode não grava: \(fields.subtracting(saved.keys).sorted())")
 }
 
-@Test func recomendacaoEhFullHDSemAumentarGravacaoPequena() {
-    #expect(ExportSettings.recommendedResolution(originalShortSide: 1912) == .p1080)  // Retina: Full HD
-    #expect(ExportSettings.recommendedResolution(originalShortSide: 1080) == .p1080)
-    #expect(ExportSettings.recommendedResolution(originalShortSide: 900) == .original)  // menor que Full HD: não aumenta
+@Test func recomendacaoEhOOriginal() {
+    #expect(ExportSettings.recommendedResolution == .original)  // reduzir a tela borra o texto
     #expect(ExportSettings.fpsChoices.contains(ExportSettings.recommendedFPS) && ExportSettings.recommendedCodec == .hevc)
 }
 
@@ -1837,14 +1835,14 @@ func message(_ body: () throws -> Void) -> String {
                       hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
     }
     let retina = Edits.initial(info: info(2940, 1912), events: []).export
-    #expect(retina.resolution == .p1080 && retina.fps == 60 && retina.codec == .hevc)
-    #expect(Edits.initial(info: info(1280, 800), events: []).export.resolution == .original)  // menor que Full HD: não aumenta
+    #expect(retina.resolution == .original && retina.fps == 60 && retina.codec == .hevc)
+    #expect(Edits.initial(info: info(1280, 800), events: []).export.resolution == .original)
 }
 
 @Test func exportacaoSemCamposAbreComOsPadroes() throws {
     let empty = try JSONDecoder().decode(ExportSettings.self, from: Data("{}".utf8))
     #expect(empty == ExportSettings())
-    #expect(empty.format == .mp4 && empty.resolution == .p1080 && empty.fps == 60 && empty.codec == .hevc)  // o recomendado
+    #expect(empty.format == .mp4 && empty.resolution == .original && empty.fps == 60 && empty.codec == .hevc)  // o recomendado
     #expect(empty.gif.loops)
     // Um edits.json de antes do GIF e do Original só tinha estes três campos.
     let old = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"resolution":720,"fps":30,"codec":"hevc"}"#.utf8))

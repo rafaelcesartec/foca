@@ -19,9 +19,6 @@ struct ExportPanel: View {
     /// Sem frases no idioma em uso (ou no GIF), só há o vídeo para exportar.
     private var what: Output { hasCaptions && !isGIF ? output : .video }
     private var ready: Bool { model.video != nil && !model.isRebuilding && model.rebuildError == nil }
-    private var recommendedResolution: ExportSettings.Resolution? {
-        model.info.map { ExportSettings.recommendedResolution(originalShortSide: min($0.originalSize.width, $0.originalSize.height)) }
-    }
 
     var body: some View {
         // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ GIF): sem a altura dada, ele ficava no tamanho com
@@ -121,7 +118,7 @@ struct ExportPanel: View {
 
     private func resolutionTile(_ resolution: ExportSettings.Resolution) -> some View {
         ExportTile(title: resolution.title, detail: sizeText(settings.with(resolution: resolution)),
-                   selected: settings.resolution == resolution, recommended: resolution == recommendedResolution) {
+                   selected: settings.resolution == resolution, recommended: resolution == ExportSettings.recommendedResolution) {
             choose { $0.resolution = resolution }
         }
     }
