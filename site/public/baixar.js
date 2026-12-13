@@ -1,4 +1,4 @@
-// Copiar dos comandos: o ícone vira ✓ e o rótulo vira "Copiado" (traduzido no data-ok) por um instante.
+// Copiar dos comandos e do Pix: o ícone vira ✓ e o rótulo vira "Copiado" (traduzido no data-ok) por um instante.
 for (const b of document.querySelectorAll(".copiar")) b.addEventListener("click", async () => {
   b.dataset.rotulo ??= b.title;
   const code = b.parentElement.querySelector("code");
@@ -6,9 +6,17 @@ for (const b of document.querySelectorAll(".copiar")) b.addEventListener("click"
     window.getSelection()?.selectAllChildren(code);
     return;
   }
-  b.classList.add("copiado"); b.title = b.dataset.ok; b.setAttribute("aria-label", b.dataset.ok);
+  // o botão do Pix mostra o rótulo escrito (.escrito), que troca junto
+  const rotulo = b.querySelector(".escrito");
+  b.dataset.texto ??= rotulo?.textContent;
+  const mostrar = (copiado) => {
+    b.classList.toggle("copiado", copiado);
+    if (rotulo) rotulo.textContent = copiado ? b.dataset.ok : b.dataset.texto;
+    else { b.title = copiado ? b.dataset.ok : b.dataset.rotulo; b.setAttribute("aria-label", b.title); }
+  };
+  mostrar(true);
   clearTimeout(b.volta);
-  b.volta = setTimeout(() => { b.classList.remove("copiado"); b.title = b.dataset.rotulo; b.setAttribute("aria-label", b.dataset.rotulo); }, 1600);
+  b.volta = setTimeout(() => mostrar(false), 1600);
 });
 
 // O botão baixa o dmg com a versão no nome (foca-0.4.2.dmg); a linha "Versão {v}" da seção de download vem da mesma resposta.

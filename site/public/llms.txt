@@ -9,7 +9,7 @@
 - [Download](https://foca.rafaelcesar.com/#baixar): get Foca for macOS
 - [Roadmap](https://foca.rafaelcesar.com/roadmap/): what is being built and planned, and every release with what is new, improved and fixed ([releases](https://foca.rafaelcesar.com/roadmap/#shipped))
 - [Privacy](https://foca.rafaelcesar.com/privacy/)
-- [Donate](https://foca.rafaelcesar.com/donate/): GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi
+- [Donate](https://foca.rafaelcesar.com/donate/): GitHub Sponsors, PayPal, Buy Me a Coffee, Ko-fi or Pix (from Brazil)
 - [Source code](https://github.com/rafaelcesartec/foca): MIT license ([LICENSE](https://github.com/rafaelcesartec/foca/blob/main/LICENSE)); [donations](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Buy Me a Coffee or Ko-fi
 
 ## Install
