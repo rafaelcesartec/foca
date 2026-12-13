@@ -374,6 +374,44 @@ pre code { font: inherit }
 [data-theme="dark"] .capa-interna .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 34%),linear-gradient(180deg,#01112790,transparent 28%),linear-gradient(90deg,#011127ed,#011127bb 43%,transparent 74%) }
 .fim .dia,.capa-interna .dia { --scene: url(/img/gelo-dia.webp) }
 .fim .noite,.capa-interna .noite { --scene: url(/img/gelo-noite.webp) }
+@media (min-width: 1921px), (min-width: 1280px) and (min-resolution: 1.5dppx) {
+  .hero .dia {
+    background-image: url(/img/dia-3840.webp);
+    background-image: image-set(url(/img/dia-3840.jxl) type("image/jxl"), url(/img/dia-3840.webp) type("image/webp"));
+  }
+  .hero .noite {
+    background-image: url(/img/noite-base-3840.webp);
+    background-image: image-set(url(/img/noite-base-3840.jxl) type("image/jxl"), url(/img/noite-base-3840.webp) type("image/webp"));
+  }
+  .hero .dia::before {
+    background-image: url(/img/dia-agua-3840.webp);
+    background-image: image-set(url(/img/dia-agua-3840.jxl) type("image/jxl"), url(/img/dia-agua-3840.webp) type("image/webp"));
+  }
+  .hero .noite::before {
+    background-image: url(/img/noite-3840.webp);
+    background-image: image-set(url(/img/noite-3840.jxl) type("image/jxl"), url(/img/noite-3840.webp) type("image/webp"));
+  }
+  .fim .dia,.capa-interna .dia {
+    background-image: url(/img/gelo-dia-3840.webp);
+    background-image: image-set(url(/img/gelo-dia-3840.jxl) type("image/jxl"), url(/img/gelo-dia-3840.webp) type("image/webp"));
+  }
+  .fim .noite,.capa-interna .noite {
+    background-image: url(/img/gelo-noite-3840.webp);
+    background-image: image-set(url(/img/gelo-noite-3840.jxl) type("image/jxl"), url(/img/gelo-noite-3840.webp) type("image/webp"));
+  }
+}
+/* Mantém o quadro de 3840 × 1638 e tira só o excesso de céu nas telas mais baixas. */
+@media (min-width: 1921px) {
+  .inicio main { display: flow-root }
+  .hero {
+    --altura-cena: calc(100vw * 1638 / 3840);
+    --recorte: clamp(0px, (var(--altura-cena) - 100svh) / 2, 7vw);
+    min-height: max(min(92svh,1080px),var(--altura-cena));
+    margin-top: calc(-1 * var(--recorte));
+  }
+  .hero .ver { bottom: calc(9% + var(--recorte)) }
+  #resultado { padding-top: 9vw }
+}
 .capa-interna .paisagem > div { background-position: center 48% }
 .features,.privacy,.erro { background: linear-gradient(var(--wash),transparent 600px),var(--page) }
 .erro main { min-height: 100vh; display: grid; align-items: center }
