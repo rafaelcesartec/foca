@@ -150,6 +150,9 @@ pre code { font: inherit }
 .tema { width: 40px; height: 40px; justify-content: center; border-radius: 50%; background: color-mix(in srgb,var(--text) 10%,transparent); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .25s }
 .tema:hover { background: color-mix(in srgb,var(--text) 16%,transparent) }
 .tema svg + svg,[data-theme="dark"] .tema svg:first-child { display: none }
+/* na onda o tema novo entra pronto: o esmaecer das cores e da paisagem ficaria por baixo do círculo */
+::view-transition-old(root),::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+.onda *,.onda *::before,.onda *::after { transition: none !important }
 [data-theme="dark"] .tema svg + svg { display: block }
 .menu-celular,.movel { display: none }
 @media (max-width: 1020px) {

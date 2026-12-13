@@ -15,10 +15,27 @@
   system.addEventListener("change", apply);
   addEventListener("DOMContentLoaded", () => {
     apply();
-    document.querySelector(".tema")?.addEventListener("click", () => {
+    const button = document.querySelector(".tema");
+    let last;
+    const toggle = () => {
       choice = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("foca.theme", choice); } catch {}
       apply();
+    };
+    // A onda: o navegador fotografa a tela e revela o tema novo num círculo que nasce no botão (só a placa de vídeo anima).
+    button?.addEventListener("click", () => {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return toggle();
+      const r = button.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add("onda");
+      const transition = last = document.startViewTransition(toggle);
+      transition.ready.then(() => root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+      )).catch(() => {});
+      // num clique rápido a onda anterior é cortada; só a última devolve as transições
+      transition.finished.finally(() => { if (last === transition) root.classList.remove("onda"); });
     });
   });
   addEventListener("storage", e => {

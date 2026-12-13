@@ -133,8 +133,8 @@ iceberg sobre a água. O tema segue o sistema (`prefers-color-scheme`) até a pe
 escolha fica no `localStorage` (`foca.theme`) e vale em todas as abas.
 
 O tema é a única variável do sistema: ele troca a paisagem, todas as cores (variáveis em `:root` e `[data-theme="dark"]`),
-o ícone da foca no topo, no rodapé e na aba do navegador, e a cor do tema do navegador. A troca é um esmaecer: a paisagem
-cruza em 0,75 s e o fundo e o texto em 0,35 a 0,45 s.
+o ícone da foca no topo, no rodapé e na aba do navegador, e a cor do tema do navegador. No clique do botão a troca é uma onda
+que nasce nele; quando o sistema troca sozinho, a paisagem cruza em 0,75 s e o fundo e o texto em 0,35 a 0,45 s.
 
 A prova é sempre o Foca de verdade: a captura do editor logo abaixo do topo e o antes e depois, a mesma gravação real em
 dois vídeos que andam juntos. O site nunca encena a interface do app.
@@ -285,7 +285,8 @@ fora; se o painel passa da tela, a página rola até ele.
 ### Theme toggle
 Um botão redondo de 40 px com o ícone do tema atual: o sol de dia, a lua de noite. Sem escolha, o site segue o sistema;
 o clique troca para o outro tema e deixa de seguir o sistema, e a escolha fica guardada. `aria-pressed` diz se a noite
-está ligada. O `tema.js` roda no `<head>`, antes da primeira pintura, para a página nunca piscar clara à noite.
+está ligada. A troca é uma onda: o tema novo se espalha num círculo que nasce no botão e cobre a tela em
+0,65 s (View Transitions, animada pela placa de vídeo). Sem suporte no navegador ou com menos movimento, troca na hora. O `tema.js` roda no `<head>`, antes da primeira pintura, para a página nunca piscar clara à noite.
 
 ### Navigation
 - Topo com a foca (o ícone do dia ou da noite, que cruzam) e o nome, as páginas com um traço que cresce embaixo no hover e
