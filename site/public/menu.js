@@ -17,7 +17,7 @@ document.addEventListener("keydown", e => {
 });
 
 // O topo esconde uma coisa por vez, na ordem abaixo, só quando o que está à mostra não cabe com folga.
-const ETAPAS = ["menu", "sem-seta", "sem-baixar", "sem-github", "sem-globo"];
+const ETAPAS = ["menu", "sem-seta", "sem-github", "sem-globo"];
 const FOLGA = 32;
 const cabe = () => {
   // o menu aberto é uma folha flutuante e não ocupa lugar na linha

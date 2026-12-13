@@ -95,10 +95,6 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 23px"
     height: "52px"
-  button-small:
-    rounded: "{rounded.pill}"
-    padding: "0 19px"
-    height: "40px"
   button-ghost:
     textColor: "{colors.text}"
     rounded: "{rounded.pill}"
@@ -238,7 +234,7 @@ recarregar; cada item tem o marcador do estado, o título, a frase e o link da v
 
 **Topo fixo** de 80 px (68 px abaixo de 1020 px), transparente parado e de vidro depois de rolar 24 px. O que some do topo
 não depende de um ponto de quebra fixo: o `menu.js` mede se tudo cabe com 32 px de folga e esconde uma coisa por vez, só
-quando falta espaço, nesta ordem: as páginas vão para o menu de folha, some a seta do idioma, o Downloads entra no menu,
+quando falta espaço, nesta ordem: as páginas vão para o menu de folha, some a seta do idioma,
 some o GitHub e some o globo. Assim cada idioma e cada página aguentam o quanto cabem (a inicial em inglês fica inteira
 até uns 640 px; o roadmap em francês, até uns 1050 px).
 
@@ -273,7 +269,7 @@ gravar.
 ## Components
 
 ### Buttons
-- **Shape:** pílula, 52 px de altura, 16,5 px de peso 600; o pequeno (Downloads no topo) tem 40 px.
+- **Shape:** pílula, 52 px de altura, 16,5 px de peso 600.
 - **Primary:** tinta com texto na cor da página. O botão de baixar leva a maçã em SVG antes do texto e baixa o `.dmg` com
   a versão no nome (`baixar.js` pergunta à API do GitHub; sem resposta, fica o `Foca.dmg` fixo).
 - **Ghost:** vidro com fio de 1 px da tinta a 16%.
@@ -293,8 +289,8 @@ está ligada. A troca é uma onda: o tema novo se espalha num círculo que nasce
 
 ### Navigation
 - Topo com a foca (o ícone do dia ou da noite, que cruzam) e o nome, as páginas com um traço que cresce embaixo no hover e
-  na página atual, o idioma, o GitHub com as estrelas (contadas pelo servidor, no middleware), o tema e, nas internas, o
-  botão Downloads.
+  na página atual, o idioma, o GitHub com as estrelas (contadas pelo servidor, no middleware) e o tema. Baixar mora só na
+  inicial: a foca do topo leva para lá.
 - **Seletor de idioma:** pílula com o globo, a sigla e a seta, com o `<select>` invisível por cima, inteiro para o leitor de
   tela. O contorno aparece só para quem chega pelo teclado: o `seletor.js` marca o clique, porque o Chrome dá
   `:focus-visible` ao `<select>` até no mouse.
