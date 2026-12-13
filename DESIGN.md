@@ -1,357 +1,366 @@
 ---
 name: Foca (site)
-description: O site foca.rafaelcesar.com como um mergulho só, do amanhecer na superfície à noite polar com a aurora.
+description: O site foca.rafaelcesar.com em dois temas, o dia polar e a noite com a aurora, que seguem o sistema até a pessoa escolher.
 colors:
-  sky: "#DCE8EF"
-  ice: "#F5F8FA"
-  glacier: "#9CC3D8"
-  ink: "#0E2A3B"
-  ink-hover: "#1D4560"
-  ink-soft: "#34495A"
-  seal: "#5E656C"
-  chip-light: "#E6EEF3"
-  deep-water: "#0B2A42"
-  ice-soft: "#C9DAE5"
-  ice-faint: "#9FB6C6"
-  night: "#0F1B3F"
-  mint: "#36E6A0"
-  violet: "#9A62FF"
-  rec: "#E5484D"
+  page: "#F8FBFF"
+  text: "#102942"
+  soft: "#314D66"
+  faint: "#52687B"
+  accent: "#11678B"
+  chip: "#E7F0F8"
+  panel: "#FFFFFF"
+  glacier: "#6796B8"
+  wash: "#E7F3FF"
+  sky: "#C8DFF8"
+  page-dark: "#071522"
+  text-dark: "#F1F8FF"
+  soft-dark: "#C4D7E9"
+  faint-dark: "#A3BBD1"
+  accent-dark: "#75EAC7"
+  chip-dark: "#142B40"
+  panel-dark: "#0E2133"
+  glacier-dark: "#70B8C7"
+  wash-dark: "#031020"
+  sky-dark: "#010817"
+  terminal: "#081B2E"
+  rec: "#EB3E47"
 typography:
   display:
-    fontFamily: "Newsreader, Iowan Old Style, Palatino Linotype, Georgia, serif"
-    fontSize: "clamp(44px, min(6.4vw, 10svh), 96px)"
+    fontFamily: "Newsreader, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(58px, 6.9vw, 110px)"
     fontWeight: 400
     lineHeight: 0.98
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.042em"
   headline:
-    fontFamily: "Newsreader, Iowan Old Style, Palatino Linotype, Georgia, serif"
-    fontSize: "clamp(42px, 5.6vw, 72px)"
+    fontFamily: "Newsreader, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(54px, 5.8vw, 86px)"
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    lineHeight: 1.06
+    letterSpacing: "-0.032em"
   section:
-    fontFamily: "Newsreader, Iowan Old Style, Palatino Linotype, Georgia, serif"
-    fontSize: "clamp(38px, 4.4vw, 60px)"
+    fontFamily: "Newsreader, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(40px, 4.3vw, 66px)"
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    lineHeight: 1.06
+    letterSpacing: "-0.032em"
   title:
-    fontFamily: "Newsreader, Iowan Old Style, Palatino Linotype, Georgia, serif"
+    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "21px"
-    fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: "-0.015em"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.025em"
   lead:
-    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif"
-    fontSize: "20px"
+    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "clamp(18px, 1.45vw, 21px)"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.48
   body:
-    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.53
   label:
-    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "15.5px"
     fontWeight: 600
     lineHeight: 1.3
   mono:
-    fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
-    fontSize: "14px"
+    fontFamily: "JetBrains Mono, ui-monospace, Menlo, monospace"
+    fontSize: "0.86em"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.65
 rounded:
   inline: "6px"
   code: "12px"
-  card: "16px"
-  panel: "20px"
-  stage: "24px"
-  pill: "999px"
+  terminal: "18px"
+  sheet: "20px"
+  card: "22px"
+  box: "24px"
+  pill: "100px"
 spacing:
-  gutter: "24px"
-  gutter-phone: "18px"
+  gutter: "clamp(24px, 5.8vw, 110px)"
+  gutter-phone: "21px"
   max: "1240px"
+  section-max: "1120px"
+  page-max: "1080px"
   reading: "720px"
-  section-y: "120px"
-  page-top: "88px"
+  section-y: "clamp(74px, 8vw, 128px)"
+  top: "80px"
+  top-phone: "68px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.ice}"
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.page}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0 26px"
-    height: "50px"
-  button-primary-hover:
-    backgroundColor: "{colors.ink-hover}"
-  button-primary-deep:
-    backgroundColor: "{colors.ice}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "50px"
-  button-primary-deep-hover:
-    backgroundColor: "{colors.sky}"
+    padding: "0 23px"
+    height: "52px"
   button-small:
     rounded: "{rounded.pill}"
-    padding: "0 17px"
-    height: "38px"
+    padding: "0 19px"
+    height: "40px"
   button-ghost:
-    textColor: "{colors.ink}"
+    textColor: "{colors.text}"
     rounded: "{rounded.pill}"
-    padding: "0 26px"
-    height: "50px"
-  chip:
-    backgroundColor: "{colors.chip-light}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "8px 16px"
-  roadmap-item:
-    rounded: "{rounded.card}"
-    padding: "18px 20px 20px"
+    padding: "0 23px"
+    height: "52px"
+  theme-toggle:
+    rounded: "50%"
+    width: "40px"
+    height: "40px"
   panel:
-    rounded: "{rounded.panel}"
-    padding: "34px 38px 26px"
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.card}"
   command:
-    backgroundColor: "{colors.chip-light}"
+    backgroundColor: "{colors.chip}"
     typography: "{typography.mono}"
     rounded: "{rounded.code}"
-    padding: "12px 16px"
+    padding: "11px 14px"
   nav:
     typography: "{typography.label}"
-    height: "68px"
+    height: "80px"
 ---
 
 # Design System: Foca (site)
 
 ## Overview
 
-**Creative North Star: "Mergulho polar"**
+**Creative North Star: "Dia polar, noite com aurora"**
 
-Rolar o site é descer por um mar só. No topo, a água calma do Ártico ao amanhecer, desenhada por um shader WebGL em tela
-cheia, com a bola vermelha de gravar boiando à direita do centro e o horizonte a uns 62% da tela. Logo abaixo, a câmera
-mergulha: a superfície vista de baixo, e então fotos reais cobrem o canvas, primeiro o gelo visto de baixo com a luz azul
-filtrada, depois a noite polar com a aurora, que vira o rodapé. A profundidade é a única variável do sistema: ela decide a
-cor do fundo, o tom do texto (escuro na superfície, claro no fundo) e o vidro do topo.
+O site tem dois temas com a mesma paisagem. De dia, céu azul claro, gelo e mar parado; de noite, o mesmo enquadramento com
+a aurora verde e violeta no céu. Na inicial, a foca equilibra a bola vermelha sobre o gelo; nas páginas internas, o
+iceberg sobre a água. O tema segue o sistema (`prefers-color-scheme`) até a pessoa trocar pelo botão do topo; a
+escolha fica no `localStorage` (`foca.theme`) e vale em todas as abas.
 
-As páginas internas não animam o mar. Cada uma mora numa profundidade fixa, declarada no `<body data-depth>`: Download,
-Novidades, Privacidade e 404 na superfície; Recursos e Roadmap sob o gelo; Doar na noite polar. O topo dessas páginas é a
-foto da sua profundidade, que se dissolve na cor lisa do fundo antes do texto corrido.
+O tema é a única variável do sistema: ele troca a paisagem, todas as cores (variáveis em `:root` e `[data-theme="dark"]`),
+o ícone da foca no topo, no rodapé e na aba do navegador, e a cor do tema do navegador. A troca é um esmaecer: a paisagem
+cruza em 0,75 s e o fundo e o texto em 0,35 a 0,45 s.
 
-A prova é sempre o Foca de verdade: o antes e depois é a mesma gravação real, em dois vídeos que andam juntos. O site nunca encena a interface do app, e a animação do mar não responde ao mouse.
+A prova é sempre o Foca de verdade: a captura do editor logo abaixo do topo e o antes e depois, a mesma gravação real em
+dois vídeos que andam juntos. O site nunca encena a interface do app.
 
 **Key Characteristics:**
-- Um mar só, três profundidades: superfície (WebGL), sob o gelo (foto), noite polar (foto da aurora).
-- O tom do texto segue a profundidade; nunca texto claro sobre o céu nem escuro sobre o fundo.
-- Vermelho só do gravar: a bola e o ponto do que está sendo feito agora.
-- Títulos em Newsreader 400 apertada; texto em Hanken Grotesk; mono só em comando que roda de verdade.
-- Seções centradas, título e conteúdo no mesmo eixo.
+- Dois temas, a mesma paisagem: dia polar e noite com aurora, escolhidos pelo sistema ou pelo botão do tema.
+- Paisagem só no topo da inicial, no fim dela e no topo de Roadmap, Novidades e Doar; o resto é cor lisa.
+- Vermelho só do gravar: o ponto que pulsa antes de "Gravador de tela para Mac" (e a bola, que mora na paisagem).
+- Títulos em Newsreader 400 apertada, a segunda linha do topo em itálico; texto em Hanken Grotesk; mono em comando.
 - Vídeo e captura reais do Foca; nada desenhado imitando o app.
-- Rolável sem barra, com a ponta que some em vez de cortar.
 - Sem script, fonte ou widget de terceiros, sem telemetria: fontes servidas do próprio domínio.
 
 ## Colors
 
-Paleta fria do Ártico, do céu do amanhecer à tinta do mar, com um vermelho só e a aurora guardada para a noite.
+Paleta fria do Ártico em dois temas. Cada papel tem uma variável e muda de valor com o tema; nenhuma peça escreve cor à
+mão, salvo as exceções nomeadas abaixo.
 
 ### Primary
-- **Tinta do mar** (ink): cor do texto e do botão principal na superfície. É a âncora: o "Baixar para Mac" na superfície é
-  tinta do mar sobre gelo, e passa para tinta mais clara (ink-hover) ao passar o mouse.
-- **Gelo** (ice): fundo da superfície e cor do texto e do botão principal no fundo (o botão inverte: gelo com texto em
-  tinta do mar, e o céu no hover).
+- **Tinta** (text, `#102942` / `#F1F8FF`): texto e fundo do botão principal. O botão inverte: tinta com texto na cor da
+  página.
+- **Página** (page, `#F8FBFF` / `#071522`): o fundo liso de tudo que não é paisagem.
 
 ### Secondary
-- **Céu do amanhecer** (sky): topo das páginas da superfície (degradê do céu ao gelo em 70vh), cor do tema do navegador e
-  hover do botão claro no fundo.
-- **Glaciar** (glacier): seleção de texto, os marcadores redondos das listas (7 px) e o `$` do terminal.
+- **Destaque** (accent): azul-petróleo `#11678B` de dia, menta da aurora `#75EAC7` de noite. Foco do teclado, links "mais",
+  os comandos `foca`, o número da versão, o progresso e o ✓ do roadmap.
+- **Glaciar** (glacier): marcadores das listas, o anel dos itens do roadmap e a borda da citação nos recursos.
 
 ### Tertiary
-- **Vermelho REC** (rec): o vermelho do gravar. Aparece em dois lugares e só neles: a bola que boia no shader e o ponto
-  parado antes de "Em andamento" no roadmap.
-- **Aurora menta** (mint) e **violeta** (violet): só na noite. A menta é a borda do cartão de doação no hover e a aurora
-  da cena da noite (`img/noite.webp`); a violeta vive só nesse céu.
+- **Vermelho REC** (rec, `#EB3E47`): só o ponto que pulsa antes da linha "Gravador de tela para Mac". A bola vermelha é a
+  da paisagem e do ícone.
 
 ### Neutral
-- **Tinta suave** (ink-soft) e **cinza foca** (seal): texto de apoio e notas na superfície.
-- **Gelo suave** (ice-soft) e **gelo apagado** (ice-faint): os mesmos papéis no fundo.
-- **Pílula clara** (chip-light): fundo de chip e de comando na superfície; no fundo vira gelo a 10%.
-- **Água funda** (deep-water): fundo liso de sob o gelo, atrás do topo e das seções antes do primeiro quadro.
-- **Noite polar** (night): fundo liso da noite.
-- Linhas: tinta do mar a 14% (fio) e 30% (contorno do botão fantasma) na superfície; gelo a 16% e 34% no fundo.
+- **Suave** (soft) e **apagado** (faint): texto de apoio e notas.
+- **Pílula** (chip): fundo de comando, de código em linha, das abas do roadmap e das seções tingidas da inicial (a 57%).
+- **Painel** (panel, branco / `#0E2133`): cartões de doação, pares de pedido e comando, folha do menu e o painel do Terminal.
+- **Vidro** (glass): a cor da página a 85% a 88%, com desfoque, no topo depois de rolar e nos botões fantasma.
+- **Lavado** (wash) e **céu** (sky): o véu sobre a paisagem e o fundo atrás dela enquanto a imagem carrega.
+- Linhas: tinta a 14% de dia, azul-gelo a 16% de noite.
+
+### Exceções
+- **Terminal** (`#081B2E`): o bloco do código aberto é escuro nos dois temas, com o `$` em menta e o comentário apagado.
+- **Novidades:** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
+- **Doar:** o quadrado de cada serviço leva a cor do serviço (azul, amarelo e coral), em tom claro.
+- **Privacidade na inicial:** a foto do gelo visto de baixo com véu escuro e texto branco, nos dois temas.
 
 ### Named Rules
-**The Red Is Recording Rule.** O vermelho REC marca só o que é gravar: a bola e o ponto do que está sendo feito agora. Nunca botão, link, alerta, destaque de texto nem decoração.
+**The Red Is Recording Rule.** O vermelho marca só o que é gravar. Nunca botão, link, alerta, destaque de texto nem
+decoração.
 
-**The Aurora At Night Rule.** Menta e violeta só aparecem quando o palco é a noite polar (rodapé, Doar). Na superfície e sob o gelo, a cor de ação é tinta do mar ou gelo.
-
-**The Depth Sets The Tone Rule.** Toda superfície declara sua profundidade (`data-depth` no body) ou seu tom
-(`data-tone="light|dark"` numa seção) e herda dele texto, linha, painel, botão e foco. Cor de texto escrita à mão fora
-desses dois tons é exceção.
+**The Theme Sets The Color Rule.** Toda cor vem de uma variável do tema. Cor escrita à mão é exceção e entra na lista acima.
 
 ## Typography
 
-**Display Font:** Newsreader (com Iowan Old Style, Palatino Linotype, Georgia)
+**Display Font:** Newsreader (com Iowan Old Style e Georgia)
 **Body Font:** Hanken Grotesk (com a fonte do sistema)
-**Label/Mono Font:** JetBrains Mono, só em comando real
+**Mono Font:** JetBrains Mono
 
 **Character:** uma serifa editorial de peso 400, apertada e com quebra equilibrada, sobre uma grotesca limpa que faz todo o
-trabalho de interface. As três famílias são servidas do próprio site (`/fontes/`, licença OFL), em 400 e, na grotesca,
-600; nada vem do Google.
+trabalho de interface. As três famílias são servidas do próprio site (`/fontes/`, licença OFL), latin e latin-ext; nada vem
+do Google. O chinês usa a fonte do sistema, com entrelinha maior (1,18) e espaçamento menos apertado.
 
 ### Hierarchy
-- **Display** (400, até 96 px, altura de linha 0,98, -0,035em): só o título do topo da inicial; no celular, 40 a 52 px.
-- **Headline** (400, 42 a 72 px, 1,08): o título de cada página interna.
-- **Section** (400, 38 a 60 px, 1,08): o título de cada seção da inicial, com no máximo 15em de largura.
-- **Title** (400, 21 a 30 px): títulos de cartão (roadmap, recursos, doação), perguntas do FAQ e as frases ditas à IA.
-- **Lead** (400, 20 px, 1,5, no máximo 36em): a linha de apoio sob cada título; 18 px no celular.
-- **Body** (400, 17 px, 1,5): texto corrido; na privacidade, 17,5 px com 1,6 e coluna de 720 px.
-- **Label** (600, 15,5 px): navegação, botões (16 px), pílulas, chips sobre o vídeo (13,5 px) e cabeçalhos do rodapé.
-- **Mono** (400, 14 a 15 px): o terminal do código aberto, os comandos `foca` ao lado de cada pedido à IA e o comando do
-  Homebrew no Download.
+- **Display** (400, 58 a 110 px, 0,98, -0,042em): só o título do topo da inicial, em duas linhas, a segunda em itálico.
+  Inglês, espanhol e francês descem a escala (50 a 98 px) porque a frase é mais longa.
+- **Headline** (400, 54 a 86 px): o título das páginas internas.
+- **Section** (400, 40 a 66 px, 1,06): títulos de seção da inicial e da página.
+- **Title** (600, 21 px, Hanken): títulos de cartão, das três edições e do roadmap; nos recursos, 24 a 30 px.
+- **Lead** (400, 18 a 21 px, 1,48, até 36em): a linha de apoio sob cada título.
+- **Body** (400, 17 px, 1,53): texto corrido; na privacidade, 17,5 px com 1,6 e coluna de 720 px.
+- **Label** (600, 15,5 px): navegação, botões (16,5 px), pílulas e cabeçalhos do rodapé.
+- **Mono** (400, 0,86em): o terminal, os comandos de instalação, os comandos `foca` ao lado de cada pedido à IA, o número
+  das três edições e o número da versão nas Novidades.
 
 ### Named Rules
-**The Real Command Rule.** JetBrains Mono só em texto que se digita num terminal e roda. Nunca rótulo, número, data,
-etiqueta acima de título nem enfeite em caixa-alta.
-
-**The One Weight Serif Rule.** Newsreader só em 400. Ênfase vem do tamanho e do espaço, nunca de negrito na serifa.
+**The One Weight Serif Rule.** Newsreader só em 400. Ênfase vem do tamanho, do espaço e do itálico do topo, nunca de
+negrito na serifa.
 
 ## Layout
 
-Coluna central de até 1240 px com margem de 24 px (18 px abaixo de 560 px). Na inicial, cada seção ocupa no mínimo a altura
-da tela, com o conteúdo no meio e 120 px de respiro (96 px no celular); a profundidade do mar é interpolada entre o centro de
-uma seção e o da seguinte com o smoothstep do Foca, então cada seção tem um patamar de cor.
+Coluna central de até 1240 px com margem de 24 a 110 px (21 px abaixo de 720 px). As seções da inicial vão até 1120 px, com
+74 a 128 px de respiro; as páginas internas, até 1080 px.
 
-Tudo é centrado: título, linha de apoio e conteúdo no mesmo eixo. Grades dentro da seção são permitidas (as três edições em
-três colunas, os pares pedido e comando, os três fatos, o quadro do roadmap em quatro colunas), mas o título fica sempre em
-cima e no centro, nunca de um lado com o conteúdo do outro.
+**O topo da inicial** ocupa quase a tela (650 a 1080 px). No computador o texto fica à esquerda, no lado vazio do céu, e a
+foca à direita; um véu da cor da página sobe da esquerda até 60% para o texto ler bem. Abaixo de 900 px tudo centraliza:
+o texto em cima, a paisagem embaixo, com a foca no canto direito. A pílula "Ver em ação" desce do topo para o antes e
+depois. A captura do editor sobe por cima da borda do topo (até 70 px) e abre em tamanho cheio ao clicar.
 
-O topo das páginas internas é a foto da profundidade da página com altura de 440 a 780 px, que se dissolve (máscara a partir
-de 45%) na cor lisa; nas páginas de leitura ela para em 420 px para o texto ficar sobre cor lisa. Topo fixo de 68 px (64 px no
-celular); abaixo de 1020 px a navegação vira o menu de folha e abaixo de 1000 px o seletor de idioma vira o globo.
+**A inicial, em ordem:** topo com Baixar e Terminal; captura do editor; antes e depois (centrado); três edições (vídeo do
+zoom e a lista, em fundo tingido); privacidade (foto do gelo por baixo, texto à esquerda); a IA (texto e logos de um lado,
+pares de pedido e comando do outro, em fundo tingido); código aberto (terminal e fatos lado a lado, botões GitHub e
+Roadmap); perguntas (título de um lado, perguntas do outro); fim (o iceberg, Baixar e o convite para doar). Abaixo de 860 px
+toda grade vira uma coluna.
 
-O roadmap é um quadro: Lançado ocupa duas frações em duas faixas, Em andamento, Planejado e Ideias uma cada. Abaixo de 1200 px
-vira uma lista por coluna, de até 640 px, com atalhos em pílula no topo e o título da coluna preso ao rolar, em vidro.
+**Páginas internas:** Roadmap, Novidades e Doar abrem com o iceberg do tema atrás do título, alinhado à esquerda, que se
+dissolve na cor da página. Recursos, Privacidade e 404 não têm foto: um lavado da cor `wash` nos primeiros 600 px. Recursos
+tem o índice das ferramentas preso à esquerda (210 px) e o conteúdo à direita; as Novidades, o número e a data da versão
+presos à esquerda (208 px). Abaixo de 900 px os dois viram uma coluna, e o índice vira pílulas.
 
-**The Title Over Content Rule.** Seção nunca põe o título de um lado e o conteúdo do outro; título, apoio e conteúdo
-seguem o eixo central do topo.
+**Roadmap:** abas em pílula com a contagem (Tudo, Em andamento, Planejado, Ideias, Lançados) filtram as listas sem
+recarregar; cada item tem o marcador do estado, o título, a frase e o link da versão. Fecha com o convite para sugerir uma ideia no GitHub.
+
+**Topo fixo** de 80 px (68 px abaixo de 1020 px), transparente parado e de vidro depois de rolar 24 px. Abaixo de 1020 px
+as páginas vão para o menu de folha; abaixo de 720 px somem o GitHub e o botão Downloads.
+
+### Named Rules
+**The Title Over Content Rule.** O dono pediu, em 02/12, seções empilhadas e centradas, nunca o título de um lado e o
+conteúdo do outro. As seções "A IA" e "Perguntas" da inicial ainda estão em duas colunas: ver Divergências.
 
 ## Elevation & Depth
 
-A profundidade é luz, não sombra. O fundo é o mar (canvas fixo e as fotos que o cobrem) e as peças flutuam sobre ele como
-vidro: painel branco opaco na superfície, água escura a 46% com desfoque de 18 a 22 px no fundo, contorno de 1 px por dentro.
-A sombra de caixa fica para o que sai do plano: o aviso do download, a folha do menu e a moldura do antes e depois.
-
-Sobre as fotos, a legibilidade vem de véus, não de caixas. Atrás do texto de cada seção escura há uma mancha de água escura
-(70%, 60% na aurora) desfocada em 48 px; títulos e apoio no escuro levam uma sombra de texto larga e suave; o shader limita
-a luminância de tudo que está sob a água a 0,1. Na superfície sem WebGL, um véu claro (gelo a 82% até 66%) segura o título
-sobre a foto.
+Sombra macia e curta, da cor `--shadow` (tinta a 10% de dia, preto a 25% de noite). Vidro onde a peça fica sobre a
+paisagem: o topo depois de rolar (desfoque de 24 px), os botões fantasma e a pílula "Ver em ação" (16 px), as etiquetas
+sobre o vídeo (12 px).
 
 ### Shadow Vocabulary
-- **Moldura do vídeo** (`inset 0 0 0 1px rgba(245,248,250,.22), 0 30px 60px -30px rgba(2,14,26,.6)`): o antes e depois.
-- **Folha** (`0 18px 32px rgba(5,20,34,.18)`): o menu de celular.
+- **Botão** (`0 4px 12px`, e `0 9px 24px` subindo 2 px no hover): o botão principal.
+- **Palco** (`0 24px 64px` mais o fio de 1 px): o antes e depois e o vídeo do zoom.
+- **Painel** (`0 20px 60px`): os pares da IA; o painel do Terminal usa `0 20px 70px`.
+- **Folha** (`0 16px 40px`): o menu do celular.
 - **Puxador** (`0 4px 14px rgba(2,14,26,.35)`): o botão redondo da linha do antes e depois.
 
 ### Named Rules
-**The Veil Not Box Rule.** Texto claro sobre foto ganha um véu desfocado e uma sombra de texto, nunca uma caixa sólida
-atrás. A foto continua à vista.
-
-**The Glass Follows Depth Rule.** O topo é transparente parado sobre o céu, vidro claro na superfície e vidro escuro a
-partir do mergulho; ele só escurece quando a linha d'água já passou por ele.
+**The Veil Not Box Rule.** Texto sobre a paisagem ganha um véu em degradê da cor da página (ou escuro, na noite), nunca
+uma caixa sólida atrás. A paisagem continua à vista.
 
 ## Shapes
 
-Cantos macios e uma pílula. Botões, chips, seletores, pílulas sobre o vídeo e o índice dos recursos são pílulas (999 px).
-Cartões do roadmap têm 16 px, painéis de recurso, doação 20 px, os palcos (antes e depois, pares, código, FAQ) 24 px,
-blocos de comando 12 px e código em linha 6 px. Linhas são fios de 1 px; o botão fantasma é um contorno de 1,5 px por dentro.
-O único círculo cheio é o vermelho: a bola, o anel e o ponto.
+Botões, abas, etiquetas e o seletor de idioma são pílulas. Cartões de doação e os pares da IA têm 22 px, o convite do
+roadmap 24 px, o painel do Terminal e a folha do menu 20 a 21 px, o terminal 18 px, blocos de comando 12 px e código em
+linha 6 px. O antes e depois tem cantos de 14 a 26 px, conforme a largura. O único círculo cheio vermelho é o ponto de
+gravar.
 
 ## Components
 
 ### Buttons
-Uma família só, em pílula, firme e sem enfeite.
-- **Shape:** pílula (999 px), 50 px de altura, 16 px de peso 600; o pequeno tem 38 px.
-- **Primary:** tinta do mar com texto em gelo na superfície; gelo com texto em tinta do mar no fundo. O botão de baixar
-  leva a maçã em SVG antes do texto.
-- **Hover / Focus:** muda só a cor de fundo em 0,18 s; ao apertar encolhe para 97%. Foco é um contorno de 2 px na cor do
-  texto, afastado 3 px.
-- **Ghost:** transparente com contorno de 1,5 px; no hover o contorno ganha a cor do texto.
+- **Shape:** pílula, 52 px de altura, 16,5 px de peso 600; o pequeno (Downloads no topo) tem 40 px.
+- **Primary:** tinta com texto na cor da página. O botão de baixar leva a maçã em SVG antes do texto e baixa o `.dmg` com
+  a versão no nome (`baixar.js` pergunta à API do GitHub; sem resposta, fica o `Foca.dmg` fixo).
+- **Ghost:** vidro com fio de 1 px da tinta a 16%.
+- **Hover / Active:** sobe 2 px e a sombra cresce; ao apertar encolhe para 97%.
+- **Focus:** contorno de 3 px na cor de destaque, afastado 4 px, só pelo teclado (`:focus-visible`).
 
-### Chips
-- **Style:** pílula em gelo a 10% (fundo) ou pílula clara (superfície), texto 600 de 13,5 a 15 px.
-- **Sobre o vídeo:** pílula de tinta do mar a 62% com desfoque e texto em gelo ("Como foi gravado", "Como o Foca exporta").
+### Terminal (instalar)
+O botão fantasma "Terminal" abre um painel com a nota de atualização automática, o requisito, a versão e a data (da API do
+GitHub) e os comandos do Homebrew e do curl, cada um com o botão de copiar, que vira ✓ por 1,6 s. Fecha no Esc e no clique
+fora; se o painel passa da tela, a página rola até ele.
 
-### Cards / Containers
-- **Corner Style:** 16 px (roadmap), 20 px (recurso, doação), 24 px (palcos da inicial).
-- **Background:** o painel do tom (branco na superfície, água escura a 46% com desfoque no fundo).
-- **Shadow Strategy:** contorno de 1 px por dentro; sem sombra em repouso.
-- **Internal Padding:** 18 a 20 px no cartão do roadmap, 34 a 38 px no painel de recurso e doação.
-- **Doação:** a peça inteira é o link; no hover sobe 2 px, escurece e a borda vira menta.
-
-### Inputs / Fields
-- **Seletor de idioma:** pílula transparente com seta desenhada em SVG; no hover ganha o fundo de chip. Abaixo de 1000 px
-  vira o globo, e o `<select>` continua inteiro para o leitor de tela.
+### Theme toggle
+Um botão redondo de 40 px com o ícone do tema atual: o sol de dia, a lua de noite. Sem escolha, o site segue o sistema;
+o clique troca para o outro tema e deixa de seguir o sistema, e a escolha fica guardada. `aria-pressed` diz se a noite
+está ligada. O `tema.js` roda no `<head>`, antes da primeira pintura, para a página nunca piscar clara à noite.
 
 ### Navigation
-- Topo fixo de 68 px com a foca e o nome à esquerda, as páginas em 15,5 px de peso 600 (cor suave, cor do texto no hover e
-  na página atual), o idioma, o GitHub com as estrelas (contadas pelo servidor) e o botão pequeno de Download.
-- No celular, o menu abre uma folha com a cor de fundo do tom, links de 18 px separados por fio.
-- O rodapé é a noite polar: a foto da aurora com a foca na placa de gelo, a marca, a frase em Newsreader e quatro colunas
-  centradas de links.
-
-### O mar (signature)
-Canvas WebGL fixo atrás de tudo, movido pela profundidade da seção no meio da tela. Acima de 0,24 a foto do gelo cobre o
-canvas e ele para de desenhar; a foto da aurora entra entre 0,8 e 0,96. Sem WebGL, com WebGL só no processador (SwiftShader,
-llvmpipe: o do PageSpeed) ou com menos movimento pedido, a foto do amanhecer (`frente`) fica no lugar do shader, sem animação.
-Quem pergunta o renderizador é um worker, para o primeiro contexto não travar a página. A resolução desce sozinha quando os quadros passam de 28 ms.
+- Topo com a foca (o ícone do dia ou da noite, que cruzam) e o nome, as páginas com um traço que cresce embaixo no hover e
+  na página atual, o idioma, o GitHub com as estrelas (contadas pelo servidor, no middleware), o tema e, nas internas, o
+  botão Downloads.
+- **Seletor de idioma:** pílula com o globo, a sigla e a seta, com o `<select>` invisível por cima, inteiro para o leitor de
+  tela. O contorno aparece só para quem chega pelo teclado: o `seletor.js` marca o clique, porque o Chrome dá
+  `:focus-visible` ao `<select>` até no mouse.
+- **Celular:** o menu abre uma folha flutuante no canto, na cor do painel, com links de 17 px.
+- **Sem JavaScript:** as páginas aparecem em linha no topo e somem o tema, o idioma e o menu.
+- **Rodapé:** cor lisa da página, a marca com a frase à esquerda e quatro colunas de links (Produto, Legal, Feito por,
+  Idioma); uma linha de base com os direitos e as marcas.
 
 ### Antes e depois (signature)
 Dois vídeos da mesma gravação real, mudos e em laço, recortados por uma linha que se arrasta (um `range` acessível por
-teclado). O de baixo manda: se o de cima escorrega mais de 0,08 s, volta para o mesmo instante. A moldura só mostra os
-vídeos quando os dois carregaram; antes disso, a foca no vidro. Com menos movimento, os vídeos não tocam sozinhos.
+teclado). O de baixo manda: se o de cima escorrega mais de 0,08 s, volta para o mesmo instante. Os vídeos só carregam e
+tocam quando aparecem na tela; até carregarem, a foca no centro. Um botão redondo pausa e retoma. Com menos movimento, não
+tocam sozinhos. O vídeo do zoom, nas três edições, segue as mesmas regras.
 
-### Comandos
-Terminal escuro com o `$` em glaciar e o comentário apagado; blocos de comando com a ponta que some (máscara de 14 px) e
-sem barra de rolagem. No celular quebram a linha em vez de rolar.
+### Três edições
+Lista numerada de 01 a 03 (em mono, na cor de destaque) ao lado do vídeo do zoom, com o link para Recursos.
+
+### Roadmap
+Marcador por estado: anel de glaciar (planejado), anel tracejado (ideia), meio círculo na cor de destaque (em andamento) e
+✓ cheio na cor de destaque (lançado).
+
+### Movimento
+A noite do topo tem um brilho de aurora que se move devagar (10 s, vai e volta). As seções aparecem ao entrar na tela e a
+paisagem do topo se aproxima um pouco ao sair, pela linha do tempo da rolagem (só onde o navegador tem
+`animation-timeline`). Com menos movimento, nenhuma animação nem transição roda.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** declarar a profundidade de toda página no `<body data-depth="surface|ice|night">` e deixar texto, linha, painel e
-  botão virem do tom.
-- **Do** usar o vermelho REC (#E5484D) só na bola e no ponto do que está sendo gravado agora.
+- **Do** tirar toda cor das variáveis do tema e conferir a página nos dois temas.
+- **Do** usar o vermelho só no ponto de gravar.
 - **Do** mostrar o Foca com vídeo ou captura reais, gravados e exportados pelo próprio Foca.
-- **Do** centrar título, apoio e conteúdo no mesmo eixo; grades ficam abaixo do título.
-- **Do** pôr véu desfocado e sombra de texto larga atrás do texto claro sobre foto, para passar 4,5:1.
-- **Do** esconder a barra de rolagem e fazer a ponta do que rola sumir suave em vez de cortar.
-- **Do** servir fontes e imagens do próprio domínio e dar a toda animação um caminho com menos movimento.
-- **Do** usar a foca do `icone.svg` como está, em todas as páginas.
+- **Do** pôr um véu em degradê atrás do texto sobre a paisagem, para passar 4,5:1 nos dois temas.
+- **Do** dar a toda animação um caminho com menos movimento, e ao vídeo um botão de pausa.
+- **Do** servir fontes e imagens do próprio domínio.
+- **Do** usar a foca do `icone.svg` (dia) e do `icone-noite.svg` (noite) como estão.
+- **Do** subir o `?v=` do CSS e dos scripts nas páginas quando o arquivo muda.
 
 ### Don't:
-- **Don't** animar, desenhar ou simular a interface do app (janelas falsas, editor de mentira, cursor encenado). O anel e
-  o zoom da água são o efeito do Foca, não a interface dele.
-- **Don't** pôr título de um lado e conteúdo do outro.
-- **Don't** redesenhar, refazer em outro estilo ou gerar por modelo de imagem a foca com a bola; ela é um SVG só.
+- **Don't** animar, desenhar ou simular a interface do app (janelas falsas, editor de mentira, cursor encenado).
+- **Don't** redesenhar, refazer em outro estilo ou gerar por modelo de imagem a foca do ícone; ela é um SVG.
 - **Don't** carregar script, fonte ou widget de terceiros (CDN, Google Fonts, botão de doação embutido) nem telemetria; as
-  únicas idas a outro domínio são links e a consulta de versões à API do GitHub no Download.
+  únicas idas a outro domínio são links e a consulta de versões à API do GitHub no botão de baixar.
 - **Don't** inventar números (downloads, usuários), depoimentos ou logos de clientes.
 - **Don't** escrever "sem versão paga" nem variações.
-- **Don't** usar menta ou violeta fora da noite polar.
-- **Don't** pôr rótulo acima de título, texto mono em caixa-alta ou contador 01/02/03.
+- **Don't** pôr rótulo acima de título nem texto em caixa-alta.
+- **Don't** deixar contorno de foco aparecer no clique do mouse; ele é para o teclado.
+
+## Divergências
+
+O que o site faz hoje contra uma regra do dono, à espera de decisão:
+
+- **Título de um lado, conteúdo do outro:** as seções "A IA" e "Perguntas" da inicial estão em duas colunas, contra o pedido
+  de 02/12 de empilhar e centralizar.
+- **Mono fora de comando:** os números 01 a 03 das três edições e o número da versão nas Novidades estão em mono; antes, o
+  mono era só para o que se digita num terminal, e o contador 01/02/03 estava vetado.
 
 ## Origem das imagens e vídeos
 
-Todo raster que o site usa, e de onde veio. O que o dono não informou fica só com o que o git e o PRODUCT.md mostram.
+Todo raster que o site usa, e de onde veio.
 
 | Arquivo (`site/public/`) | Onde aparece | Origem |
 |---|---|---|
-| `img/dia.webp`, `img/noite.webp` | a cena do topo: a foca com a bola no gelo, de dia e de noite com a aurora (o tema escolhe) | ilustração fotorrealista, o mesmo enquadramento nas duas (commit 8165892, 13/12/2026) |
-| `img/gelo-dia.webp`, `img/gelo-noite.webp` | o gelo do fim da inicial e do topo das páginas internas, de dia e de noite | idem |
+| `img/dia.webp`, `img/noite.webp` | o topo da inicial: a foca com a bola no gelo, de dia e de noite com a aurora | ilustração fotorrealista, o mesmo enquadramento nas duas (commit 8165892, 13/12/2026) |
+| `img/gelo-dia.webp`, `img/gelo-noite.webp` | o iceberg do fim da inicial e do topo de Roadmap, Novidades e Doar | idem |
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na seção de privacidade | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
 | `img/editor-800/1200/2000/2784.webp` | a captura do editor na inicial (a de 2784 abre ao clicar) | captura real do Foca |
 | `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=3`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do dia (`img/dia.webp`) com a marca e o título, tirada de `design/og.html` (13/12/2026; o comando está no arquivo) |
 | `video/antes.mp4`, `video/depois.mp4`, `video/depois.jpg` | antes e depois (o vídeo cru, o exportado e a capa) | gravados com o Foca Dev em 03/12/2026 no TextEdit |
 | `video/zoom.mp4` | o clipe do zoom em "Três edições" | idem |
 
-Vetores do próprio projeto, sem raster: `icone.svg` (a foca), `claude-code.svg` e
-`codex.svg` (os logos originais dos agentes); `icone-noite.svg`, a foca da noite.
+Vetores do próprio projeto, sem raster: `icone.svg` e `icone-noite.svg` (a foca de dia e de noite), `claude-code.svg` e
+`codex.svg` (os logos originais dos agentes) e `recursos.svg` (os ícones das ferramentas).

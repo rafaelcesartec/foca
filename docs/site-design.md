@@ -1,101 +1,77 @@
 # Design do site (foca.rafaelcesar.com)
 
-Plano feito com a skill `frontend-design` em 28/11/2026, para o redesenho completo do site. O site é em inglês; este
-documento é em português.
+O porquê do site: o assunto, a página e as decisões. Os valores (cores, tipos, medidas, componentes) estão no
+[`DESIGN.md`](../DESIGN.md) da raiz, e a marca em [`docs/marca.html`](marca.html). O site existe em cinco idiomas (inglês
+na raiz, os outros em `/pt-br/`, `/es/`, `/fr/`, `/zh/`); este documento é em português.
 
 ## O assunto
 
-- **O produto:** o Foca, gravador de tela do Mac que sai editado (zoom onde você clicou, cursor suave, teclas na tela,
-  legendas, cortes nas pausas, vertical) e que o Claude Code e o Codex editam pelo comando `foca`.
-- **O público:** devs, fundadores e criadores que ganham em dólar e euro e gravam demos, tutoriais e vídeos de produto.
-- **A função da página:** fazer a pessoa instalar de graça no mês do lançamento (baixar o DMG) e criar a conta.
-- **A coisa mais característica do assunto:** o instante em que um clique vira zoom. É a estrela, e a única coisa da
-  página que se mexe sozinha.
-- **O nome:** foca é o animal (o ícone é uma foca) e, em português, "foco". O mundo visual vem daí: água fria e calma,
-  gelo, céu de amanhecer no Ártico.
+- **O produto:** o Foca, gravador de tela do Mac que devolve o vídeo editado (zoom onde você clicou, cursor suave, câmera
+  que sai da frente, legendas, cortes nos silêncios, vertical), e que o Claude Code e o Codex editam pelo comando `foca`.
+  Gratuito e de código aberto (MIT).
+- **O público:** quem grava demo, tutorial e vídeo de produto no Mac: devs, fundadores e criadores.
+- **A função da página:** fazer a pessoa baixar o Foca. As outras páginas mostram o que ele faz (Recursos), o que vem
+  depois (Roadmap), o que mudou (Novidades) e como apoiar (Doar).
+- **O nome:** foca é o animal (o ícone é uma foca com a bola vermelha de gravar) e, em português, "foco". O mundo visual
+  vem daí: o Ártico, gelo, mar parado e a aurora.
 
-## Tokens
+## A direção: dia polar e noite com aurora
 
-Cores:
+O site tem dois temas com a mesma paisagem: de dia, céu claro e gelo; de noite, a aurora. O tema segue o sistema e um
+botão só, no topo, troca para o outro e guarda a escolha. É um site de produto, não um aplicativo: quem chega vê o tema
+do próprio Mac ou celular, e quem quiser troca.
 
-| Nome | Hex | Uso |
-|---|---|---|
-| Gelo | `#F5F8FA` | Fundo da página |
-| Tinta do mar | `#0E2A3B` | Texto, botão principal, faixas escuras (no lugar do preto) |
-| Glaciar | `#9CC3D8` | Superfícies frias, linhas, trilhas da linha do tempo |
-| Cinza de foca | `#5E656C` | Texto secundário |
-| Vermelho REC | `#E5484D` | Só o que é "gravar": a bolinha do REC, o anel do clique, o botão de compra |
-| Branco | `#FFFFFF` | Janela do app, campos |
+- **Inicial:** a foca equilibrando a bola sobre o gelo, o título "Grave a tela. *Pule a edição.*" e os dois caminhos para
+  instalar (o botão de baixar e o painel do Terminal, com Homebrew e curl).
+- **Páginas internas:** o iceberg do tema atrás do título em Roadmap, Novidades e Doar; Recursos e Privacidade em cor
+  lisa, porque são de leitura.
+- **A imagem de compartilhamento** usa a cena do dia (`design/og.html`).
 
-Tipos:
-
-- **Newsreader** (serifada editorial, tamanhos ópticos): títulos. Tamanho grande, peso normal, espaçamento levemente
-  apertado. Sem itálico de destaque, sem palavra colorida no título.
-- **Hanken Grotesk:** texto, menu, botões, legendas da linha do tempo.
-- **JetBrains Mono:** só para comandos de verdade (`foca cut-silences last`), nunca para rótulos.
-- Escala modular 1.25 a partir de 17 px no texto; linhas de até ~70 caracteres; texto serifado com entrelinha 1.5,
-  grotesca 1.45.
-
-## Layout
-
-Topo centralizado; o resto alinhado à esquerda numa grade de 12 colunas (máx. 1180 px), com bastante respiro.
+## A página inicial
 
 ```
-[foca] Foca            How it works   Features   With your AI   Pricing        (Install free)
-┌──────────────── foto de topo: céu de amanhecer, água calma, foca à esquerda ────────────────┐
-│                     Record once. It comes out edited.                                     │
-│        Foca records your Mac and edits as you go: zoom where you click, a smooth cursor,   │
-│                     captions and cuts on the pauses.                                       │
-│             [ Download for Mac ]     (See pricing)                                         │
-│                ┌───────────── janela do Foca: o zoom acontecendo ─────────────┐            │
-└────────────────┴──────────────────────────────────────────────────────────────┴────────────┘
-  Edited by your AI:  [Claude Code]  [Codex]
-
-  1 Record              2 Stop                 3 It's edited          ← sequência de verdade
-
-  Uma gravação, todas as edições:          ← linha do tempo do editor, cada trilha é um recurso
-  Zoom      ▭▭▭      ▭▭        ▭▭▭▭
-  Cursor    ───────────────────────────
-  Keys          ⌘K   ⇧⌘P
-  Captions  "Now just click right here"
-  Cuts         ✂        ✂
-
-  Ask your agent:   "Cut the silences."  →  foca cut-silences last        (pares, sem cartões)
-
-  [foto embaixo do gelo]  Your screen never leaves your Mac.
-
-  $5 lifetime for the first 500 · or $2/month · first month free   [Install free]
-  FAQ · rodapé
+[foca] Foca                     Recursos  Roadmap  Novidades  Doar     PT  GitHub ★  ☀/☾
+┌──────────── paisagem do tema: a foca com a bola sobre o gelo, à direita ─────────────┐
+│ ● Gravador de tela para Mac                                                          │
+│ Grave a tela.                                                                        │
+│ Pule a edição.                                                                       │
+│ O Foca dá zoom onde você clica, suaviza o cursor e tira a câmera da frente.          │
+│ [ Baixar para Mac]  [>_ Terminal ⌄]                                                  │
+│ Grátis e de código aberto · macOS 15+                    (Ver em ação ↓)            │
+└──────────────┬─────────────── captura real do editor ───────────────┬───────────────┘
+               └───────────────────────────────────────────────────────┘
+  Uma gravação, dois resultados.      ← antes e depois: a mesma gravação, linha que se arrasta
+  Três edições a menos.               ← vídeo do zoom + 01 zoom, 02 legendas e silêncios, 03 câmera
+  O que você grava fica no seu Mac.   ← foto do gelo por baixo
+  Diga o que quer cortar. A sua IA... ← pedidos e os comandos foca de verdade
+  Código aberto desde o início.       ← terminal com git clone e make run
+  Perguntas frequentes.               ← acordeão
+  O próximo vídeo já pode sair editado. [Baixar]   ← o iceberg; convite para doar
+  rodapé: marca e quatro colunas de links
 ```
 
 ## Princípios
 
-1. **A ousadia fica num lugar só:** o topo, com a foto e o zoom ao vivo. O resto é quieto: muito branco gelo, títulos
-   serifados, nada de decoração que não diga algo.
-2. **O vocabulário visual é o do próprio app:** a linha do tempo com trilhas, o anel vermelho do clique, a bolinha do
-   REC, o cursor. Os recursos são mostrados como trilhas de uma gravação, não como uma grade de cartões iguais.
-3. **Vermelho só para gravar e comprar.** Se tudo é vermelho, nada é.
-4. **Texto do ponto de vista de quem usa:** verbos simples, frases curtas, sem rótulo acima de título, sem seta nos
-   botões, sem pontos no meio de frases soltas, sem caixa-alta em rótulos.
+1. **A prova é o Foca de verdade.** Captura e vídeos gravados e exportados pelo próprio Foca. Nada desenhado ou animado
+   imitando a interface: ou entra o app real, ou nada.
+2. **A paisagem fica no topo e no fim.** O meio é cor lisa, para o vídeo e o texto falarem.
+3. **Vermelho só para gravar.** O ponto que pulsa no topo e a bola da foca.
+4. **Seção empilhada e centrada.** Título e apoio em cima, conteúdo embaixo, no mesmo eixo (pedido do dono em 02/12).
+5. **Texto do ponto de vista de quem usa:** verbos simples, frases curtas, sem rótulo acima de título, sem caixa-alta, sem
+   números inventados nem depoimentos, nunca "sem versão paga".
+6. **Leve e sem terceiros:** fontes e imagens do próprio domínio, sem CDN, sem telemetria; as estrelas do GitHub vêm do
+   servidor, e a versão do botão de baixar, da API do GitHub.
+7. **Acessível:** todo vídeo tem pausa e para com "reduzir movimento"; o foco aparece para quem usa o teclado; sem
+   JavaScript o site continua de pé.
 
-## Revisão contra o genérico
+## Histórico
 
-O que o plano tinha de padrão e foi trocado:
-
-- **Grade de recursos em cartões iguais** (o "kit SaaS") → virou a linha do tempo do editor, que é do assunto.
-- **Rótulo pequeno acima de cada título** ("The problem", "How it works") → sai: o título diz sozinho.
-- **Preto quase-preto** → a tinta do mar `#0E2A3B`, que vem da água da foto.
-- **Fundo creme com destaque terracota** → evitado: fundo gelo frio e o vermelho do REC, que é a cor do produto.
-- **Animação de entrada em cada seção** → sai: só o zoom do topo se mexe, e respeita "reduzir movimento".
-- **Botão com seta "→"** → sai: o botão diz o que faz ("Install free", "See pricing").
-
-O que fica de propósito, mesmo parecendo referência: a serifada editorial nos títulos, porque todas as referências
-do dono usam e é o pedido dele; os números 1-2-3, porque gravar, parar e editado é uma sequência de verdade.
-
-## Imagens (só com o ok do dono)
-
-1. **Topo:** foca surgindo em água calma ao amanhecer, céu vazio em cima para o título. 16:9.
-2. **Privacidade:** embaixo do gelo, luz azul filtrada, uma foca ao longe. 3:2.
-
-Enquanto não existem, os lugares delas usam a cor sólida do tom da foto (céu `#DCE8EF`, água `#0E2A3B`), sem degradê
-decorativo.
+- **28/11/2026, o primeiro plano:** fundo gelo, título serifado, a linha do tempo do editor como vitrine dos recursos e
+  uma faixa de preço (US$ 5 vitalício para os primeiros 500 ou US$ 2 por mês). A demonstração do zoom em HTML saiu no
+  mesmo dia: o dono vetou qualquer imitação do app.
+- **02/12/2026:** o Foca passa a ser gratuito e de código aberto; sai o preço. As seções em duas colunas (título de um
+  lado, conteúdo do outro) são vetadas.
+- **03/12/2026, "Mergulho polar":** rolar era mergulhar num mar só, do amanhecer (um shader de água em WebGL) ao gelo
+  visto de baixo e à noite com a aurora no rodapé. Sai o filme de apresentação; a prova passa a ser só o antes e depois.
+- **13/12/2026, dia polar e noite com aurora:** a profundidade dá lugar ao tema do sistema; o shader e as fotos do
+  mergulho saem, a página de Download vira o painel do Terminal na inicial, e o tema passa a ser um botão só.
