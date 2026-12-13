@@ -26,7 +26,7 @@ struct CursorTrack: Sendable {
     static let press = 0.23         // duração do "afundar" do clique
     static let ripple = 0.45        // duração do círculo do clique
 
-    let samples: [SIMD4<Float>]     // x, y, opacidade, livre; `Simulation.rate` por segundo
+    let samples: [SIMD4<Float>]     // x, y, opacidade, inclinação; `Simulation.rate` por segundo
     let clicks: [Click]
     let shapes: [(t: Double, id: String)]
 
@@ -57,8 +57,9 @@ struct CursorTrack: Sendable {
         let count = Int((max(duration, 0) / dt).rounded(.up)) + 2
         let every = Int((1 / dt / Simulation.rate).rounded())
         var raw = SIMD2(positions.first?.x ?? 0.5, positions.first?.y ?? 0.5)
-        var p = raw, v = SIMD2<Double>.zero
+        var p = raw, v = SIMD2<Double>.zero, previous = raw
         var anchor = raw, lastActive = 0.0, opacity = 1.0
+        var tilt = 0.0, spin = 0.0
         var next = 0
         var samples: [SIMD4<Float>] = []
         samples.reserveCapacity(count / every + 1)
@@ -80,6 +81,12 @@ struct CursorTrack: Sendable {
                 v += (omega * omega * (raw - p) - 2 * omega * v) * dt
                 p += v * dt
             }
+            // A inclinação persegue a velocidade numa mola pouco amortecida: ao parar, balança um pouco e assenta.
+            let speed = i == 0 ? 0 : (p.x - previous.x) / dt
+            previous = p
+            let lean = -Self.tiltMax * min(max(speed / Self.tiltFull, -1), 1)
+            spin += (Self.tiltOmega * Self.tiltOmega * (lean - tilt) - 2 * Self.tiltDamping * Self.tiltOmega * spin) * dt
+            tilt = min(max(tilt + spin * dt, -Self.tiltMax), Self.tiltMax)
             let idle = t - lastActive - Self.hideAfter
             var target = style.hideWhenIdle ? 1 - smoothstep(idle / Self.fadeOut) : 1
             while t0 < typing.count, typing[t0].upperBound <= t { t0 += 1 }
@@ -88,7 +95,7 @@ struct CursorTrack: Sendable {
             }
             if p.x < -0.02 || p.x > 1.02 || p.y < -0.02 || p.y > 1.02 { target = 0 }
             opacity = target < opacity ? target : min(target, opacity + dt / Self.fadeIn)
-            if i % every == 0 { samples.append(SIMD4(Float(p.x), Float(p.y), Float(opacity), 0)) }
+            if i % every == 0 { samples.append(SIMD4(Float(p.x), Float(p.y), Float(opacity), Float(tilt))) }
         }
         self.samples = samples
     }
@@ -143,14 +150,13 @@ struct CursorTrack: Sendable {
 
     /// A inclinação do cursor em `t`, em radianos no sentido do Core Image (positivo = anti-horário): andando para a direita, a
     /// ponta vai na frente e o corpo fica para trás (horário); cresce com a velocidade até `tiltMax`, a `tiltFull` larguras da
-    /// tela por segundo, e volta a zero quando ele para. Sai do caminho já suavizado, então não treme e vale em qualquer quadro.
-    func tilt(at t: Double) -> Double {
-        let dt = 1.0 / 30, speed = (state(at: t).x - state(at: t - dt).x) / dt
-        return -Self.tiltMax * min(max(speed / Self.tiltFull, -1), 1)
-    }
+    /// tela por segundo, e ao parar volta a zero com um balanço curto. Sai do caminho já suavizado, então não treme.
+    func tilt(at t: Double) -> Double { Double(interpolate(samples, at: t).w) }
 
-    static let tiltMax = 12 * Double.pi / 180
-    static let tiltFull = 0.75
+    static let tiltMax = 15 * Double.pi / 180
+    static let tiltFull = 0.4
+    static let tiltOmega = 14.0   // rad/s: assenta em ~0,4 s
+    static let tiltDamping = 0.5  // abaixo de 1 passa um pouco do ponto: o balanço
 
     /// Os cliques cujo efeito, de `duration` segundos, ainda aparece, do mais velho ao mais novo, com o progresso 0...1:
     /// num clique duplo o efeito do primeiro continua enquanto o do segundo começa.

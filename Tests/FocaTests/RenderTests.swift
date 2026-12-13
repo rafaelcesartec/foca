@@ -300,6 +300,16 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     #expect(opacity(typed + [InputEvent(t: 5, x: 0.6, y: 0.5, kind: .move), key(5.3)], at: 6.5) > 0.99)  // depois de voltar, uma tecla só não esconde
 }
 
+@Test func cursorQueParaBalancaUmPoucoParaOOutroLado() {
+    let events = [InputEvent(t: 0, x: 0.2, y: 0.5, kind: .move), InputEvent(t: 1, x: 0.2, y: 0.5, kind: .move),
+                  InputEvent(t: 1.3, x: 0.6, y: 0.5, kind: .move)]
+    let track = CursorTrack(events: events, duration: 4, style: CursorStyle())
+    let after = (0..<120).map { track.tilt(at: 1.3 + Double($0) / 60) }
+    #expect(after.contains { $0 > 0.005 })                               // passa do reto para o outro lado
+    #expect(after.allSatisfy { $0 < CursorTrack.tiltMax / 3 })           // mas pouco
+    #expect(abs(track.tilt(at: 3.9)) < 0.005)                            // e assenta
+}
+
 @Test func cursorInclinaParaTrasDeQuemAndaEVoltaRetoParado() {
     let events = [InputEvent(t: 0, x: 0.2, y: 0.5, kind: .move), InputEvent(t: 1, x: 0.2, y: 0.5, kind: .move),
                   InputEvent(t: 1.5, x: 0.8, y: 0.5, kind: .move), InputEvent(t: 3, x: 0.2, y: 0.5, kind: .move)]
@@ -308,7 +318,7 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     #expect(track.tilt(at: 1.6) < -0.01)                               // para a direita: o corpo fica para trás (horário)
     #expect(track.tilt(at: 3.1) > 0.01)                                // para a esquerda: o contrário
     #expect(abs(track.tilt(at: 4.9)) < 0.005)                          // parou de novo: volta
-    #expect((0..<300).allSatisfy { abs(track.tilt(at: Double($0) / 60)) <= CursorTrack.tiltMax + 1e-9 })  // nunca passa do máximo
+    #expect((0..<300).allSatisfy { abs(track.tilt(at: Double($0) / 60)) <= CursorTrack.tiltMax + 1e-6 })  // nunca passa do máximo (guardada em Float)
 }
 
 @Test func cliqueAfundaOCursorEnquantoSegura() {

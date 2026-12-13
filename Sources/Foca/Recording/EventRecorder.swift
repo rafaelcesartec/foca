@@ -93,7 +93,7 @@ final class EventRecorder {
         // O papel do controle chega depois, pela fila da Acessibilidade: junta no clique do mesmo instante.
         let events = raw.map { event in
             var event = event
-            if event.kind == .down { event.role = roles[event.t] }
+            if event.kind == .down, let control = roles[event.t] { (event.role, event.extent) = (control.role, control.extent) }
             return event
         }
         return events + samples

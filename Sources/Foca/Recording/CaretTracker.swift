@@ -15,10 +15,20 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     private let area: CaptureArea
     private var active = false
     private var samples: [InputEvent] = []  // t no relógio do host
-    private var roles: [Double: String] = [:]  // t do clique → papel do que estava sob ele
+    private var roles: [Double: Control] = [:]  // t do clique → o que estava sob ele
     private var seenApps: Set<pid_t> = []
     private var enhancedApps: Set<pid_t> = []  // precisam voltar ao normal no fim
     private var manualApps: Set<pid_t> = []  // Electron com a árvore ligada à mão: também voltam, senão gastam até fechar
+
+    /// O controle sob um clique: o papel e o tamanho (fração da área capturada, o lado maior).
+    struct Control: Sendable {
+        var role: String
+        var extent: Double?
+    }
+
+    /// Folhas, diálogos e pop-overs: o card que o zoom mostra inteiro quando se escreve dentro dele.
+    private static let cardRoles: Set<String> = ["AXSheet", "AXPopover"]
+    private static let dialogSubroles: Set<String> = ["AXDialog", "AXSystemDialog", "AXFloatingWindow"]
 
     init(area: CaptureArea) {
         self.area = area
@@ -58,19 +68,19 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     func identify(at point: CGPoint, t: Double, own: Bool) {
         if own {
             DispatchQueue.main.async {
-                let role = self.controlRole(at: point)
-                self.queue.async { if self.active, let role { self.roles[t] = role } }
+                let control = self.control(at: point)
+                self.queue.async { if self.active, let control { self.roles[t] = control } }
             }
         } else {
             queue.async {
-                guard self.active, let role = self.controlRole(at: point) else { return }
-                self.roles[t] = role
+                guard self.active, let control = self.control(at: point) else { return }
+                self.roles[t] = control
             }
         }
     }
 
     /// Para de registrar, desfaz o que foi ligado nos navegadores e devolve as amostras e os papéis dos cliques.
-    func stop() -> (samples: [InputEvent], roles: [Double: String]) {
+    func stop() -> (samples: [InputEvent], roles: [Double: Control]) {
         queue.sync {
             active = false
             for pid in enhancedApps {
@@ -98,34 +108,62 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
         store(focusedCaret())
     }
 
-    private func store(_ caret: CGRect?) {
+    private func store(_ caret: (rect: CGRect, card: CGRect?, t: Double)?) {
         guard active, let caret else { return }
-        let point = area.normalize(CGPoint(x: caret.minX, y: caret.midY))
-        let event = InputEvent(t: ProcessInfo.processInfo.systemUptime, x: point.x, y: point.y, kind: .caret)
+        let point = area.normalize(CGPoint(x: caret.rect.minX, y: caret.rect.midY))
+        var event = InputEvent(t: caret.t, x: point.x, y: point.y, kind: .caret)
+        event.extent = caret.card.map(extent)
         if samples.last.map({ $0.x == event.x && $0.y == event.y }) != true { samples.append(event) }
+    }
+
+    /// O lado maior de `rect` em fração da área capturada.
+    private func extent(_ rect: CGRect) -> Double {
+        let area = area.current
+        return max(rect.width / area.width, rect.height / area.height)
     }
 
     // MARK: - Leituras da Acessibilidade (na fila, ou na principal quando o alvo é o próprio Foca)
 
-    /// O caret do elemento em foco no Mac, se for uma caixa de texto.
-    private func focusedCaret() -> CGRect? {
+    /// O caret do elemento em foco no Mac, se for uma caixa de texto, e o card em volta dele, se houver.
+    private func focusedCaret() -> (rect: CGRect, card: CGRect?, t: Double)? {
         guard let focused = value(system, "AXFocusedUIElement"), CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
-        return caretRect(unsafeDowncast(focused, to: AXUIElement.self))
+        let element = unsafeDowncast(focused, to: AXUIElement.self)
+        guard let rect = caretRect(element) else { return nil }
+        let t = ProcessInfo.processInfo.systemUptime  // antes de subir até o card, que pode demorar: o caret é deste instante
+        return (rect, card(around: element), t)
     }
 
-    /// O papel do controle sob o ponto. O que está sob o mouse costuma ser o texto dentro do botão: sobe alguns níveis
-    /// procurando um controle e, sem achar, fica com o papel de onde clicou. Nil sem Acessibilidade.
-    private func controlRole(at point: CGPoint) -> String? {
+    /// A folha, o diálogo ou o pop-over que contém `element`; nil numa janela comum (o texto de um editor não tem card).
+    private func card(around element: AXUIElement) -> CGRect? {
+        var element = element
+        for _ in 0..<10 {  // cada leitura pode esperar até 0,1 s num app lento: poucos níveis
+            guard let parent = value(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { return nil }
+            element = unsafeDowncast(parent, to: AXUIElement.self)
+            let role = value(element, "AXRole") as? String
+            if let role, Self.cardRoles.contains(role) { return bounds(element) }
+            if role == "AXWindow" {
+                let subrole = value(element, "AXSubrole") as? String
+                return subrole.map(Self.dialogSubroles.contains) == true ? bounds(element) : nil
+            }
+        }
+        return nil
+    }
+
+    /// O controle sob o ponto. O que está sob o mouse costuma ser o texto dentro do botão: sobe alguns níveis
+    /// procurando um controle (e mede o controle achado) e, sem achar, fica com o papel de onde clicou. Nil sem Acessibilidade.
+    private func control(at point: CGPoint) -> Control? {
         var hit: AXUIElement?
         guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success, var element = hit
         else { return nil }
         let leaf = value(element, "AXRole") as? String
         for _ in 0..<4 {
-            if let role = value(element, "AXRole") as? String, ZoomTuning.controlRoles.contains(role) { return role }
+            if let role = value(element, "AXRole") as? String, ZoomTuning.controlRoles.contains(role) {
+                return Control(role: role, extent: bounds(element).map(extent))
+            }
             guard let parent = value(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
             element = unsafeDowncast(parent, to: AXUIElement.self)
         }
-        return leaf
+        return leaf.map { Control(role: $0) }
     }
 
     /// Chromium e Electron só montam a árvore de acessibilidade da página quando alguém pede.
@@ -173,16 +211,21 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
             }
         }
         // Sem caret legível: começo da caixa de texto, onde o texto começa.
-        guard Self.textRoles.contains(role),
-              let position = value(element, "AXPosition"), let size = value(element, "AXSize"),
+        guard Self.textRoles.contains(role), let box = bounds(element), box.height > 0 else { return nil }
+        return CGRect(x: box.minX + min(8, box.width / 2), y: box.minY, width: 0, height: box.height)
+    }
+
+    /// Posição e tamanho do elemento, em coordenadas globais (origem em cima).
+    private func bounds(_ element: AXUIElement) -> CGRect? {
+        guard let position = value(element, "AXPosition"), let size = value(element, "AXSize"),
               CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID()
         else { return nil }
         var origin = CGPoint.zero
         var extent = CGSize.zero
         guard AXValueGetValue(unsafeDowncast(position, to: AXValue.self), .cgPoint, &origin),
-              AXValueGetValue(unsafeDowncast(size, to: AXValue.self), .cgSize, &extent), extent.height > 0
+              AXValueGetValue(unsafeDowncast(size, to: AXValue.self), .cgSize, &extent), extent.width > 0, extent.height > 0
         else { return nil }
-        return CGRect(x: origin.x + min(8, extent.width / 2), y: origin.y, width: 0, height: extent.height)
+        return CGRect(origin: origin, size: extent)
     }
 
     private func value(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {

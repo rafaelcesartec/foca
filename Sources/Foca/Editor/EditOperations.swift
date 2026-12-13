@@ -7,7 +7,7 @@ extension Edits {
     static let minClip = 0.1  // trecho mais curto que um corte ou aparo pode deixar
     static let minZoom = 0.5
     static let newZoomLength = ZoomTuning.hold + 2 * ZoomTuning.ramp
-    static let zoomScales = 1.25...4.0  // a ampliação que o editor deixa escolher
+    static let zoomScales = ZoomTuning.scales  // a ampliação que o editor deixa escolher
 
     // MARK: Trechos (clips)
 
@@ -387,18 +387,18 @@ extension Edits {
     /// A ampliação da faixa: muda todo zoom que não teve a dele mudada à mão.
     mutating func setZoomScale(_ scale: Double) {
         zoomScale = min(max(scale, Self.zoomScales.lowerBound), Self.zoomScales.upperBound)
-        for i in zoom.indices where !zoom[i].ownScale { zoom[i].scale = zoomScale }
+        for i in zoom.indices where !zoom[i].ownScale { zoom[i].scale = zoom[i].scale(onTrack: zoomScale) }
     }
 
     /// Todos os zooms voltam à ampliação da faixa, inclusive os ajustados à mão.
     mutating func applyZoomScale() {
-        for i in zoom.indices { (zoom[i].scale, zoom[i].ownScale) = (zoomScale, false) }
+        for i in zoom.indices { (zoom[i].scale, zoom[i].ownScale) = (zoom[i].scale(onTrack: zoomScale), false) }
     }
 
     /// O zoom `i` volta a seguir a ampliação de todos (a da aba Zoom).
     mutating func followZoomScale(zoom i: Int) {
-        let scale = zoomScale
-        updateZoom(i) { ($0.scale, $0.ownScale) = (scale, false) }
+        let track = zoomScale
+        updateZoom(i) { ($0.scale, $0.ownScale) = ($0.scale(onTrack: track), false) }
     }
 
     /// O foco do zoom `i` volta a seguir o mouse.
@@ -449,7 +449,7 @@ extension Edits {
         frame.aspect = aspect
         if aspect == .vertical { captions?.karaoke = true }  // no celular se acompanha a palavra falada
         // Os que seguem a faixa voltam à ampliação dela (versões de antes ampliavam mais no vertical); os ajustados ficam.
-        for i in zoom.indices where !zoom[i].ownScale { zoom[i].scale = zoomScale }
+        for i in zoom.indices where !zoom[i].ownScale { zoom[i].scale = zoom[i].scale(onTrack: zoomScale) }
     }
 }
 

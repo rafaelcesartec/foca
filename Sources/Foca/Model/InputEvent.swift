@@ -18,6 +18,9 @@ struct InputEvent: Codable, Equatable, Sendable {
     var clicks: Int? = nil   // `.down`: 1 no clique simples, 2 no duplo, 3 no triplo
     var keyLabel: String? = nil  // `.key`: a tecla ("K", "a", "↩", "F5"); nil = não se sabe (gravação antiga, entrada segura, tecla repetida)
     var modifiers: String? = nil // `.key` e `.down`: os modificadores ligados na ordem do macOS ("⌃⌥⇧⌘"); nil = nenhum
+    /// Tamanho, em fração da área capturada (o lado maior): no `.down`, o do controle sob o clique; no `.caret`, o do card
+    /// (folha, diálogo, pop-over) em volta do texto. Nil = não se sabe (gravação antiga, app sem Acessibilidade, sem card).
+    var extent: Double? = nil
 
     /// Tecla de digitação: ⌘ e ⌃ viram atalho, que não move o cursor de texto nem abre zoom.
     var isTyping: Bool { kind == .key && !(modifiers ?? "").contains { "⌃⌘".contains($0) } }

@@ -763,8 +763,8 @@ private func click(_ t: Double, _ x: Double, _ y: Double) -> InputEvent {
 }
 
 @Test func umCliqueViraUmZoomEmVoltaDele() {
-    let plan = planZoom([click(5, 0.3, 0.7)])
-    #expect(plan == [ZoomSegment(start: 4.4, end: 7.1, x: 0.3, y: 0.7)])
+    let plan = planZoom([click(5, 0.5, 0.5)])
+    #expect(plan == [ZoomSegment(start: 4.4, end: 7.1, x: 0.5, y: 0.5)])
 }
 
 @Test func cliquesProximosDividemUmZoom() {
@@ -802,22 +802,22 @@ private func key(_ t: Double) -> InputEvent {
 }
 
 /// Clique no lado direito de uma caixa de texto cujo texto começa à esquerda, e depois 20 teclas
-/// com o caret andando para a direita.
+/// com o caret andando para a direita. Longe da borda, para o zoom ficar na ampliação da faixa.
 private func typingSession() -> [InputEvent] {
-    var events = [click(5, 0.6, 0.3), caret(5.2, 0.2, 0.3)]
+    var events = [click(5, 0.6, 0.5), caret(5.2, 0.25, 0.5)]
     for i in 0..<20 {
         let t = 6 + 0.2 * Double(i)
-        events += [key(t), caret(t + 0.06, 0.2 + 0.02 * Double(i + 1), 0.3)]
+        events += [key(t), caret(t + 0.06, 0.25 + 0.02 * Double(i + 1), 0.5)]
     }
     return events
 }
 
 @Test func cliqueNaCaixaDeTextoFocaNoTextoENaoNoClique() {
-    let plan = planZoom([click(5, 0.6, 0.3), caret(5.2, 0.2, 0.3)], scale: 2)
+    let plan = planZoom([click(5, 0.6, 0.4), caret(5.2, 0.35, 0.4)], scale: 2)
     #expect(plan.count == 1)
-    // O caret fica a 30% da área visível (largura 0,5 no zoom 2x): centro = 0,2 + 0,1.
-    #expect(abs(plan[0].x - 0.3) < 1e-9)
-    #expect(plan[0].y == 0.3)
+    // O caret fica a 30% da área visível (largura 0,5 no zoom 2x): centro = 0,35 + 0,1.
+    #expect(abs(plan[0].x - 0.45) < 1e-9)
+    #expect(plan[0].y == 0.4)
 }
 
 @Test func caretQueApareceMuitoDepoisNaoContaComoCliqueEmTexto() {
@@ -829,18 +829,125 @@ private func typingSession() -> [InputEvent] {
     let plan = planZoom(typingSession(), scale: 2)
     #expect(plan.count == 1)
     #expect(abs(plan[0].end - (6 + 0.2 * 19 + ZoomTuning.hold + ZoomTuning.ramp)) < 1e-9)
-    // A câmera só anda quando o caret passa de 80% da área visível (x > 0,45): na 13ª tecla.
+    // A câmera só anda quando o caret passa de 80% da área visível (x > 0,5): na 13ª tecla.
     #expect(plan[0].pans.count == 1)
     let pan = plan[0].pans[0]
     #expect(abs(pan.t - 8.4) < 1e-9)
-    #expect(abs(pan.x - 0.56) < 1e-9)
-    #expect(pan.y == 0.3)
+    #expect(abs(pan.x - 0.61) < 1e-9)
+    #expect(pan.y == 0.5)
 }
 
 @Test func digitarSemCliqueAbreZoomNoTexto() {
     let plan = planZoom([key(5), caret(5.06, 0.5, 0.5)], scale: 2)
     #expect(plan.count == 1)
     #expect(abs(plan[0].x - 0.6) < 1e-9)
+}
+
+@Test func caixaDeComandosAbertaPorAtalhoDaZoomDesdeOAtalho() {
+    // ⇧⌘P abre a caixa de comandos sem caret legível; Enter e setas escolhem; o caret só aparece no fim.
+    var shortcut = key(2.66)
+    shortcut.modifiers = "⇧⌘"
+    let plan = planZoom([shortcut, key(4.18), key(4.75), key(6.46), caret(6.53, 0.26, 0.12)])
+    #expect(plan.count == 1)
+    #expect(plan[0].start == 2.66)
+    // Atalho solto, longe no tempo, não puxa o começo.
+    #expect(planZoom([shortcut, key(6.46), caret(6.53, 0.26, 0.12)])[0].start == 6.46 - ZoomTuning.ramp)
+}
+
+@Test func botaoQueAbreDialogoDigitacaoECliqueSeguinteSaoTresZooms() {
+    // Run (botão) abre o "Salvar Como"; digita o nome; depois seleciona a saída do script lá embaixo.
+    var events = [click(14.55, 0.92, 0.08, role: "AXButton"), caret(15.07, 0.45, 0.39)]
+    for t in [17.44, 17.95, 18.13] { events += [key(t), caret(t + 0.06, 0.45, 0.37)] }
+    events += [click(20.5, 0.37, 0.7, role: "AXImage"), caret(20.67, 0.23, 0.75)]
+    let plan = planZoom(events)
+    #expect(plan.count == 3)
+    #expect(plan[0].x == 0.92 && plan[0].y == 0.08)             // o botão
+    #expect(plan[1].y == 0.37)                                   // o texto do diálogo
+    #expect(plan[2].y == 0.75)                                   // a saída
+    #expect(plan[0].end == plan[1].start && plan[1].end == plan[2].start)  // encostados: a câmera desliza
+}
+
+@Test func atalhosAntesDeUmCliqueNaoPuxamOComecoDoZoom() {
+    var copy = key(10), paste = key(12)
+    copy.modifiers = "⌘"
+    paste.modifiers = "⌘"
+    let plan = planZoom([copy, paste, click(14, 0.5, 0.5, role: "AXButton")])
+    #expect(plan[0].start == 14 - ZoomTuning.ramp)
+}
+
+@Test func cadeiaDeTeclasNaoInvadeOZoomAnterior() {
+    var shortcut = key(6)
+    shortcut.modifiers = "⇧⌘"
+    let plan = planZoom([click(5, 0.5, 0.5, role: "AXButton"), shortcut, key(7), key(9.5), caret(9.55, 0.4, 0.5)])
+    #expect(plan.count == 2)
+    #expect(plan[1].start >= 5)  // o clique ainda aparece ampliado
+    #expect(plan[0].end == plan[1].start)
+}
+
+// MARK: ampliação de cada zoom
+
+private func sized(_ event: InputEvent, _ extent: Double) -> InputEvent {
+    var event = event
+    event.extent = extent
+    return event
+}
+
+@Test func focoNoMeioSemTamanhoFicaNaAmpliacaoDaFaixa() {
+    #expect(zoomFit(at: (0.5, 0.5), track: 1.5) == 1)
+    #expect(planZoom([click(5, 0.5, 0.5, role: "AXButton")])[0].scale == 1.5)
+}
+
+@Test func semTamanhoDoElementoFicaNaFaixaMesmoPertoDaBorda() {
+    #expect(zoomFit(at: (0.92, 0.08), track: 1.5) == 1)  // a caixa de comandos larga, sem tamanho, não pode ser cortada
+    #expect(planZoom([click(5, 0.92, 0.08, role: "AXButton")])[0].scale == 1.5)
+}
+
+@Test func focoPertoDaBordaAmpliaMaisParaChegarAoMeioAteOTeto() {
+    let middle = zoomFit(at: (0.5, 0.5), size: 0.1, track: 1.5)
+    let quarter = zoomFit(at: (0.25, 0.5), size: 0.1, track: 1.5)
+    let corner = zoomFit(at: (0.92, 0.08), size: 0.1, track: 1.5)
+    #expect(middle < quarter && quarter < corner)
+    #expect(abs(quarter - 0.5 / 0.25 / 1.5) < 1e-9)  // 2× põe o ponto a 1/4 da borda no meio
+    #expect(corner == ZoomTuning.grow)               // o canto pediria 6×: fica no teto
+    #expect(zoomFit(at: (0.92, 0.08), card: 0.5, track: 1.5) < ZoomTuning.grow)  // sem cortar o card
+}
+
+@Test func botaoPequenoAmpliaMaisQueBotaoLargo() {
+    let icon = planZoom([sized(click(5, 0.5, 0.5, role: "AXButton"), 0.012)])[0]
+    let wide = planZoom([sized(click(5, 0.5, 0.5, role: "AXButton"), 0.15)])[0]
+    #expect(abs(icon.scale - 1.5 * ZoomTuning.grow) < 1e-9)
+    #expect(wide.scale == 1.5)
+}
+
+@Test func cliqueDuploNumBotaoPequenoMantemAAmpliacao() {
+    let icon = sized(click(5, 0.5, 0.5, role: "AXButton"), 0.012)
+    let plan = planZoom([icon, sized(click(5.2, 0.5, 0.5, role: "AXButton"), 0.012)])
+    #expect(plan.count == 1)
+    #expect(plan[0].fit == ZoomTuning.grow)
+}
+
+@Test func cardGrandeEmVoltaDoTextoAmpliaMenosParaCaber() {
+    let small = planZoom([key(5), sized(caret(5.06, 0.45, 0.5), 0.3)])[0]
+    let big = planZoom([key(5), sized(caret(5.06, 0.45, 0.5), 0.8)])[0]
+    #expect(small.scale == 1.5)
+    #expect(big.scale < 1.5 && big.scale >= ZoomTuning.scales.lowerBound)
+}
+
+@Test func faixaMudaOZoomAutomaticoMantendoOQueEleAmpliaAlem() {
+    var edits = Edits(keep: [TimeRange(start: 0, end: 10)], zoom: planZoom([sized(click(5, 0.9, 0.1, role: "AXButton"), 0.02)]))
+    let fit = edits.zoom[0].fit
+    #expect(fit > 1)
+    edits.setZoomScale(2)
+    #expect(abs(edits.zoom[0].scale - 2 * fit) < 1e-9)
+}
+
+@Test func ampliacaoAlemDaFaixaVaiENoArquivoEArquivoAntigoAbreSemEla() throws {
+    var zoom = ZoomSegment(start: 1, end: 3, x: 0.5, y: 0.5)
+    zoom.fit = 1.3
+    let back = try JSONDecoder().decode(ZoomSegment.self, from: JSONEncoder().encode(zoom))
+    #expect(back.fit == 1.3)
+    let old = try JSONDecoder().decode(ZoomSegment.self, from: Data(#"{"start":1,"end":3,"x":0.5,"y":0.5}"#.utf8))
+    #expect(old.fit == 1)
 }
 
 @Test func teclaSemCaretNaoDaZoom() {
