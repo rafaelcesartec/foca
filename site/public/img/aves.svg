@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 100" fill="#101e32">
+  <style>
+    .ave { animation: voar 29s linear infinite }
+    .asa { animation: bater 3.2s ease-in-out infinite }
+    .segunda .asa { animation-duration: 3.7s; animation-delay: -1.4s }
+    .terceira .asa { animation-duration: 3.4s; animation-delay: -.6s }
+    @keyframes voar {
+      0% { opacity: 0; transform: rotate(-6deg) scale(.6) }
+      10% { opacity: .53 }
+      24% { transform: rotate(7deg) scale(.8) }
+      33% { transform: rotate(-4deg) scale(.76) }
+      40% { transform: rotate(-34deg) scale(.7) }
+      49% { transform: rotate(5deg) scale(.61) }
+      64% { opacity: .46; transform: rotate(-7deg) scale(.48) }
+      90%,100% { opacity: 0; transform: rotate(3deg) scale(.22) }
+    }
+    @keyframes bater {
+      0%,48%,100% { d: path("M-1 0Q-4-2-9-1Q-4-3 0-1Q4-3 10-2Q4-2 1 0Z") }
+      9%,27% { d: path("M-1 0Q-4-5-8-6Q-3-6 0-1Q4-7 8-7Q4-6 1 0Z") }
+      18%,36% { d: path("M-1 0Q-5 1-7 5Q-5 0 0-1Q5-1 9 4Q5 1 1 0Z") }
+    }
+  </style>
+  <defs>
+    <path id="corpo" d="M-4 0Q-1-2 1-1L4 0 1 1Q-1 2-4 0"/>
+  </defs>
+  <!-- A curva desacelera na virada e a distância aparente diminui na volta. -->
+  <g>
+    <animateMotion dur="29s" begin="-6s" repeatCount="indefinite" calcMode="spline"
+      keySplines=".36 .38 .7 .8;.33 .49 .67 .72;.33 .28 .67 .55;.33 .30 .67 .76;.33 .45 .67 .82"
+      keyTimes="0;.31;.4;.5;.7;1" keyPoints="0;.49;.55;.61;.83;1"
+      path="M394 46 C305 92 248 52 175 56 S53 87 39 57 S97 10 167 31 S264 73 335 74"/>
+    <g class="ave" style="animation-delay:-6s">
+      <use href="#corpo"/>
+      <path class="asa" d="M-1 0Q-4-2-9-1Q-4-3 0-1Q4-3 10-2Q4-2 1 0Z"/>
+    </g>
+  </g>
+  <g class="segunda">
+    <animateMotion dur="29s" begin="-2.75s" repeatCount="indefinite" calcMode="spline"
+      keySplines=".36 .38 .7 .8;.33 .49 .67 .72;.33 .28 .67 .55;.33 .30 .67 .76;.33 .45 .67 .82"
+      keyTimes="0;.31;.4;.5;.7;1" keyPoints="0;.49;.55;.61;.83;1"
+      path="M390 34 C309 70 234 34 161 43 S27 75 19 46 S99 3 162 17 S272 60 332 65"/>
+    <g class="ave" style="animation-delay:-2.75s">
+      <use href="#corpo"/>
+      <path class="asa" d="M-1 0Q-4-2-9-1Q-4-3 0-1Q4-3 10-2Q4-2 1 0Z"/>
+    </g>
+  </g>
+  <g class="terceira">
+    <animateMotion dur="29s" begin="-3.55s" repeatCount="indefinite" calcMode="spline"
+      keySplines=".36 .38 .7 .8;.33 .49 .67 .72;.33 .28 .67 .55;.33 .30 .67 .76;.33 .45 .67 .82"
+      keyTimes="0;.31;.4;.5;.7;1" keyPoints="0;.49;.55;.61;.83;1"
+      path="M395 60 C314 92 251 64 192 68 S80 97 61 66 S107 22 179 43 S265 81 339 84"/>
+    <g class="ave" style="animation-delay:-3.55s">
+      <use href="#corpo"/>
+      <path class="asa" d="M-1 0Q-4-2-9-1Q-4-3 0-1Q4-3 10-2Q4-2 1 0Z"/>
+    </g>
+  </g>
+</svg>

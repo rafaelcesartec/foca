@@ -72,7 +72,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
+:root,.cena-anterior[data-theme="light"] {
   color-scheme: light;
   --sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --serif: Newsreader, "Iowan Old Style", Georgia, serif;
@@ -151,6 +151,13 @@ pre code { font: inherit }
 .tema svg + svg,[data-theme="dark"] .tema svg:first-child { display: none }
 /* na onda o tema novo entra pronto: o esmaecer das cores e da paisagem ficaria por baixo do círculo */
 ::view-transition-old(root),::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+@property --raio { syntax: "<length>"; inherits: false; initial-value: 0px }
+.rodape.cena-anterior {
+  position: fixed; inset-inline: 0; view-transition-name: paisagem;
+  mask-image: radial-gradient(circle at var(--centro),transparent var(--raio),#000 calc(var(--raio) + 1px));
+}
+::view-transition-group(paisagem) { z-index: 1 }
+::view-transition-new(paisagem) { animation: none; mix-blend-mode: normal }
 .onda *,.onda *::before,.onda *::after { transition: none !important }
 [data-theme="dark"] .tema svg + svg { display: block }
 .menu-celular { display: none }
@@ -663,12 +670,12 @@ pre code { font: inherit }
   background: url(/img/descanso.webp) 60% bottom / cover no-repeat;
   mask-image: linear-gradient(transparent,#0002 12%,#0006 24%,#000 42%);
 }
-[data-theme="dark"] .descanso { mask-image: linear-gradient(transparent 20%,#000 43%) }
-[data-theme="dark"] .descanso::after {
+:is([data-theme="dark"] .rodape:not(.cena-anterior),.rodape[data-theme="dark"]) .descanso { mask-image: linear-gradient(transparent 20%,#000 43%) }
+:is([data-theme="dark"] .rodape:not(.cena-anterior),.rodape[data-theme="dark"]) .descanso::after {
   content: ""; position: absolute; inset: 0; mix-blend-mode: multiply;
   background: radial-gradient(ellipse 59% 37% at 45% 65%,#b2cee7,#6688ab 47%,#193a59 92%);
 }
-[data-theme="dark"] .rodape::after {
+:is([data-theme="dark"] .rodape:not(.cena-anterior),.rodape[data-theme="dark"])::after {
   content: ""; position: absolute; inset: auto 0 calc(var(--altura) * .54); z-index: -1;
   height: calc(var(--altura) * .46); background: url(/img/aurora.webp) center / 100% 100% no-repeat;
   mask-image: linear-gradient(transparent,#0007 53%,#000 76%,transparent);
@@ -693,6 +700,11 @@ pre code { font: inherit }
   .colunas { grid-template-columns: 1fr 1fr; gap: 24px }
 }
 @media (prefers-reduced-motion: no-preference) {
+  :is([data-theme="light"] .rodape:not(.cena-anterior),.rodape[data-theme="light"])::before {
+    content: ""; position: absolute; right: 1.5%; bottom: calc(var(--altura) * .54); pointer-events: none;
+    width: min(25%,var(--altura) * .6); aspect-ratio: 4.1;
+    background: url(/img/aves.svg?v=3) center / contain no-repeat;
+  }
   /* Os 33 quadros cobrem só as costelas, a partir de (864, 288) na foto de 2172 × 724. */
   .descanso::before {
     content: ""; position: absolute; left: calc(60% - 439.2 * var(--pixel)); top: calc(288 * var(--pixel));
@@ -704,24 +716,27 @@ pre code { font: inherit }
     0%,10%,90%,100% { background-position-y: 0 }
     48%,51% { background-position-y: 100% }
   }
-  /* Na foto 3:1, o focinho fica 0,75 altura à esquerda do ponto de recorte (60%). */
-  .rodape .wrap::before,.rodape .marca::before {
+  /* Narinas em (749, 470) e (768, 462), com a foto ancorada em 60% da largura. */
+  .rodape .wrap::before,.rodape .wrap::after {
     content: ""; position: absolute; pointer-events: none;
-    right: calc(40% + var(--altura) * .75); bottom: calc(var(--altura) * .355);
-    width: calc(var(--altura) * .26); aspect-ratio: 1.9;
+    right: calc(40% + 554.2 * var(--pixel)); bottom: calc(254 * var(--pixel));
+    width: calc(158 * var(--pixel)); aspect-ratio: 1.65; rotate: 7deg;
     background:
-      radial-gradient(ellipse 32% 37% at 39% 42%,#fffe,transparent),
-      radial-gradient(ellipse 40% 30% at 59% 57%,#e1f4ffcc,transparent),
-      radial-gradient(ellipse 26% 17% at 75% 54%,#fffa,transparent);
-    translate: 0 50%; transform-origin: right center; opacity: 0;
+      radial-gradient(ellipse 38% 43% at 41% 47%,#fffb,transparent),
+      radial-gradient(ellipse 28% 26% at 66% 54%,#e1f4ffcf,transparent),
+      radial-gradient(ellipse 17% 12% at 83% 50%,#fffb,transparent);
+    translate: 10% 50%; transform-origin: 90% 50%; opacity: 0;
     animation: expirar var(--ciclo) linear infinite;
   }
-  .rodape .marca::before { animation-delay: .32s; rotate: -8deg }
+  .rodape .wrap::after {
+    right: calc(40% + 535.2 * var(--pixel)); bottom: calc(262 * var(--pixel));
+    rotate: 47deg;
+  }
   @keyframes expirar {
     0%,51% { opacity: 0; transform: scale(.09) }
-    60% { opacity: .38; transform: translate(-5%,2%) scale(.52) }
-    71% { opacity: .33; transform: translate(-16%,-11%) scale(.85) }
-    95%,100% { opacity: 0; transform: translate(-38%,-82%) scale(1.34) }
+    60% { opacity: .38; transform: scale(.48) }
+    71% { opacity: .33; transform: translate(-2%,-2%) scale(.88) }
+    95%,100% { opacity: 0; transform: translate(-36%,-48%) scale(1.42) }
   }
   [data-theme="dark"] .hero .noite::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 57% 35%,#22eda240,transparent 31%); mix-blend-mode: screen; animation: aurora 10s ease-in-out infinite alternate }
   @keyframes aurora { from { opacity: .2; transform: translate(-12%,8%) } to { opacity: .95; transform: translate(9%,-9%) } }
