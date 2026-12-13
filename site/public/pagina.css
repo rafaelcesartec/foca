@@ -488,11 +488,11 @@ pre code { font: inherit }
 /* o Pix ocupa a linha toda; quem lê em português o vê primeiro. O destaque é o botão de copiar: o código aparece numa linha só */
 .pix { grid-column: 1/-1; min-width: 0 }
 :lang(pt) .pix { order: -1 }
-.pix .opcao { flex-wrap: wrap; align-items: center; gap: 22px 32px; border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
+.pix .opcao { flex-wrap: wrap; align-items: flex-start; gap: 22px 18px; border-color: color-mix(in srgb,#32bcad 45%,var(--line)) }
 .pix .opcao:hover { transform: none; box-shadow: none }
-.pix .corpo { flex: 1 1 300px; min-width: 0 }
-.pix .marca { display: block; width: 104px; height: auto }
-.pix p { margin-top: 12px }
+.pix .corpo { flex: 1 1 200px; min-width: 0 }
+/* o símbolo oficial do Pix, na cor da marca */
+.pix .servico { color: #32bcad; background: #dcf5f1 }
 .copiavel { display: flex; align-items: center; gap: 12px; max-width: 580px; margin-top: 18px; padding: 6px 6px 6px 18px; border-radius: 100px; background: var(--chip) }
 .copiavel code { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 13px var(--mono); color: var(--soft) }
 .pix .copiar { width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }

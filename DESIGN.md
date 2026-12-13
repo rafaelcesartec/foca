@@ -174,11 +174,10 @@ mão, salvo as exceções nomeadas abaixo.
 - **Terminal** (`#081B2E`): o bloco do código aberto é escuro nos dois temas, com o `$` em menta e o comentário apagado.
 - **Versões (aba Lançados):** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
 - **Doar:** o quadrado de cada serviço leva a cor do serviço (azul, amarelo e coral), em tom claro.
-- **Pix (Doar):** cartão da largura toda, com borda verde-água, a marca oficial do Pix (`pix-marca.svg`: o símbolo e o
-  "pix" do arquivo do Banco Central, sem o "powered by", que fica ilegível nesse tamanho), o código do Pix Copia e Cola numa
-  linha só, cortado com reticências, ao lado do botão "Copiar código Pix", que é o destaque, e o QR code (`pix.svg`, sobre
-  branco nos dois temas). Vem primeiro em português (`:lang(pt)`) e por último nos outros idiomas; no celular o botão ocupa
-  a largura e o QR code desce.
+- **Pix (Doar):** cartão da largura toda, com borda verde-água; no quadradinho, como os outros, só o símbolo oficial do
+  Pix (do arquivo do Banco Central, na cor da marca, #32bcad); o código do Pix Copia e Cola numa linha só, cortado com
+  reticências, ao lado do botão "Copiar código Pix", que é o destaque, e o QR code (`pix.svg`, sobre branco nos dois temas).
+  Vem primeiro em português (`:lang(pt)`) e por último nos outros idiomas; no celular o botão ocupa a largura e o QR code desce.
 - **Privacidade na inicial:** a foto do gelo visto de baixo com véu escuro e texto branco, nos dois temas.
 
 ### Named Rules
