@@ -143,7 +143,7 @@ pre code { font: inherit }
 .lingua,.versoes { position: relative; gap: 6px }
 .lingua { height: 40px; font-size: 14px }
 .lingua select,.versoes select { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; appearance: none }
-.lingua:focus-within,.versoes:focus-within { outline: 2px solid var(--accent); outline-offset: 3px }
+.lingua:focus-within:not(.clicado),.versoes:focus-within:not(.clicado) { outline: 2px solid var(--accent); outline-offset: 3px }
 .github { gap: 6px }
 .estrelas { font-variant-numeric: tabular-nums; font-size: 14px }
 .tema { width: 74px; height: 38px; justify-content: space-around; padding: 0 2px; border-radius: 22px; background: color-mix(in srgb,var(--text) 10%,transparent); box-shadow: inset 0 0 0 1px var(--line); position: relative }

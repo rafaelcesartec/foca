@@ -16,3 +16,11 @@ if (seletor) {
   seletor.parentElement.querySelector("span").textContent = atual.split("-")[0].toUpperCase();
   seletor.addEventListener("change", () => { lembrar(seletor.value); location.href = destino(seletor.value); });
 }
+
+// O Chrome dá :focus-visible ao <select> até no clique; o contorno fica só para quem chega pelo teclado.
+for (const s of document.querySelectorAll(".lingua select, .versoes select")) {
+  const pai = s.parentElement;
+  s.addEventListener("pointerdown", () => pai.classList.add("clicado"));
+  s.addEventListener("keydown", () => pai.classList.remove("clicado"));
+  s.addEventListener("blur", () => pai.classList.remove("clicado"));
+}
