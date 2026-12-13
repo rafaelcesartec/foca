@@ -650,19 +650,79 @@ pre code { font: inherit }
   .carteira .copiar { justify-self: center }
 }
 
-.rodape { border-top: 1px solid var(--line); padding: 64px 0 28px; background: var(--page) }
-.rodape .wrap { display: grid; grid-template-columns: 1fr 2.3fr; gap: 44px }
-.rodape .marca p { color: var(--soft); margin-top: 14px; max-width: 210px }
+.rodape {
+  --altura: max(100vw / 3, min(56vw, 380px));
+  --pixel: calc(var(--altura) / 724);
+  --ciclo: 5.6s;
+  position: relative; isolation: isolate; padding: 64px 0 calc(var(--altura) * .71);
+  background: linear-gradient(var(--page),var(--sky));
+}
+/* A mesma foto mantém a foca no lugar quando a luz e o céu mudam. */
+.descanso {
+  position: absolute; inset: auto 0 0; z-index: -1; height: var(--altura);
+  background: url(/img/descanso.webp) 60% bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent,#0002 12%,#0006 24%,#000 42%);
+}
+[data-theme="dark"] .descanso { mask-image: linear-gradient(transparent 20%,#000 43%) }
+[data-theme="dark"] .descanso::after {
+  content: ""; position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 59% 37% at 45% 65%,#b2cee7,#6688ab 47%,#193a59 92%);
+}
+[data-theme="dark"] .rodape::after {
+  content: ""; position: absolute; inset: auto 0 calc(var(--altura) * .54); z-index: -1;
+  height: calc(var(--altura) * .46); background: url(/img/aurora.webp) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent,#0007 53%,#000 76%,transparent);
+  filter: saturate(1.35) contrast(1.2);
+}
+.rodape .wrap { display: grid; grid-template-columns: 1fr 2.2fr; gap: 32px }
+.rodape .brand { width: fit-content; font-size: 38px; gap: 12px }
+.rodape .selo { width: 52px; height: 52px }
+.rodape .marca p { color: var(--soft); margin-top: 18px; font: 400 25px/1.15 var(--serif); letter-spacing: -.025em; text-wrap: balance }
 .colunas { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px }
-.colunas h2 { margin: 0 0 16px; font: 600 15px var(--sans); letter-spacing: 0 }
-.colunas a { display: block; text-decoration: none; font-size: 15px; color: var(--soft); width: fit-content; margin-top: 9px }
-.colunas a:hover,.colunas a[aria-current] { text-decoration: underline; color: var(--text) }
-.base { grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: 22px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px }
+.colunas h2 { margin: 0 0 14px; font: 400 12px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.colunas a { display: block; text-decoration: none; font-size: 16px; width: fit-content; margin-top: 8px }
+.colunas a:hover,.colunas a[aria-current] { text-decoration: underline; text-underline-offset: .28em; color: var(--accent) }
+.base { grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: 20px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; font-size: 13px }
 @media (max-width: 880px) {
   .rodape .wrap { grid-template-columns: 1fr }
-  .colunas { grid-template-columns: 1fr 1fr; gap: 32px }
+}
+@media (max-width: 640px) {
+  .rodape { padding-top: 44px }
+  .rodape .wrap { gap: 24px }
+  .rodape .marca p { margin-top: 12px; font-size: 22px }
+  .colunas { grid-template-columns: 1fr 1fr; gap: 24px }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Os 33 quadros cobrem só as costelas, a partir de (864, 288) na foto de 2172 × 724. */
+  .descanso::before {
+    content: ""; position: absolute; left: calc(60% - 439.2 * var(--pixel)); top: calc(288 * var(--pixel));
+    width: calc(544 * var(--pixel)); height: calc(224 * var(--pixel));
+    background: url(/img/torax.webp) 0 0 / 100% 3300% no-repeat;
+    animation: inspirar var(--ciclo) steps(32) infinite;
+  }
+  @keyframes inspirar {
+    0%,10%,90%,100% { background-position-y: 0 }
+    48%,51% { background-position-y: 100% }
+  }
+  /* Na foto 3:1, o focinho fica 0,75 altura à esquerda do ponto de recorte (60%). */
+  .rodape .wrap::before,.rodape .marca::before {
+    content: ""; position: absolute; pointer-events: none;
+    right: calc(40% + var(--altura) * .75); bottom: calc(var(--altura) * .355);
+    width: calc(var(--altura) * .26); aspect-ratio: 1.9;
+    background:
+      radial-gradient(ellipse 32% 37% at 39% 42%,#fffe,transparent),
+      radial-gradient(ellipse 40% 30% at 59% 57%,#e1f4ffcc,transparent),
+      radial-gradient(ellipse 26% 17% at 75% 54%,#fffa,transparent);
+    translate: 0 50%; transform-origin: right center; opacity: 0;
+    animation: expirar var(--ciclo) linear infinite;
+  }
+  .rodape .marca::before { animation-delay: .32s; rotate: -8deg }
+  @keyframes expirar {
+    0%,51% { opacity: 0; transform: scale(.09) }
+    60% { opacity: .38; transform: translate(-5%,2%) scale(.52) }
+    71% { opacity: .33; transform: translate(-16%,-11%) scale(.85) }
+    95%,100% { opacity: 0; transform: translate(-38%,-82%) scale(1.34) }
+  }
   [data-theme="dark"] .hero .noite::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 57% 35%,#22eda240,transparent 31%); mix-blend-mode: screen; animation: aurora 10s ease-in-out infinite alternate }
   @keyframes aurora { from { opacity: .2; transform: translate(-12%,8%) } to { opacity: .95; transform: translate(9%,-9%) } }
   @supports (animation-timeline:view()) {
