@@ -185,9 +185,18 @@ pre code { font: inherit }
 .paisagem { overflow: hidden; z-index: -1; background: var(--sky) }
 .paisagem > div { background: var(--scene) var(--position,60% center) / cover no-repeat; transition: opacity .75s ease }
 .dia { --scene: url(/img/dia.webp) }
-.noite { --scene: url(/img/noite.webp) }
+[data-theme="dark"] .hero .paisagem { overflow: visible; clip-path: inset(-40% 0); background: transparent; mask-image: none }
+.hero .noite {
+  /* O céu e o mar extras ficam fora do quadro original para a foca não pular na troca de tema. */
+  inset: -38.5% 0 -37.5%;
+  --scene: url(/img/noite.webp?v=2);
+  background-image: image-set(url(/img/noite.jxl) type("image/jxl"), url(/img/noite.webp?v=2) type("image/webp"));
+  mask-image: linear-gradient(transparent, #0002 7%, #0009 16%, #000 26%, #000 70%, #000e 76%, #0007 82%, #0001 89%, transparent 93%);
+}
+[data-theme="dark"] .hero .dia { opacity: 0 }
 .paisagem::after { content: ""; background: linear-gradient(90deg, color-mix(in srgb,var(--wash) 46%,transparent),transparent 60%),linear-gradient(0deg,var(--page),transparent 14%) }
 [data-theme="dark"] .paisagem::after { background: linear-gradient(180deg,#010b1b85,transparent 16%),linear-gradient(90deg,#031020ce,#031020bf 34%,transparent 63%),linear-gradient(0deg,var(--page),transparent 15%) }
+[data-theme="dark"] .hero .paisagem::after { bottom: -24%; background: linear-gradient(#010b1b85,transparent 14%),linear-gradient(90deg,#031020ce,#031020bf 34%,transparent 63%); mask-image: linear-gradient(#000 70%, transparent) }
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(650px,min(92svh,57vw),1080px); padding: calc(var(--top) + 44px) 0 130px; scroll-margin: 0 }
 .hero .wrap { position: relative; z-index: 1; animation: aparecer .85s var(--ease) }
 .rec { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; margin-bottom: 23px }
@@ -226,6 +235,8 @@ pre code { font: inherit }
 @media (max-width: 900px) {
   .hero { text-align: center; display: block; padding: 105px 0 clamp(300px,77vw,466px); min-height: 0; background: var(--sky) }
   .hero .paisagem { top: auto; height: clamp(335px,86vw,490px); mask-image: linear-gradient(transparent,#000 20%) }
+  [data-theme="dark"] .hero { background: linear-gradient(var(--sky) 70%,var(--page)) }
+  [data-theme="dark"] .hero .paisagem::after { inset: -36% 0 auto; height: 63%; background: radial-gradient(ellipse at center,#01081799 14%,transparent 68%); mask-image: none }
   .hero .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 16%) }
   .hero .paisagem > div { background-position: 84% center }
   .hero h1 { font-size: clamp(48px,13vw,80px) }
@@ -256,11 +267,11 @@ pre code { font: inherit }
 #resultado,#como,#aberto { text-align: center }
 #resultado .lead,#como .lead,#aberto .lead { margin-inline: auto }
 #resultado .lead { max-width: 29em }
-#resultado { padding-top: clamp(64px,6vw,100px) }
 .comparar { --corte: 50%; isolation: isolate; position: relative; margin: 44px auto 0; aspect-ratio: 16/9; border-radius: clamp(14px,2vw,26px); overflow: hidden; background: #142d45; box-shadow: 0 24px 64px var(--shadow), 0 0 0 1px var(--line) }
 .comparar { max-width: min(910px,106vh); margin-top: 22px; aspect-ratio: 1160/522 }
 .comparar .capa { object-position: top left }
-#resultado { padding-block: clamp(38px,4vw,62px) clamp(56px,7vw,100px) }
+#resultado { position: relative; padding-block: clamp(38px,4vw,62px) clamp(56px,7vw,100px) }
+[data-theme="dark"] #resultado { padding-top: clamp(86px,10vw,164px) }
 .comparar:has(input[hidden]) .linha { visibility: hidden }
 .modos { display: inline-flex; padding: 4px; border-radius: 40px; margin-top: 22px; background: var(--chip) }
 .modos button { border-radius: 26px; padding: 11px clamp(10px,2vw,23px); font: 600 15px var(--sans); color: var(--soft) }
