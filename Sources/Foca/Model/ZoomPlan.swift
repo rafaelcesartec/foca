@@ -117,7 +117,10 @@ func planZoom(_ events: [InputEvent], scale: Double = ZoomTuning.scale) -> [Zoom
                 || selection != nil
             guard counts else { continue }  // não abre, não estica e não move o zoom
             if let selection { until = selection.t }
-            let p = selection.map { (x: (event.x + $0.x) / 2, y: (event.y + $0.y) / 2) } ?? caret.map(frame) ?? (x: event.x, y: event.y)
+            // Botão que abre um campo já focado (o "Salvar Como") também traz caret logo depois: o foco fica no botão.
+            let button = event.role.map { ZoomTuning.controlRoles.contains($0) && !ZoomTuning.textRoles.contains($0) } ?? false
+            let p = selection.map { (x: (event.x + $0.x) / 2, y: (event.y + $0.y) / 2) }
+                ?? (button ? nil : caret.map(frame)) ?? (x: event.x, y: event.y)
             let grown = (minX: min(box.minX, p.x), maxX: max(box.maxX, p.x),
                          minY: min(box.minY, p.y), maxY: max(box.maxY, p.y))
             if t - last <= ZoomTuning.mergeGap, !segments.isEmpty,

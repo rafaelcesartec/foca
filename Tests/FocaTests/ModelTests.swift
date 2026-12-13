@@ -875,6 +875,15 @@ private func click(_ t: Double, _ x: Double, _ y: Double, role: String?, clicks:
     #expect(plan[0].x < 0.6)  // foca no texto, não no ponto clicado
 }
 
+@Test func cliqueEmBotaoQueAbreCampoFocaNoBotao() {
+    // O botão abre um diálogo com o campo já focado: o caret aparece longe, mas o zoom vai ao botão.
+    let plan = planZoom([click(5, 0.92, 0.08, role: "AXButton"), caret(5.5, 0.45, 0.39)])
+    #expect(plan.count == 1)
+    #expect(plan[0].x == 0.92 && plan[0].y == 0.08)
+    // Clique num campo de texto continua focando o texto.
+    #expect(planZoom([click(5, 0.6, 0.5, role: "AXTextField"), caret(5.2, 0.4, 0.5)])[0].x < 0.6)
+}
+
 @Test func cliqueTriploPedeZoomOndeNaoTemControle() {
     #expect(planZoom([click(5, 0.3, 0.7, role: "AXStaticText", clicks: 3)]).count == 1)
     #expect(planZoom([click(5, 0.3, 0.7, role: "AXStaticText", clicks: 2)]).isEmpty)
