@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro.png">
-    <img src="docs/assets/banner-claro.png" alt="Foca: record your Mac. The video comes out edited." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro.jpg">
+    <img src="docs/assets/banner-claro.jpg" alt="Foca: Record your screen. Skip the edit." width="100%">
   </picture>
 </p>
 
@@ -42,7 +42,7 @@ place. Want more? Ask Claude Code or Codex, and they edit it for you with the `f
 - **Safe recording**: Foca warns you when the microphone is muted and recovers the recording if the app quits midway.
 - **Aspect ratios**: auto, 16:9, 1:1, 4:5 and 9:16. In vertical, the camera follows your face.
 - **Backgrounds and frame**: wallpaper, gradient, color or photo, with adjustable blur, margin, corners and shadow.
-- **Export** MP4 up to 4K at 30 or 60 fps, or a **GIF that always fits in 10 MB** (GitHub's limit).
+- **Export** MP4 from 720p to 4K at 24, 30 or 60 fps (H.264 or HEVC), or a **GIF that always fits in 10 MB** (GitHub's limit).
 - **Interface in 5 languages**: English, Simplified Chinese, Spanish, Brazilian Portuguese and French.
 
 Recordings live in `~/Movies/Foca`, one `.foca` folder each. The raw recording is never modified: your edits go to an
@@ -98,8 +98,8 @@ To uninstall, drag Foca to the Trash. Your recordings stay in `~/Movies/Foca`.
 
 ## Requirements
 
-- macOS 15 or newer.
-- **Automatic captions need macOS 26 or newer** (they use Apple's on-device speech model). Everything else works on macOS 15.
+- macOS 15 or newer, on Apple Silicon or Intel.
+- **Automatic captions need macOS 26 or newer** (they use Apple's on-device speech model), and so does cutting by text, which reads them. Everything else works on macOS 15.
 - Permissions, asked on first use:
 
 | Permission | What for | |

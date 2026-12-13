@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro-pt.png">
-    <img src="docs/assets/banner-claro-pt.png" alt="Foca: grave a tela do Mac. O vídeo já sai editado." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro-pt.jpg">
+    <img src="docs/assets/banner-claro-pt.jpg" alt="Foca: Grave a tela. Pule a edição." width="100%">
   </picture>
 </p>
 
@@ -14,6 +14,7 @@
   <a href="#como-funciona">Como funciona</a> ·
   <a href="#código-aberto-e-grátis">Código aberto</a> ·
   <a href="#instalar">Instalar</a> ·
+  <a href="#requisitos">Requisitos</a> ·
   <a href="#para-agentes-de-ia">Para agentes de IA</a> ·
   <a href="#desenvolver">Desenvolver</a> ·
   <a href="#licença">Licença</a>
@@ -32,6 +33,8 @@ e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda j�
 |---|---|
 | 🎬 **Dois modos de gravação** | A tela inteira ou uma janela só, com câmera, microfone e o som do Mac juntos. Atalho global: <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>. |
 | 🔍 **Zoom automático** | Aproxima quando você clica num botão, num campo ou começa a digitar, e segue o cursor sem tremer. |
+| 🖱️ **Cursor redesenhado** | Suave, com estilo e tamanho à escolha, e efeitos de clique (onda, ponto ou faíscas). |
+| ⌨️ **Teclas na tela** | Quem assiste vê os atalhos que você aperta. O texto digitado nunca aparece. |
 | ✂️ **Cortes em um clique** | Tira os silêncios e as pausas, mas mantém os trechos em que você está clicando ou digitando. |
 | 📝 **Cortar pelo texto** | Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto. |
 | 🎥 **Câmera automática** | Quando a tela fica parada e você só está falando, o vídeo mostra só você. Mexeu no mouse, a tela volta. |
@@ -42,6 +45,7 @@ e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda j�
 | 💬 **Legendas** | Transcritas no próprio Mac, sem enviar nada para fora, com a palavra falada em destaque. Dá para arrastar. A transcrição precisa do macOS 26. |
 | 🙂 **Câmera que segue o rosto** | No vertical só com a câmera, o enquadramento acompanha o seu rosto. |
 | 🎨 **Fundo e moldura** | Papel de parede do Mac, degradê, cor ou foto, com desfoque ajustável. Na janela, você escolhe o tamanho do app no quadro. |
+| 🌍 **Cinco idiomas** | A interface em português do Brasil, inglês, espanhol, francês e chinês simplificado. |
 | 🤖 **Feito para agentes** | Peça ao Claude Code ou ao Codex: pelo comando `foca`, eles cortam gagueira, mudam a ordem, acertam zooms e legendas por você, e o editor aberto mostra cada mudança na hora. |
 
 ## Como funciona
@@ -49,7 +53,7 @@ e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda j�
 1. **Grave.** Escolha Tela ou Janela na barra de menus, ou aperte <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>.
 2. **Ajuste, se quiser.** O editor abre com tudo pronto: zooms, cortes e formato. Cada trecho liga ou desliga a
    tela e a câmera, e a câmera automática mostra só você quando a tela fica parada.
-3. **Exporte.** MP4 em até 4K, a 30 ou 60 quadros por segundo.
+3. **Exporte.** MP4 de 720p a 4K, a 24, 30 ou 60 quadros por segundo (H.264 ou HEVC), ou um GIF que sempre cabe nos 10 MB do GitHub.
 
 As gravações ficam em `~/Movies/Foca`, uma pasta `.foca` para cada uma. O que foi gravado nunca é alterado: as
 edições vão para um `edits.json` ao lado, então dá para voltar atrás a qualquer momento.
@@ -81,7 +85,14 @@ O Foca se atualiza sozinho: quando sai versão nova, ele oferece atualizar.
 
 Para desinstalar, arraste o Foca para o Lixo. As gravações ficam em `~/Movies/Foca`.
 
+## Requisitos
+
+- macOS 15 ou mais novo, em Mac com Apple Silicon ou Intel.
+- **As legendas automáticas pedem o macOS 26 ou mais novo** (usam o modelo de fala da Apple no próprio Mac), e o Cortar pelo texto também, porque lê as legendas. Todo o resto funciona no macOS 15.
+
 ### Permissões
+
+Pedidas na primeira vez que o Foca precisa delas:
 
 | Permissão | Para quê | |
 |---|---|---|
