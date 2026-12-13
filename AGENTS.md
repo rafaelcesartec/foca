@@ -192,7 +192,7 @@ no changelog do site (`hidden` na `<section>`) e o `promote` a mostra, então o 
 `make release` roda os testes e recusa mudança sem commit nos arquivos do app (`APP_FILES`), porque a tag tem de ser o app
 montado; o `make promote` recusa versão com menos de uma semana no canal de teste (`SOAK`, o padrão do mercado) ou com falha aberta no Sentry
 naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do
-`rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
+`rafaelcesartec/foca`.
 
 `make release VERSION=x.y.z` exige a versão nova no topo da aba Lançados, em `site/public/roadmap/index.html`, e as chaves
 `changelog.vX-Y-Z.*` nos 5 `site/i18n/*.json` (New, Improved e Fixed, escritos para quem usa o app: sem commits, site, testes

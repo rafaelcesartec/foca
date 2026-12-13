@@ -156,9 +156,6 @@ hdiutil create -volname "$(2)" -srcfolder "$(1)" -ov -format UDZO "$(4)" >/dev/n
 endef
 # As versões ficam nas Releases do próprio repositório do código.
 REPO = rafaelcesartec/foca
-# shortcut: os Foca 0.4.0 procuram atualização no repositório antigo, então cada versão sobe nos
-# dois; tirar o OLD_REPO e apagar o foca-releases quando a 0.4.1 estiver no ar há algumas semanas.
-OLD_REPO = rafaelcesartec/foca-releases
 REL = build/release.noindex
 # Envia ao Sentry os símbolos da versão montada: sem eles os relatórios de falha chegam só com endereços. Usa o login da CLI
 # `sentry` deste Mac; se falhar só avisa, porque a publicação não depende disto e o dSYM fica na pasta para enviar depois.
@@ -206,11 +203,10 @@ release:
 	git tag v$(VERSION)
 	git push origin v$(VERSION)
 	gh release create v$(VERSION) $(REL)/foca-$(VERSION).dmg $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(REPO) --verify-tag --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
-	gh release create v$(VERSION) $(REL)/Foca.dmg $(REL)/Foca.zip $(REL)/Foca.zip.sha256 --repo $(OLD_REPO) --target main --prerelease --title "Foca $(VERSION)" --notes-file $(REL)/notes.md
 	@$(call symbols,$(REL))
 	@echo "\nFoca $(VERSION) no ar só para o canal de teste (Ajustes › Receber as novidades antes)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
-	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes (e --repo $(OLD_REPO)), git tag -d v$(VERSION), conserte e lance a versão seguinte."
+	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes, git tag -d v$(VERSION), conserte e lance a versão seguinte."
 
 # Libera para todo mundo a versão que o `make release` subiu: envia o código e a tag (o site publica o changelog) e tira a
 # marca de pré-lançamento. O envio vem antes: se ele falha, nada foi liberado.
@@ -231,7 +227,6 @@ promote:
 			echo "Resolva ou ignore no Sentry, ou libere mesmo assim: make promote VERSION=$(VERSION) FORCE=1"; exit 1; }; \
 		echo "Trava ok: $${hours}h no canal de teste e nenhuma falha aberta em $$release."; }
 	gh release edit v$(VERSION) --repo $(REPO) --prerelease=false --latest
-	gh release edit v$(VERSION) --repo $(OLD_REPO) --prerelease=false --latest
 	@# O changelog da versão aparece no site junto com a liberação.
 	sed -i '' 's|<section class="versao" id="v$(VERSION)" hidden>|<section class="versao" id="v$(VERSION)">|' $(CHANGELOG)
 	git diff --quiet -- $(CHANGELOG) || git commit -m "Changelog da $(VERSION) no ar" -- $(CHANGELOG)
