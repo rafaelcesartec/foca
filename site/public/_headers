@@ -9,3 +9,8 @@
 /fontes/*
   Cache-Control: public, max-age=31536000, immutable
 
+/img/privacidade-800.jxl
+  Content-Type: image/jxl
+/img/privacidade-1600.jxl
+  Content-Type: image/jxl
+

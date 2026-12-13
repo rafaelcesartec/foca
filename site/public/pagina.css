@@ -590,11 +590,15 @@ pre code { font: inherit }
 @media (hover:hover) {
   .captura:hover { transform: translateY(-4px) }
 }
-#privado { padding: clamp(90px,12vw,200px) 0; color: white; background: linear-gradient(95deg,#031325ed, #02182ea8 47%,transparent 76%),url(/img/privacidade-1600.webp) center 49%/cover }
+#privado { position: relative; isolation: isolate; display: grid; align-content: center; min-height: 41vw; padding: 6vw 0; color: white; background: #01091d }
+#privado picture { position: absolute; inset: 0; z-index: -1; overflow: hidden }
+#privado picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#0011259c,transparent 56%) }
+#privado img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 73% 40% }
 #privado h2,#privado .lead { max-width: 47% }
 #privado .lead { color: #ecf6ff }
-@media (max-width: 900px) {
-
-  #privado { background: linear-gradient(0deg,#031325ed,#02182ea8 60%,transparent),url(/img/privacidade-800.webp) center/cover; padding: 140px 0 58px }
+@media (max-width: 760px) {
+  #privado { padding: 65vw 0 56px }
+  #privado picture::after { background: linear-gradient(transparent 48vw,#01091d 100vw) }
+  #privado img { height: auto }
   #privado h2,#privado .lead { max-width: 100% }
 }
