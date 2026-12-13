@@ -293,31 +293,25 @@ pre code { font: inherit }
 #resultado,#como,#aberto { text-align: center }
 #resultado .lead,#como .lead,#aberto .lead { margin-inline: auto }
 #resultado .lead { max-width: 29em }
-.comparar { --corte: 50%; isolation: isolate; position: relative; margin: 44px auto 0; aspect-ratio: 16/9; border-radius: clamp(14px,2vw,26px); overflow: hidden; background: #142d45; box-shadow: 0 24px 64px var(--shadow), 0 0 0 1px var(--line) }
-.comparar { max-width: min(910px,106vh); margin-top: 22px; aspect-ratio: 1160/522 }
-.comparar .capa { object-position: top left }
 #resultado { position: relative; padding-block: clamp(86px,10vw,164px) clamp(56px,7vw,100px) }
-.comparar:has(input[hidden]) .linha { visibility: hidden }
-.modos { display: inline-flex; padding: 4px; border-radius: 40px; margin-top: 22px; background: var(--chip) }
-.modos button { border-radius: 26px; padding: 11px clamp(10px,2vw,23px); font: 600 15px var(--sans); color: var(--soft) }
-.modos button[aria-pressed=true] { background: var(--text); color: var(--page) }
+/* Os dois vídeos lado a lado (um sobre o outro na tela em pé), com um só controle de tempo para comparar o mesmo instante.
+   Vídeos e controle cabem sempre inteiros na tela: --alto é a altura que sobra sob o menu, tirando o controle e uma folga;
+   na largura, o bloco passa da coluna do texto e vai até as margens da página. */
+.comparar { --g: clamp(12px,1.6vw,20px); --alto: calc(100svh - var(--top) - 32px - 52px - var(--g)); display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); width: min(100vw - 2 * var(--gap), 2 * 1.6 * var(--alto) + var(--g)); margin-top: 36px; position: relative; left: 50%; translate: -50% }
+.comparar figure { position: relative; margin: 0; aspect-ratio: 16/10; border-radius: clamp(12px,1.4vw,18px); overflow: hidden; background: #142d45; box-shadow: 0 18px 48px var(--shadow), 0 0 0 1px var(--line); cursor: pointer }
+.comparar video { display: block; width: 100%; height: 100%; object-fit: cover }
+.comparar figcaption { position: absolute; top: 10px; left: 10px; padding: 6px 12px; border-radius: 20px; font: 600 13px var(--sans); color: white; background: #061727bb; border: 1px solid #ffffff36; backdrop-filter: blur(12px); pointer-events: none }
+.comparar figcaption.foca { background: var(--accent); border-color: transparent; color: var(--page) }
+.controle { grid-column: 1/-1; justify-self: center; display: flex; align-items: center; gap: 14px; width: min(640px,100%); padding: 6px 18px 6px 6px; border-radius: 40px; background: var(--chip) }
+.controle input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer }
+.hora { font: 500 14px var(--sans); font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap }
+.play { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--text); color: var(--page) }
+.play svg+svg,.pausado .play svg:first-child { display: none }
+.pausado .play svg+svg { display: block }
+@media (orientation: portrait) { .comparar { grid-template-columns: 1fr; width: min(100vw - 2 * var(--gap), .8 * (var(--alto) - var(--g))) } }
 .edicao a { text-decoration: none }
 .edicao a::after { content: " ↗"; color: var(--accent); font-size: .8em }
 .edicao a:hover { text-decoration: underline }
-@media (max-width: 480px) { .modos button { font-size: 13px; padding: 11px 9px } }
-.comparar > :not(.play) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.comparar .espera { display: grid; place-items: center }
-.comparar:not(.pronto) :is(video,.linha,input),.inicio :not(.pronto) > .play { visibility: hidden }
-.comparar .depois { clip-path: inset(0 0 0 var(--corte)) }
-.comparar .linha { left: var(--corte); width: 2px; margin-left: -1px; background: white; pointer-events: none; box-shadow: 0 0 12px #0004 }
-.comparar .linha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10' fill='none' stroke='%230E2A3B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 1L1 5l4 4M13 1l4 4-4 4'/%3E%3C/svg%3E") center no-repeat; box-shadow: 0 4px 14px rgba(2, 14, 26, .35); }
-.comparar:has(input:focus-visible) .linha::after { outline: 3px solid #69dfff; outline-offset: 3px }
-.comparar input { margin: 0; opacity: 0; cursor: ew-resize; appearance: none; touch-action: pan-y }
-.comparar input::-webkit-slider-thumb { appearance: none; width: 8px; height: 100vh }
-.play { border: 1px solid #ffffff36; border-radius: 90px; background: #061727bb; color: white; backdrop-filter: blur(12px) }
-.play { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center }
-.play svg+svg,.pausado .play svg:first-child { display: none }
-.pausado .play svg+svg { display: block }
 #como,#ia { background: color-mix(in srgb,var(--chip) 57%,transparent) }
 @media (min-width: 861px) {
   #como .wrap { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); align-items: center; gap: 22px 6%; text-align: left }
@@ -378,9 +372,7 @@ pre code { font: inherit }
   #ia .wrap,#perguntas .wrap,.codigo,.tres { grid-template-columns: minmax(0,1fr); gap: 30px }
   .tres { margin-top: 26px }
   .captura { margin-top: 20px }
-  .comparar { margin-top: 22px }
 
-  .play { width: 34px; height: 34px; bottom: 8px; right: 8px }
   .apoio { display: block; text-align: center }
   .apoio .btn { margin-top: 18px }
 }
