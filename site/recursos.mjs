@@ -93,23 +93,24 @@ export function documentacao() {
 
 function miolo(ferramentas, en) {
   const x = (k) => `data-i18n="${k}">${en[k]}`;
-  const ico = (a) => `<svg class="ico" aria-hidden="true"><use href="/recursos.svg#${a}"/></svg>`;
+  const ico = (a) => `<svg class="ico" aria-hidden="true"><use href="/recursos.svg?v=2#${a}"/></svg>`;
   const grupos = (t) => [...new Set(t.recursos.map((r) => r.grupo))];
   const item = (r, h) => {
     const k = (c) => x(`features.f.${r.id}.${c}`);
-    return `          <article class="recurso" id="${r.id}">
-            <${h} ${k("title")}</${h}>
-            <p class="resumo" ${k("summary")}</p>
-            <blockquote class="dor" ${k("pain")}</blockquote>
-            <div class="faz" ${k("what")}</div>
-            <details>
-              <summary ${x("features.details")}</summary>
-              <div class="detalhes">
-                <div><p class="rotulo" ${x("features.how")}</p><div ${k("how")}</div></div>
+    return `          <details class="recurso" id="${r.id}">
+            <summary>
+              <span class="nome" role="heading" aria-level="${h.slice(1)}" ${k("title")}</span>
+              <span class="resumo" ${k("summary")}</span>
+            </summary>
+            <div class="conteudo">
+              <div class="faz" ${k("what")}</div>
+${r.id === "zoom-automatico" ? `              <video controls playsinline muted preload="none" src="/video/zoom.mp4" aria-label="${en["features.f.zoom-automatico.title"]}" data-i18n-attr="aria-label:features.f.zoom-automatico.title"></video>\n` : ""}              <div class="detalhes">
                 <div><p class="rotulo" ${x("features.where")}</p><div ${k("where")}</div></div>
+                <div><p class="rotulo" ${x("features.how")}</p><div ${k("how")}</div></div>
               </div>
-            </details>
-          </article>`;
+              <blockquote class="dor" ${k("pain")}</blockquote>
+            </div>
+          </details>`;
   };
   // numa ferramenta com subgrupos, o subgrupo é o h3 e a funcionalidade desce para h4
   const secao = (t) => {
@@ -130,13 +131,18 @@ ${corpo}
   ].join("\n")).join("\n");
   return `
   <div class="wrap">
-    <h1 ${x("features.h1")}</h1>
-    <p class="lead" ${x("features.lead")}</p>
+    <div class="capa-interna">
+      <div class="paisagem" aria-hidden="true"><div class="dia"></div><div class="noite"></div></div>
+      <h1 ${x("features.h1")}</h1>
+      <p class="lead" ${x("features.lead")}</p>
+      <label class="busca" hidden>${ico("search")}<input type="search" placeholder="${en["features.search"]}" aria-label="${en["features.search"]}" data-i18n-attr="placeholder:features.search,aria-label:features.search"></label>
+    </div>
     <div class="recursos">
       <nav class="indice" aria-label="${en["features.nav"]}" data-i18n-attr="aria-label:features.nav">
 ${indice}
       </nav>
       <div class="ferramentas">
+        <div role="status"><p class="matches" hidden><span ${x("features.matches")}</span> <strong></strong></p><p class="empty" hidden ${x("features.empty")}</p></div>
 ${ferramentas.map(secao).join("\n")}
         <p class="fine" ${x("features.fine")}</p>
         <p style="margin-top:24px"><a class="btn" href="/#baixar"><span ${x("home.dl")}</span></a></p>
@@ -166,7 +172,7 @@ export function gerar() {
     for (const r of t.recursos) for (const [c, v] of Object.entries(r.chaves)) pt[`features.f.${r.id}.${c}`] = v;
   }
   const subgrupos = ferramentas.flatMap((t) => t.recursos.map((r) => r.grupo)).filter(Boolean).map((g) => `features.g.${g}`);
-  const faltam = [...Object.keys(pt), ...new Set(subgrupos), "features.h1", "features.lead", "features.fine", "features.nav", "features.details", "features.how", "features.where"].filter((k) => !(k in en));
+  const faltam = [...Object.keys(pt), ...new Set(subgrupos), "features.h1", "features.lead", "features.fine", "features.nav", "features.search", "features.empty", "features.matches", "features.how", "features.where"].filter((k) => !(k in en));
   if (faltam.length) throw new Error(`faltam no site/i18n/en.json (traduza para o inglês):\n${faltam.join("\n")}`);
   const html = ler(PAGINA);
   const [antes, resto] = html.split(COMECO);

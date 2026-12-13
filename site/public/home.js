@@ -32,6 +32,7 @@ for (const frame of document.querySelectorAll(".comparar, .quadro")) {
   function ready() {
     if (videos.every(v => v.readyState >= 2)) {
       frame.classList.add("pronto");
+      if (second) document.querySelector(".modos").hidden = false;
       update();
     }
   }
@@ -50,6 +51,15 @@ for (const frame of document.querySelectorAll(".comparar, .quadro")) {
       if (Math.abs(second.currentTime - first.currentTime) > .08) second.currentTime = first.currentTime;
     });
     const slider = frame.querySelector("input");
+    const buttons = document.querySelectorAll(".modos button");
+    function show(cut) {
+      slider.hidden = cut !== "50";
+      slider.value = cut;
+      frame.style.setProperty("--corte", cut + "%");
+      for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.cut === cut);
+    }
+    for (const button of buttons) button.addEventListener("click", () => show(button.dataset.cut));
+    show("0");
     slider.addEventListener("input", () => frame.style.setProperty("--corte", slider.value + "%"));
   }
 }

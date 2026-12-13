@@ -19,7 +19,7 @@
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/tema.js?v=2"></script>
-<link rel="stylesheet" href="/pagina.css?v=46">
+<link rel="stylesheet" href="/pagina.css?v=47">
 </head>
 <body class="roadmap">
 
@@ -44,7 +44,11 @@
     <div class="capa-interna">
       <div class="paisagem" aria-hidden="true"><div class="dia"></div><div class="noite"></div></div>
       <h1 data-i18n="roadmap.h1">Foca’s roadmap</h1>
-      <p class="lead" data-i18n="roadmap.lead">Follow what we’re building and suggest what comes next.</p>
+      <p class="lead" data-i18n="roadmap.lead">Follow upcoming changes and browse past releases.</p>
+      <div class="quick">
+        <a class="btn small" href="#shipped" data-latest hidden><span data-i18n="roadmap.latest">Latest release</span></a>
+        <a class="btn small ghost" href="https://github.com/rafaelcesartec/foca/issues/new/choose" data-i18n="roadmap.idea.btn">Suggest an idea</a>
+      </div>
     </div>
 
     <nav class="atalhos" aria-label="Roadmap" data-i18n-attr="aria-label:nav.roadmap">
@@ -535,6 +539,6 @@
   </div>
 </footer>
 <script src="/seletor.js?v=3" defer></script>
-<script src="/roadmap.js?v=2" defer></script>
+<script src="/roadmap.js?v=3" defer></script>
 </body>
 </html>

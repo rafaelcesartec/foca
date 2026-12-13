@@ -41,3 +41,9 @@ for (const t of documentacao()) {
 for (const [k, v] of Object.entries(JSON.parse(ptbr))) if (/^features\.[tf]\./.test(k)) assert.ok(!/próxima versão/i.test(v), `${k}: texto da próxima versão`);
 
 console.log(`recursos: ok (${documentacao().length} ferramentas)`);
+
+// O vídeo real fica só no recurso de zoom, e cada link da inicial precisa abrir um recurso publicado.
+assert.equal(pagina.match(/src="\/video\/zoom.mp4"/g)?.length, 1);
+for (const [, id] of ler("site/public/index.html").matchAll(/href="\/features\/#([^"]+)"/g)) {
+  assert.ok(pagina.includes(`<details class="recurso" id="${id}">`), id);
+}
