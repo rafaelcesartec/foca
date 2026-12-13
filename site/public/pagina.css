@@ -155,24 +155,25 @@ pre code { font: inherit }
 .onda *,.onda *::before,.onda *::after { transition: none !important }
 [data-theme="dark"] .tema svg + svg { display: block }
 .menu-celular,.movel { display: none }
+/* o que some do topo não depende da largura da tela, e sim do que cabe nela: menu.js mede e liga uma etapa por vez */
+.nav .wrap > * { flex-shrink: 0 }
+.nav nav a { white-space: nowrap }
+.nav.menu .menu-celular { display: grid; place-items: center; width: 32px; height: 42px }
+.nav.menu nav { display: none; position: absolute; top: calc(100% + 6px); right: 0; width: min(320px,100%); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px var(--shadow); padding: 14px 20px; align-items: start; gap: 4px; flex-direction: column }
+.nav.menu nav.aberto { display: flex; animation: aparecer .25s var(--ease) }
+.nav.menu nav a { font-size: 17px; min-height: 44px }
+.nav.menu:not(:has(.nav-baixar)) .movel,.nav.sem-baixar .movel { display: block }
+.nav.sem-seta .lingua svg:last-of-type,.nav.sem-baixar .nav-baixar,.nav.sem-github .github,.nav.sem-globo .lingua svg { display: none }
 @media (max-width: 1020px) {
   :root { --top: 68px }
   .nav .wrap { gap: 15px }
-  .menu-celular { display: grid; place-items: center; width: 32px; height: 42px }
-  .nav nav { display: none; position: absolute; top: calc(100% + 6px); right: 0; width: min(320px,100%); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px var(--shadow); padding: 14px 20px; align-items: start; gap: 4px; flex-direction: column }
-  .nav nav.aberto { display: flex; animation: aparecer .25s var(--ease) }
-  .nav nav a { font-size: 17px; min-height: 44px }
   .brand { font-size: 23px; gap: 8px }
   .selo { width: 34px; height: 34px }
 }
 @media (max-width: 720px) {
   :root { --gap: 21px }
-  .nav .github,.nav-baixar,.lingua svg:last-of-type { display: none }
   .nav .wrap { gap: 12px }
-  .tema { flex: none }
-  .movel { display: block }
 }
-@media (max-width: 365px) { .lingua svg { display: none } }
 @media (scripting: none) {
   .tema,.menu-celular,.lingua,.nav-baixar { display: none }
   .movel { display: block }

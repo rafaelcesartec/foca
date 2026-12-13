@@ -236,8 +236,11 @@ presos à esquerda (208 px). Abaixo de 900 px os dois viram uma coluna, e o índ
 **Roadmap:** abas em pílula com a contagem (Tudo, Em andamento, Planejado, Ideias, Lançados) filtram as listas sem
 recarregar; cada item tem o marcador do estado, o título, a frase e o link da versão. Fecha com o convite para sugerir uma ideia no GitHub.
 
-**Topo fixo** de 80 px (68 px abaixo de 1020 px), transparente parado e de vidro depois de rolar 24 px. Abaixo de 1020 px
-as páginas vão para o menu de folha; abaixo de 720 px somem o GitHub e o botão Downloads.
+**Topo fixo** de 80 px (68 px abaixo de 1020 px), transparente parado e de vidro depois de rolar 24 px. O que some do topo
+não depende de um ponto de quebra fixo: o `menu.js` mede se tudo cabe com 32 px de folga e esconde uma coisa por vez, só
+quando falta espaço, nesta ordem: as páginas vão para o menu de folha, some a seta do idioma, o Downloads entra no menu,
+some o GitHub e some o globo. Assim cada idioma e cada página aguentam o quanto cabem (a inicial em inglês fica inteira
+até uns 640 px; o roadmap em francês, até uns 1050 px).
 
 ### Named Rules
 **The Title Over Content Rule.** O dono pediu, em 02/12, seções empilhadas e centradas, nunca o título de um lado e o
