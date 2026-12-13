@@ -289,7 +289,6 @@ pre code { font: inherit }
 .editor { display: block; width: 100%; height: auto }
 .agentes { display: flex; gap: 24px; margin-top: 28px }
 .agente { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600 }
-[data-theme="dark"] .agente:last-child img { filter: invert(1) }
 .pares { background: var(--panel); border-radius: 22px; padding: 8px clamp(18px,2.8vw,44px); box-shadow: 0 20px 60px var(--shadow); border: 1px solid var(--panel-line) }
 .par { padding: 23px 0 }
 .par + .par,.faq details { border-top: 1px solid var(--line) }
