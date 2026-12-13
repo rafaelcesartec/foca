@@ -165,6 +165,7 @@ REL = build/release.noindex
 # A organização vai pelo número, e não pelo nome: o nome (`foca-aurora`) pode ser trocado no painel, e o envio quebraria.
 SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files upload --type dsym
 symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
+CHANGELOG = site/public/changelog/index.html
 # Horas mínimas no canal de teste antes do `make promote` liberar a versão para todo mundo: uma semana, o padrão do mercado
 # (o lançamento em fases da App Store leva 7 dias; o 1Password lança como estável a beta da semana anterior).
 SOAK = 168
@@ -175,6 +176,8 @@ release:
 	@# shortcut: o Info.plist fica de fora porque um release que falhou já trocou a versão nele; muda pouco e à mão.
 	@test -z "$$(git status --porcelain -- $(APP_FILES) ':!Info.plist')" \
 		|| { echo "A versão sai do commit: faça commit ou descarte as mudanças antes de lançar:"; git status --short -- $(APP_FILES) ':!Info.plist'; exit 1; }
+	@grep -q '<section class="versao" id="v$(VERSION)"' $(CHANGELOG) \
+		|| { echo "Falta a v$(VERSION) no topo de $(CHANGELOG) (e as chaves changelog.v... nos 5 site/i18n)."; exit 1; }
 	swift test
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \
@@ -194,8 +197,10 @@ release:
 	shasum -a 256 $(REL)/Foca.zip | cut -d' ' -f1 > $(REL)/Foca.zip.sha256
 	printf 'Foca %s\n\nDownload foca-$(VERSION).dmg, open it and drag Foca to Applications. See https://foca.rafaelcesar.com\n\nSHA-256 of Foca.zip: %s\n' \
 		"$(VERSION)" "$$(cat $(REL)/Foca.zip.sha256)" > $(REL)/notes.md
-	@# Sobe como pré-lançamento: a tag vai sozinha (a Release precisa dela no GitHub; a main só vai no `make promote`).
-	git add Info.plist
+	@# Sobe como pré-lançamento: a tag vai sozinha (a Release precisa dela no GitHub). O changelog da versão fica escondido
+	@# no site até o `make promote`, então o git push da main pode sair a qualquer hora.
+	sed -i '' 's|<section class="versao" id="v$(VERSION)">|<section class="versao" id="v$(VERSION)" hidden>|' $(CHANGELOG)
+	git add Info.plist $(CHANGELOG)
 	git commit -m "Foca $(VERSION)"
 	git tag v$(VERSION)
 	git push origin v$(VERSION)
@@ -224,9 +229,12 @@ promote:
 		[ -z "$$issues" ] || { echo "Falhas abertas no Sentry em $$release:"; echo "$$issues"; \
 			echo "Resolva ou ignore no Sentry, ou libere mesmo assim: make promote VERSION=$(VERSION) FORCE=1"; exit 1; }; \
 		echo "Trava ok: $${hours}h no canal de teste e nenhuma falha aberta em $$release."; }
-	git push origin HEAD v$(VERSION)
 	gh release edit v$(VERSION) --repo $(REPO) --prerelease=false --latest
 	gh release edit v$(VERSION) --repo $(OLD_REPO) --prerelease=false --latest
+	@# O changelog da versão aparece no site junto com a liberação.
+	sed -i '' 's|<section class="versao" id="v$(VERSION)" hidden>|<section class="versao" id="v$(VERSION)">|' $(CHANGELOG)
+	git diff --quiet -- $(CHANGELOG) || git commit -m "Changelog da $(VERSION) no ar" -- $(CHANGELOG)
+	git push origin HEAD v$(VERSION)
 
 # O que vai para dentro do app: com mudança sem commit aqui, o `make release` não sai (a tag tem de ser o app montado).
 APP_FILES = Sources Info.plist Package.swift Package.resolved Localizable.xcstrings Foca.icon Debug.entitlements Foca.entitlements \

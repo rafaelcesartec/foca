@@ -321,7 +321,9 @@ body[data-depth="night"]:not([data-mar]) .rodape::before { display: none; }
 
 /* novidades: o número da versão fica à esquerda e acompanha a rolagem */
 .versao { display: grid; grid-template-columns: 3fr 9fr; gap: 24px 56px; padding: 56px 0; border-top: 1px solid var(--line); }
-.versao:first-of-type { margin-top: 56px; }
+/* Versão de teste fica escondida (hidden) do `make release` ao `make promote`; a margem vai para a primeira à mostra. */
+.versao[hidden] { display: none !important; }
+.versao:nth-child(1 of .versao:not([hidden])) { margin-top: 56px; }
 .versao .quem { align-self: start; position: sticky; top: 100px; }
 .versao .num { font: 400 40px/1.1 var(--serif); letter-spacing: -.02em; }
 .versao .data { display: block; margin-top: 8px; color: var(--faint); font-size: 15.5px; }
@@ -438,7 +440,7 @@ body > .interna:only-child { min-height: 100svh; display: grid; align-content: c
 
 /* novidades: uma versão por bloco, o número e o título no centro e a lista logo abaixo, na mesma coluna */
 .interna .versao { display: block; max-width: 760px; margin: 0 auto; padding: 56px 0; text-align: center; }
-.interna .versao:first-of-type { margin-top: 56px; }
+.interna .versao:nth-child(1 of .versao:not([hidden])) { margin-top: 56px; }
 .interna .versao .quem { position: static; display: grid; justify-items: center; gap: 6px; margin-bottom: 22px; }
 .interna .versao .data { margin: 0; }
 .interna .versao h2, .interna .versao .lead { margin-left: auto; margin-right: auto; }

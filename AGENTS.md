@@ -186,15 +186,15 @@ versão (`git switch -c correcao-0.4.x v0.4.1`), lançada dali e apagada depois;
 
 **Toda versão passa pelo canal de teste antes de sair.** Quem liga "Receber as novidades antes" nos Ajustes (`testChannel`),
 como o Foca instalado no Mac de quem desenvolve, recebe o que o `make release` sobe; os outros só veem a
-versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. Entre o `release` e o `promote`
-não dê `git push`: o changelog iria para o site antes da versão. Versão de teste com defeito é apagada
+versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. O `release` esconde a versão
+no changelog do site (`hidden` na `<section>`) e o `promote` a mostra, então o `git push` sai a qualquer hora. Versão de teste com defeito é apagada
 (o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
 `make release` roda os testes e recusa mudança sem commit nos arquivos do app (`APP_FILES`), porque a tag tem de ser o app
 montado; o `make promote` recusa versão com menos de uma semana no canal de teste (`SOAK`, o padrão do mercado) ou com falha aberta no Sentry
 naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do
 `rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
 
-`make release VERSION=x.y.z` vem junto com a versão nova no topo de `site/public/changelog/index.html` e as chaves
+`make release VERSION=x.y.z` exige a versão nova no topo de `site/public/changelog/index.html` e as chaves
 `changelog.vX-Y-Z.*` nos 5 `site/i18n/*.json` (New, Improved e Fixed, escritos para quem usa o app: sem commits, site, testes
 nem o que só existe em outra branch).
 
