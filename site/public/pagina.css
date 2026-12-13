@@ -488,7 +488,9 @@ pre code { font: inherit }
 .opcoes li:nth-child(3) .servico { color: #b13b31; background: #ffe6de }
 /* Pix e Liquid ocupam a linha toda; quem lê em português os vê primeiro. O destaque é o botão de copiar e o QR code */
 .opcoes > .carteira { flex-basis: 100%; container-type: inline-size }
-:lang(pt) .carteira { order: -1 }
+/* fora do português a Liquid vem antes do Pix; em português, o Pix primeiro */
+:lang(pt) .pix { order: -2 }
+:lang(pt) .liquid { order: -1 }
 /* grade: no computador o QR code fica à direita; no celular desce para antes da linha de copiar */
 .carteira .opcao { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icone corpo qr" ". copia qr"; align-items: start; gap: 18px }
 .carteira .opcao:hover { transform: none; box-shadow: none }
