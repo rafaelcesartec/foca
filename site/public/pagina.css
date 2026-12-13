@@ -385,8 +385,15 @@ pre code { font: inherit }
 .capa-interna .paisagem { inset: calc(-1 * var(--top) - 74px) calc(50% - 50vw) 0 }
 .capa-interna .lead { max-width: min(48%,470px); margin-top: 12px }
 .capa-interna h1 { font-size: clamp(54px,5.8vw,86px) }
-.capa-interna .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 34%),linear-gradient(90deg,color-mix(in srgb,var(--wash) 74%,transparent),transparent 74%) }
-[data-theme="dark"] .capa-interna .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 34%),linear-gradient(180deg,#01112790,transparent 28%),linear-gradient(90deg,#011127ed,#011127bb 43%,transparent 74%) }
+/* Como no fim da inicial: a imagem some embaixo numa curva suave e o véu é um halo atrás do título, para não se ver onde
+   a imagem termina e o fundo começa. */
+.capa-interna .paisagem { mask-image: linear-gradient(#000 55%,#000d 66%,#0008 78%,#0003 89%,transparent) }
+.capa-interna .paisagem::after {
+  --veu: color-mix(in srgb,var(--wash) 85%,transparent);
+  --forma: 42% 55% at 24% 58%;
+  background: radial-gradient(ellipse var(--forma),var(--veu),color-mix(in srgb,var(--veu) 92%,transparent) 30%,color-mix(in srgb,var(--veu) 60%,transparent) 58%,color-mix(in srgb,var(--veu) 20%,transparent) 80%,transparent);
+}
+[data-theme="dark"] .capa-interna .paisagem::after { --veu: var(--page); --forma: 46% 60% at 24% 58% }
 /* O iceberg, a parte mais bonita, fica à direita: quando a tela estreita, a imagem perde o lado esquerdo. */
 .fim .paisagem > div { --position: right center }
 .fim .dia,.capa-interna .dia { --scene: url(/img/gelo-dia.webp) }
@@ -508,8 +515,8 @@ pre code { font: inherit }
   .capa-interna .lead { max-width: 76%; font-size: 17px }
   .capa-interna .paisagem > div { background-position: right 50% }
   .capa-interna { padding-bottom: 76px }
-  .capa-interna .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 40%),linear-gradient(90deg,#e2effbe6,#e2effb70 70%,transparent) }
-  [data-theme="dark"] .capa-interna .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 40%),linear-gradient(90deg,#031126fa,#031126a6 70%,transparent) }
+  .capa-interna .paisagem::after,[data-theme="dark"] .capa-interna .paisagem::after { --forma: 95% 50% at 30% 62% }
+  .capa-interna .paisagem::after { --veu: color-mix(in srgb,var(--wash) 90%,transparent) }
 }
 
 /* Roadmap */
