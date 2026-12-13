@@ -1,56 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#1B1F29"/><defs>
-    <!-- em unidades do desenho: corpo e nadadeira pegam a mesma cor em cada altura, e a emenda some -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Foca · Dia</title>
+  <defs>
+    <clipPath id="shape"><rect width="1024" height="1024" rx="230"/></clipPath>
+
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#75B9F0"/>
+      <stop offset=".28" stop-color="#AAD8FF"/>
+      <stop offset=".52" stop-color="#FFEDEB"/>
+      <stop offset=".67" stop-color="#FFD3C3"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx=".22" cy=".54" r=".53">
+      <stop stop-color="#FFE6C8"/>
+      <stop offset=".42" stop-color="#FFD7CA" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#FFE9E2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bank" x2="0" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".32" stop-color="#F2FAFF"/>
+      <stop offset="1" stop-color="#A3CCF2"/>
+    </linearGradient>
+    <filter id="haze" x="-.2" y="-1" width="1.4" height="3"><feGaussianBlur stdDeviation="11"/></filter>
+    <radialGradient id="cantos" r=".7">
+      <stop offset=".68" stop-color="#3567A9" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3567A9" stop-opacity=".23"/>
+    </radialGradient>
+    <linearGradient id="peaks" x2="0.24" y2="1"><stop stop-color="#FFF6F1"/><stop offset="1" stop-color="#E2F6FF"/></linearGradient>
+    <linearGradient id="blue" x2="0.3" y2="1"><stop stop-color="#B7DCF8"/><stop offset="1" stop-color="#659FD5"/></linearGradient>
+    <linearGradient id="face" x2="0.56" y2="1"><stop stop-color="#F7FFFF"/><stop offset="1" stop-color="#93C8ED"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#9FD5EE"/><stop offset="1" stop-color="#4888C1"/></linearGradient>
+    <linearGradient id="lit" x2="0.6" y2="1"><stop stop-color="#FFF8ED"/><stop offset="1" stop-color="#D4E8FF"/></linearGradient>
+    <filter id="blurWater" x="-15%" y="-200%" width="130%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <radialGradient id="light" cx=".25" cy="0" r=".64">
+      <stop stop-color="#FFF8EC" stop-opacity="0.83"/>
+      <stop offset="1" stop-color="#D9F8FF" stop-opacity="0"/>
+    </radialGradient>
+
+
     <linearGradient id="pelo" gradientUnits="userSpaceOnUse" x1="0" y1="26" x2="0" y2="82">
-      <stop offset="0" stop-color="#F6F8FC"/>
-      <stop offset="1" stop-color="#C3CEDF"/>
+      <stop offset="0" stop-color="#33446B"/>
+      <stop offset="1" stop-color="#141D33"/>
     </linearGradient>
-    <!-- a ponta da nadadeira escurece aos poucos; na raiz é transparente -->
     <linearGradient id="pata" gradientUnits="userSpaceOnUse" x1="62" y1="70" x2="80" y2="81">
-      <stop offset="0" stop-color="#9DADC6" stop-opacity="0"/>
-      <stop offset="1" stop-color="#9DADC6" stop-opacity="0.9"/>
+      <stop offset="0" stop-color="#3B4C73" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3B4C73" stop-opacity="0.9"/>
     </linearGradient>
-    <!-- a dobra onde a nadadeira encosta no corpo: sombra que some para cima -->
     <linearGradient id="dobra" gradientUnits="userSpaceOnUse" x1="64.6" y1="69.3" x2="66" y2="66">
       <stop offset="0" stop-color="#3A4E78" stop-opacity="0.30"/>
       <stop offset="1" stop-color="#3A4E78" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="bola" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#FF7A6E"/>
-      <stop offset="0.55" stop-color="#FF453A"/>
-      <stop offset="1" stop-color="#D92B22"/>
+    <radialGradient id="bola" cx=".5" cy=".5" r=".52" fx=".26" fy=".19">
+      <stop stop-color="#FFB0A2"/>
+      <stop offset=".28" stop-color="#FF695A"/>
+      <stop offset=".57" stop-color="#FF392F"/>
+      <stop offset=".83" stop-color="#D91C20"/>
+      <stop offset=".96" stop-color="#AF1221"/>
+      <stop offset="1" stop-color="#CC2630"/>
+    </radialGradient>
+    <radialGradient id="bounce" cx=".56" cy="1.06" r=".44">
+      <stop stop-color="#FFB4AF" stop-opacity=".64"/>
+      <stop offset=".85" stop-color="#FF716E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glint">
+      <stop stop-color="#FFF" stop-opacity=".98"/>
+      <stop offset=".47" stop-color="#FFF" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFF5EA" stop-opacity="0"/>
     </radialGradient>
     <filter id="sombra" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="1.5"/></filter>
     <filter id="contato" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="0.5"/></filter>
-  </defs>
 
-  <!-- Desenho em grade de 100 unidades, escalado para a tela de 1024 px do Icon Composer -->
+    <filter id="depth" x="-.3" y="-.3" width="1.6" height="1.6"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#061235" flood-opacity="0.22"/></filter>
+  </defs>
+  <g clip-path="url(#shape)">
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#dawn)"/>
+  <g fill="#FFF9F6" filter="url(#haze)">
+    <path opacity=".64" d="M-50 139 Q133 232 448 239 C272 252 127 235 -50 201Z"/>
+    <path opacity=".52" d="M-20 271 Q96 282 284 274 Q80 320 -20 297Z"/>
+    <path opacity=".56" d="M1050 361 Q896 417 485 427 Q875 455 1050 405Z"/>
+  </g>
+  <path fill="#D3DEE9" d="M0 698V553L168 594 267 528 319 547 409 506 458 523 538 588 710 534 825 591 1024 484V698Z"/>
+  <path fill="url(#lit)" opacity=".84" d="M338 535 409 506 458 523 538 588 458 547 431 548 404 528Z"/>
+  <path fill="url(#peaks)" d="M0 486 52 499 124 454 162 449 222 405 Q233 397 244 407 L321 482 349 490 437 580 495 599 559 656 559 698H0Z"/>
+  <path fill="url(#blue)" d="M233 402 Q239 403 244 407 L321 482 349 490 437 580 495 599 559 656V698H345L295 572 270 550 278 529 247 473Z"/>
+  <path fill="url(#face)" d="M0 486 52 499 124 454 162 449 224 407 166 479 155 521 129 529 85 647 0 652Z"/>
+  <path fill="url(#face)" d="M154 657 196 550 223 522 245 469 278 529 270 550 295 572 345 698H155Z"/>
+  <path fill="url(#peaks)" opacity=".46" d="M321 482 349 490 437 580 495 599 522 625 408 590Z"/>
+  <path fill="url(#face)" d="M0 575 103 602 150 593 219 630 261 634 382 678 455 698H0Z"/>
+  <path fill="url(#peaks)" d="M617 698 755 591 819 578 914 506 975 495 1024 459V698Z"/>
+  <path fill="url(#blue)" d="M791 698 872 616 914 506 975 495 1024 459V698Z"/>
+  <path fill="url(#face)" d="M873 698 927 608 976 557 1024 549V698Z"/>
+  <path fill="url(#lit)" d="M815 698 914 651 979 642 1024 610V698Z"/>
+  <path fill="url(#blue)" d="M985 698 1024 626V698Z"/>
+  <rect y="696" width="1024" height="172" fill="url(#water)"/>
+  <rect y="696" width="1024" height="172" fill="url(#light)"/>
+  <path fill="url(#peaks)" opacity=".55" filter="url(#blurWater)" d="M0 698H218L146 786 0 822ZM860 698H1024V750L986 741 957 808Z"/>
+  <g fill="#F9FFFF">
+    <rect y="695" width="1024" height="4" opacity=".72"/>
+    <path opacity=".62" d="M0 729 199 733 0 736ZM857 720 1024 718V724ZM770 766 965 771 753 773ZM36 776 251 771 330 778Z"/>
+    <path opacity=".42" d="M897 744 1024 740V747ZM0 756 309 763 0 764Z"/>
+  </g>
+  <path fill="url(#bank)" d="M0 802 C180 778 400 794 600 802 C780 809 900 784 1024 798 L1024 1024 L0 1024 Z"/>
+  <path fill="#FFFFFF" opacity=".61" filter="url(#haze)" d="M0 899 Q228 931 628 908 Q342 970 0 935ZM610 970 Q881 960 1024 900V942Z"/>
+  <rect width="1024" height="1024" fill="url(#cantos)"/>
+
+    <g filter="url(#depth)">
   <g transform="scale(10.24) translate(0 3)">
-    <!-- sombra no chão: uma larga e macia, e a de contato, mais curta, debaixo do corpo -->
-    <ellipse cx="48" cy="81.6" rx="33" ry="2.6" fill="#000" opacity="0.35" filter="url(#sombra)"/>
-    <ellipse cx="50" cy="81.2" rx="24" ry="1.1" fill="#000" opacity="0.35" filter="url(#contato)"/>
-    <!-- corpo: a cauda erguida à esquerda equilibra a bola à direita -->
-    <path fill="url(#pelo)" d="M26 70 C34 77 46 79 57 78 C65 77 71 73 72 66 C73 59 69 54 69 48 C69 44 71 42 74 39 L79.5 32.5 C81.5 29.5 78.5 26.5 75.5 27.5 C72.5 28.5 70.5 28 67.5 27 C61.5 25 55.5 29 54.5 36 C53.5 43 52 49 47 55 C42 61 36 64 30 64 C26 64 23 61 21 57 C19.5 53.2 16.4 50.7 13.4 50.8 C12.4 50.8 12 51.6 12.5 52.5 C13.9 55 15.4 57 16 59 C13.6 60.1 11.4 62.2 10.3 65 C9.9 66 10.4 66.6 11.4 66.9 C16 68 21.5 68.3 26 70 Z"/>
-    <!-- nadadeira da frente: mesma cor do corpo (a emenda some), com a dobra em cima e a ponta mais escura, apoiada no chão -->
+    <ellipse cx="53" cy="80.55" rx="29" ry="1.72" fill="#062043" opacity="0.2" filter="url(#sombra)"/>
+    <g fill="#03142C" opacity="0.34" filter="url(#contato)">
+      <ellipse cx="50.6" cy="80.36" rx="15.8" ry=".88"/>
+      <ellipse cx="72" cy="81.25" rx="8.1" ry=".61"/>
+    </g>
+    <path fill="url(#pelo)" d="M26 70 C34 77.5 40 80.55 48 80.55 L53 80.55 C64 80.55 71 74.5 72 66 C73 59 69 54 69 48 C69 44 71 42 74 39 L79.5 32.5 C81.5 29.5 78.5 26.5 75.5 27.5 C72.5 28.5 70.5 28 67.5 27 C61.5 25 55.5 29 54.5 36 C53.5 43 52 49 47 55 C42 61 36 64 30 64 C26 64 23 61 21 57 C19.5 53.2 16.4 50.7 13.4 50.8 C12.4 50.8 12 51.6 12.5 52.5 C13.9 55 15.4 57 16 59 C13.6 60.1 11.4 62.2 10.3 65 C9.9 66 10.4 66.6 11.4 66.9 C16 68 21.5 68.3 26 70 Z"/>
     <path fill="url(#dobra)" d="M57.8 68 C62.3 66.6 66.6 68.6 70.6 72 C67 66.6 61.3 64.4 57.8 68 Z"/>
     <path fill="url(#pelo)" d="M58.5 67.5 C62.5 66.5 66.5 68.5 70 71.5 C73 74 76 76.3 78.6 77.6 C81 78.8 81 81.2 78.2 81.4 C71.5 81.9 63.5 81.2 58 77.8 C55.8 76.4 55.5 70 58.5 67.5 Z"/>
     <path fill="url(#pata)" d="M58.5 67.5 C62.5 66.5 66.5 68.5 70 71.5 C73 74 76 76.3 78.6 77.6 C81 78.8 81 81.2 78.2 81.4 C71.5 81.9 63.5 81.2 58 77.8 C55.8 76.4 55.5 70 58.5 67.5 Z"/>
-    <circle cx="66.5" cy="33.5" r="1.7" fill="#14161C"/>
-    <!-- a bola é o botão de gravar -->
+    <circle cx="66.5" cy="33.5" r="1.7" fill="#E6EEFF"/>
     <circle cx="82" cy="20" r="7.5" fill="url(#bola)"/>
+    <circle cx="82" cy="20" r="7.5" fill="url(#bounce)"/>
+    <ellipse cx="78.83" cy="16.44" rx="2.55" ry="1.21" transform="rotate(-42 78.83 16.44)" fill="url(#glint)"/>
   </g>
-  <!-- acabamento da borda, como o macOS dá ao ícone do app: luz em cima, sombra embaixo e um brilho leve no canto -->
-  <defs>
+</g>
+  </g>
+<defs>
     <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF" stop-opacity="0.60"/>
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.44"/>
       <stop offset="0.3" stop-color="#FFF" stop-opacity="0.14"/>
       <stop offset="0.72" stop-color="#000" stop-opacity="0.06"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.22"/>
     </linearGradient>
     <radialGradient id="luz" cx="0.28" cy="0.06" r="0.85">
-      <stop offset="0" stop-color="#FFF" stop-opacity="0.16"/>
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.085"/>
       <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1024" height="1024" rx="230" fill="url(#luz)"/>
-  <rect x="9" y="9" width="1006" height="1006" rx="221" fill="none" stroke="url(#borda)" stroke-width="18"/>
+  <rect x="5" y="5" width="1014" height="1014" rx="225" fill="none" stroke="url(#borda)" stroke-width="10"/>
 </svg>

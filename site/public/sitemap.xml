@@ -81,46 +81,6 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/features/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/features/"/>
   </url>
-  <url><loc>https://foca.rafaelcesar.com/download/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/download/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/download/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/download/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/download/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/download/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/download/"/>
-  </url>
-  <url><loc>https://foca.rafaelcesar.com/pt-br/download/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/download/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/download/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/download/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/download/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/download/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/download/"/>
-  </url>
-  <url><loc>https://foca.rafaelcesar.com/es/download/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/download/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/download/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/download/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/download/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/download/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/download/"/>
-  </url>
-  <url><loc>https://foca.rafaelcesar.com/fr/download/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/download/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/download/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/download/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/download/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/download/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/download/"/>
-  </url>
-  <url><loc>https://foca.rafaelcesar.com/zh/download/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/download/"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/download/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://foca.rafaelcesar.com/es/download/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://foca.rafaelcesar.com/fr/download/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foca.rafaelcesar.com/zh/download/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foca.rafaelcesar.com/download/"/>
-  </url>
   <url><loc>https://foca.rafaelcesar.com/changelog/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://foca.rafaelcesar.com/changelog/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://foca.rafaelcesar.com/pt-br/changelog/"/>

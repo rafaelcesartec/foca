@@ -16,6 +16,10 @@ export async function onRequest({ request, env, next }) {
   // HEAD também: robô e leitor de link perguntam com HEAD antes de ler, e a página traduzida não existe como arquivo.
   if (!["GET", "HEAD"].includes(request.method) || !ehPagina(caminho)) return next();
 
+  if (caminho === "/download" || caminho === "/download/") {
+    return redirecionar(montar("/", idioma ?? "en") + url.search + "#baixar", 308);
+  }
+
   if (idioma) {
     if (!url.pathname.endsWith("/")) return redirecionar(`${url.pathname}/${url.search}`, 308);
     const original = await env.ASSETS.fetch(new Request(new URL(caminho, url)));

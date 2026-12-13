@@ -7,11 +7,12 @@ const lembrar = (l) => { document.cookie = `lang=${l}; max-age=31536000; path=/;
 
 document.querySelectorAll("a[data-lang]").forEach((a) => {
   a.href = destino(a.dataset.lang);
-  // o endereço pode mudar sem recarregar (o seletor de canal do download): o link se refaz na hora do clique
+  // O filtro do roadmap e o índice de versões mudam a âncora sem recarregar a página.
   a.addEventListener("click", () => { lembrar(a.dataset.lang); a.href = destino(a.dataset.lang); });
 });
 const seletor = document.querySelector("select.idioma");
 if (seletor) {
   seletor.value = atual;
+  seletor.parentElement.querySelector("span").textContent = atual.split("-")[0].toUpperCase();
   seletor.addEventListener("change", () => { lembrar(seletor.value); location.href = destino(seletor.value); });
 }

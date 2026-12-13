@@ -57,7 +57,7 @@ for (const l of IDIOMAS.slice(1)) {
     if (en[k] !== "") assert.ok(v.trim() !== "", `${l}: ${k} vazio`);
   }
 }
-const paginas = ["index.html", "features/index.html", "changelog/index.html", "privacy/index.html", "download/index.html", "donate/index.html", "roadmap/index.html"];
+const paginas = ["index.html", "features/index.html", "changelog/index.html", "privacy/index.html", "donate/index.html", "roadmap/index.html"];
 const usadas = new Set();
 for (const p of paginas) {
   const html = readFileSync(new URL(`./public/${p}`, import.meta.url), "utf8");
@@ -67,8 +67,25 @@ for (const p of paginas) {
 for (const k of usadas) assert.ok(k in en, `chave usada e ausente do en.json: ${k}`);
 for (const k of Object.keys(en)) assert.ok(usadas.has(k), `chave do en.json que nenhuma página usa: ${k}`);
 
+// A home tem de continuar instalável mesmo se o GitHub não responder à consulta de versão.
+const pagina = (p) => readFileSync(new URL(`./public/${p}`, import.meta.url), "utf8");
+const hero = pagina("index.html").match(/<section id="baixar"[\s\S]+?<\/section>/)[0];
+assert.ok(hero.includes('href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg"'));
+assert.ok(hero.includes("<code>brew install --cask rafaelcesartec/foca/foca</code>"));
+assert.ok(hero.includes("<code>curl -fsSL https://foca.rafaelcesar.com/install.sh | bash</code>"));
+
+// Cada filtro leva a uma seção e cada versão lançada no roadmap leva a uma nota publicada.
+const roadmap = pagina("roadmap/index.html");
+const notas = pagina("changelog/index.html");
+for (const [, id] of roadmap.matchAll(/href="#([^"]+)"/g)) assert.ok(roadmap.includes(`id="${id}"`), id);
+for (const [, id] of roadmap.matchAll(/href="\/changelog\/#([^"]+)"/g)) {
+  assert.ok(notas.includes(`<section class="versao" id="${id}">`), id);
+}
+
 // o mapa do site traz toda página nos 5 idiomas
 const mapa = readFileSync(new URL("./public/sitemap.xml", import.meta.url), "utf8");
+assert.ok(!mapa.includes("/download/"));
+for (const l of IDIOMAS) assert.equal(prefixar("/#baixar", l), montar("/", l) + "#baixar");
 for (const p of paginas) for (const l of IDIOMAS) {
   const url = `https://foca.rafaelcesar.com${l === "en" ? "" : `/${l}`}/${p.replace(/index\.html$/, "")}`;
   assert.ok(mapa.includes(`<loc>${url}</loc>`), `falta no sitemap.xml: ${url}`);

@@ -1,18 +1,17 @@
-// #pergunta numa pergunta fechada (um link de fora): abre a pergunta ao chegar nela
-const abrirPergunta = () => { const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (alvo?.tagName === "DETAILS") alvo.open = true; };
-addEventListener("hashchange", abrirPergunta);
-abrirPergunta();
-
 // Copiar dos comandos: o ícone vira ✓ e o rótulo vira "Copiado" (traduzido no data-ok) por um instante.
 for (const b of document.querySelectorAll(".copiar")) b.addEventListener("click", async () => {
   b.dataset.rotulo ??= b.title;
-  try { await navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent); } catch { return; }
+  const code = b.parentElement.querySelector("code");
+  try { await navigator.clipboard.writeText(code.textContent); } catch {
+    window.getSelection()?.selectAllChildren(code);
+    return;
+  }
   b.classList.add("copiado"); b.title = b.dataset.ok; b.setAttribute("aria-label", b.dataset.ok);
   clearTimeout(b.volta);
   b.volta = setTimeout(() => { b.classList.remove("copiado"); b.title = b.dataset.rotulo; b.setAttribute("aria-label", b.dataset.rotulo); }, 1600);
 });
 
-// O botão baixa o dmg com a versão no nome (foca-0.4.2.dmg); a linha "Versão {v}" da página de download vem da mesma resposta.
+// O botão baixa o dmg com a versão no nome (foca-0.4.2.dmg); a linha "Versão {v}" da seção de download vem da mesma resposta.
 // Sem resposta da API do GitHub, ou numa versão sem esse arquivo, fica o endereço fixo (Foca.dmg), que baixa a mesma coisa,
 // e a linha continua escondida.
 const botoes = document.querySelectorAll('a[href$="/releases/latest/download/Foca.dmg"]');
