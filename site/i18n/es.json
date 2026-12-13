@@ -418,7 +418,6 @@
   "changelog.v0-3-1.improved.1": "Las transiciones tienen nombres cortos (Corte, Disolución, Negro…) y la duración se elige con tres botones: 0,3, 0,5 o 1 segundo.",
   "changelog.v0-3-1.improved.2": "Las pistas de la línea de tiempo son un poco más bajas, para que quepa más en la pantalla.",
   "changelog.v0-3-1.fixed.1": "La pista de subtítulos ahora acepta una frase nueva en el espacio de una frase a la que se le cortaron todas las palabras.",
-  "nav.downloads": "Descargas",
   "home.result.h2": "Una grabación, dos resultados.",
   "home.result.lead": "Arrastra la línea para comparar el original con la edición automática de Foca.",
   "home.result.before": "Antes",

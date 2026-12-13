@@ -418,7 +418,6 @@
   "changelog.v0-3-1.improved.1": "As transições ganharam nomes curtos (Corte, Dissolver, Preto…) e a duração se escolhe em três botões: 0,3, 0,5 ou 1 segundo.",
   "changelog.v0-3-1.improved.2": "As faixas da linha do tempo ficaram um pouco mais baixas, para caber mais na tela.",
   "changelog.v0-3-1.fixed.1": "A faixa de legenda agora aceita uma frase nova no espaço de uma frase que teve todas as palavras cortadas.",
-  "nav.downloads": "Downloads",
   "home.result.h2": "Uma gravação, dois resultados.",
   "home.result.lead": "Arraste a linha para comparar a gravação original com a edição automática do Foca.",
   "home.result.before": "Antes",

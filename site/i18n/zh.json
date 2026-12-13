@@ -418,7 +418,6 @@
   "changelog.v0-3-1.improved.1": "转场改用简短的名称（直切、溶解、黑色……），时长用三个按钮选择：0.3、0.5 或 1 秒。",
   "changelog.v0-3-1.improved.2": "时间线轨道稍微矮了一些，屏幕上能显示更多内容。",
   "changelog.v0-3-1.fixed.1": "如果某句字幕的所有词都被剪掉，现在可以在它的位置添加新字幕句。",
-  "nav.downloads": "下载",
   "home.result.h2": "一次录制，两种效果。",
   "home.result.lead": "拖动滑块，对比原始录屏和 Foca 自动剪辑的效果。",
   "home.result.before": "之前",

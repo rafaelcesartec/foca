@@ -418,7 +418,6 @@
   "changelog.v0-3-1.improved.1": "Transitions have short names (Cut, Dissolve, Black…) and the duration is picked with three buttons: 0.3, 0.5 or 1 second.",
   "changelog.v0-3-1.improved.2": "Timeline tracks are a little shorter, so more fits on screen.",
   "changelog.v0-3-1.fixed.1": "The caption track now accepts a new caption where one had all its words cut.",
-  "nav.downloads": "Downloads",
   "home.result.h2": "One recording. Two views.",
   "home.result.lead": "Drag the slider to compare the original recording with Foca’s automatic edit.",
   "home.result.before": "Before",
