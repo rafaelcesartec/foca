@@ -144,6 +144,8 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
             // desenho (GPU) em fila, um quadro de cada vez.
             let destination = CIRenderDestination(pixelBuffer: output)
             destination.colorSpace = RenderContext.colorSpace
+            // O quadro sai em sRGB: com a marca 709 da composição, o player e o exportador clareariam os escuros.
+            CVBufferSetAttachment(output, kCVImageBufferTransferFunctionKey, kCVImageBufferTransferFunction_sRGB, .shouldPropagate)
             let pending = Pending(request: request, output: output)
             do {
                 pending.task = try RenderContext.shared.startTask(toRender: image, from: CGRect(origin: .zero, size: size),
