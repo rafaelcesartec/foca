@@ -59,7 +59,7 @@ struct MenuContent: View {
                     dismissAnd { model.show(.settings) }
                 }
                 MenuRow(title: "Apoiar o Foca", systemImage: "heart") {
-                    dismissAnd { NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/rafaelcesartec")!) }
+                    dismissAnd { NSWorkspace.shared.open(URL(string: "https://foca.rafaelcesar.com/donate/")!) }
                 }
                 MenuRow(title: "Sair do Foca", systemImage: "power", hint: "⌘Q") { NSApp.terminate(nil) }
             }
