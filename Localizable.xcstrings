@@ -319,36 +319,36 @@
         }
       }
     },
-    "%@ · %lld fps · %@ · cerca de %@": {
+    "%@ · %lld fps · %@ · até %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %lld fps · %@ · about %@"
+            "value": "%@ · %lld fps · %@ · up to %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %lld fps · %@ · aprox. %@"
+            "value": "%@ · %lld fps · %@ · hasta %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %lld fps · %@ · environ %@"
+            "value": "%@ · %lld fps · %@ · jusqu’à %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ · %2$lld fps · %3$@ · cerca de %4$@"
+            "value": "%1$@ · %2$lld fps · %3$@ · até %4$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %lld fps · %@ · 约 %@"
+            "value": "%@ · %lld fps · %@ · 最多 %@"
           }
         }
       }

@@ -194,7 +194,8 @@ enum Exporter {
         do { try writer.finish() } catch { throw FocaError.message(String(localized: "Não foi possível terminar o GIF: \(error.localizedDescription)")) }
     }
 
-    /// O peso do MP4 antes de exportar, para a interface mostrar: segue o bitrate pedido. O do GIF é o `GIFFit.choose`.
+    /// O teto do peso do MP4, para a interface mostrar: o bitrate pedido é um limite, e tela parada sai com um terço dele ou
+    /// menos. Medir uma amostra não acertou (o peso vem em picos e o codificador começa econômico). O do GIF é o `GIFFit.choose`.
     static func estimatedBytes(_ settings: ExportSettings, size: CGSize, duration: Double) -> Double {
         Double(bitrate(settings, size: size, fps: settings.fps)) / 8 * duration
     }

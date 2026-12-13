@@ -171,7 +171,7 @@ struct ExportPanel: View {
 
     // MARK: Tamanhos
 
-    /// O peso estimado do que sai, em bytes.
+    /// O teto do peso do que sai, em bytes: o arquivo real fica abaixo, quanto mais parada a tela, mais.
     private var estimatedBytes: Double? {
         model.video.map { Exporter.estimatedBytes(settings, size: $0.outputSize(settings), duration: model.duration) }
     }
@@ -184,12 +184,12 @@ struct ExportPanel: View {
         }
     }
 
-    /// "1920 × 1080 · 60 fps · 0:17 · cerca de 26 MB"
+    /// "1920 × 1080 · 60 fps · 0:17 · até 26 MB"
     private var summary: String {
         guard let size = sizeText(settings) else { return "" }
         let bytes = estimatedBytes ?? 0
-        // `.file`: MB até 1000, depois GB ("cerca de 2,9 GB" em vez de "2.935 MB").
-        return String(localized: "\(size) · \(settings.fps) fps · \(Format.elapsed(model.duration)) · cerca de \(Int64(bytes).formatted(.byteCount(style: .file)))")
+        // `.file`: MB até 1000, depois GB ("até 2,9 GB" em vez de "2.935 MB").
+        return String(localized: "\(size) · \(settings.fps) fps · \(Format.elapsed(model.duration)) · até \(Int64(bytes).formatted(.byteCount(style: .file)))")
     }
 
     // MARK: Exportar
