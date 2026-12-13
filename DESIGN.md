@@ -370,7 +370,8 @@ Todo raster que o site usa, e de onde veio.
 
 | Arquivo (`site/public/`) | Onde aparece | Origem |
 |---|---|---|
-| `img/dia.webp`, `img/noite.webp` | o topo da inicial: a foca com a bola no gelo, de dia e de noite com a aurora | ilustração fotorrealista, o mesmo enquadramento nas duas (commit 8165892, 13/12/2026) |
+| `img/dia.webp`, `img/noite-base.{jxl,webp}` | A foca e a bola no topo da inicial, no mesmo enquadramento nos dois temas. | Ilustrações originais do site (8165892). |
+| `img/dia-agua.{jxl,webp}`, `img/noite.{jxl,webp}` | Os reflexos na água se estendem até a mesma altura nos dois temas. À noite, a aurora continua pelo céu. O centro fica mascarado para preservar a posição da foca. | Extensão da cena noturna (f037dc2) e versão diurna gerada a partir das duas paisagens do site. |
 | `img/gelo-dia.webp`, `img/gelo-noite.webp` | o iceberg do fim da inicial e do topo de Roadmap e Doar | idem |
 | `img/privacidade-800.{jxl,webp}`, `img/privacidade-1600.{jxl,webp}` | Foca sob o gelo na seção de privacidade, em retrato até 760 px e panorâmica acima disso. JPEG XL com alternativa WebP. | Imagens geradas com a ferramenta de imagens do ChatGPT a partir da foto do Ártico do site (45a0d93). |
 | `img/editor-800/1200/2000/2784.webp` | a captura do editor na inicial (a de 2784 abre ao clicar) | captura real do Foca |

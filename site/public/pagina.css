@@ -185,16 +185,35 @@ pre code { font: inherit }
 .paisagem { overflow: hidden; z-index: -1; background: var(--sky) }
 .paisagem > div { background: var(--scene) var(--position,60% center) / cover no-repeat; transition: opacity .75s ease }
 .dia { --scene: url(/img/dia.webp) }
-[data-theme="dark"] .hero .paisagem { overflow: visible; clip-path: inset(-40% 0); background: transparent; mask-image: none }
+/* O zoom acompanha a rolagem da página nos dois temas. overflow: hidden criaria uma rolagem própria. */
+.hero .paisagem { overflow: visible; clip-path: inset(0 0 -40%); background: transparent }
+[data-theme="dark"] .hero .paisagem { clip-path: inset(-40% 0) }
 .hero .noite {
-  /* O céu e o mar extras ficam fora do quadro original para a foca não pular na troca de tema. */
+  --scene: url(/img/noite-base.webp);
+  background-image: image-set(url(/img/noite-base.jxl) type("image/jxl"), url(/img/noite-base.webp) type("image/webp"));
+}
+/* Só as bordas se estendem, para a foca e a bola ficarem no mesmo lugar nos dois temas. */
+.hero .paisagem > div::before {
+  content: "";
+  position: absolute;
   inset: -38.5% 0 -37.5%;
-  --scene: url(/img/noite.webp?v=2);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: inherit;
+  mask-image: linear-gradient(var(--ceu-extra, transparent 70%), #000 77% 79%, #0007 84%, #0001 90%, transparent 93%);
+}
+.hero .dia::before {
+  background-image: url(/img/dia-agua.webp);
+  background-image: image-set(url(/img/dia-agua.jxl) type("image/jxl"), url(/img/dia-agua.webp) type("image/webp"));
+}
+.hero .noite::before {
+  --ceu-extra: transparent, #0002 7%, #0009 16%, #000 21% 23%, transparent 32% 70%;
+  background-image: url(/img/noite.webp?v=2);
   background-image: image-set(url(/img/noite.jxl) type("image/jxl"), url(/img/noite.webp?v=2) type("image/webp"));
-  mask-image: linear-gradient(transparent, #0002 7%, #0009 16%, #000 26%, #000 70%, #000e 76%, #0007 82%, #0001 89%, transparent 93%);
 }
 [data-theme="dark"] .hero .dia { opacity: 0 }
-.paisagem::after { content: ""; background: linear-gradient(90deg, color-mix(in srgb,var(--wash) 46%,transparent),transparent 60%),linear-gradient(0deg,var(--page),transparent 14%) }
+.paisagem::after { content: ""; background: linear-gradient(90deg, color-mix(in srgb,var(--wash) 46%,transparent),transparent 60%) }
+.hero .paisagem::after { mask-image: linear-gradient(#000 76%, transparent) }
 [data-theme="dark"] .paisagem::after { background: linear-gradient(180deg,#010b1b85,transparent 16%),linear-gradient(90deg,#031020ce,#031020bf 34%,transparent 63%),linear-gradient(0deg,var(--page),transparent 15%) }
 [data-theme="dark"] .hero .paisagem::after { bottom: -24%; background: linear-gradient(#010b1b85,transparent 14%),linear-gradient(90deg,#031020ce,#031020bf 34%,transparent 63%); mask-image: linear-gradient(#000 70%, transparent) }
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(650px,min(92svh,57vw),1080px); padding: calc(var(--top) + 44px) 0 130px; scroll-margin: 0 }
@@ -233,11 +252,10 @@ pre code { font: inherit }
   .hero .btn { font-size: 15px; min-height: 48px; padding-inline: 16px }
 }
 @media (max-width: 900px) {
-  .hero { text-align: center; display: block; padding: 105px 0 clamp(300px,77vw,466px); min-height: 0; background: var(--sky) }
-  .hero .paisagem { top: auto; height: clamp(335px,86vw,490px); mask-image: linear-gradient(transparent,#000 20%) }
-  [data-theme="dark"] .hero { background: linear-gradient(var(--sky) 70%,var(--page)) }
+  .hero { text-align: center; display: block; padding: 105px 0 clamp(300px,77vw,466px); min-height: 0; background: linear-gradient(var(--sky) 70%,var(--page)) }
+  .hero .paisagem { top: auto; height: clamp(335px,86vw,490px) }
   [data-theme="dark"] .hero .paisagem::after { inset: -36% 0 auto; height: 63%; background: radial-gradient(ellipse at center,#01081799 14%,transparent 68%); mask-image: none }
-  .hero .paisagem::after { background: linear-gradient(0deg,var(--page),transparent 16%) }
+  .hero .paisagem::after { background: linear-gradient(var(--sky),transparent 20%) }
   .hero .paisagem > div { background-position: 84% center }
   .hero h1 { font-size: clamp(48px,13vw,80px) }
   :lang(en) .hero h1,:lang(es) .hero h1,:lang(fr) .hero h1 { font-size: clamp(36px,10.8vw,69px) }
@@ -270,8 +288,7 @@ pre code { font: inherit }
 .comparar { --corte: 50%; isolation: isolate; position: relative; margin: 44px auto 0; aspect-ratio: 16/9; border-radius: clamp(14px,2vw,26px); overflow: hidden; background: #142d45; box-shadow: 0 24px 64px var(--shadow), 0 0 0 1px var(--line) }
 .comparar { max-width: min(910px,106vh); margin-top: 22px; aspect-ratio: 1160/522 }
 .comparar .capa { object-position: top left }
-#resultado { position: relative; padding-block: clamp(38px,4vw,62px) clamp(56px,7vw,100px) }
-[data-theme="dark"] #resultado { padding-top: clamp(86px,10vw,164px) }
+#resultado { position: relative; padding-block: clamp(86px,10vw,164px) clamp(56px,7vw,100px) }
 .comparar:has(input[hidden]) .linha { visibility: hidden }
 .modos { display: inline-flex; padding: 4px; border-radius: 40px; margin-top: 22px; background: var(--chip) }
 .modos button { border-radius: 26px; padding: 11px clamp(10px,2vw,23px); font: 600 15px var(--sans); color: var(--soft) }
