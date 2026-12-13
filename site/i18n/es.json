@@ -514,7 +514,7 @@
   "donate.bmc": "Un café para Foca, una vez o cada mes.",
   "donate.kofi": "Un café, una vez o cada mes.",
   "donate.pix": "Desde Brasil, cualquier monto y sin comisiones.",
-  "donate.pix-copy": "Copiar",
+  "donate.pix-copy": "Copiar código Pix",
   "donate.pix-qr": "Código QR de Pix para donar a Foca",
   "donate.note": "Sin presión: Foca sigue siendo gratis de todas formas. Una estrella en <a href=\"https://github.com/rafaelcesartec/foca\">GitHub</a> también ayuda.",
   "roadmap.site.t": "Día y noche en la web",

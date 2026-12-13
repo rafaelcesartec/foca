@@ -493,9 +493,7 @@ pre code { font: inherit }
 .pix .opcao:hover { transform: none; box-shadow: none }
 .pix .servico { grid-area: icone; color: #32bcad; background: #dcf5f1 }
 .pix .corpo { grid-area: corpo; min-width: 0 }
-.copiavel { grid-area: copia; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 580px; padding: 6px 6px 6px 18px; border-radius: 100px; background: var(--chip) }
-.copiavel code { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 13px var(--mono); color: var(--soft) }
-.pix .copiar { flex: none; width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
+.pix .copiar { grid-area: copia; justify-self: start; width: auto; height: auto; min-height: 46px; margin: 0; padding: 0 20px; display: inline-flex; align-items: center; gap: 9px; opacity: 1; border-radius: 100px; background: var(--text); color: var(--page); font: 600 15.5px var(--sans) }
 .pix .copiar:hover,.pix .copiar.copiado { background: var(--text) }
 .pix .qr { grid-area: qr; width: 140px; height: 140px; padding: 9px; border-radius: 14px; background: #fff; border: 1px solid var(--line) }
 @media (max-width: 800px) {
@@ -504,14 +502,13 @@ pre code { font: inherit }
   .opcao h2 { font-size: 19px }
   .opcao p { font-size: 15px }
   .servico { width: 44px; height: 44px; border-radius: 13px }
-  .copiavel { padding-left: 14px; gap: 8px }
   .pix .copiar { min-height: 42px; padding: 0 16px; font-size: 15px }
 }
 /* o QR code só desce quando a frase quase encosta nele (medido pela largura do cartão); aí ele e a linha de copiar ficam no centro */
 @container (max-width: 428px) {
   .pix .opcao { grid-template-columns: auto 1fr; grid-template-areas: "icone corpo" "qr qr" "copia copia"; gap: 16px 14px }
   .pix .qr { justify-self: center }
-  .copiavel { justify-self: center; width: 100% }
+  .pix .copiar { justify-self: center }
 }
 
 .rodape { border-top: 1px solid var(--line); padding: 64px 0 28px; background: var(--page) }

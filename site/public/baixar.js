@@ -1,9 +1,12 @@
 // Copiar dos comandos e do Pix: o ícone vira ✓ e o rótulo vira "Copiado" (traduzido no data-ok) por um instante.
 for (const b of document.querySelectorAll(".copiar")) b.addEventListener("click", async () => {
   b.dataset.rotulo ??= b.title;
+  // o do Pix leva o código no data-copia, porque o código não aparece na tela
   const code = b.parentElement.querySelector("code");
-  try { await navigator.clipboard.writeText(code.textContent); } catch {
-    window.getSelection()?.selectAllChildren(code);
+  const texto = b.dataset.copia ?? code.textContent;
+  try { await navigator.clipboard.writeText(texto); } catch {
+    if (code) window.getSelection()?.selectAllChildren(code);
+    else prompt("", texto);
     return;
   }
   // o botão do Pix mostra o rótulo escrito (.escrito), que troca junto
