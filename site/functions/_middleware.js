@@ -19,6 +19,10 @@ export async function onRequest({ request, env, next }) {
   if (caminho === "/download" || caminho === "/download/") {
     return redirecionar(montar("/", idioma ?? "en") + url.search + "#baixar", 308);
   }
+  // As novidades viraram a aba Lançados do roadmap; sem # no destino, o navegador leva junto o #v… de quem pediu uma versão.
+  if (caminho === "/changelog" || caminho === "/changelog/") {
+    return redirecionar(montar("/roadmap/", idioma ?? "en") + "?lancados", 308);
+  }
 
   if (idioma) {
     if (!url.pathname.endsWith("/")) return redirecionar(`${url.pathname}/${url.search}`, 308);

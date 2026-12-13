@@ -31,7 +31,7 @@ assert.equal(montar("/privacy/", "es"), "/es/privacy/");
 assert.equal(montar("/privacy/", "en"), "/privacy/");
 assert.ok(ehPagina("/") && ehPagina("/download/") && ehPagina("/download"));
 for (const p of ["/img/frente.jpg", "/pagina.css", "/icone.svg", "/og.jpg", "/seletor.js", "/menu.js", "/recursos.svg"]) assert.ok(!ehPagina(p), p);
-assert.ok(ehPagina("/features/") && ehPagina("/changelog/"));
+assert.ok(ehPagina("/features/") && ehPagina("/changelog/") && ehPagina("/changelog"));
 assert.equal(prefixar("/features/", "pt-br"), "/pt-br/features/");
 assert.equal(prefixar("/#como", "es"), "/es/#como");
 assert.equal(prefixar("/", "fr"), "/fr/");
@@ -57,7 +57,7 @@ for (const l of IDIOMAS.slice(1)) {
     if (en[k] !== "") assert.ok(v.trim() !== "", `${l}: ${k} vazio`);
   }
 }
-const paginas = ["index.html", "features/index.html", "changelog/index.html", "privacy/index.html", "donate/index.html", "roadmap/index.html"];
+const paginas = ["index.html", "features/index.html", "privacy/index.html", "donate/index.html", "roadmap/index.html"];
 const usadas = new Set();
 for (const p of paginas) {
   const html = readFileSync(new URL(`./public/${p}`, import.meta.url), "utf8");
@@ -74,13 +74,12 @@ assert.ok(hero.includes('href="https://github.com/rafaelcesartec/foca/releases/l
 assert.ok(hero.includes("<code>brew install --cask rafaelcesartec/foca/foca</code>"));
 assert.ok(hero.includes("<code>curl -fsSL https://foca.rafaelcesar.com/install.sh | bash</code>"));
 
-// Cada filtro leva a uma seção e cada versão lançada no roadmap leva a uma nota publicada.
+// Cada filtro leva a uma seção, e as versões moram na aba Lançados, onde o make release e o make promote as procuram.
 const roadmap = pagina("roadmap/index.html");
-const notas = pagina("changelog/index.html");
 for (const [, id] of roadmap.matchAll(/href="#([^"]+)"/g)) assert.ok(roadmap.includes(`id="${id}"`), id);
-for (const [, id] of roadmap.matchAll(/href="\/changelog\/#([^"]+)"/g)) {
-  assert.ok(notas.includes(`<section class="versao" id="${id}">`), id);
-}
+const lancados = roadmap.slice(roadmap.indexOf('<section class="coluna" id="shipped"'));
+assert.ok(/<section class="versao" id="v\d+\.\d+\.\d+">/.test(lancados), "nenhuma versão em Lançados");
+assert.ok(readFileSync(new URL("../Makefile", import.meta.url), "utf8").includes("CHANGELOG = site/public/roadmap/index.html"));
 
 // o mapa do site traz toda página nos 5 idiomas
 const mapa = readFileSync(new URL("./public/sitemap.xml", import.meta.url), "utf8");

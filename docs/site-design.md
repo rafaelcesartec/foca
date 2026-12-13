@@ -11,7 +11,7 @@ na raiz, os outros em `/pt-br/`, `/es/`, `/fr/`, `/zh/`); este documento é em p
   Gratuito e de código aberto (MIT).
 - **O público:** quem grava demo, tutorial e vídeo de produto no Mac: devs, fundadores e criadores.
 - **A função da página:** fazer a pessoa baixar o Foca. As outras páginas mostram o que ele faz (Recursos), o que vem
-  depois (Roadmap), o que mudou (Novidades) e como apoiar (Doar).
+  depois e o que já mudou, versão por versão (Roadmap), e como apoiar (Doar).
 - **O nome:** foca é o animal (o ícone é uma foca com a bola vermelha de gravar) e, em português, "foco". O mundo visual
   vem daí: o Ártico, gelo, mar parado e a aurora.
 
@@ -23,14 +23,14 @@ do próprio Mac ou celular, e quem quiser troca.
 
 - **Inicial:** a foca equilibrando a bola sobre o gelo, o título "Grave a tela. *Pule a edição.*" e os dois caminhos para
   instalar (o botão de baixar e o painel do Terminal, com Homebrew e curl).
-- **Páginas internas:** o iceberg do tema atrás do título em Roadmap, Novidades e Doar; Recursos e Privacidade em cor
+- **Páginas internas:** o iceberg do tema atrás do título em Roadmap e Doar; Recursos e Privacidade em cor
   lisa, porque são de leitura.
 - **A imagem de compartilhamento** usa a cena do dia (`design/og.html`).
 
 ## A página inicial
 
 ```
-[foca] Foca                     Recursos  Roadmap  Novidades  Doar     PT  GitHub ★  ☀/☾
+[foca] Foca                     Recursos  Roadmap  Doar               PT  GitHub ★  ☀/☾
 ┌──────────── paisagem do tema: a foca com a bola sobre o gelo, à direita ─────────────┐
 │ ● Gravador de tela para Mac                                                          │
 │ Grave a tela.                                                                        │
@@ -74,4 +74,5 @@ do próprio Mac ou celular, e quem quiser troca.
 - **03/12/2026, "Mergulho polar":** rolar era mergulhar num mar só, do amanhecer (um shader de água em WebGL) ao gelo
   visto de baixo e à noite com a aurora no rodapé. Sai o filme de apresentação; a prova passa a ser só o antes e depois.
 - **13/12/2026, dia polar e noite com aurora:** a profundidade dá lugar ao tema do sistema; o shader e as fotos do
-  mergulho saem, a página de Download vira o painel do Terminal na inicial, e o tema passa a ser um botão só.
+  mergulho saem, a página de Download vira o painel do Terminal na inicial, e o tema passa a ser um botão só. As Novidades viram a aba
+  Lançados do Roadmap: as duas páginas contavam o que saiu, uma vaga e a outra versão por versão.

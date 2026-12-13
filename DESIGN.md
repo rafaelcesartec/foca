@@ -137,7 +137,7 @@ dois vídeos que andam juntos. O site nunca encena a interface do app.
 
 **Key Characteristics:**
 - Dois temas, a mesma paisagem: dia polar e noite com aurora, escolhidos pelo sistema ou pelo botão do tema.
-- Paisagem só no topo da inicial, no fim dela e no topo de Roadmap, Novidades e Doar; o resto é cor lisa.
+- Paisagem só no topo da inicial, no fim dela e no topo de Roadmap e Doar; o resto é cor lisa.
 - Vermelho só do gravar: o ponto que pulsa antes de "Gravador de tela para Mac" (e a bola, que mora na paisagem).
 - Títulos em Newsreader 400 apertada, a segunda linha do topo em itálico; texto em Hanken Grotesk; mono em comando.
 - Vídeo e captura reais do Foca; nada desenhado imitando o app.
@@ -172,7 +172,7 @@ mão, salvo as exceções nomeadas abaixo.
 
 ### Exceções
 - **Terminal** (`#081B2E`): o bloco do código aberto é escuro nos dois temas, com o `$` em menta e o comentário apagado.
-- **Novidades:** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
+- **Versões (aba Lançados):** a etiqueta "Novo" é verde e a "Corrigido" é violeta, os dois a 18% sobre a página.
 - **Doar:** o quadrado de cada serviço leva a cor do serviço (azul, amarelo e coral), em tom claro.
 - **Privacidade na inicial:** a foto do gelo visto de baixo com véu escuro e texto branco, nos dois temas.
 
@@ -202,7 +202,7 @@ do Google. O chinês usa a fonte do sistema, com entrelinha maior (1,18) e espa�
 - **Body** (400, 17 px, 1,53): texto corrido; na privacidade, 17,5 px com 1,6 e coluna de 720 px.
 - **Label** (600, 15,5 px): navegação, botões (16,5 px), pílulas e cabeçalhos do rodapé.
 - **Mono** (400, 0,86em): o terminal, os comandos de instalação, os comandos `foca` ao lado de cada pedido à IA, o número
-  das três edições e o número da versão nas Novidades.
+  das três edições e o número da versão em Lançados.
 
 ### Named Rules
 **The One Weight Serif Rule.** Newsreader só em 400. Ênfase vem do tamanho, do espaço e do itálico do topo, nunca de
@@ -224,13 +224,17 @@ pares de pedido e comando do outro, em fundo tingido); código aberto (terminal 
 Roadmap); perguntas (título de um lado, perguntas do outro); fim (o iceberg, Baixar e o convite para doar). Abaixo de 860 px
 toda grade vira uma coluna.
 
-**Páginas internas:** Roadmap, Novidades e Doar abrem com o iceberg do tema atrás do título, alinhado à esquerda, que se
+**Páginas internas:** Roadmap e Doar abrem com o iceberg do tema atrás do título, alinhado à esquerda, que se
 dissolve na cor da página. Recursos, Privacidade e 404 não têm foto: um lavado da cor `wash` nos primeiros 600 px. Recursos
-tem o índice das ferramentas preso à esquerda (210 px) e o conteúdo à direita; as Novidades, o número e a data da versão
-presos à esquerda (208 px). Abaixo de 900 px os dois viram uma coluna, e o índice vira pílulas.
+tem o índice das ferramentas preso à esquerda (210 px) e o conteúdo à direita; em Lançados, o número e a data da versão
+ficam presos à esquerda (208 px). Abaixo de 900 px os dois viram uma coluna, e o índice vira pílulas.
 
-**Roadmap:** abas em pílula com a contagem (Tudo, Em andamento, Planejado, Ideias, Lançados) filtram as listas sem
-recarregar; cada item tem o marcador do estado, o título, a frase e o link da versão. Fecha com o convite para sugerir uma ideia no GitHub.
+**Roadmap:** a página do que vem e do que já saiu (as antigas Novidades moram aqui desde 13/12). Abas em pílula com a
+contagem (Tudo, Em andamento, Planejado, Ideias, Lançados) filtram as listas sem recarregar. Em andamento, Planejado e
+Ideias são itens com o marcador do estado, o título e a frase; Lançados é o changelog: uma versão por bloco, com o título,
+o resumo e as etiquetas Novo, Melhorado e Corrigido, e o seletor "Ir para a versão". A contagem de Lançados conta as
+versões publicadas (a de teste fica escondida até o `make promote`). `/changelog/` redireciona para a aba Lançados e leva
+junto o `#v…` de um link de versão. Fecha com o convite para sugerir uma ideia no GitHub.
 
 **Topo fixo** de 80 px (68 px abaixo de 1020 px), transparente parado e de vidro depois de rolar 24 px. O que some do topo
 não depende de um ponto de quebra fixo: o `menu.js` mede se tudo cabe com 32 px de folga e esconde uma coisa por vez, só
@@ -345,7 +349,7 @@ O que o site faz hoje contra uma regra do dono, à espera de decisão:
 
 - **Título de um lado, conteúdo do outro:** as seções "A IA" e "Perguntas" da inicial estão em duas colunas, contra o pedido
   de 02/12 de empilhar e centralizar.
-- **Mono fora de comando:** os números 01 a 03 das três edições e o número da versão nas Novidades estão em mono; antes, o
+- **Mono fora de comando:** os números 01 a 03 das três edições e o número da versão em Lançados estão em mono; antes, o
   mono era só para o que se digita num terminal, e o contador 01/02/03 estava vetado.
 
 ## Origem das imagens e vídeos
@@ -355,7 +359,7 @@ Todo raster que o site usa, e de onde veio.
 | Arquivo (`site/public/`) | Onde aparece | Origem |
 |---|---|---|
 | `img/dia.webp`, `img/noite.webp` | o topo da inicial: a foca com a bola no gelo, de dia e de noite com a aurora | ilustração fotorrealista, o mesmo enquadramento nas duas (commit 8165892, 13/12/2026) |
-| `img/gelo-dia.webp`, `img/gelo-noite.webp` | o iceberg do fim da inicial e do topo de Roadmap, Novidades e Doar | idem |
+| `img/gelo-dia.webp`, `img/gelo-noite.webp` | o iceberg do fim da inicial e do topo de Roadmap e Doar | idem |
 | `img/privacidade-800.webp`, `img/privacidade-1600.webp` | o gelo visto de baixo na seção de privacidade | foto do Ártico já licenciada no site antes do redesenho (commit 45a0d93, 02/12/2026) |
 | `img/editor-800/1200/2000/2784.webp` | a captura do editor na inicial (a de 2784 abre ao clicar) | captura real do Foca |
 | `og.jpg` | imagem de compartilhamento (1200×630, chamada como `og.jpg?v=3`: o número sobe a cada troca, senão o X e as redes mostram a antiga) | a cena do dia (`img/dia.webp`) com a marca e o título, tirada de `design/og.html` (13/12/2026; o comando está no arquivo) |

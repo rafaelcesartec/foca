@@ -165,7 +165,8 @@ REL = build/release.noindex
 # A organização vai pelo número, e não pelo nome: o nome (`foca-aurora`) pode ser trocado no painel, e o envio quebraria.
 SENTRY = SENTRY_ORG=4512562273255424 SENTRY_PROJECT=foca sentry debug-files upload --type dsym
 symbols = $(SENTRY) $(1)/Foca.dSYM || echo "Símbolos NÃO enviados ao Sentry. Rode: sentry auth login && $(SENTRY) $(1)/Foca.dSYM"
-CHANGELOG = site/public/changelog/index.html
+# As versões ficam na aba Lançados do roadmap.
+CHANGELOG = site/public/roadmap/index.html
 # Horas mínimas no canal de teste antes do `make promote` liberar a versão para todo mundo: uma semana, o padrão do mercado
 # (o lançamento em fases da App Store leva 7 dias; o 1Password lança como estável a beta da semana anterior).
 SOAK = 168
@@ -177,7 +178,7 @@ release:
 	@test -z "$$(git status --porcelain -- $(APP_FILES) ':!Info.plist')" \
 		|| { echo "A versão sai do commit: faça commit ou descarte as mudanças antes de lançar:"; git status --short -- $(APP_FILES) ':!Info.plist'; exit 1; }
 	@grep -q '<section class="versao" id="v$(VERSION)"' $(CHANGELOG) \
-		|| { echo "Falta a v$(VERSION) no topo de $(CHANGELOG) (e as chaves changelog.v... nos 5 site/i18n)."; exit 1; }
+		|| { echo "Falta a v$(VERSION) no topo de Lançados em $(CHANGELOG) (e as chaves changelog.v... nos 5 site/i18n)."; exit 1; }
 	swift test
 	@# sed e não PlistBuddy/plutil: eles reordenam as chaves do Info.plist e sujam o diff.
 	sed -i '' -e '/CFBundleShortVersionString/{n;s|<string>.*</string>|<string>$(VERSION)</string>|;}' \

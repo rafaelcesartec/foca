@@ -194,7 +194,7 @@ montado; o `make promote` recusa versão com menos de uma semana no canal de tes
 naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do
 `rafaelcesartec/foca`; até a 0.4.1 se espalhar, cada uma sobe também no antigo `rafaelcesartec/foca-releases` (`OLD_REPO`).
 
-`make release VERSION=x.y.z` exige a versão nova no topo de `site/public/changelog/index.html` e as chaves
+`make release VERSION=x.y.z` exige a versão nova no topo da aba Lançados, em `site/public/roadmap/index.html`, e as chaves
 `changelog.vX-Y-Z.*` nos 5 `site/i18n/*.json` (New, Improved e Fixed, escritos para quem usa o app: sem commits, site, testes
 nem o que só existe em outra branch).
 
