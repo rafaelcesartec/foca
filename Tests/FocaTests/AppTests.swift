@@ -16,6 +16,14 @@ import Testing
     #expect(Format.elapsed(-3) == "0:00")
 }
 
+@Test @MainActor func traçoDoIconeLeLinhasRetasECurvasQuadraticas() {
+    // Um quadrado em H e V com um canto em Q: o fim de cada comando segue do ponto atual.
+    let path = MenuBarIcon.path("M0 0 H10 V10 Q5 15 0 10 Z")
+    #expect(path.bounds.minX == 0 && path.bounds.maxX == 10)
+    #expect(path.bounds.minY == 0 && path.bounds.maxY > 10 && path.bounds.maxY < 15)
+    #expect(path.elementCount == 6)  // move, duas linhas, curva, fechamento e o move implícito do Z
+}
+
 // Duas telas: a principal (1440×900) e uma 1920×1080 à direita e mais alta, como no Ajustes de Telas.
 // No AppKit a origem fica embaixo à esquerda da principal, então a segunda tem y de -180 a 900.
 private let primary = CGRect(x: 0, y: 0, width: 1440, height: 900)
