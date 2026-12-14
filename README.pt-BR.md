@@ -1,161 +1,115 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro-pt.jpg">
-    <img src="docs/assets/banner-claro-pt.jpg" alt="Foca: Grave a tela. Pule a edição." width="100%">
+    <img src="docs/assets/banner-claro-pt.jpg" alt="Foca — Grave a tela. Pule a edição." width="100%">
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <strong>Português</strong></p>
-
-<p align="center"><a href="https://foca.rafaelcesar.com/pt-br/">Site</a> · <a href="https://foca.rafaelcesar.com/pt-br/roadmap/">Roadmap</a> · <a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Baixar</a></p>
-
 <p align="center">
-  <a href="#recursos">Recursos</a> ·
-  <a href="#como-funciona">Como funciona</a> ·
-  <a href="#código-aberto-e-grátis">Código aberto</a> ·
+  <strong><a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Baixar para Mac</a></strong> ·
+  <a href="https://foca.rafaelcesar.com/pt-br/#comparar">Ver a demo · 28 s</a> ·
   <a href="#instalar">Instalar</a> ·
-  <a href="#requisitos">Requisitos</a> ·
-  <a href="#para-agentes-de-ia">Para agentes de IA</a> ·
-  <a href="#desenvolver">Desenvolver</a> ·
-  <a href="#licença">Licença</a>
+  <a href="https://foca.rafaelcesar.com/pt-br/roadmap/">Roadmap</a> ·
+  <a href="README.md" lang="en">English</a>
 </p>
 
----
+**O Foca é um gravador de tela para Mac, grátis e de código aberto.** Grave o passo a passo no seu ritmo. O Foca aproxima os controles em que você clica e acompanha o texto enquanto você digita. Depois, dá para ajustar cada zoom.
 
-O **Foca** grava a tela do Mac, e o vídeo já sai editado. Enquanto você grava, ele anota onde você clicou, o que digitou
-e o que falou. Quando você para, o zoom, o cursor suave, o fundo e a legenda já estão no lugar. Se quiser mexer, o editor tem só o essencial; se não quiser, é só exportar.
+## A mesma gravação, com e sem o Foca
 
-É um app nativo, escrito em Swift com SwiftUI e AppKit.
+Repare na paleta de comandos, no código Python e no resultado que aparece no terminal. **À esquerda**, a gravação original. **À direita**, os mesmos instantes com o Foca.
 
-## Recursos
+<a href="https://foca.rafaelcesar.com/pt-br/#comparar">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/foca-demo.png">
+    <img src="docs/assets/foca-demo.gif" width="100%" alt="Duas vistas do VS Code. À esquerda, a janela inteira. À direita, o Foca aproxima o código e depois o terminal.">
+  </picture>
+</a>
 
-| | |
-|---|---|
-| 🎬 **Dois modos de gravação** | A tela inteira ou uma janela só, com câmera, microfone e o som do Mac juntos. Atalho global: <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>. |
-| 🔍 **Zoom automático** | Aproxima quando você clica num botão, num campo ou começa a digitar, e segue o cursor sem tremer. |
-| 🖱️ **Cursor redesenhado** | Suave, com estilo e tamanho à escolha, e efeitos de clique (onda, ponto ou faíscas). |
-| ⌨️ **Teclas na tela** | Quem assiste vê os atalhos que você aperta. O texto digitado nunca aparece. |
-| ✂️ **Cortes em um clique** | Tira os silêncios e as pausas, mas mantém os trechos em que você está clicando ou digitando. |
-| 📝 **Cortar pelo texto** | Leia o que você falou, escolha as palavras que sobram e apague: o vídeo corta junto. |
-| 🎥 **Câmera automática** | Quando a tela fica parada e você só está falando, o vídeo mostra só você. Mexeu no mouse, a tela volta. |
-| 🎙️ **Voz limpa** | O ruído de fundo sai da sua voz, com o isolamento de voz do próprio macOS. |
-| 🎞️ **Linha do tempo** | Já abre preenchida: divida, apare e reordene, com transições, velocidade de 0,1× a 20×, música e efeitos sonoros. |
-| 🛟 **Gravação protegida** | Avisa quando o microfone está mudo e recupera a gravação se o app fechar no meio. |
-| 📱 **Proporções** | Automático (o tamanho da tela, ou do monitor numa janela), 16:9, 1:1, 4:5 ou vertical 9:16, no botão do topo do vídeo. No vertical com câmera, você fica no terço de cima e a tela nos dois de baixo, acompanhando o mouse. |
-| 💬 **Legendas** | Transcritas no próprio Mac, sem enviar nada para fora, com a palavra falada em destaque. Dá para arrastar. A transcrição precisa do macOS 26. |
-| 🙂 **Câmera que segue o rosto** | No vertical só com a câmera, o enquadramento acompanha o seu rosto. |
-| 🎨 **Fundo e moldura** | Papel de parede do Mac, degradê, cor ou foto, com desfoque ajustável. Na janela, você escolhe o tamanho do app no quadro. |
-| 🌍 **Cinco idiomas** | A interface em português do Brasil, inglês, espanhol, francês e chinês simplificado. |
-| 🤖 **Feito para agentes** | Peça ao Claude Code ou ao Codex: pelo comando `foca`, eles cortam gagueira, mudam a ordem, acertam zooms e legendas por você, e o editor aberto mostra cada mudança na hora. |
-
-## Como funciona
-
-1. **Grave.** Escolha Tela ou Janela na barra de menus, ou aperte <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>.
-2. **Ajuste, se quiser.** O editor abre com tudo pronto: zooms, cortes e formato. Cada trecho liga ou desliga a
-   tela e a câmera, e a câmera automática mostra só você quando a tela fica parada.
-3. **Exporte.** MP4 de 720p a 4K, a 24, 30 ou 60 quadros por segundo (H.264 ou HEVC), ou um GIF que sempre cabe nos 10 MB do GitHub.
-
-As gravações ficam em `~/Movies/Foca`, uma pasta `.foca` para cada uma. O que foi gravado nunca é alterado: as
-edições vão para um `edits.json` ao lado, então dá para voltar atrás a qualquer momento.
-
-## Código aberto e grátis
-
-O Foca é grátis, com tudo liberado, sem conta e sem login. O código é aberto, sob a [licença MIT](LICENSE).
-
-Se o Foca te poupa tempo, você pode [doar](https://foca.rafaelcesar.com/pt-br/donate/) pelo Pix, Liquid, GitHub Sponsors,
-PayPal ou Ko-fi. As doações pagam, por exemplo, a conta de desenvolvedor da Apple que mantém o Foca assinado e notarizado.
+[Pause e arraste a barra para comparar os 28 segundos da gravação →](https://foca.rafaelcesar.com/pt-br/#comparar)
 
 ## Instalar
 
-[Baixe o Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg) (sempre a última versão), abra e arraste o Foca para Aplicativos. Ou, com o [Homebrew](https://brew.sh), que instala também o comando `foca`:
+**macOS 15 ou mais recente · Apple Silicon e Intel · Sem cadastro**
+
+[Baixe o Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg), abra o arquivo e arraste o Foca para Aplicativos. O app é assinado com Developer ID e notarizado pela Apple. Quando sai uma versão nova, o Foca oferece a atualização.
+
+<details>
+<summary>Instalar pelo Homebrew ou pelo Terminal</summary>
+
+Com o [Homebrew](https://brew.sh), que também instala o comando `foca`:
 
 ```bash
 brew install --cask rafaelcesartec/foca/foca
 ```
 
-Ou com uma linha no Terminal:
+Ou rode o [instalador](site/public/install.sh) no Terminal:
 
 ```bash
 curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
 ```
 
-O Foca é assinado com o Developer ID da Apple e notarizado, então abre de primeira. Cada versão sai com o checksum SHA-256.
+</details>
 
-O Foca se atualiza sozinho: quando sai versão nova, ele oferece atualizar.
+## Sua primeira gravação
 
-Para desinstalar, arraste o Foca para o Lixo. As gravações ficam em `~/Movies/Foca`.
+1. **Escolha uma tela ou janela** pelo ícone da foca na barra de menus. Se quiser, ligue a câmera, o microfone e o som do Mac.
+2. **Grave o passo a passo.** Use <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>R</kbd> para começar ou parar e <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>P</kbd> para pausar ou continuar.
+3. **Confira os blocos roxos.** Cada bloco é um zoom automático. Arraste as bordas para mudar a duração, clique para ajustar o enquadramento ou apague o bloco para mostrar a tela inteira.
 
-## Requisitos
+[![Editor do Foca com a prévia do vídeo, as opções de fundo e os blocos roxos de zoom abaixo da gravação](site/public/img/editor-2000.webp)](site/public/img/editor-2784.webp)
 
-- macOS 15 ou mais novo, em Mac com Apple Silicon ou Intel.
-- **As legendas automáticas pedem o macOS 26 ou mais novo** (usam o modelo de fala da Apple no próprio Mac), e o Cortar pelo texto também, porque lê as legendas. Todo o resto funciona no macOS 15.
+## Recursos
 
-### Permissões
+| O que você quer fazer | Como fazer no Foca |
+| --- | --- |
+| Mostrar um bug | Exiba os atalhos e destaque os cliques. Exporte o passo a passo em um GIF de até 10 MB. |
+| Narrar um tutorial | Isole a voz e corte os silêncios mantendo os trechos em que você clica ou digita. |
+| Tirar uma frase que saiu errada | Selecione a frase na transcrição e apague. O Foca corta o trecho correspondente do vídeo e do áudio. |
+| Gravar uma demo para Reels | Escolha 9:16, com a câmera em cima e a tela embaixo. O enquadramento acompanha o cursor. |
+| Apresentar um produto | Escolha o fundo, ajuste as margens e a sombra e exporte em MP4 com H.264 ou HEVC, até 4K e 60 quadros por segundo. |
 
-Pedidas na primeira vez que o Foca precisa delas:
+As legendas automáticas e o corte pela transcrição exigem **macOS 26 ou mais recente**. Dá para destacar cada palavra conforme você fala ou exportar as legendas em SRT.
 
-| Permissão | Para quê | |
-|---|---|---|
-| Gravação de tela | Gravar a tela e as janelas | Obrigatória |
-| Microfone | Gravar a sua voz | Opcional |
-| Câmera | Mostrar você no vídeo | Opcional |
-| Acessibilidade | Saber se o clique foi num botão ou num campo, para o zoom acertar | Opcional |
+[Explorar todos os recursos](https://foca.rafaelcesar.com/pt-br/features/) · [Ver o que vem por aí](https://foca.rafaelcesar.com/pt-br/roadmap/)
+
+## Edite com seu agente de IA
+
+> Faça um GIF do bug de 0:02 a 0:10. Depois, exporte uma cópia da demo inteira na vertical para o Reels.
+
+Peça ao Claude Code ou ao Codex, ou rode os mesmos comandos no Terminal. `last` é a gravação mais recente. Essas duas exportações preservam a proporção do projeto.
+
+```bash
+foca export last bug.gif --start 2 --end 10
+foca export last demo.mp4 --aspect 9:16 --resolution 1080
+```
+
+Ao abrir, o Foca configura o comando e a skill para os agentes instalados. Em Ajustes, você escolhe onde a skill fica disponível. Se pedir ao agente para editar o projeto, você vê as mudanças no editor aberto e pode desfazê-las.
+
+[Consultar o guia de comandos](docs/comando-foca.md)
 
 ## Privacidade
 
-Sem conta. Gravar, editar, legendar e exportar acontece tudo no seu Mac. A rede serve para ver se há versão nova no
-GitHub, baixá-la quando você pedir e, só se você aceitar, enviar dados de uso e relatórios de problemas anônimos.
+Gravação, edição, transcrição e exportação acontecem no seu Mac. Por padrão, cada gravação fica em uma pasta `.foca` dentro de `~/Movies/Foca`. As edições ficam no arquivo `edits.json`. O original permanece intacto, mesmo se você desinstalar o app.
 
-## Para agentes de IA
+Para capturar a tela ou uma janela, permita a gravação de tela. A permissão de Acessibilidade ajuda o Foca a reconhecer controles e acompanhar a digitação. Câmera e microfone são opcionais.
 
-O Foca não tem IA própria: quem pensa é o seu agente (o Claude Code ou o Codex), e o Foca é a ferramenta. O mesmo app, chamado pelo
-terminal, lê, edita e exporta gravações sem abrir janela. Se a gravação estiver aberta no editor, cada mudança
-aparece na hora e pode ser desfeita.
-
-Ao abrir, o Foca instala o comando `foca` e a skill que ensina o Claude Code e o Codex a usá-lo (em **Ajustes**, você
-escolhe onde a skill fica). Depois, é só pedir:
-*"corta os silêncios da última gravação, passa para o vertical e exporta"*.
-
-```bash
-foca cut-silences last
-```
-
-```bash
-foca aspect last 9:16
-```
-
-```bash
-foca export last ~/Desktop/video.mp4 --resolution 1080
-```
-
-Todos os comandos estão em [docs/comando-foca.md](docs/comando-foca.md).
+O Foca só envia dados de uso e relatórios de falhas com sua autorização. Se usar um agente de IA, ele pode enviar conteúdo ao provedor dele. [Política de privacidade](https://foca.rafaelcesar.com/pt-br/privacy/)
 
 ## Desenvolver
 
+O Foca é escrito em Swift com SwiftUI e AppKit. Use o Xcode 26 e leia o [guia do projeto](AGENTS.md) antes de alterar o código.
+
 ```bash
 swift build
-```
-
-```bash
 swift test
+make run
 ```
 
-O código é dividido em camadas que só dependem das de baixo:
-
-```
-Sources/Foca/
-  Model/       o que é uma gravação e suas edições, e o formato no disco
-  Recording/   grava tela, áudio, câmera e eventos
-  Render/      monta cada quadro e exporta o vídeo
-  UI/          peças de interface usadas por mais de uma janela
-  Editor/      a janela do editor
-  App/         barra de menus, Início, ajustes, permissões e janelas
-```
-
-Antes de mexer no código, leia o [AGENTS.md](AGENTS.md). Ele explica as camadas, os nomes, os testes e o jeito
-de trabalhar no projeto, e vale tanto para pessoas quanto para agentes de IA.
+`make run` abre o **Foca Dev**, um app separado com permissões próprias e gravações em `~/Movies/Foca Dev`.
 
 ## Licença
 
-[MIT](LICENSE) (em inglês). O nome Foca e o ícone da foca são marcas e não entram na licença: veja o
-[TRADEMARK.md](TRADEMARK.md). Contribuições são bem-vindas: veja o [CONTRIBUTING.md](CONTRIBUTING.md).
+O código usa a [licença MIT](LICENSE). O nome Foca e o ícone da foca seguem a [política de marcas](TRADEMARK.md).
+
+Feito por [Rafael César](https://rafaelcesar.com). [Contribua com o projeto](CONTRIBUTING.md) ou [ajude a manter o app assinado e notarizado](https://foca.rafaelcesar.com/pt-br/donate/).

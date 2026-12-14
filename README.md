@@ -1,132 +1,115 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-escuro.jpg">
-    <img src="docs/assets/banner-claro.jpg" alt="Foca: Record your screen. Skip the edit." width="100%">
+    <img src="docs/assets/banner-claro.jpg" alt="Foca — Record your screen. Skip the edit." width="100%">
   </picture>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
-
-<p align="center"><a href="https://foca.rafaelcesar.com">Website</a> · <a href="https://foca.rafaelcesar.com/roadmap/">Roadmap</a> · <a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Download</a></p>
-
 <p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#edit-with-your-ai-agent">AI agent</a> ·
-  <a href="#free-and-open-source">Open source</a> ·
+  <strong><a href="https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg">Download for Mac</a></strong> ·
+  <a href="https://foca.rafaelcesar.com/#comparar">Watch the demo · 28s</a> ·
   <a href="#install">Install</a> ·
-  <a href="#requirements">Requirements</a> ·
-  <a href="#build-from-source">Build</a> ·
-  <a href="#license">License</a>
+  <a href="https://foca.rafaelcesar.com/roadmap/">Roadmap</a> ·
+  <a href="README.pt-BR.md" lang="pt-BR">Português</a>
 </p>
 
----
+**Foca is a free, open-source screen recorder for Mac.** Record a walkthrough at your usual pace. Foca zooms in on the controls you click and follows the text as you type. You can adjust every zoom afterward.
 
-**Foca records your Mac's screen, and the video comes out edited.** While you record, it notes where you clicked, what
-you typed and what you said. When you stop, the zoom, the smooth cursor, the background and the captions are already in
-place. Want more? Ask Claude Code or Codex, and they edit it for you with the `foca` command.
+## One recording, two views
 
-<!-- DEMO: put the 30-second GIF or video here (screen recording of an agent editing a video with `foca`). -->
+Watch the command palette, the Python code, then the output in the terminal. **On the left**, the original recording. **On the right**, the same moments with Foca.
 
-## Features
+<a href="https://foca.rafaelcesar.com/#comparar">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/foca-demo.png">
+    <img src="docs/assets/foca-demo.gif" width="100%" alt="VS Code side by side. The full window stays on the left while Foca zooms in on the code and then the terminal on the right.">
+  </picture>
+</a>
 
-- **Record** the whole screen or a single window, with camera, microphone and the Mac's sound. Global shortcut: <kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd>.
-- **Automatic zoom** on clicks on buttons and fields and on text you type, following the cursor without shaking.
-- **Redrawn cursor** (smooth, with your choice of style and size) and **click effects**.
-- **Keystrokes on screen**, so viewers see the shortcuts you press.
-- **Automatic captions**, transcribed on your Mac, with the spoken word highlighted.
-- **Cut silences** in one click, keeping the parts where you click or type.
-- **Cut by text**: read what you said, select the words to drop and delete them. The video cuts along.
-- **Automatic camera**: when the screen sits still and you are just talking, the video shows only you.
-- **Clean voice**: background noise comes out of your voice with macOS's own voice isolation.
-- **Timeline** that opens already filled in: split, trim, reorder, with transitions, speed from 0.1× to 20×, music and sound effects.
-- **Safe recording**: Foca warns you when the microphone is muted and recovers the recording if the app quits midway.
-- **Aspect ratios**: auto, 16:9, 1:1, 4:5 and 9:16. In vertical, the camera follows your face.
-- **Backgrounds and frame**: wallpaper, gradient, color or photo, with adjustable blur, margin, corners and shadow.
-- **Export** MP4 from 720p to 4K at 24, 30 or 60 fps (H.264 or HEVC), or a **GIF that always fits in 10 MB** (GitHub's limit).
-- **Interface in 5 languages**: English, Simplified Chinese, Spanish, Brazilian Portuguese and French.
-
-Recordings live in `~/Movies/Foca`, one `.foca` folder each. The raw recording is never modified: your edits go to an
-`edits.json` next to it, so you can always go back.
-
-## Edit with your AI agent
-
-Foca has no AI of its own. Your agent (Claude Code or Codex) does the thinking, and Foca is its tool. The app
-installs a `foca` command and a skill that teaches the agent how to use it. Run from a terminal, the same app reads, edits and
-exports recordings without opening a window. If the recording is open in the editor, each change shows up there
-live, and you can undo it.
-
-Just ask:
-
-| You say | The agent runs |
-|---|---|
-| "Cut the silences." | `foca cut-silences last` |
-| "Make it vertical for Reels." | `foca aspect last 9:16` |
-| "Make a GIF from 0:12 to 0:20." | `foca export last demo.gif --start 12 --end 20` |
-| "Export it in 1080p." | `foca export last ~/Desktop/video.mp4 --resolution 1080` |
-
-For bigger jobs ("edit the whole video"), it reads the transcript, cuts stutters and restarts word by word, reorders
-parts, fixes the captions and checks the zooms. Every command is in [docs/comando-foca.md](docs/comando-foca.md) (written in Portuguese, which is what the agent reads).
-
-Your recordings do not leave your Mac, except for what your own agent already sends to its provider.
-
-## Free and open source
-
-Foca is free, with everything unlocked, no account and no sign-in. The code is open under the [MIT license](LICENSE).
-
-If Foca saves you time, you can [donate](https://foca.rafaelcesar.com/donate/) through GitHub Sponsors, PayPal, Ko-fi,
-Pix or Liquid. Donations pay, for example, for the Apple developer account that keeps Foca signed and notarized.
+[Pause and scrub through the full comparison →](https://foca.rafaelcesar.com/#comparar)
 
 ## Install
 
-[Download Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg) (always the latest version), open it and drag Foca to Applications. Or, with [Homebrew](https://brew.sh), which also installs the `foca` command:
+**macOS 15 or later · Apple Silicon and Intel · No account required**
+
+[Download Foca.dmg](https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg), open it and drag Foca to Applications. Foca is signed with a Developer ID and notarized by Apple. It offers updates when a new version is available.
+
+<details>
+<summary>Install with Homebrew or a shell script</summary>
+
+With [Homebrew](https://brew.sh), including the `foca` command:
 
 ```bash
 brew install --cask rafaelcesartec/foca/foca
 ```
 
-Or with one line in the Terminal:
+Or run the [installer](site/public/install.sh) in Terminal:
 
 ```bash
 curl -fsSL https://foca.rafaelcesar.com/install.sh | bash
 ```
 
-Foca is signed with Apple's Developer ID and notarized, so it opens on the first try. Every release ships with a SHA-256 checksum.
+</details>
 
-Foca updates itself: when a new version is out, it offers to update.
+## Your first recording
 
-To uninstall, drag Foca to the Trash. Your recordings stay in `~/Movies/Foca`.
+1. **Choose a screen or window** from the seal in the menu bar. Add your camera, microphone or Mac audio if you need them.
+2. **Record your walkthrough.** Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>R</kbd> to start or stop and <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>P</kbd> to pause or resume.
+3. **Review the purple blocks.** Each one is an automatic zoom. Drag its edges to change the timing, click to adjust the framing or delete it to show the full screen.
 
-## Requirements
+[![Foca editor with the screen preview, background controls and purple zoom blocks beneath the recording](site/public/img/editor-2000.webp)](site/public/img/editor-2784.webp)
 
-- macOS 15 or newer, on Apple Silicon or Intel.
-- **Automatic captions need macOS 26 or newer** (they use Apple's on-device speech model), and so does cutting by text, which reads them. Everything else works on macOS 15.
-- Permissions, asked on first use:
+## Features
 
-| Permission | What for | |
-|---|---|---|
-| Screen recording | Recording the screen and windows | Required |
-| Accessibility | Knowing whether a click was on a button or a field, so the zoom lands right | Optional |
-| Camera | Showing you in the video | Optional |
-| Microphone | Recording your voice | Optional |
+| What you're making | What to try |
+| --- | --- |
+| A bug report | Show keyboard shortcuts and highlight clicks. Export the steps as a GIF that fits in 10 MB. |
+| A narrated tutorial | Isolate your voice, cut silent stretches and keep the parts where you're clicking or typing. |
+| A second take | Select the false start in the transcript and delete it. Foca cuts the matching video and audio together. |
+| A vertical demo | Choose 9:16. Put your camera above the screen and let the view follow the cursor. |
+| A product launch | Add a background, adjust the margins and shadow, then export an MP4 in H.264 or HEVC at up to 4K and 60 fps. |
+
+Automatic captions and transcript editing require **macOS 26 or later**. You can highlight each word as you say it or export subtitles as an SRT file.
+
+[Explore all features](https://foca.rafaelcesar.com/features/) · [See what's coming](https://foca.rafaelcesar.com/roadmap/)
+
+## Edit with your AI agent
+
+> Make a GIF of the bug from 0:02 to 0:10. Then export a vertical copy of the full demo for Reels.
+
+Ask Claude Code or Codex, or run the same commands yourself. `last` means the most recent recording. These exports leave the project's aspect ratio unchanged.
+
+```bash
+foca export last bug.gif --start 2 --end 10
+foca export last demo.mp4 --aspect 9:16 --resolution 1080
+```
+
+On launch, Foca sets up the CLI and a skill for supported agents. Choose where the skill is available in Settings. If you ask an agent to edit the project, the changes appear in the open editor and you can undo them.
+
+[Read the CLI guide in Portuguese](docs/comando-foca.md)
 
 ## Privacy
 
-No account. Recording, editing, captions and export all happen on your Mac. The network is used to check GitHub for a new
-release, to download it when you ask, and, only if you accept, to send anonymous usage data and problem reports.
+Recording, editing, transcription and export run on your Mac. Each recording has its own `.foca` folder in `~/Movies/Foca` by default. Edits live in `edits.json`, so the original stays intact even if you remove the app.
+
+Screen recording permission is required to capture a screen or window. Accessibility helps Foca recognize controls and follow typing. Camera and microphone access are optional.
+
+Usage data and crash reports are opt-in. If you use an AI agent, it may send material to its provider. [Privacy policy](https://foca.rafaelcesar.com/privacy/)
 
 ## Build from source
 
+Foca is written in Swift with SwiftUI and AppKit. Use Xcode 26 and read [the project guide](AGENTS.md) before making changes.
+
 ```bash
-swift build   # compile
-swift test    # run the tests
-make run      # build, sign and open Foca Dev locally (build/FocaDev.app): a separate app, with its own permissions and recordings folder
+swift build
+swift test
+make run
 ```
 
-You need Xcode 26: the app icon and the translated strings are compiled with its tools. Read [AGENTS.md](AGENTS.md) first.
+`make run` opens **Foca Dev**, a separate app with its own permissions and recordings in `~/Movies/Foca Dev`.
 
 ## License
 
-[MIT](LICENSE). The name Foca and the seal icon are trademarks, not covered by the license: see
-[TRADEMARK.md](TRADEMARK.md). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+The code is [MIT licensed](LICENSE). The Foca name and seal icon are covered separately by the [trademark policy](TRADEMARK.md).
 
-Made by Rafael César ([GitHub](https://github.com/rafaelcesartec) · [rafaelcesar.com](https://rafaelcesar.com)).
+Made by [Rafael César](https://rafaelcesar.com). [Contribute](CONTRIBUTING.md) or [help cover signing and notarization costs](https://foca.rafaelcesar.com/donate/).
