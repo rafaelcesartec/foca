@@ -38,7 +38,7 @@ app:
 		-c 'Add :CFBundleDisplayName string "$(basename $(notdir $(APP)))"' -c 'Add :LSHasLocalizedDisplayName bool true' \
 		$(APP)/Contents/Info.plist)
 	# O guia do comando foca vai junto: o chat do editor passa ele para o agente.
-	cp docs/comando-foca.md $(APP)/Contents/Resources/comando-foca.md
+	cp docs/comando-foca.md docs/licencas-jxl.txt $(APP)/Contents/Resources/
 	cp design/agentes/clawd.svg design/agentes/codex.svg $(APP)/Contents/Resources/
 	# Os textos traduzidos viram os .lproj do app. O português é a chave: o pt-BR.lproj vazio faz o Mac em português
 	# ficar com ela; sem a pasta, o Bundle cai no inglês (CFBundleDevelopmentRegion).
@@ -234,7 +234,7 @@ promote:
 
 # O que vai para dentro do app: com mudança sem commit aqui, o `make release` não sai (a tag tem de ser o app montado).
 APP_FILES = Sources Info.plist Package.swift Package.resolved Localizable.xcstrings Foca.icon Debug.entitlements Foca.entitlements \
-	Makefile docs/comando-foca.md design/agentes design/dmg.svg design/dmg.dsstore
+	Makefile docs/comando-foca.md docs/licencas-jxl.txt design/agentes design/dmg.svg design/dmg.dsstore
 
 clean:
 	rm -rf .build build

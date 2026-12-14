@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A janela do GIF sobre as faixas: o que fica fora dela escurece; o meio move e as alças nas pontas esticam ou encolhem.
+/// A janela da animação sobre as faixas: o que fica fora dela escurece; o meio move e as alças nas pontas esticam ou encolhem.
 /// Lê `model.gifWindow` aqui dentro, para que mexer nela redesenhe só esta peça e não a linha do tempo inteira.
 struct GIFWindowOverlay: View {
     let model: EditorModel
@@ -39,7 +39,7 @@ struct GIFWindowOverlay: View {
             .onTapGesture(coordinateSpace: .named(timelineSpace)) { model.seek(to: $0.x / max(pps, 1e-6)) }
             .gesture(drag { start, dx in GIFWindow.moved(start, by: dx, duration: model.duration) })
             .accessibilityElement()
-            .accessibilityLabel("Janela do GIF")
+            .accessibilityLabel("Janela da animação")
             .accessibilityValue("\(Format.elapsed(window.lowerBound)) a \(Format.elapsed(window.upperBound))")
     }
 
@@ -57,7 +57,7 @@ struct GIFWindowOverlay: View {
             .gesture(drag { origin, dx in GIFWindow.resized(origin, start: start, to: (start ? origin.lowerBound : origin.upperBound) + dx,
                                                             duration: model.duration) })
             .accessibilityElement()
-            .accessibilityLabel(start ? Text("Começo da janela do GIF") : Text("Fim da janela do GIF"))
+            .accessibilityLabel(start ? Text("Começo da janela da animação") : Text("Fim da janela da animação"))
             .accessibilityValue(Format.elapsed(edge))
             .accessibilityAdjustableAction {
                 let step = $0 == .increment ? 0.5 : -0.5

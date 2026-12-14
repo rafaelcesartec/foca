@@ -180,7 +180,7 @@ struct EditorContent: View {
                              standard: Self.standardTimeline) { commit(.timeline, saved: $savedTimeline) }
                 EditorPanel {
                     VStack(spacing: 0) {
-                        TransportBar(model: model)
+                        if model.gifWindow != nil { gifBar } else { TransportBar(model: model) }
                         Rectangle()
                             .fill(Design.Surface.divider)
                             .frame(height: 1)
@@ -188,51 +188,66 @@ struct EditorContent: View {
                     }
                 }
                 .frame(height: min(max(timelineHeight, timelineRange.lowerBound), timelineRange.upperBound))
-                // Logo acima do painel: o fundo da barra do GIF fica sobre a divisória e o pé do vídeo.
-                .overlay(alignment: .top) { gifBar.alignmentGuide(.top) { $0[.bottom] + Design.Space.md } }
             }
             .padding(Self.gap)
         }
     }
 
-    /// A barra do modo do GIF: a duração, o trecho, o tamanho, o fps e o peso do GIF da janela (o `GIFFit` escolhe os que
-    /// cabem em 10 MB), com os botões de ajustes, cancelar e exportar.
+    /// O peso estimado e o limite de 10 MB são exclusivos do GIF.
     @ViewBuilder
     private var gifBar: some View {
         if let window = model.gifWindow {
             let length = window.upperBound - window.lowerBound
-            let choice = model.gifChoice
-            let ready = model.video != nil && !model.isRebuilding && model.rebuildError == nil && choice != nil && !model.exportJob.isRunning
+            let jxl = model.edits.export.format == .jxl
+            let option = model.animationOption
+            let ready = model.video != nil && !model.isRebuilding && model.rebuildError == nil && option != nil && !model.exportJob.isRunning
             HStack(spacing: Design.Space.md) {
-                Image(systemName: "photo.stack").foregroundStyle(Color.accentColor)
-                Text(verbatim: "\(length.formatted(.number.precision(.fractionLength(1)))) s").fontWeight(.semibold)
-                let times = "\(Format.elapsed(window.lowerBound)) – \(Format.elapsed(window.upperBound))"
-                if let choice {
-                    Text(verbatim: "\(times) · \(choice.option.shortSide)p · \(choice.option.fps) fps ·").foregroundStyle(.secondary)
-                    // `.file`: MB até 1000, depois GB
+                PlayButton(model: model).labelStyle(.iconOnly).buttonStyle(.plain)
+                Text(TimeRange.durationLabel(length)).fontWeight(.semibold)
+                let times = "\(formatTime(window.lowerBound)) – \(formatTime(window.upperBound))"
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: times)
+                    if let option {
+                        Text(verbatim: "\(option.shortSide)p · \(option.fps) fps")
+                    } else {
+                        Text("Calculando…")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if !jxl, let choice = model.gifChoice {
                     let weight = String(localized: "cerca de \(Int64(choice.bytes).formatted(.byteCount(style: .file)))")
                     if choice.fits {
                         Text(weight).foregroundStyle(.secondary)
-                    } else {  // o aviso mora aqui, junto do peso, e não repete no balão
+                    } else {
                         Label(weight, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                             .tooltip("Não cabe em 10 MB, o limite do GitHub. Encurte o trecho.")
                     }
-                } else {
-                    Text("\(times) · calculando…").foregroundStyle(.secondary)
                 }
-                Self.pill("Ajustes", "slider.horizontal.3", filled: false) { model.exporting = true }
-                Self.pill("Cancelar", "xmark", filled: false) { model.gifWindow = nil }
-                Self.pill("Exportar GIF", "square.and.arrow.up", filled: true) { model.exportGIFWindow() }
+                Spacer(minLength: 0)
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Self.pill("Ajustes", "slider.horizontal.3", filled: false) { model.exporting = true }
+                        Self.pill("Cancelar", "xmark", filled: false) { model.gifWindow = nil }
+                    }
+                    HStack {
+                        Button("Ajustes", systemImage: "slider.horizontal.3") { model.exporting = true }
+                            .chromeButton().clickable().tooltip("Ajustes")
+                        Button("Cancelar", systemImage: "xmark") { model.gifWindow = nil }
+                            .chromeButton().clickable().tooltip("Cancelar", shortcut: "esc")
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                }
+                Self.pill(jxl ? "Exportar JXL" : "Exportar GIF", "square.and.arrow.up", filled: true) { model.exportAnimationWindow() }
                     .disabled(!ready)
                     .opacity(ready ? 1 : 0.4)
             }
             .monospacedDigit()
             .lineLimit(1)
-            .padding(.vertical, 6)
-            .padding(.leading, Design.Space.lg)
-            .padding(.trailing, 6)
-            .glassBackground(in: Capsule())
+            .padding(.horizontal, 12)
+            .frame(height: 38)
         }
     }
 

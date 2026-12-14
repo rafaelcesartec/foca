@@ -1910,6 +1910,9 @@ func message(_ body: () throws -> Void) -> String {
     #expect(old.resolution == .p720 && old.fps == 30 && old.codec == .hevc && old.format == .mp4 && old.gif == ExportSettings.GIFSettings())
     let partial = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"format":"gif","gif":{"loops":false}}"#.utf8))
     #expect(partial.format == .gif && !partial.gif.loops)
+    var animation = partial
+    animation.format = .jxl
+    #expect(try JSONDecoder().decode(ExportSettings.self, from: JSONEncoder().encode(animation)) == animation)
     // O `size` e o `fps` do GIF de antes saíram: o Foca escolhe, e o arquivo antigo abre sem eles.
     let before = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"gif":{"size":1080,"fps":25,"loops":false}}"#.utf8))
     #expect(before.gif == partial.gif)

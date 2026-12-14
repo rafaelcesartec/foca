@@ -9,7 +9,7 @@ struct ExportCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var job: ExportJob { model.exportJob }
-    private var isGIF: Bool { job.destination?.pathExtension == "gif" }
+    private var isAnimation: Bool { job.destination?.pathExtension.lowercased() != "mp4" }
 
     var body: some View {
         Group {
@@ -64,7 +64,9 @@ struct ExportCard: View {
             } else if job.error != nil {
                 pill("Tentar de novo") {
                     job.dismiss()
-                    if isGIF { model.startGIFWindow(reopening: model.gifExported) } else { model.exporting = true }
+                    if url.pathExtension.lowercased() == model.edits.export.format.rawValue, model.edits.export.format != .mp4 {
+                        model.startGIFWindow(reopening: model.gifExported)
+                    } else { model.exporting = true }
                 }
             }
         }
@@ -83,7 +85,7 @@ struct ExportCard: View {
         } else if job.finished != nil {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         } else {
-            Image(systemName: isGIF ? "photo.stack" : "film").foregroundStyle(Color.accentColor)
+            Image(systemName: isAnimation ? "photo.stack" : "film").foregroundStyle(Color.accentColor)
         }
     }
 

@@ -3,8 +3,8 @@
 Leia inteiro antes de mexer no código. Vale para qualquer IA ou pessoa que trabalhe aqui.
 
 Foca grava a tela no macOS e edita o vídeo com zoom automático. Só macOS 15+, Swift 6 nativo,
-SwiftUI + AppKit, **quase sem dependências externas**: frameworks da Apple, mais o Sentry (falhas e travamentos) e o
-PostHog (dados de uso), que só ligam com o aceite da pessoa.
+SwiftUI + AppKit, **quase sem dependências externas**: frameworks da Apple, a libjxl (exportação local em JPEG XL), o Sentry (falhas e travamentos) e o
+PostHog (dados de uso). Sentry e PostHog só ligam com o aceite da pessoa.
 
 ## Como trabalhar aqui (Ponytail)
 

@@ -2014,6 +2014,39 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     #expect(ExportSettings.Resolution.allCases.map(\.title) == ["Original", "HD", "Full HD", "Quad HD", "4K"])
 }
 
+@Test func gifUsaOIntervaloEntreUmEVinteSegundos() {
+    #expect(GIFWindow.initial(at: 0, duration: 40, range: range(2, 6)) == 2...6)
+    #expect(GIFWindow.initial(at: 0, duration: 40, range: range(8, 36)) == 8...28)
+    #expect(GIFWindow.initial(at: 0, duration: 40, range: range(39.8, 40)) == 39...40)
+    #expect(GIFWindow.initial(at: 0, duration: 0.8, range: range(0.3, 0.6)) == 0...0.8)
+}
+
+@MainActor
+@Test func cancelarGIFDevolveOIntervaloSeOsTemposContinuamIguais() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.edits = Edits(keep: [range(0, 10)], zoom: [])
+    model.range = range(2, 6)
+    model.startGIFWindow()
+    #expect(model.gifWindow == 2...6 && model.range == nil)
+    model.gifWindow = 3...7
+    model.edits.split(atEdited: 5)
+    model.gifWindow = nil
+    #expect(model.range == range(2, 6))
+    model.gifWindow = 2...6
+    model.edits.trimToPlayhead(atEdited: 1, keepAfter: true)
+    model.gifWindow = nil
+    #expect(model.range == nil)
+    model.player.pause()
+}
+
+@Test func legendaDoIntervaloComecaEmZeroEParaNoFimDaEscolha() {
+    let e = edits([range(0, 4, speed: 2), range(0, 4)], [Caption(start: 1, end: 3, text: "oi")])
+    #expect(e.srtCues(language: "pt-BR", range: range(1, 4)) == [
+        SRT.Cue(start: 0, end: 0.5, text: "oi"), SRT.Cue(start: 2, end: 3, text: "oi")
+    ])
+    #expect(e.srtCues(language: "pt-BR", range: range(1.5, 3)).isEmpty)
+}
+
 @Test func janelaDoGIFComecaNaAgulhaEEncostaNoFim() {
     #expect(GIFWindow.initial(at: 12, duration: 60) == 12...22)
     #expect(GIFWindow.initial(at: 55, duration: 60) == 50...60)  // sem espaço depois da agulha, encosta no fim

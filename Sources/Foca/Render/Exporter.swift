@@ -6,10 +6,10 @@ import VideoToolbox
 // CONTRATO usado pelo editor: nome e assinatura ficam; a implementação é da renderização.
 
 enum Exporter {
-    /// Exporta o vídeo editado para `url` (.mp4 ou .gif, pelo `format`) com a resolução, fps e codec de `settings`.
+    /// Exporta o vídeo editado para `url` (.mp4, .gif ou .jxl, pelo `format`) com a resolução, fps e codec de `settings`.
     /// No GIF, tamanho e fps vêm de `gif`, a opção que o `GIFFit` já escolheu para este vídeo; sem ela, escolhe aqui.
     /// `progress` recebe valores de 0 a 1, de qualquer thread. Cancelável pela Task.
-    static func export(_ video: EditedVideo, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL,
+    static func export(_ video: EditedVideo, range: TimeRange? = nil, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL,
                        progress: @escaping @Sendable (Double) -> Void) async throws {
         if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
             throw FocaError.message(String(localized: "\(url.path) é uma pasta; diga o arquivo .\(settings.format.rawValue)."))
@@ -25,15 +25,30 @@ enum Exporter {
         defer { try? files.removeItem(at: folder) }
         await video.prepareVoice()  // o orbe pulsa com a voz desde o primeiro quadro
         let temp = folder.appending(path: url.lastPathComponent)
-        var option = settings.format == .gif ? gif : nil
-        if settings.format == .gif, option == nil { option = try await GIFFit.choose(video, from: 0, to: video.composition.duration.seconds).option }
+        // Ler a composição no tempo original preserva a música, as transições e o movimento nas duas pontas.
+        let total = video.composition.duration
+        let span = range.map { CMTimeRange(start: CMTime(seconds: $0.start, preferredTimescale: 60000),
+                                           end: min(total, CMTime(seconds: $0.end, preferredTimescale: 60000))) }
+            ?? CMTimeRange(start: .zero, duration: total)
+        guard span.start >= .zero, span.duration > .zero else {
+            throw FocaError.message(String(localized: "O intervalo é curto demais."))
+        }
+        let option: GIFFit.Option?
+        switch settings.format {
+        case .mp4: option = nil
+        case .jxl: option = JXLWriter.option(for: video)
+        case .gif:
+            if let gif { option = gif }
+            else { option = try await GIFFit.choose(video, from: span.start.seconds, to: span.end.seconds).option }
+        }
         let size = option.map { video.outputSize(resolution: $0.shortSide) } ?? video.outputSize(settings)
         defer { video.state.current.forgetScenes(width: Int(size.width)) }  // as cenas em 4K não ficam presas no editor
-        if settings.format == .gif, let option {
-            try await writeGIF(video, loops: settings.gif.loops, option: option, size: size, to: temp, progress: progress)
+        if let option {
+            try await writeAnimation(video, span: span, settings: settings, option: option, size: size, to: temp, progress: progress)
         } else {
-            try await writeMP4(video, settings: settings, size: size, to: temp, progress: progress)
+            try await writeMP4(video, span: span, settings: settings, size: size, to: temp, progress: progress)
         }
+        try Task.checkCancellation()
         do {
             if files.fileExists(atPath: url.path) { _ = try files.replaceItemAt(url, withItemAt: temp) } else { try files.moveItem(at: temp, to: url) }
         } catch {
@@ -42,16 +57,16 @@ enum Exporter {
         progress(1)
     }
 
-    private static func writeMP4(_ video: EditedVideo, settings: ExportSettings, size: CGSize, to temp: URL,
+    private static func writeMP4(_ video: EditedVideo, span: CMTimeRange, settings: ExportSettings, size: CGSize, to temp: URL,
                                  progress: @escaping @Sendable (Double) -> Void) async throws {
         let fps = max(settings.fps, 1)
         let composition = video.composition
-        let duration = composition.duration.seconds
 
         let reader: AVAssetReader
         let writer: AVAssetWriter
         do {
             reader = try AVAssetReader(asset: composition)
+            reader.timeRange = span
             writer = try AVAssetWriter(outputURL: temp, fileType: .mp4)
         } catch {
             throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"))
@@ -68,7 +83,7 @@ enum Exporter {
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings(settings, size: size, fps: fps))
         videoInput.expectsMediaDataInRealTime = false
         writer.add(videoInput)
-        var pumps = [Pump(output: videoOutput, input: videoInput, duration: duration, progress: progress)]
+        var pumps = [Pump(output: videoOutput, input: videoInput, span: span, progress: progress)]
 
         let audioTracks = try await composition.loadTracks(withMediaType: .audio)
         if !audioTracks.isEmpty {
@@ -86,7 +101,7 @@ enum Exporter {
             ])
             audioInput.expectsMediaDataInRealTime = false
             writer.add(audioInput)
-            pumps.append(Pump(output: audioOutput, input: audioInput, duration: nil, progress: nil))
+            pumps.append(Pump(output: audioOutput, input: audioInput, span: nil, progress: nil))
         }
 
         guard reader.startReading(), writer.startWriting() else {
@@ -95,7 +110,7 @@ enum Exporter {
             writer.cancelWriting()
             throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
         }
-        writer.startSession(atSourceTime: .zero)
+        writer.startSession(atSourceTime: span.start)
         progress(0)
 
         // Cancelar o leitor ou o escritor de outra fila, no meio de um quadro, derrubava o app: quem cancela só pede
@@ -119,6 +134,7 @@ enum Exporter {
             if Task.isCancelled { throw CancellationError() }
             throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "erro desconhecido"))."))
         }
+        writer.endSession(atSourceTime: span.end)
         await writer.finishWriting()
         guard writer.status == .completed else {
             throw FocaError.message(String(localized: "Não foi possível terminar o arquivo: \(writer.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
@@ -140,18 +156,25 @@ enum Exporter {
         return images.isEmpty ? nil : GIFPalette(images)
     }
 
-    /// Os quadros do vídeo editado, no tamanho `size` e no fps de `option`, num GIF sem som. Um quadro de cada vez: a memória
-    /// não cresce com a duração (ver `GIFWriter`).
-    @concurrent private static func writeGIF(_ video: EditedVideo, loops: Bool, option: GIFFit.Option, size: CGSize, to temp: URL,
-                                             progress: @escaping @Sendable (Double) -> Void) async throws {
+    /// Uma leitura da composição, sem som e sem guardar a animação inteira na memória.
+    @concurrent private static func writeAnimation(_ video: EditedVideo, span: CMTimeRange, settings: ExportSettings,
+                                                   option: GIFFit.Option, size: CGSize, to temp: URL,
+                                                   progress: @escaping @Sendable (Double) -> Void) async throws {
         let fps = max(option.fps, 1)
         let composition = video.composition
-        let duration = composition.duration.seconds
-        let palette = await gifPalette(video, size: size, from: 0, to: duration)
-        let reader: AVAssetReader, writer: GIFWriter
+        let reader: AVAssetReader
+        let gif: GIFWriter?, jxl: JXLWriter?
         do {
             reader = try AVAssetReader(asset: composition)
-            writer = try GIFWriter(to: temp, loops: loops, palette: palette)
+            reader.timeRange = span
+            if settings.format == .jxl {
+                jxl = try JXLWriter(to: temp, size: size, fps: fps, loops: settings.gif.loops)
+                gif = nil
+            } else {
+                let palette = await gifPalette(video, size: size, from: span.start.seconds, to: span.end.seconds)
+                gif = try GIFWriter(to: temp, loops: settings.gif.loops, palette: palette)
+                jxl = nil
+            }
         } catch let error as FocaError {
             throw error
         } catch {
@@ -164,7 +187,7 @@ enum Exporter {
         output.videoComposition = video.exportVideoComposition(size: size, fps: fps)
         reader.add(output)
         guard reader.startReading() else {
-            writer.cancel()
+            gif?.cancel()
             throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(reader.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
         }
         progress(0)
@@ -174,24 +197,42 @@ enum Exporter {
         let rect = CGRect(origin: .zero, size: size)
         var frames = 0
         while !Task.isCancelled, let sample = output.copyNextSampleBuffer() {
-            guard let buffer = CMSampleBufferGetImageBuffer(sample),
-                  let image = context.createCGImage(CIImage(cvPixelBuffer: buffer, options: [.colorSpace: space]), from: rect,
-                                                    format: .RGBA8, colorSpace: space) else { continue }
-            // O GIF conta o tempo em centésimos: arredondar cada atraso acumula erro (15 fps seriam 14,3), então
-            // o atraso é a diferença entre os instantes arredondados.
-            let delay = Int((Double(frames + 1) * 100 / Double(fps)).rounded()) - Int((Double(frames) * 100 / Double(fps)).rounded())
-            do { try writer.add(image, delay: delay) } catch { reader.cancelReading(); writer.cancel(); throw error }
+            do {
+                guard let buffer = CMSampleBufferGetImageBuffer(sample) else {
+                    throw FocaError.message(String(localized: "nenhum quadro foi gerado"))
+                }
+                if let jxl {
+                    try jxl.add(buffer)
+                } else if let gif {
+                    guard let image = context.createCGImage(CIImage(cvPixelBuffer: buffer, options: [.colorSpace: space]), from: rect,
+                                                            format: .RGBA8, colorSpace: space) else {
+                        throw FocaError.message(String(localized: "Não foi possível ler um quadro do GIF."))
+                    }
+                    // O GIF conta centésimos. Arredondar o atraso de cada quadro acumularia erro.
+                    let delay = Int((Double(frames + 1) * 100 / Double(fps)).rounded()) - Int((Double(frames) * 100 / Double(fps)).rounded())
+                    try gif.add(image, delay: delay)
+                }
+            } catch {
+                reader.cancelReading()
+                gif?.cancel()
+                if error is CancellationError { throw CancellationError() }
+                throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)"))
+            }
             frames += 1
-            if duration > 0 { progress(min(max(sample.presentationTimeStamp.seconds / duration, 0), 0.999)) }
+            progress(min(max((sample.presentationTimeStamp - span.start).seconds / span.duration.seconds, 0), 0.999))
         }
         if Task.isCancelled || reader.status != .completed || frames == 0 {
             let failure = reader.error
             reader.cancelReading()
-            writer.cancel()
+            gif?.cancel()
             if Task.isCancelled { throw CancellationError() }
             throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "nenhum quadro foi gerado"))."))
         }
-        do { try writer.finish() } catch { throw FocaError.message(String(localized: "Não foi possível terminar o GIF: \(error.localizedDescription)")) }
+        if let jxl {
+            do { try jxl.finish() } catch is CancellationError { throw CancellationError() }
+            catch { throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)")) }
+        }
+        do { try gif?.finish() } catch { throw FocaError.message(String(localized: "Não foi possível terminar o GIF: \(error.localizedDescription)")) }
     }
 
     /// O teto do peso do MP4, para a interface mostrar: o bitrate pedido é um limite, e tela parada sai com um terço dele ou
@@ -243,7 +284,7 @@ private final class Session: @unchecked Sendable {  // aqui só se lê o status;
 private final class Pump: @unchecked Sendable {
     let output: AVAssetReaderOutput
     let input: AVAssetWriterInput
-    let duration: Double?
+    let span: CMTimeRange?
     let progress: (@Sendable (Double) -> Void)?
     private let queue = DispatchQueue(label: "foca.export.pump")
     // O resto só muda na fila: a mesma que lê o leitor e escreve no escritor.
@@ -251,10 +292,10 @@ private final class Pump: @unchecked Sendable {
     private var done: CheckedContinuation<Void, Never>?
     private let stopping = Atomic(false)
 
-    init(output: AVAssetReaderOutput, input: AVAssetWriterInput, duration: Double?, progress: (@Sendable (Double) -> Void)?) {
+    init(output: AVAssetReaderOutput, input: AVAssetWriterInput, span: CMTimeRange?, progress: (@Sendable (Double) -> Void)?) {
         self.output = output
         self.input = input
-        self.duration = duration
+        self.span = span
         self.progress = progress
     }
 
@@ -269,8 +310,8 @@ private final class Pump: @unchecked Sendable {
                     while input.isReadyForMoreMediaData {
                         guard !stopping.load(ordering: .relaxed), let sample = output.copyNextSampleBuffer(),
                               input.append(sample) else { return finish() }
-                        if let duration, duration > 0, let progress {
-                            progress(min(max(sample.presentationTimeStamp.seconds / duration, 0), 0.999))
+                        if let span, let progress {
+                            progress(min(max((sample.presentationTimeStamp - span.start).seconds / span.duration.seconds, 0), 0.999))
                         }
                     }
                 }

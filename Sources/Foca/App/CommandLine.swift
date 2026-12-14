@@ -599,7 +599,7 @@ enum FocaCommand {
             }
             output(after.sounds.map(json))
         case "export":
-            guard rest.count >= 2 else { throw FocaError.message("Use: foca export <gravação> <saída.mp4|saída.gif>") }
+            guard rest.count >= 2 else { throw FocaError.message("Use: foca export <gravação> <saída.mp4|saída.gif|saída.jxl>") }
             let (project, info, events, saved) = try open(rest)
             var edits = saved
             if let raw = try option("--aspect", in: rest) {
@@ -618,7 +618,7 @@ enum FocaCommand {
             var settings = edits.export
             // A extensão decide o formato; o `export.format` salvo no editor não vale aqui.
             guard let format = ExportSettings.Format(rawValue: url.pathExtension.lowercased()) else {
-                throw FocaError.message("A saída precisa ser um arquivo .mp4 ou .gif: \(url.path)")
+                throw FocaError.message("A saída precisa ser um arquivo .mp4, .gif ou .jxl: \(url.path)")
             }
             settings.format = format
             if let raw = try option("--resolution", in: rest) {
@@ -640,7 +640,7 @@ enum FocaCommand {
                 settings.gif.loops = raw == "on"
             }
             let video = try await editedVideo(project, info: info, events: events, edits: edits)
-            // O GIF sempre cabe em 10 MB: o Foca escolhe o lado menor e o fps.
+            // Só o GIF ajusta o lado menor e o fps para tentar caber em 10 MB.
             var choice: GIFFit.Choice?
             if format == .gif {
                 note("Escolhendo o tamanho e o fps do GIF para caber em 10 MB…")
@@ -654,6 +654,11 @@ enum FocaCommand {
             var result: [String: Any] = ["captions": shown ?? NSNull(), "aspect": edits.frame.aspect.rawValue, "format": format.rawValue,
                                          "file": url.path, "duration": Timeline(keep: edits.keep).duration]
             if let from, let to { (result["start"], result["end"]) = (Double(from), Double(to)) }
+            if format == .jxl {
+                let option = JXLWriter.option(for: video)
+                result["jxl"] = ["shortSide": option.shortSide, "fps": option.fps,
+                                 "bytes": (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0]
+            }
             if let choice {  // o peso real, lido do disco, ao lado do que o Foca estimou
                 let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
                 result["gif"] = ["shortSide": choice.option.shortSide, "fps": choice.option.fps, "bytes": bytes,

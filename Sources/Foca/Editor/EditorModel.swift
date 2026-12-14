@@ -168,12 +168,19 @@ final class EditorModel {
 
     // MARK: Janela do GIF (as funções ficam em EditorGIF.swift)
 
-    /// O modo de exportar um GIF: a janela (tempo editado) que a pessoa escolhe na linha do tempo e que toca em repetição.
+    @ObservationIgnored private var rangeBeforeGIF: TimeRange?
+    /// O modo de exportar uma animação: a janela (tempo editado) que a pessoa escolhe na linha do tempo e que toca em repetição.
     /// nil fora do modo; não é salva. Mexer nela descarta o cálculo do GIF (`fitGIF`) que ainda rodava.
     var gifWindow: ClosedRange<Double>? {
         didSet {
             guard oldValue != gifWindow else { return }
-            if gifWindow != nil { range = nil }  // a janela do GIF toma o lugar do intervalo
+            if oldValue == nil {
+                rangeBeforeGIF = range
+                range = nil
+            } else if gifWindow == nil {
+                if range == nil, selected.isEmpty { range = rangeBeforeGIF }
+                rangeBeforeGIF = nil
+            }
             gifFitTask?.cancel()
             gifFitTask = nil
         }
@@ -181,7 +188,7 @@ final class EditorModel {
     /// Tamanho, fps e peso do GIF calculados para uma janela; só valem enquanto a janela é a mesma (`gifChoice`).
     var gifFit: (window: ClosedRange<Double>, choice: GIFFit.Choice)?
     @ObservationIgnored var gifFitTask: Task<Void, Never>?
-    /// A janela do último GIF exportado: o "Tentar de novo" do cartão reabre o modo nela.
+    /// A janela da última animação exportada: o "Tentar de novo" do cartão reabre o modo nela.
     @ObservationIgnored var gifExported: ClosedRange<Double>?
 
     // MARK: Abrir e fechar
@@ -608,12 +615,18 @@ final class EditorModel {
     }
 
     private func editsChanged(from old: Edits) {
-        guard info != nil, old != edits else { return }
+        guard old != edits else { return }
+        if (range != nil || rangeBeforeGIF != nil || lastSilenceCut != nil), !edits.keepsTiming(of: old) {
+            lastSilenceCut = nil
+            range = nil
+            rangeBeforeGIF = nil
+        }
+        guard info != nil else { return }
         editsRevision += 1
         // Um corte que encurtou o vídeo: a janela do GIF não pode passar do fim.
+        if edits.export.format == .mp4, old.export.format != .mp4 { gifWindow = nil }
         if let window = gifWindow, window.upperBound > duration { gifWindow = GIFWindow.initial(at: window.lowerBound, duration: duration) }
         if gifWindow != nil { fitGIF() }  // o peso do GIF acompanha o que mudou no vídeo
-        if range != nil, !edits.keepsTiming(of: old) { range = nil }  // o intervalo agora cairia sobre outro conteúdo
         inspected = inspected.flatMap { $0.following(edits, from: old) }  // antes da seleção, que o confere
         let kept = Set(selected.compactMap { edits.following($0, from: old) })
         if kept != selected { selected = kept }

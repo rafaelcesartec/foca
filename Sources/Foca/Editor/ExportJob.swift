@@ -21,9 +21,8 @@ final class ExportJob {
 
     var isRunning: Bool { progress != nil }
 
-    /// `excerpt`: as edições de um pedaço; vem, a tarefa monta o vídeo dele e exporta só ele (cancelar cancela tudo).
     /// `gif`: o tamanho e o fps que o `GIFFit` já escolheu para o pedaço. `onFinish` roda só quando o vídeo terminou de exportar.
-    func start(_ video: EditedVideo, excerpt: Edits? = nil, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL, project: Project,
+    func start(_ video: EditedVideo, range: TimeRange? = nil, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL, project: Project,
                onFinish: (() -> Void)? = nil) {
         progress = 0
         destination = url
@@ -34,10 +33,8 @@ final class ExportJob {
         Usage.exportStarted.post(["format": .name(settings.format)])
         task = Task {
             do {
-                var video = video
-                if let excerpt { video = try await video.making(excerpt, project: project) }
-                video = try await Self.markingStill(video, project: project)
-                try await Exporter.export(video, settings: settings, gif: gif, to: url) { value in
+                let video = try await Self.markingStill(video, project: project)
+                try await Exporter.export(video, range: range, settings: settings, gif: gif, to: url) { value in
                     Task { @MainActor in
                         // Os avisos chegam de qualquer thread e podem chegar fora de ordem.
                         // Só a cada 1%: chega um aviso por quadro exportado, centenas por segundo.

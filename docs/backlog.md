@@ -23,11 +23,7 @@ fazer as teclas. Na ordem combinada:
    gravação sem cancelar; gravar o clique do botão direito, para o menu de contexto ganhar zoom.
 5. **Editor:** desfoque de movimento no zoom e no cursor, como padrão sutil sem controle; exportar em GIF (~960 px,
    15 fps, para README e PR); igualar o volume da voz (~−16 LUFS); medir o tempo da exportação antes de prometer.
-   O GIF entra no balão novo de exportar (27/11/2026). **JXL animado** como segunda opção do GIF ("mais leve, abre
-   em navegadores novos"), decidido esperar: o macOS só lê JXL (às vezes só o 1º quadro) e não grava, então exigiria
-   embutir o `cjxl` (libjxl, BSD) compilado, assinado e autenticado com o app, quebrando o zero dependências; e GitHub,
-   Slack, Notion, Discord, WhatsApp e e-mail não aceitam JXL animado. Voltar quando o ImageIO gravar JXL (sai sem
-   dependência) ou quando esses serviços aceitarem. Nunca com o nome GIF num arquivo que não é GIF.
+   **GIF e JPEG XL animado** disponíveis em Exportar › GIF. A libjxl vem ligada estaticamente ao Foca.
 6. **Lançamento:** ver "Lançamento pago", acima. Com o repositório privado, o e-mail pessoal no histórico deixa de
    ser público.
 

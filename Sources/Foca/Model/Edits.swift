@@ -737,7 +737,7 @@ struct ExportSettings: Codable, Equatable, Sendable {
 
     static let fpsChoices = [24, 30, 60]
 
-    enum Format: String, Codable, CaseIterable, Sendable { case mp4, gif }
+    enum Format: String, Codable, CaseIterable, Sendable { case mp4, gif, jxl }
     enum Resolution: Int, Codable, CaseIterable, Sendable {
         case original = 0, p720 = 720, p1080 = 1080, p1440 = 1440, p2160 = 2160  // lado menor, em pixels; 0 = o da gravação
     }

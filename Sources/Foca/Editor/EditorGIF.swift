@@ -1,18 +1,23 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// O modo de exportar um GIF: a pessoa escolhe o trecho numa janela da linha do tempo (`gifWindow`).
+/// O modo de exportar uma animação: a pessoa escolhe o trecho numa janela da linha do tempo (`gifWindow`).
 extension EditorModel {
-    /// Entra no modo: a janela nasce na agulha (ou, em `reopening`, onde estava), que vai ao começo dela, e toca em repetição.
+    /// Uma nova exportação aproveita a marcação. Tentar de novo recupera a janela que falhou.
     func startGIFWindow(reopening previous: ClosedRange<Double>? = nil) {
-        let window = previous.flatMap { $0.upperBound <= duration ? $0 : nil } ?? GIFWindow.initial(at: clock.time, duration: duration)
+        let retry = previous.flatMap { $0.upperBound <= duration ? $0 : nil }
+        let window = retry ?? GIFWindow.initial(at: clock.time, duration: duration, range: range)
+        if retry == nil, let range, !GIFWindow.lengths.contains(range.duration), duration >= GIFWindow.lengths.lowerBound {
+            report(String(localized: "Ajustamos o intervalo porque a animação precisa ter de 1 a 20 segundos."))
+        }
+        pickingFocus = false
         gifWindow = window
         seek(to: window.lowerBound)
         if player.rate == 0 { togglePlay() }
         fitGIF()
     }
 
-    /// Soltou a janela: a agulha que ficou fora dela volta ao começo, e o GIF dela é calculado.
+    /// Soltou a janela: a agulha que ficou fora dela volta ao começo, e o peso do GIF é recalculado.
     func endGIFDrag() {
         if let window = gifWindow, !window.contains(clock.time) { seek(to: window.lowerBound) }
         fitGIF()
@@ -26,13 +31,16 @@ extension EditorModel {
     func fitGIF() {
         gifFitTask?.cancel()
         gifFit = nil
-        guard let window = gifWindow, let video else { return }
+        guard edits.export.format == .gif, let window = gifWindow, let video else { return }
         gifFitTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(300))
-                gifFit = (window, try await GIFFit.choose(video, from: window.lowerBound, to: window.upperBound))
+                let choice = try await GIFFit.choose(video, from: window.lowerBound, to: window.upperBound)
+                try Task.checkCancellation()
+                gifFit = (window, choice)
             } catch is CancellationError {
             } catch {
+                guard !Task.isCancelled else { return }
                 report(String(localized: "Não foi possível calcular o GIF: \(error.localizedDescription)"))
             }
         }
@@ -43,21 +51,25 @@ extension EditorModel {
         project.displayTitle(info: info).replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
     }
 
-    /// Exporta o trecho da janela como GIF, com o tamanho e o fps calculados: pergunta onde salvar, começa em segundo plano
-    /// e sai do modo.
-    func exportGIFWindow() {
-        guard let window = gifWindow, let video, let choice = gifChoice, !exportJob.isRunning else { return }
-        let excerpt: Edits
-        do { excerpt = try edits.excerpt(fromEdited: window.lowerBound, to: window.upperBound) } catch {
-            return report(error.localizedDescription)
-        }
-        var settings = edits.export
-        settings.format = .gif
+    var animationOption: GIFFit.Option? {
+        if edits.export.format == .jxl { return video.map(JXLWriter.option) }
+        return gifChoice?.option
+    }
+
+    /// O painel e o codificador usam o mesmo formato, mesmo que os ajustes mudem enquanto se salva.
+    func exportAnimationWindow() {
+        let settings = edits.export
+        guard let window = gifWindow, let video, let option = animationOption, !exportJob.isRunning,
+              settings.format != .mp4 else { return }
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.gif]
-        panel.nameFieldStringValue = String(localized: "\(exportTitle) (trecho).gif")
+        let ext = settings.format.rawValue
+        guard let type = UTType(filenameExtension: ext) else {
+            return report(String(localized: "Não foi possível codificar a animação em JPEG XL."))
+        }
+        panel.allowedContentTypes = [type]
+        panel.nameFieldStringValue = String(localized: "\(exportTitle) (trecho)") + "." + ext
         guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
-        exportJob.start(video, excerpt: excerpt, settings: settings, gif: choice.option, to: url, project: project)
+        exportJob.start(video, range: TimeRange(start: window.lowerBound, end: window.upperBound), settings: settings, gif: option, to: url, project: project)
         gifExported = window
         gifWindow = nil
         exporting = false

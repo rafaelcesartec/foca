@@ -113,9 +113,9 @@ extension FocaCommand {
 
         Projeto
           rename <gravação> <título>           dá um título no Início (vazio volta à data; a pasta não muda)
-          export <gravação> <saída.mp4|saída.gif> [--resolution original|720|1080|1440|2160] [--fps 24|30|60]
+          export <gravação> <saída.mp4|saída.gif|saída.jxl> [--resolution original|720|1080|1440|2160] [--fps 24|30|60]
                  [--codec h264|hevc] [--aspect auto|16:9|1:1|4:5|9:16]
-                 [--loop on|off]               GIF: repete sem parar ou toca uma vez; o Foca escolhe o tamanho e o fps para caber em 10 MB
+                 [--loop on|off]               GIF e JPEG XL animado: repete sem parar ou toca uma vez. Só o GIF mira em 10 MB.
                  [--start <s> --end <s>]       só o pedaço de <s> a <s>, no tempo do vídeo editado (foca timeline)
                                                a extensão da saída decide o formato; as opções valem só para esta
                                                exportação (nada é salvo)

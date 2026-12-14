@@ -4,6 +4,7 @@ import CoreImage
 import Foundation
 import ImageIO
 import Testing
+import jxl
 @testable import Foca
 
 // MARK: - Layout
@@ -896,6 +897,10 @@ private func centerLevel(_ video: EditedVideo, at t: Double) async throws -> Dou
     generator.requestedTimeToleranceBefore = .zero
     generator.requestedTimeToleranceAfter = .zero
     let (image, _) = try await generator.image(at: CMTime(seconds: t, preferredTimescale: 600))
+    return centerLevel(image)
+}
+
+private func centerLevel(_ image: CGImage) -> Double {
     var pixel = [UInt8](repeating: 0, count: 4)
     let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -943,20 +948,31 @@ private func centerLevel(_ video: EditedVideo, at t: Double) async throws -> Dou
 }
 
 @Test @MainActor func exportaSoOTrechoEMostraOPesoDoArquivo() async throws {
-    let (project, info) = try await syntheticProject()
+    let (project, info) = try await syntheticProject(microphone: true)
     defer { try? FileManager.default.removeItem(at: project.folder) }
     let edits = Edits(keep: [TimeRange(start: 0, end: 3)], zoom: [])
     let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
-    let excerpt = try edits.excerpt(fromEdited: 1, to: 2)
+    let interval = TimeRange(start: 1, end: 2)
     var settings = ExportSettings()
     settings.resolution = .p720
     let url = project.folder.appending(path: "trecho.mp4")
     _ = NSApplication.shared  // o aviso do Dock no fim da exportação usa o NSApp
     let job = ExportJob()
-    job.start(video, excerpt: excerpt, settings: settings, to: url, project: project)
+    job.start(video, range: interval, settings: settings, to: url, project: project)
     await job.task?.value
     #expect(job.error == nil && job.finished == url)
-    #expect(abs(try await AVURLAsset(url: url).load(.duration).seconds - 1) < 0.05)
+    let asset = AVURLAsset(url: url)
+    #expect(abs(try await asset.load(.duration).seconds - 1) < 0.05)
+    let audio = try #require(try await asset.loadTracks(withMediaType: .audio).first)
+    #expect(abs(try await audio.load(.timeRange).duration.seconds - 1) < 0.05)
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.requestedTimeToleranceBefore = .zero
+    generator.requestedTimeToleranceAfter = .zero
+    for t in [0.0, 0.95] {
+        let (image, _) = try await generator.image(at: CMTime(seconds: t, preferredTimescale: 600))
+        #expect(abs(centerLevel(image) - (1 + t) * 75) < 12)
+    }
+    #expect(video.edits == edits)
     #expect(job.finishedBytes == (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init))
 }
 
@@ -3038,6 +3054,76 @@ private func solidImage(_ red: Double, _ green: Double, _ blue: Double, width: I
     #expect(gif.frames == 2 && gif.loops != 0)  // sem o bloco de laço o ImageIO diz 1 (uma vez); 0 é para sempre
 }
 
+@Test(arguments: [true, false])
+func jpegXLAnimaOIntervaloComTempoCoresERepeticao(loops: Bool) async throws {
+    let (project, info) = try await syntheticProject()
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    let video = try await EditedVideo.make(project: project, info: info, events: [],
+                                           edits: Edits(keep: [TimeRange(start: 0, end: 3)], zoom: []))
+    var settings = ExportSettings()
+    settings.format = .jxl
+    settings.gif.loops = loops
+    let url = project.folder.appending(path: "trecho.jxl")
+    let progress = ProgressLog()
+    try await Exporter.export(video, range: TimeRange(start: 1, end: 2), settings: settings, to: url) { progress.add($0) }
+    #expect(progress.values.last == 1)
+    #expect(progress.values == progress.values.sorted())
+
+    // O ImageIO pode abrir só o primeiro quadro. Decodificar todos confere também a duração e a última imagem.
+    let decoder = try #require(JxlDecoderCreate(nil))
+    defer { JxlDecoderDestroy(decoder) }
+    let events = JXL_DEC_BASIC_INFO.rawValue | JXL_DEC_FRAME.rawValue | JXL_DEC_FULL_IMAGE.rawValue
+    try #require(JxlDecoderSubscribeEvents(decoder, Int32(events)) == JXL_DEC_SUCCESS)
+    var levels: [Int] = [], ticks: UInt32 = 0
+    var pixels = [UInt8](repeating: 0, count: 320 * 200 * 3)
+    try Data(contentsOf: url).withUnsafeBytes { data in
+        try #require(JxlDecoderSetInput(decoder, data.bindMemory(to: UInt8.self).baseAddress, data.count) == JXL_DEC_SUCCESS)
+        JxlDecoderCloseInput(decoder)
+        try pixels.withUnsafeMutableBytes { buffer in
+            while true {
+                switch JxlDecoderProcessInput(decoder) {
+                case JXL_DEC_BASIC_INFO:
+                    var basic = JxlBasicInfo()
+                    try #require(JxlDecoderGetBasicInfo(decoder, &basic) == JXL_DEC_SUCCESS)
+                    #expect(basic.have_animation == 1 && basic.xsize == 320 && basic.ysize == 200)
+                    #expect(basic.animation.num_loops == (loops ? 0 : 1))
+                    #expect(basic.animation.tps_numerator == 15 && basic.animation.tps_denominator == 1)
+                case JXL_DEC_FRAME:
+                    var header = JxlFrameHeader()
+                    try #require(JxlDecoderGetFrameHeader(decoder, &header) == JXL_DEC_SUCCESS)
+                    ticks += header.duration
+                case JXL_DEC_NEED_IMAGE_OUT_BUFFER:
+                    var format = JxlPixelFormat(num_channels: 3, data_type: JXL_TYPE_UINT8, endianness: JXL_NATIVE_ENDIAN, align: 0)
+                    try #require(JxlDecoderSetImageOutBuffer(decoder, &format, buffer.baseAddress, buffer.count) == JXL_DEC_SUCCESS)
+                case JXL_DEC_FULL_IMAGE:
+                    levels.append(Int(buffer[(100 * 320 + 160) * 3]))
+                case JXL_DEC_SUCCESS: return
+                default: Issue.record("Não foi possível ler o JPEG XL animado."); return
+                }
+            }
+        }
+    }
+    #expect(ticks == 15 && levels.count > 1)
+    #expect(abs(try #require(levels.first) - 75) < 12)
+    #expect(abs(try #require(levels.last) - 145) < 12)
+}
+
+@Test func gifExportaSomenteOsQuadrosMarcados() async throws {
+    let (project, info) = try await syntheticProject()
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    let video = try await EditedVideo.make(project: project, info: info, events: [],
+                                           edits: Edits(keep: [TimeRange(start: 0, end: 3)], zoom: []))
+    var settings = ExportSettings()
+    settings.format = .gif
+    let url = project.folder.appending(path: "intervalo.gif")
+    try await Exporter.export(video, range: TimeRange(start: 1, end: 2), settings: settings,
+                              gif: GIFFit.Option(shortSide: 200, fps: 10), to: url) { _ in }
+    let gif = try readGIF(url)
+    #expect(abs(gif.delays.reduce(0, +) - 1) < 0.05)
+    let first = try #require(CGImageSourceCreateImageAtIndex(gif.source, 0, nil))
+    #expect(abs(centerLevel(first) - 75) < 12)
+}
+
 @Test func exportaGifDeVerdadeComQuadrosTempoETamanho() async throws {
     let (project, info) = try await syntheticProject(seconds: 2)
     defer { try? FileManager.default.removeItem(at: project.folder) }
@@ -3069,14 +3155,15 @@ private func solidImage(_ red: Double, _ green: Double, _ blue: Double, width: I
     #expect(choice.option == GIFFit.Option(shortSide: 200, fps: 15) && choice.fits && choice.bytes > 0)
 }
 
-@Test func gifCanceladoNaoDeixaArquivoNemApagaOAnterior() async throws {
+@Test(arguments: [ExportSettings.Format.gif, .jxl])
+func animacaoCanceladaNaoDeixaArquivoNemApagaOAnterior(format: ExportSettings.Format) async throws {
     let (project, info) = try await syntheticProject(seconds: 6)
     defer { try? FileManager.default.removeItem(at: project.folder) }
     let video = try await EditedVideo.make(project: project, info: info, events: [],
                                            edits: Edits(keep: [TimeRange(start: 0, end: 6)], zoom: []))
     var settings = ExportSettings()
-    settings.format = .gif
-    let url = project.folder.appending(path: "cancelado.gif")
+    settings.format = format
+    let url = project.folder.appending(path: "cancelado.\(format.rawValue)")
     let task = Task { try await Exporter.export(video, settings: settings, to: url) { _ in } }
     try await Task.sleep(for: .milliseconds(150))
     task.cancel()

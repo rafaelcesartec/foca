@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct ExportPanel: View {
     let model: EditorModel
     @AppStorage("editor.exportOutput") private var output = Output.video
+    @State private var exportsRange = false
     @State private var contentHeight: CGFloat = 0
 
     /// O que sai de Exportar: o vídeo, o vídeo com o .srt ao lado, ou só o .srt (do idioma em uso).
@@ -14,14 +15,18 @@ struct ExportPanel: View {
     private var job: ExportJob { model.exportJob }
     private var settings: ExportSettings { model.edits.export }
     private var language: String { model.edits.captions?.language ?? "" }
+    private var range: TimeRange? { exportsRange && !isAnimation ? model.range : nil }
+    private var duration: Double { range?.duration ?? model.duration }
+    private var title: String { range == nil ? model.exportTitle : String(localized: "\(model.exportTitle) (trecho)") }
     private var hasCaptions: Bool { model.edits.captions?.tracks[language]?.isEmpty == false }
-    private var isGIF: Bool { settings.format == .gif }
-    /// Sem frases no idioma em uso (ou no GIF), só há o vídeo para exportar.
-    private var what: Output { hasCaptions && !isGIF ? output : .video }
-    private var ready: Bool { model.video != nil && !model.isRebuilding && (isGIF || !model.isPreparingVoice) && model.rebuildError == nil }
+    private var isAnimation: Bool { settings.format != .mp4 }
+    /// Sem frases no idioma em uso (ou na animação), só há o vídeo para exportar.
+    private var what: Output { hasCaptions && !isAnimation ? output : .video }
+    private var needsCaptions: Bool { what != .video && range != nil && model.edits.srtCues(language: language, range: range).isEmpty }
+    private var ready: Bool { model.video != nil && !model.isRebuilding && (isAnimation || !model.isPreparingVoice) && model.rebuildError == nil }
 
     var body: some View {
-        // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ GIF): sem a altura dada, ele ficava no tamanho com
+        // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ animação): sem a altura dada, ele ficava no tamanho com
         // que abriu. Mais alto que a tela, rola.
         ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
             .softScrollEdge()
@@ -35,22 +40,30 @@ struct ExportPanel: View {
             VStack(alignment: .leading, spacing: Design.Space.lg) {
                 InspectorBlock(title: "Formato") {
                     columns(2) {
-                        ExportTile(title: "MP4", icon: "film", selected: !isGIF) {
-                            model.gifWindow = nil  // o modo do GIF é só do GIF
+                        ExportTile(title: "MP4", icon: "film", selected: !isAnimation) {
+                            model.gifWindow = nil
                             choose { $0.format = .mp4 }
                         }
-                        ExportTile(title: "GIF", icon: "photo.stack", selected: isGIF) { choose { $0.format = .gif } }
+                        ExportTile(title: "GIF", icon: "photo.stack", selected: isAnimation) {
+                            if !isAnimation { choose { $0.format = .gif } }
+                        }
                     }
                 }
-                if isGIF { gifSettings } else {
+                if isAnimation { animationSettings } else {
+                    if let marked = model.range {
+                        columns(2) {
+                            ExportTile(title: "Vídeo inteiro", detail: TimeRange.durationLabel(model.duration), selected: !exportsRange) { exportsRange = false }
+                            ExportTile(title: "Intervalo", detail: TimeRange.durationLabel(marked.duration), selected: exportsRange) { exportsRange = true }
+                        }
+                    }
                     if hasCaptions { files }
                     if what != .captions { videoSettings }
                 }
             }
             .disabled(job.isRunning)
 
-            // No GIF o trecho, o tamanho, o fps e o peso ficam na barra do modo GIF: aqui só o que se escolhe.
-            if !isGIF, what != .captions, !summary.isEmpty {
+            // A barra da animação mostra a duração e a resolução.
+            if !isAnimation, what != .captions, !summary.isEmpty {
                 Text(summary)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -124,7 +137,22 @@ struct ExportPanel: View {
     }
 
     @ViewBuilder
-    private var gifSettings: some View {
+    private var animationSettings: some View {
+        InspectorBlock(title: "Codificação") {
+            columns(2) {
+                ExportTile(title: "GIF", detail: String(localized: "maior compatibilidade"), selected: settings.format == .gif) {
+                    choose { $0.format = .gif }
+                }
+                ExportTile(title: "JXL", detail: String(localized: "Mais qualidade e arquivo menor"), selected: settings.format == .jxl) {
+                    choose { $0.format = .jxl }
+                }
+            }
+            Text("Alguns apps mostram só o primeiro quadro do JXL.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if model.hasRange { Text("A animação usa o intervalo marcado. Ajuste a duração de 1 a 20 segundos.").font(.caption) }
         InspectorSwitch(title: "Repetir sem parar", isOn: Binding(get: { settings.gif.loops }, set: { loops in choose { $0.gif.loops = loops } }))
         Text(model.edits.captions?.visible == true ? String(localized: "Sem som. A legenda ligada no editor sai desenhada.") : String(localized: "Sem som."))
             .font(.caption)
@@ -135,7 +163,10 @@ struct ExportPanel: View {
 
     @ViewBuilder
     private var status: some View {
-        if let error = model.rebuildError {
+        if needsCaptions {
+            Text("O intervalo não tem legendas. Escolha Vídeo para exportar só o MP4.")
+                .font(.caption)
+        } else if let error = model.rebuildError {
             Label(error, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
                 .textSelection(.enabled)
@@ -146,34 +177,35 @@ struct ExportPanel: View {
 
     private var footer: some View {
         VStack(spacing: Design.Space.md) {
-            if !job.isRunning, !(isGIF && model.gifWindow != nil) {  // no modo GIF, exportar é o botão da barra do modo
+            if !job.isRunning, !(isAnimation && model.gifWindow != nil) {  // a barra da animação já tem o botão de exportar
                 Button(action: chooseFileAndExport) {
                     Label(buttonTitle, systemImage: choosesWindow ? "timeline.selection" : "square.and.arrow.down").frame(maxWidth: .infinity)
                 }
                 .controlSize(.large)
-                .prominentButtonStyle()
+                .prominentButtonStyle(glass: false)
                 .clickable()
                 .keyboardShortcut(.defaultAction)
-                .disabled(what != .captions && !ready)
+                .disabled(needsCaptions || (what != .captions && !ready))
             }
         }
     }
 
-    /// O GIF sai de um trecho escolhido na linha do tempo: fora do modo, o botão principal leva a ele.
-    private var choosesWindow: Bool { isGIF && model.gifWindow == nil }
+    /// A animação sai de um trecho escolhido na linha do tempo.
+    private var choosesWindow: Bool { isAnimation && model.gifWindow == nil }
 
     private var buttonTitle: LocalizedStringResource {
         if what == .captions { return "Exportar legenda" }
         if choosesWindow { return "Escolher o trecho" }
+        if !isAnimation, model.hasRange { return exportsRange ? "Exportar intervalo" : "Exportar vídeo inteiro" }
         if job.finished != nil { return "Exportar de novo" }
-        return isGIF ? "Exportar GIF" : "Exportar vídeo"
+        return "Exportar vídeo"
     }
 
     // MARK: Tamanhos
 
     /// O teto do peso do que sai, em bytes: o arquivo real fica abaixo, quanto mais parada a tela, mais.
     private var estimatedBytes: Double? {
-        model.video.map { Exporter.estimatedBytes(settings, size: $0.outputSize(settings), duration: model.duration) }
+        model.video.map { Exporter.estimatedBytes(settings, size: $0.outputSize(settings), duration: duration) }
     }
 
     /// "1920 × 1080"; sem o vídeo ainda, nada.
@@ -189,7 +221,7 @@ struct ExportPanel: View {
         guard let size = sizeText(settings) else { return "" }
         let bytes = estimatedBytes ?? 0
         // `.file`: MB até 1000, depois GB ("até 2,9 GB" em vez de "2.935 MB").
-        return String(localized: "\(size) · \(settings.fps) fps · \(Format.elapsed(model.duration)) · até \(Int64(bytes).formatted(.byteCount(style: .file)))")
+        return String(localized: "\(size) · \(settings.fps) fps · \(TimeRange.durationLabel(duration)) · até \(Int64(bytes).formatted(.byteCount(style: .file)))")
     }
 
     // MARK: Exportar
@@ -197,20 +229,22 @@ struct ExportPanel: View {
     // O painel de salvar pode fechar o balão ao abrir: o que vale depois dele é lido antes.
     private func chooseFileAndExport() {
         if what == .captions { return exportCaptions() }
-        if isGIF {
-            if model.gifWindow == nil { model.startGIFWindow(); model.exporting = false } else { model.exportGIFWindow() }
+        if isAnimation {
+            model.startGIFWindow()
+            model.exporting = false
             return
         }
         guard let video = model.video else { return }
         let model = self.model, job = self.job, settings = self.settings, language = self.language
-        let cues = what == .both ? model.edits.srtCues(language: language) : []  // a da versão de agora
+        let range = self.range
+        let cues = what == .both ? model.edits.srtCues(language: language, range: range) : []
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.mpeg4Movie]
-        panel.nameFieldStringValue = "\(model.exportTitle).\(settings.format.rawValue)"
+        panel.nameFieldStringValue = "\(title).\(settings.format.rawValue)"
         guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         model.updateStyles { $0.lastExport = settings }  // a usada para exportar, mesmo vinda de um estilo aplicado
         // A legenda é gravada depois que o vídeo termina (uma exportação cancelada não deixa .srt solto).
-        job.start(video, settings: settings, to: url, project: model.project) {
+        job.start(video, range: range, settings: settings, to: url, project: model.project) {
             guard !cues.isEmpty else { return }
             let file = url.deletingPathExtension().appendingPathExtension(language).appendingPathExtension("srt")
             do { try SRT.format(cues).write(to: file, atomically: true, encoding: .utf8) } catch {
@@ -222,10 +256,10 @@ struct ExportPanel: View {
 
     private func exportCaptions() {
         let model = self.model, language = self.language
-        let cues = model.edits.srtCues(language: language)
+        let cues = model.edits.srtCues(language: language, range: range)
         let panel = NSSavePanel()
         panel.allowedContentTypes = UTType(filenameExtension: "srt").map { [$0] } ?? []
-        panel.nameFieldStringValue = "\(model.exportTitle).\(language).srt"
+        panel.nameFieldStringValue = "\(title).\(language).srt"
         guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         do {
             try SRT.format(cues).write(to: url, atomically: true, encoding: .utf8)
@@ -303,6 +337,7 @@ private struct ExportTile: View {
                         .font(.system(size: 10))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, Design.Space.sm)
                 }
             }
             .lineLimit(1)
