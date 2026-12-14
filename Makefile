@@ -209,12 +209,14 @@ release:
 	@$(call symbols,$(REL))
 	@echo "\nFoca $(VERSION) no ar só para o canal de teste (Ajustes › Receber as novidades antes)."
 	@echo "Deu certo: make promote VERSION=$(VERSION)"
-	@echo "Deu errado: gh release delete v$(VERSION) --repo $(REPO) --cleanup-tag --yes, git tag -d v$(VERSION), conserte e lance a versão seguinte."
+	@echo "Deu errado: adicione v$(VERSION) e o motivo em .github/blocked-releases.json, envie à main e lance a correção na versão seguinte."
 
 # Libera para todo mundo a versão que o `make release` subiu: envia o código e a tag (o site publica o changelog) e tira a
 # marca de pré-lançamento. O envio vem antes: se ele falha, nada foi liberado.
 promote:
 	@test "$(origin VERSION)" = "command line" || { echo "uso: make promote VERSION=x.y.z"; exit 1; }
+	@jq -e --arg tag "v$(VERSION)" 'if has($$tag) then error("\($$tag) bloqueada: \(.[$$tag])") else true end' \
+		.github/blocked-releases.json >/dev/null
 	@gh release view v$(VERSION) --repo $(REPO) >/dev/null || { echo "rode antes: make release VERSION=$(VERSION)"; exit 1; }
 	@# Trava: a versão passou $(SOAK) horas no canal de teste e não tem falha aberta no Sentry. FORCE=1 libera mesmo assim.
 	@[ -n "$(FORCE)" ] || { \

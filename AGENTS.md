@@ -189,18 +189,23 @@ versão (`git switch -c correcao-0.4.x v0.4.1`), lançada dali e apagada depois;
 **Toda versão passa pelo canal de teste antes de sair.** Quem liga "Receber as novidades antes" nos Ajustes (`testChannel`),
 como o Foca instalado no Mac de quem desenvolve, recebe o que o `make release` sobe; os outros só veem a
 versão depois da promoção automática ou do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. O `release` esconde a versão
-no changelog do site (`hidden` na `<section>`) e o `promote` a mostra, então o `git push` sai a qualquer hora. Versão de teste com defeito é apagada
-(o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a produção: o
+no changelog do site (`hidden` na `<section>`) e o `promote` a mostra, então o `git push` sai a qualquer hora. O
 `make release` roda os testes e recusa mudança sem commit nos arquivos do app (`APP_FILES`), porque a tag tem de ser o app
 montado; o `make promote` recusa versão com menos de uma semana no canal de teste (`SOAK`, o padrão do mercado) ou com falha aberta no Sentry
 naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do
 `rafaelcesartec/foca`.
 
+**Bloquear uma versão com defeito.** Adicione a tag `vX.Y.Z` e o motivo em `.github/blocked-releases.json` e envie a mudança
+à `main`. A Release continua disponível no canal de teste. A fila pula essa versão e o `make promote` recusa
+publicá-la mesmo com `FORCE=1`. Lance a correção com o número seguinte e inclua nas notas as novidades da versão pulada.
+
 **Promoção automática no GitHub Actions.** O workflow `promote.yml` roda todo dia às 05h17 UTC (02h17 em Fortaleza).
-Do sexto ao sétimo dia, consulta o Sentry para antecipar falhas. Após 168 horas, verifica de novo a maior versão elegível
-acima da produção e só promove se a consulta retornar zero ocorrências da versão e do build nos últimos 90 dias,
-incluindo resolvidas e ignoradas. Falha na consulta bloqueia a publicação. O segredo `SENTRY_FOCA_READ` precisa de `event:read`.
-A execução manual do workflow só verifica. A automática junta a tag à `main`, publica o changelog e promove a mesma Release.
+Cada pré-lançamento conta 168 horas desde a própria publicação. Do sexto ao sétimo dia, o workflow consulta o Sentry
+para cada versão. A cada execução diária, só a primeira versão da fila em ordem numérica acima da produção pode sair.
+Ao completar o prazo, ela passa por nova consulta da versão e do build nos últimos 90 dias, incluindo ocorrências
+resolvidas e ignoradas. Se houver ocorrência, a fila fica parada até a investigação. Para pular a versão, registre o bloqueio.
+Falha na consulta impede a publicação. O segredo `SENTRY_FOCA_READ` precisa de `event:read`.
+Execuções manuais e repetições só verificam. A automática junta a tag à `main`, publica o changelog e promove a mesma Release.
 Sincronize a `main` local depois da promoção. Teste com `python3 -B .github/test_promote.py`.
 
 `make release VERSION=x.y.z` exige a versão nova no topo da aba Lançados, em `site/public/roadmap/index.html`, e as chaves
