@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fontes/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/tema.js?v=3"></script>
-<link rel="stylesheet" href="/pagina.css?v=64">
+<script src="/tema.js?v=4"></script>
+<link rel="stylesheet" href="/pagina.css?v=65">
 <!-- o que o Google e as IAs leem sobre o app: nome, sistema, preço zero, licença e onde baixar (em inglês nas cinco línguas) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foca.rafaelcesar.com/#site","name":"Foca","url":"https://foca.rafaelcesar.com/","inLanguage":["en","pt-BR","es","fr","zh-Hans"]},{"@type":"SoftwareApplication","@id":"https://foca.rafaelcesar.com/#app","name":"Foca","url":"https://foca.rafaelcesar.com/","description":"Foca records your Mac’s screen and hands back the video with zoom where you click, a smooth cursor and your camera out of the way. Silence cuts in one click and automatic captions on macOS 26. Free and open source.","applicationCategory":"MultimediaApplication","applicationSubCategory":"Screen recorder and video editor","operatingSystem":"macOS 15 or later","image":"https://foca.rafaelcesar.com/og.jpg?v=3","downloadUrl":"https://github.com/rafaelcesartec/foca/releases/latest/download/Foca.dmg","softwareHelp":"https://foca.rafaelcesar.com/features/","releaseNotes":"https://foca.rafaelcesar.com/roadmap/#shipped","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Rafael César","url":"https://rafaelcesar.com","sameAs":["https://github.com/rafaelcesartec"]},"sameAs":["https://github.com/rafaelcesartec/foca"]}]}</script>
 </head>
@@ -73,8 +73,8 @@
       <h2 id="resultado-h" data-i18n="home.result.h2">See how the zoom follows you.</h2>
       <p class="lead" data-i18n="home.result.lead">Watch the command menu, the code, the save window and the terminal. Pause or drag the bar to compare the same moment side by side.</p>
       <div class="comparar" id="comparar">
-        <figure><video class="antes" poster="/video/antes.jpg" muted loop playsinline preload="none"><source src="/video/antes-av1.mp4" type='video/mp4; codecs="av01.0.09M.08"'><source src="/video/antes-h264.mp4" type="video/mp4"></video><figcaption data-i18n="home.result.before">Without Foca</figcaption></figure>
-        <figure><video class="depois" poster="/video/depois.jpg?v=2" muted loop playsinline preload="none"><source src="/video/depois-av1.mp4" type='video/mp4; codecs="av01.0.09M.08"'><source src="/video/depois-h264.mp4" type="video/mp4"></video><figcaption class="foca" data-i18n="home.result.after">With Foca</figcaption></figure>
+        <figure><video class="antes" data-poster="/video/antes.webp" muted loop playsinline preload="none"><source src="/video/antes-av1.mp4?v=2" type='video/mp4; codecs="av01.0.09M.08"'><source src="/video/antes-h264.mp4?v=2" type="video/mp4"></video><figcaption data-i18n="home.result.before">Without Foca</figcaption></figure>
+        <figure><video class="depois" data-poster="/video/depois.webp" muted loop playsinline preload="none"><source src="/video/depois-av1.mp4?v=2" type='video/mp4; codecs="av01.0.09M.08"'><source src="/video/depois-h264.mp4?v=2" type="video/mp4"></video><figcaption class="foca" data-i18n="home.result.after">With Foca</figcaption></figure>
         <div class="controle">
           <button class="play" type="button" aria-label="Play or pause video" data-i18n-attr="aria-label:home.video"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path fill="currentColor" d="m7 4 12 8-12 8z"/></svg></button>
           <input type="range" min="0" max="27.6" step="0.0167" value="0" aria-label="Video position" data-i18n-attr="aria-label:home.result.slider">
@@ -203,6 +203,6 @@
 <script src="/seletor.js?v=3" defer></script>
 <script src="/baixar.js?v=5" defer></script>
 
-<script src="/home.js?v=5" defer></script>
+<script src="/home.js?v=8" defer></script>
 </body>
 </html>
