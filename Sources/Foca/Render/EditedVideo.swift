@@ -346,7 +346,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         // voz desse idioma na linha do tempo, a voz são eles (entram em `sounds`): nem microfone nem arquivo de `dubs/`.
         let voiceBlocks = edits.audio.voice.map(edits.voiceLanguages.contains) ?? false
         let dub = edits.audio.voice.flatMap { project.dubs()[$0] }
-        let microphoneFile = project.microphone(denoised: edits.audio.denoise)
+        let microphoneFile = project.microphone(denoised: edits.audio.denoise, normalized: edits.audio.normalize)
         func addVoice(_ voice: URL, delay: Double) async throws {
             guard FileManager.default.fileExists(atPath: voice.path) else { return }
             let microphone = opened(voice)

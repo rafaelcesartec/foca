@@ -704,6 +704,7 @@ struct AudioMix: Codable, Equatable, Sendable {
     var systemVolume = 1.0
     var microphoneVolume = 1.0
     var denoise = true     // a voz gravada sem o ruído de fundo (`Project.cleanMicrophoneURL`)
+    var normalize = false  // a voz no mesmo volume do começo ao fim (`Project.normalizedURL`, feito pelo `AudioNormalizer`)
     // `voice` e `voiceOffset` vêm de um projeto com dublagem, feito em outra versão do Foca: aqui só se leem e se gravam de volta.
     var voice: String?  // idioma de uma dublagem em `dubs/`, tocada no lugar do microfone; nil = a voz gravada
     var voiceOffset = 0.0  // segundos que a dublagem é atrasada (negativo adianta), para acertar a sincronia
@@ -718,6 +719,7 @@ extension AudioMix {
         systemVolume = try c.decodeIfPresent(Double.self, forKey: .systemVolume) ?? 1
         microphoneVolume = try c.decodeIfPresent(Double.self, forKey: .microphoneVolume) ?? 1
         denoise = try c.decodeIfPresent(Bool.self, forKey: .denoise) ?? true
+        normalize = try c.decodeIfPresent(Bool.self, forKey: .normalize) ?? false
         voice = try c.decodeIfPresent(String.self, forKey: .voice)
         voiceOffset = try c.decodeIfPresent(Double.self, forKey: .voiceOffset) ?? 0
         fadeIn = try c.decodeIfPresent(Double.self, forKey: .fadeIn) ?? 0

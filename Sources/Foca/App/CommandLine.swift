@@ -77,6 +77,7 @@ enum FocaCommand {
             if edits.export.format == .mp4 { exported.merge(["width": Int(size.width), "height": Int(size.height), "fps": edits.export.fps]) { $1 } }
             let edited: [String: Any] = ["duration": Timeline(keep: edits.keep).duration, "clips": edits.keep.count,
                                          "zooms": edits.zoom.count, "aspect": edits.frame.aspect.rawValue, "denoise": edits.audio.denoise,
+                                         "normalize": edits.audio.normalize,
                                          "captions": edits.captions.map { Array($0.tracks.keys).sorted() } ?? [],
                                          "zoomScale": edits.zoomScale]
             output(entryFields(project).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,

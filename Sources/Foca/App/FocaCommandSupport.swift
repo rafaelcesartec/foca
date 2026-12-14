@@ -300,6 +300,10 @@ extension FocaCommand {
         if edits.audio.denoise, info.hasMicrophone {
             do { try await VoiceCleaner.prepare(project) } catch { note("Sem remover o ruído: \(error.localizedDescription)") }
         }
+        if edits.audio.normalize, info.hasMicrophone {
+            let voice = project.microphone(denoised: edits.audio.denoise)
+            do { try await AudioNormalizer.prepare(voice, in: project) } catch { note("Sem normalizar o áudio: \(error.localizedDescription)") }
+        }
         var edits = edits
         if edits.autoCamera, info.hasCamera, !edits.keep.contains(where: \.still) {
             if project.loadStill() == nil { note("Procurando onde a tela ficou parada (uma vez só)…") }

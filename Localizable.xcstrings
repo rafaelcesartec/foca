@@ -6020,6 +6020,34 @@
         }
       }
     },
+    "Deixa a voz no mesmo volume do começo ao fim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps the voice at the same volume from start to finish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja la voz al mismo volumen de principio a fin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde la voix au même volume du début à la fin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让人声从头到尾保持同样的音量"
+          }
+        }
+      }
+    },
     "Depois, clique no ponto do vídeo que o zoom deve mostrar.": {
       "localizations": {
         "en": {
@@ -7084,6 +7112,34 @@
         }
       }
     },
+    "Normalizar áudio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalize audio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalizar audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaliser l’audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频标准化"
+          }
+        }
+      }
+    },
     "Não cabe aqui: a agulha está sobre outro item do mesmo tipo, ou não sobra espaço.": {
       "localizations": {
         "en": {
@@ -7136,6 +7192,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法删除整个视频。"
+          }
+        }
+      }
+    },
+    "Não foi possível normalizar o áudio (%@). O vídeo segue com a voz como foi gravada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't normalize the audio (%@). The video keeps the voice as recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo normalizar el audio (%@). El vídeo sigue con la voz tal como se grabó."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de normaliser l’audio (%@). La vidéo garde la voix telle qu’elle a été enregistrée."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法标准化音频（%@）。视频将保留原始录制的人声。"
+          }
+        }
+      }
+    },
+    "Não foi possível preparar o áudio para normalizar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't prepare the audio for normalizing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo preparar el audio para normalizarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de préparer l’audio pour le normaliser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法准备音频以进行标准化。"
           }
         }
       }

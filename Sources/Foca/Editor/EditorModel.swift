@@ -625,8 +625,9 @@ final class EditorModel {
         let mutes = { (e: Edits) in [e.offPieces(.system, hasCamera: hasCamera), e.offPieces(.microphone, hasCamera: hasCamera)] }
         if !old.autoCamera, edits.autoCamera { findStill() }
         if EditedVideo.needsRebuild(from: old, to: edits) {
-            if !old.audio.denoise, edits.audio.denoise { voiceFailed = false }  // desligar e ligar tenta de novo
-            cleanVoice()  // ligar o Remover ruído numa gravação que ainda não tem a voz limpa
+            // desligar e ligar tenta de novo
+            if (!old.audio.denoise && edits.audio.denoise) || (!old.audio.normalize && edits.audio.normalize) { voiceFailed = false }
+            cleanVoice()  // ligar o Remover ruído ou o Normalizar áudio numa gravação que ainda não tem essa voz
             if gestureOrigin != nil { rebuildAfterGesture = true } else { scheduleRebuild() }
         } else {
             // Todo o resto (estilo, zoom, legendas) vale no próximo quadro, e pausado o quadro atual é redesenhado. O
@@ -704,23 +705,35 @@ final class EditorModel {
         }
     }
 
-    /// A voz sem ruído é feita em segundo plano na primeira vez que é pedida; pronta, o vídeo é montado de novo com ela.
+    /// A voz sem ruído e a normalizada são feitas em segundo plano na primeira vez que são pedidas (primeiro a limpa,
+    /// que a normalizada sai dela); prontas, o vídeo é montado de novo com elas.
     // shortcut: exportar antes de ela ficar pronta sai com a voz original; esperar por ela no ExportJob se isso incomodar.
     private func cleanVoice() {
-        guard let info, info.hasMicrophone, edits.audio.denoise, !cleanVoiceReady, voiceTask == nil, !voiceFailed else { return }
-        if FileManager.default.fileExists(atPath: project.cleanMicrophoneURL.path) {
-            cleanVoiceReady = true
-            return
-        }
+        guard let info, info.hasMicrophone, voiceTask == nil, !voiceFailed else { return }
+        let files = FileManager.default
+        if files.fileExists(atPath: project.cleanMicrophoneURL.path) { cleanVoiceReady = true }
+        let cleans = edits.audio.denoise && !cleanVoiceReady
+        let voice = edits.audio.denoise ? project.cleanMicrophoneURL : project.microphoneURL
+        let normalizes = edits.audio.normalize && !files.fileExists(atPath: project.normalizedURL(of: voice).path)
+        guard cleans || normalizes else { return }
         voiceTask = Task(priority: .utility) { [project] in
             do {
-                try await VoiceCleaner.prepare(project)
-                cleanVoiceReady = true
+                if cleans {
+                    do { try await VoiceCleaner.prepare(project) } catch let error where !(error is CancellationError) {
+                        throw FocaError.message(String(localized: "Não foi possível remover o ruído do microfone (\(error.localizedDescription)). O vídeo segue com a voz original."))
+                    }
+                    cleanVoiceReady = true
+                }
+                if normalizes {
+                    do { try await AudioNormalizer.prepare(voice, in: project) } catch let error where !(error is CancellationError) {
+                        throw FocaError.message(String(localized: "Não foi possível normalizar o áudio (\(error.localizedDescription)). O vídeo segue com a voz como foi gravada."))
+                    }
+                }
                 scheduleRebuild()
             } catch is CancellationError {
             } catch {
                 voiceFailed = true
-                problem = String(localized: "Não foi possível remover o ruído do microfone (\(error.localizedDescription)). O vídeo segue com a voz original.")
+                problem = error.localizedDescription
             }
             voiceTask = nil
         }

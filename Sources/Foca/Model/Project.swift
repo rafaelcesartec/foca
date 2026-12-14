@@ -141,10 +141,15 @@ struct Project: Hashable, Identifiable, Sendable {
         }
     }
 
-    /// A voz gravada: a sem ruído, se pedida e já pronta; senão a original.
-    func microphone(denoised: Bool) -> URL {
-        denoised && FileManager.default.fileExists(atPath: cleanMicrophoneURL.path) ? cleanMicrophoneURL : microphoneURL
+    /// A voz gravada: a sem ruído, se pedida e já pronta; senão a original. `normalized`: a dela normalizada (no mesmo volume), se já pronta.
+    func microphone(denoised: Bool, normalized: Bool = false) -> URL {
+        let voice = denoised && FileManager.default.fileExists(atPath: cleanMicrophoneURL.path) ? cleanMicrophoneURL : microphoneURL
+        return normalized && FileManager.default.fileExists(atPath: normalizedURL(of: voice).path) ? normalizedURL(of: voice) : voice
     }
+
+    /// A voz `voice` (`microphone.m4a` ou `microphone-clean.m4a`) no mesmo volume do começo ao fim, feita pelo
+    /// `AudioNormalizer` ao lado dela (`microphone-normalized.m4a`, `microphone-clean-normalized.m4a`); dá para apagar, volta a ser feita.
+    func normalizedURL(of voice: URL) -> URL { folder.appending(path: voice.deletingPathExtension().lastPathComponent + "-normalized.m4a") }
 
     /// O arquivo de cada idioma dublado.
     func dubs() -> [String: URL] {

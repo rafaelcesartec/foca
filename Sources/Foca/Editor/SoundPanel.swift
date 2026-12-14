@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A aba Som do inspetor, no desenho da Cena: a voz primeiro (o microfone, o volume e remover ruído), depois o som da tela,
+/// A aba Som do inspetor, no desenho da Cena: a voz primeiro (o microfone, o volume, remover ruído e o volume igual), depois o som da tela,
 /// no vídeo todo, e a entrada e a saída suaves do som da gravação. O trecho que escolheu diferente ganha (painel do trecho).
 struct SoundPanel: View {
     let model: EditorModel
@@ -19,6 +19,8 @@ struct SoundPanel: View {
                         if info.hasMicrophone {
                             InspectorSwitch(title: "Remover ruído", isOn: model.binding(\.audio.denoise))
                                 .help("Tira o barulho de fundo da voz gravada, com o isolamento de voz do macOS")
+                            InspectorSwitch(title: "Normalizar áudio", isOn: model.binding(\.audio.normalize))
+                                .help("Deixa a voz no mesmo volume do começo ao fim")
                         }
                     }
                     .disabled(!model.edits.onInTrack(.microphone, hasCamera: info.hasCamera))

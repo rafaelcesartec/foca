@@ -754,6 +754,24 @@ private func falada(_ text: String, from start: Double) -> Caption {
     #expect(project.microphone(denoised: false) == project.microphoneURL)
 }
 
+@Test func normalizarAudioComecaDesligadoGuardaOLigadoEUsaAVozNormalizadaDaVozEmUso() throws {
+    let old = try JSONDecoder().decode(AudioMix.self, from: Data(#"{"systemVolume":1}"#.utf8))
+    #expect(!old.normalize && !AudioMix().normalize)  // edits.json de antes e gravação nova: desligada, o som não muda
+    var on = AudioMix()
+    on.normalize = true
+    #expect(try JSONDecoder().decode(AudioMix.self, from: JSONEncoder().encode(on)).normalize)
+    let project = Project(folder: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).foca"))
+    try FileManager.default.createDirectory(at: project.folder, withIntermediateDirectories: true)
+    #expect(project.microphone(denoised: false, normalized: true) == project.microphoneURL)  // ainda não feita
+    try Data().write(to: project.normalizedURL(of: project.microphoneURL))
+    #expect(project.microphone(denoised: false, normalized: true).lastPathComponent == "microphone-normalized.m4a")
+    #expect(project.microphone(denoised: false) == project.microphoneURL)
+    try Data().write(to: project.cleanMicrophoneURL)  // a limpa sem a normalizada dela: a limpa
+    #expect(project.microphone(denoised: true, normalized: true) == project.cleanMicrophoneURL)
+    try Data().write(to: project.normalizedURL(of: project.cleanMicrophoneURL))
+    #expect(project.microphone(denoised: true, normalized: true).lastPathComponent == "microphone-clean-normalized.m4a")
+}
+
 private func click(_ t: Double, _ x: Double, _ y: Double) -> InputEvent {
     InputEvent(t: t, x: x, y: y, kind: .down)
 }

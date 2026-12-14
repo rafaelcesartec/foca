@@ -1531,6 +1531,36 @@ private func cutVideo(_ transition: TimeRange.Transition,
     #expect(pixel(at: 1.8, 540, 540) == [0, 0, 255, 255])  // passada a duração, some
 }
 
+// MARK: Normalizar áudio
+
+/// O volume médio (em LUFS) de blocos depois do ganho.
+private func volumeDepois(_ squares: [Double], _ gains: [Float], _ range: Range<Int>) -> Double {
+    AudioNormalizer.loudness(range.map { squares[$0] * Double(gains[$0] * gains[$0]) }.reduce(0, +) / Double(range.count))
+}
+
+@Test func vozBaixaEAltaChegamPertoDoAlvo() {
+    // 20 blocos a −30 LUFS e 20 a −38, com silêncio no meio: a voz sobe e os dois trechos ficam iguais.
+    let quiet = pow(10, (-38 + 0.691) / 10) / 2, loud = pow(10, (-30 + 0.691) / 10) / 2, silence = 1e-9
+    let squares = Array(repeating: loud, count: 20) + Array(repeating: silence, count: 10) + Array(repeating: quiet, count: 20)
+    let gains = AudioNormalizer.gains(meanSquares: squares, peaks: squares.map { Float($0.squareRoot() * 2) })
+    #expect(abs(volumeDepois(squares, gains, 0..<12) - AudioNormalizer.target) < 1)
+    #expect(abs(volumeDepois(squares, gains, 38..<50) - AudioNormalizer.target) < 1)
+    #expect(gains[25] <= max(gains[19], gains[30]) + 1e-6)  // o silêncio não sobe mais que a fala em volta
+}
+
+@Test func ganhoNuncaEstouraOPico() {
+    let squares = Array(repeating: pow(10, (-40 + 0.691) / 10) / 2, count: 10)
+    var peaks = Array(repeating: Float(0.05), count: 10)
+    peaks[5] = 0.6  // uma batida forte no meio da fala baixa
+    let gains = AudioNormalizer.gains(meanSquares: squares, peaks: peaks)
+    for i in 4...6 { #expect(gains[i] * 0.6 <= AudioNormalizer.ceiling + 1e-6) }
+    #expect(gains[0] > gains[5])
+}
+
+@Test func semFalaOGanhoFicaEmUm() {
+    #expect(AudioNormalizer.gains(meanSquares: [0, 0, 1e-12], peaks: [0, 0, 0]) == [1, 1, 1])
+}
+
 // MARK: Fontes por trecho
 
 @Test func mudoNoMeioZeraSoOTrechoComRampaCurta() {
