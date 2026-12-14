@@ -113,7 +113,7 @@ extension InspectorGroup {
     static func silenceSummary(minimum: Double, running: Bool, last: (count: Int, saved: Double)?) -> String {
         if running { return String(localized: "Procurando…") }
         guard let last else { return String(localized: "Corta a partir de \(minimum.formatted(.number.precision(.fractionLength(1)))) s") }
-        let saved = Format.elapsed(last.saved)
+        let saved = TimeRange.durationLabel(last.saved)
         return switch last.count {
         case 0: String(localized: "Nenhum silêncio cortado")
         case 1: String(localized: "1 cortado, \(saved) a menos")

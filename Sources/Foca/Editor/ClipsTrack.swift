@@ -131,6 +131,7 @@ struct ClipsTrack: View {
                 .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
                 .zIndex(1)  // um grupo que subiu não cobre as marcas dos vizinhos do trecho aparado
+            TrimPreview(model: model, pps: pps, visible: visible).zIndex(2)
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
                 let roomy = { (i: Int) in min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width }
@@ -200,6 +201,30 @@ private struct ClipChunk: View {
                           auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
                           dx: moving?.i == i ? moving?.dx : nil)
                     .zIndex(lifted ? 1 : 0)  // a etiqueta do aparo passa por cima do vizinho
+            }
+        }
+    }
+}
+
+/// Só esta camada acompanha a agulha enquanto o botão está em foco.
+private struct TrimPreview: View {
+    let model: EditorModel
+    let pps: Double
+    let visible: CGRect
+
+    var body: some View {
+        if let action = model.previewTrim,
+           let cut = model.edits.trimmedRange(atEdited: model.clock.time, keepAfter: action == .trimStart) {
+            let x = max(visible.minX, cut.start * pps), end = min(visible.maxX, cut.end * pps)
+            if end > x {
+                let tint = Design.TrackColor.silence
+                tint.opacity(0.35)
+                    .overlay { Stripes().stroke(tint, lineWidth: 1.5) }
+                    .frame(width: end - x)
+                    .clipped()
+                    .offset(x: x)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
     }

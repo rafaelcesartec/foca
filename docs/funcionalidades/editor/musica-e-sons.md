@@ -20,7 +20,7 @@ Você traz músicas e efeitos para faixas de áudio embaixo da gravação. Cada 
 
 - Clique em **Adicionar áudio** (⇧⌘I), arraste um arquivo para a faixa **Áudio** ou clique num ponto vazio dela.
 - Arraste o clipe para mover, inclusive para outra faixa. As bordas aparam o começo e o fim.
-- O clique no clipe leva a agulha até ali e mostra **Volume**, **Entrada suave** e **Saída suave** dele no inspetor. O botão direito tem **Opções…**, **Dividir na agulha** e **Apagar**.
+- O clique no clipe leva a agulha até ali e mostra **Volume**, **Entrada suave** e **Saída suave** dele no inspetor. O botão direito tem **Opções…**, **Dividir áudio na agulha** e **Apagar**.
 - Arraste um arquivo de áudio para qualquer ponto da linha do tempo: solto numa faixa **Áudio**, entra nela; solto em outro lugar (outra faixa, a régua ou o vazio embaixo), entra numa faixa nova. A linha **Solte para pôr o áudio numa faixa nova** só aparece enquanto o arquivo é arrastado.
 - Vários clipes em faixas diferentes tocam juntos.
 - O arquivo é copiado para a pasta da gravação.

@@ -11,13 +11,25 @@ extension Edits {
 
     // MARK: Trechos (clips)
 
+    private func cutPoint(atEdited t: Double) -> (Int, Double)? {
+        let starts = clipEditedStarts
+        guard let i = Self.clipIndex(atEdited: t, starts: starts) else { return nil }
+        let s = keep[i].start + (t - starts[i]) * keep[i].speed
+        guard s - keep[i].start >= Self.minClip, keep[i].end - s >= Self.minClip else { return nil }
+        return (i, s)
+    }
+
+    func trimmedRange(atEdited t: Double, keepAfter: Bool) -> TimeRange? {
+        guard let (i, _) = cutPoint(atEdited: t) else { return nil }
+        let start = clipEditedStarts[i]
+        return keepAfter ? TimeRange(start: start, end: t) : TimeRange(start: t, end: start + keep[i].editedDuration)
+    }
+
     /// Divide o trecho que está no instante `t` do vídeo editado (tempo editado: um trecho duplicado tem o mesmo
     /// tempo da gravação nas duas cópias). Falso se `t` fica rente a uma ponta ou fora do vídeo.
     @discardableResult
     mutating func split(atEdited t: Double) -> Bool {
-        guard let i = clipIndex(atEdited: t) else { return false }
-        let s = keep[i].start + (t - clipEditedStarts[i]) * keep[i].speed
-        guard s - keep[i].start >= Self.minClip, keep[i].end - s >= Self.minClip else { return false }
+        guard let (i, s) = cutPoint(atEdited: t) else { return false }
         var right = keep[i]  // a metade da direita herda a velocidade
         right.start = s
         right.transition = .none  // a emenda de antes é a do começo da esquerda; esta, que encosta, não tem efeito
@@ -29,9 +41,7 @@ extension Edits {
     /// Apaga o pedaço do trecho sob `t` (tempo editado) antes dele (`keepAfter`) ou depois. Falso rente a uma ponta.
     @discardableResult
     mutating func trimToPlayhead(atEdited t: Double, keepAfter: Bool) -> Bool {
-        guard let i = clipIndex(atEdited: t) else { return false }
-        let s = keep[i].start + (t - clipEditedStarts[i]) * keep[i].speed
-        guard s - keep[i].start >= Self.minClip, keep[i].end - s >= Self.minClip else { return false }
+        guard let (i, s) = cutPoint(atEdited: t) else { return false }
         return keepParts { n, r in
             n == i ? [keepAfter ? TimeRange(start: s, end: r.end) : TimeRange(start: r.start, end: s)] : [r]
         }
@@ -167,7 +177,7 @@ extension Edits {
                 // do começo do trecho fica com a primeira parte; as que um corte abre no meio nascem em corte seco.
                 if piece.start > cursor { removed.append(TimeRange(start: at + (cursor - range.start) / range.speed, end: at + (piece.start - range.start) / range.speed)) }
                 (piece.speed, piece.ownSpeed) = (range.speed, range.ownSpeed)
-                (piece.sources, piece.still) = (range.sources, range.still)
+                (piece.sources, piece.volumes, piece.still) = (range.sources, range.volumes, range.still)
                 if p == 0, !gone { (piece.transition, piece.transitionDuration) = (range.transition, range.transitionDuration) }
                 result.append(piece)
                 cursor = piece.end

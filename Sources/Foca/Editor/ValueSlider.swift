@@ -85,7 +85,7 @@ struct ValueSlider: View {
             }
             .onSubmit { typing = false }
             .onExitCommand {
-                draft = shown
+                draft = Self.editable(value, format)
                 typing = false
             }
             // Também a repetição da tecla segurada: segurar ↑ ou ↓ continua subindo ou descendo.
@@ -97,7 +97,8 @@ struct ValueSlider: View {
     }
 
     private func commit() {
-        if let parsed = Self.parse(draft, format), parsed != value {
+        // Entrar e sair do campo não deve arredondar um zoom automático e torná-lo manual.
+        if draft != Self.editable(value, format), let parsed = Self.parse(draft, format), parsed != value {
             editing(true)
             set(parsed)
             editing(false)

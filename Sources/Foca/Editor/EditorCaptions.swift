@@ -147,10 +147,7 @@ extension Captions.Preset {
     }
 }
 
-/// A aba Legenda do inspetor, no padrão da Cena. Sem frases: o idioma da fala e Gerar legendas. Com frases: no topo, quantas
-/// há e a chave de mostrar; depois o que se ajusta (os estilos em miniatura, tamanho, destaque, lugar) e o que se corrige (as
-/// frases, cortar pelo texto); no fim, discretos como no Zoom, gerar de novo e apagar, que trocam as correções. A miniatura é
-/// desenhada pelo mesmo código da legenda no vídeo (`CaptionImages.sample`).
+/// A aba Legenda dá acesso ao texto mesmo com as legendas escondidas.
 struct CaptionPanel: View {
     let model: EditorModel
     let info: RecordingInfo
@@ -172,6 +169,16 @@ struct CaptionPanel: View {
                 Text(Captions.countTitle(0)).font(.system(size: 12, weight: .medium))
             }
             if let captions, count > 0 {
+                VStack(alignment: .leading, spacing: Design.Space.sm) {
+                    Button("Corrigir texto…", systemImage: "pencil") { model.editAllCaptions() }
+                        .clickable()
+                    Button("Cortar pelo texto…", systemImage: "scissors") { model.openTextCut() }
+                        .clickable()
+                    Text("Cortar palavras remove esses trechos do vídeo.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // Escondida, a legenda guarda o visual: tudo fica à mostra, travado, e volta ao religar.
                 VStack(alignment: .leading, spacing: Design.Space.xl) {
                     VStack(alignment: .leading, spacing: 12) {
@@ -213,12 +220,6 @@ struct CaptionPanel: View {
                     }
                 }
                 .disabled(!captions.visible)
-                VStack(alignment: .leading, spacing: 12) {
-                    Button("Editar todas as frases…", systemImage: "pencil") { model.editAllCaptions() }
-                        .clickable()
-                    Button("Cortar pelo texto…", systemImage: "scissors") { model.openTextCut() }
-                        .clickable()
-                }
             }
             transcription
         }

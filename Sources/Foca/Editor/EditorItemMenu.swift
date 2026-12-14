@@ -88,7 +88,8 @@ extension EditorModel {
         case .editText:
             return MenuAction(String(localized: "Editar texto")) { self.openOptions(item, editing: true) }
         case .split:
-            return MenuAction(String(localized: EditorShortcut.split.title), shortcut: shortcut) {
+            let target = SplitTarget.of(selection: item, range: nil, edits: edits, at: clock.time)
+            return MenuAction(String(localized: target.title), shortcut: shortcut) {
                 if case .media = item { self.selection = item }  // ⌘B divide o áudio escolhido; sem ele, o vídeo
                 self.splitAtPlayhead()
             }
@@ -98,7 +99,7 @@ extension EditorModel {
                 self.trimAtPlayhead(keepAfter: keepAfter)
             }
         case .splitCaption:
-            return MenuAction(String(localized: "Dividir na agulha"), shortcut: shortcut) { if case .caption(let i) = item { self.splitCaption(i) } }
+            return MenuAction(String(localized: "Dividir frase"), shortcut: shortcut) { if case .caption(let i) = item { self.splitCaption(i) } }
         case .joinCaption:
             return MenuAction(String(localized: "Juntar com a próxima")) { if case .caption(let i) = item { self.joinCaption(i) } }
         case .duplicate:

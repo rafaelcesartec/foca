@@ -41,22 +41,9 @@ struct TransportBar: View {
                     .clickable()
                     .tooltip(model.redoTitle, shortcut: EditorShortcut.redo.label)
                 separator
-                Button("Dividir", systemImage: "scissors") { model.splitAtPlayhead() }
-                    .chromeButton()
-                    .clickable()
-                    .tooltip(EditorShortcut.split.title, shortcut: EditorShortcut.split.label)
-                Button { model.trimAtPlayhead(keepAfter: true) } label: {
-                    Label { Text(EditorShortcut.trimStart.title) } icon: { TrimIcon() }
-                }
-                    .chromeButton()
-                    .clickable()
-                    .tooltip(EditorShortcut.trimStart.title, shortcut: EditorShortcut.trimStart.label)
-                Button { model.trimAtPlayhead(keepAfter: false) } label: {
-                    Label { Text(EditorShortcut.trimEnd.title) } icon: { TrimIcon().scaleEffect(x: -1) }
-                }
-                    .chromeButton()
-                    .clickable()
-                    .tooltip(EditorShortcut.trimEnd.title, shortcut: EditorShortcut.trimEnd.label)
+                SplitButton(model: model)
+                TrimButton(model: model, action: .trimStart)
+                TrimButton(model: model, action: .trimEnd)
                 Button("Apagar", systemImage: "trash") { model.deleteSelection() }
                     .chromeButton()
                     .clickable()
@@ -86,7 +73,7 @@ struct TransportBar: View {
 
             HStack(spacing: 2) {
                 VolumeControl(model: model, slider: squeeze < 1)
-                RateButton(model: model)
+                RateButton(model: model, showsLabel: squeeze < 3)
                 LoopButton(model: model)
                 FullScreenButton(model: model)
                 // Ímã e prévia são modos da linha do tempo, não ações de edição: ficam com o zoom dela.
@@ -199,6 +186,48 @@ private struct AddZoomIcon: View {
                 Image(systemName: "plus").font(.system(size: 7.5, weight: .heavy)).offset(x: 1.5, y: -1.5)
             }
             .accessibilityHidden(true)
+    }
+}
+
+private struct SplitButton: View {
+    let model: EditorModel
+
+    var body: some View {
+        let title = model.splitTarget.title
+        Button(title, systemImage: "scissors") { model.splitAtPlayhead() }
+            .chromeButton()
+            .clickable()
+            .tooltip(title, shortcut: EditorShortcut.split.label)
+    }
+}
+
+private struct TrimButton: View {
+    let model: EditorModel
+    let action: EditorShortcut
+    @FocusState private var focused: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        let before = action == .trimStart
+        Button {
+            model.previewTrim = nil
+            model.trimAtPlayhead(keepAfter: before)
+        } label: {
+            Label { Text(action.title) } icon: { TrimIcon().scaleEffect(x: before ? 1 : -1) }
+        }
+        .chromeButton()
+        .focused($focused)
+        .clickable()
+        .tooltip(action.title, shortcut: action.label)
+        .onHover { hovering = $0 }
+        .onChange(of: hovering || focused) { _, active in
+            if active { model.previewTrim = action } else { clear() }
+        }
+        .onDisappear { clear() }
+    }
+
+    private func clear() {
+        if model.previewTrim == action { model.previewTrim = nil }
     }
 }
 

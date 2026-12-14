@@ -969,6 +969,36 @@ private func clip(_ start: Double, _ length: Double = 2) -> MediaClip { MediaCli
     #expect(edits.sounds[0].start == 50 - Edits.minClip)
 }
 
+@Test func previaDeAparoRespeitaVelocidadeEmendaEPontas() {
+    let e = Edits(keep: [range(8, 10), range(0, 6, speed: 2)], zoom: [])
+    #expect(e.trimmedRange(atEdited: 3, keepAfter: true) == range(2, 3))
+    #expect(e.trimmedRange(atEdited: 3, keepAfter: false) == range(3, 5))
+    #expect(e.trimmedRange(atEdited: 2.01, keepAfter: true) == nil)
+}
+
+@MainActor
+@Test func cancelarPontoFixoPreservaOZoomEConfirmarGeraUmPasso() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+    model.undoManager = undo
+    var z = zoom(1, 3)
+    z.pans = [.init(t: 2, x: 0.8, y: 0.3)]
+    model.edits = Edits(keep: [range(0, 5)], zoom: [z])
+    model.selection = .zoom(0)
+    model.setPinned(true, [0])
+    #expect(model.pickingFocus)
+    model.pickingFocus = false
+    #expect(model.edits.zoom == [z] && !undo.canUndo)
+    undo.beginUndoGrouping()
+    model.setPinned(true, [0])
+    model.setFocus(x: 0.1, y: 0.2)
+    undo.endUndoGrouping()
+    #expect(model.edits.zoom[0].pinned && model.edits.zoom[0].pans.isEmpty && !model.pickingFocus)
+    model.undo()
+    #expect(model.edits.zoom == [z] && !undo.canUndo)
+}
+
 @Test func apagarAntesDoCursorTiraSoOComecoDoTrechoDoCursor() {
     var edits = Edits(keep: [range(0, 10), range(20, 30)], zoom: [])
     edits.sounds = [clip(12)]
@@ -1346,7 +1376,7 @@ private func timed(_ text: String, _ times: [(Double, Double)]) -> Caption {
 @Test func resumoDeSilenciosNoInspetor() {
     #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: true, last: nil) == "Procurando…")
     #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: false, last: (0, 0)) == "Nenhum silêncio cortado")
-    #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: false, last: (3, 65)) == "3 cortados, 1:05 a menos")
+    #expect(InspectorGroup.silenceSummary(minimum: 0.8, running: false, last: (3, 65)) == "3 cortados, 1:05.0 a menos")
     #expect(InspectorGroup.silenceSummary(minimum: 1.5, running: false, last: nil).hasPrefix("Corta a partir de"))
 }
 
@@ -3152,6 +3182,7 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
 
 @Test func duracaoDoIntervaloSaiEmSegundosAbaixoDeUmMinuto() {
     // "0:58.5" na barrinha se lia como um ponto do vídeo: abaixo de um minuto, a duração vai em segundos.
+    #expect(TimeRange.durationLabel(1.0 / 60) == ValueSlider.text(0.02, .seconds))
     #expect(TimeRange.durationLabel(58.5) == SeamTransitionOptions.seconds(58.5))
     #expect(TimeRange.durationLabel(83.4) == formatTime(83.4))
 }

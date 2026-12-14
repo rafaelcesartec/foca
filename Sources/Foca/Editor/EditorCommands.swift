@@ -66,8 +66,7 @@ struct EditorCommands: Commands {
                 }
                     .shortcut(.itemOptions, typing: typing)
                     .disabled(editor?.selected.isEmpty != false)
-                Button(EditorShortcut.split.title) { editor?.splitAtPlayhead() }
-                    .shortcut(.split, typing: typing)
+                SplitCommand(model: editor, typing: typing)
                 Button(EditorShortcut.trimStart.title) { editor?.trimAtPlayhead(keepAfter: true) }
                     .shortcut(.trimStart, typing: typing)
                 Button(EditorShortcut.trimEnd.title) { editor?.trimAtPlayhead(keepAfter: false) }
@@ -115,6 +114,17 @@ struct EditorCommands: Commands {
                 .shortcut(.shortcuts, typing: typing)
                 .disabled(editor == nil)
         }
+    }
+}
+
+/// Com uma frase selecionada, só este comando acompanha a agulha.
+private struct SplitCommand: View {
+    let model: EditorModel?
+    let typing: Bool?
+
+    var body: some View {
+        Button(model?.splitTarget.title ?? EditorShortcut.split.title) { model?.splitAtPlayhead() }
+            .shortcut(.split, typing: typing)
     }
 }
 
@@ -239,8 +249,6 @@ private struct ChosenItemCommands: View {
         .disabled(zooms.isEmpty)
         Button("Escolher foco") { model?.pickingFocus = true }
             .disabled(zooms.count != 1 || selected.count != 1)
-        Button("Dividir frase") { if let caption { model?.splitCaption(caption) } }
-            .disabled(caption == nil)
         Button("Juntar com a próxima") { if let caption { model?.joinCaption(caption) } }
             .disabled(caption.flatMap { model?.edits.captionJoinTarget($0) } == nil)
     }
@@ -254,7 +262,7 @@ private struct TrackCommands: View {
         Button("Gerar zooms de novo") { model?.regenerateZooms() }
         Button("Limpar zooms") { model?.clearZooms() }
             .disabled(model?.edits.zoom.isEmpty != false)
-        Button("Editar todas as frases…") { model?.editAllCaptions() }
+        Button("Corrigir texto…") { model?.editAllCaptions() }
             .disabled((model?.edits.captions?.lineCount ?? 0) == 0)
         Button("Cortar pelo texto…") { model?.openTextCut() }
             .disabled((model?.edits.captions?.lineCount ?? 0) == 0)

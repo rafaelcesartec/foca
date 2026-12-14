@@ -48,8 +48,8 @@ struct EditorSilences: View {
                 }
                 Group {
                     if let preview, preview.count > 0 {
-                        Text("O vídeo fica \(Format.elapsed(preview.saved)) mais curto.")
-                        Text("Clique num silêncio na linha do tempo para mantê-lo.")
+                        Text("O vídeo fica \(TimeRange.durationLabel(preview.saved)) mais curto.")
+                        Text("Clique na parte listrada para manter a pausa.")
                     } else if let cuts, model.lastSilenceCut == nil {
                         if model.edits.silenceMarks(cuts, spared: model.sparedSilences).isEmpty {
                             Text("Nenhum silêncio longo para cortar.")
@@ -80,7 +80,7 @@ struct EditorSilences: View {
 
 extension EditorSilences {
     private func summary(_ result: (count: Int, saved: Double)) -> String {
-        let saved = Format.elapsed(result.saved)
+        let saved = TimeRange.durationLabel(result.saved)
         return switch result.count {
         case 0: String(localized: "Nenhum silêncio longo para cortar.")
         case 1: String(localized: "1 silêncio cortado, \(saved) a menos. ⌘Z desfaz.")
@@ -161,8 +161,9 @@ struct SilenceMarks: View {
                 ForEach(marks.indices, id: \.self) { n in
                     // Uma pausa curta na gravação longa ajustada à janela dá menos de 2 pt: fica com 4, para ver e clicar.
                     let width = max(marks[n].piece.duration * pps, 4)
-                    SilenceMark(model: model, cut: marks[n].cut, spared: marks[n].spared, band: band)
-                        .frame(width: width)
+                    SilenceMark(model: model, cut: marks[n].cut, spared: marks[n].spared)
+                        .frame(width: width, height: band)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
                         .offset(x: (marks[n].piece.start + marks[n].piece.duration / 2) * pps - width / 2)
                 }
             }
@@ -174,48 +175,37 @@ private struct SilenceMark: View {
     let model: EditorModel
     let cut: TimeRange
     let spared: Bool
-    let band: Double
     @State private var hovering = false
 
     var body: some View {
         let shape = Design.shape(Design.Radius.small)
         let tint = Design.TrackColor.silence
         let text: LocalizedStringResource = spared ? "Este silêncio fica. Clique para cortá-lo." : "Este silêncio sai no corte. Clique para mantê-lo."
-        ZStack(alignment: .bottom) {
-            // Sobre as miniaturas, só o tom e o contorno: ali o clique continua sendo o do trecho.
-            shape
-                .fill(tint.opacity(spared ? 0 : hovering ? 0.36 : 0.24))
-                .overlay {
-                    if spared {
-                        // Neutro sobre qualquer miniatura: um fio escuro por baixo do tracejado branco.
-                        shape.strokeBorder(.black.opacity(0.5), lineWidth: hovering ? 3.5 : 3)
-                        shape.strokeBorder(.white.opacity(0.9), style: StrokeStyle(lineWidth: hovering ? 2 : 1.5, dash: [4, 3]))
-                    } else {
-                        shape.strokeBorder(tint, lineWidth: hovering ? 2.5 : 1.5)
-                    }
+        shape
+            .fill(tint.opacity(spared ? 0 : hovering ? 0.55 : 0.4))
+            .overlay {
+                if spared {
+                    shape.strokeBorder(.black.opacity(0.5), lineWidth: hovering ? 3.5 : 3)
+                    shape.strokeBorder(.white.opacity(0.9), style: StrokeStyle(lineWidth: hovering ? 2 : 1.5, dash: [4, 3]))
+                } else {
+                    Stripes().stroke(tint.opacity(hovering ? 1 : 0.85), lineWidth: 1.5).clipShape(shape)
+                    shape.strokeBorder(tint, lineWidth: hovering ? 2.5 : 1.5)
                 }
-                .allowsHitTesting(false)
-            // Na banda da onda, as listras e o clique.
-            Rectangle()
-                .fill(tint.opacity(spared ? 0 : hovering ? 0.55 : 0.4))
-                .overlay { if !spared { Stripes().stroke(tint.opacity(hovering ? 1 : 0.85), lineWidth: 1.5) } }
-                .clipShape(shape)
-                .frame(height: band)
-                .contentShape(Rectangle())
-                .onTapGesture { model.toggleSilence(cut) }
-                .onHover { hovering = $0 }
-                .clickable()
-                .tooltip(text)
-                .accessibilityElement()
-                .accessibilityLabel(Text(text))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { model.toggleSilence(cut) }
-        }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { model.toggleSilence(cut) }
+            .onHover { hovering = $0 }
+            .clickable()
+            .tooltip(text)
+            .accessibilityElement()
+            .accessibilityLabel(Text(text))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { model.toggleSilence(cut) }
     }
 }
 
 /// Listras diagonais, o sinal de "isto sai" dos editores.
-private struct Stripes: Shape {
+struct Stripes: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         for x in stride(from: rect.minX - rect.height, to: rect.maxX, by: 7) {

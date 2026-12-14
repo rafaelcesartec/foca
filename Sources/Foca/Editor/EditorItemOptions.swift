@@ -65,7 +65,7 @@ struct EditorItemOptions: View {
     @ViewBuilder
     private func clip(_ i: Int, _ targets: [Int]) -> some View {
         heading(.clip(i), count: targets.count)
-        InspectorRow(title: "Velocidade") {
+        InspectorRow(title: "Velocidade do trecho") {
             speedPicker(Binding(get: { targets.compactMap { model.edits.keep[safe: $0]?.speed }.shared },
                                 set: { if let speed = $0 { model.setSpeed(speed, clips: targets) } }))
         }
@@ -147,33 +147,28 @@ struct EditorItemOptions: View {
 
     // MARK: Zoom
 
-    /// A ampliação própria tem volta (desligada, o zoom segue a da aba Zoom) e o foco também (segue o mouse ou fica num ponto).
     @ViewBuilder
     private func zoom(_ i: Int, _ targets: [Int]) -> some View {
         let zooms = targets.compactMap { model.edits.zoom[safe: $0] }
         heading(.zoom(i), count: targets.count)
         VStack(alignment: .leading, spacing: 12) {
-            InspectorSwitch(title: "Ampliação própria", isOn: Binding(
-                get: { targets.allSatisfy { model.edits.zoom[safe: $0]?.ownScale == true } },
-                set: { on in
-                    model.change(named: "Ampliação do zoom") { edits in
-                        for j in targets {
-                            if on { edits.setZoomScale(edits.zoom[safe: j]?.scale ?? edits.zoomScale, zoom: j) } else { edits.followZoomScale(zoom: j) }
-                        }
-                    }
-                }), mixed: zooms.map(\.ownScale).shared == nil)
+            ValueSlider(title: targets.count == 1 ? "Ampliação deste zoom" : "Ampliação dos zooms",
+                        value: Binding(get: { model.edits.zoom[safe: i]?.scale ?? 1 },
+                                       set: { v in model.change { edits in for j in targets { edits.setZoomScale(v, zoom: j) } } }),
+                        range: Edits.zoomScales, format: .times, editing: gesture, mixed: zooms.map(\.scale).shared == nil)
             if zooms.contains(where: \.ownScale) {
-                ValueSlider(title: "Ampliação", value: Binding(get: { model.edits.zoom[safe: i]?.scale ?? 1 },
-                                                               set: { v in model.change { edits in for j in targets { edits.setZoomScale(v, zoom: j) } } }),
-                            range: Edits.zoomScales, format: .times, editing: gesture, mixed: zooms.map(\.scale).shared == nil)
-            } else {
-                note("Segue a ampliação da aba Zoom: \(ValueSlider.text(model.edits.zoomScale, .times)).")
+                Button("Voltar ao automático", systemImage: "arrow.uturn.backward") {
+                    model.change(named: "Ampliação do zoom") { edits in
+                        for j in targets where edits.zoom[safe: j]?.ownScale == true { edits.followZoomScale(zoom: j) }
+                    }
+                }
+                .clickable()
             }
         }
         InspectorBlock(title: "Foco") {
             VStack(alignment: .leading, spacing: Design.Space.sm) {
-                Picker("Foco", selection: Binding<Bool?>(get: { targets.compactMap { model.edits.zoom[safe: $0]?.pinned }.shared },
-                                                         set: { pinned in if let pinned { setPinned(pinned, targets) } })) {
+                Picker("Foco", selection: Binding<Bool?>(get: { model.pickingFocus ? true : targets.compactMap { model.edits.zoom[safe: $0]?.pinned }.shared },
+                                                         set: { pinned in if let pinned { model.setPinned(pinned, targets) } })) {
                     Text("Segue o mouse").tag(Bool?.some(false))
                     Text("Ponto fixo").tag(Bool?.some(true))
                 }
@@ -187,16 +182,6 @@ struct EditorItemOptions: View {
                 }
             }
         }
-    }
-
-    /// Ponto fixo começa no foco de agora; com um zoom só, já pede o clique no vídeo.
-    private func setPinned(_ pinned: Bool, _ targets: [Int]) {
-        model.change(named: "Foco do zoom") { edits in
-            for j in targets {
-                if pinned { edits.updateZoom(j) { $0.pin(x: $0.x, y: $0.y) } } else { edits.followMouse(zoom: j) }
-            }
-        }
-        model.pickingFocus = pinned && targets.count == 1
     }
 
     // MARK: Frase da legenda
@@ -290,7 +275,7 @@ private struct CaptionActions: View {
         if splits || joins {
             VStack(alignment: .leading, spacing: Design.Space.sm) {
                 if splits {
-                    Button("Dividir na agulha", systemImage: "scissors") { model.splitCaption(index) }
+                    Button("Dividir frase", systemImage: "scissors") { model.splitCaption(index) }
                         .help("A frase vira duas no ponto da agulha")
                 }
                 if joins {

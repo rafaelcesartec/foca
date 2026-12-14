@@ -29,6 +29,7 @@ final class EditorModel {
     var selected: Set<EditorSelection> = [] {
         didSet {
             guard selected != oldValue else { return }
+            pickingFocus = false
             if !selected.isEmpty, range != nil { range = nil }  // escolher um item limpa o intervalo
             inspected = InspectorItem.following(inspected, selected: selected)
             tabChosen = false
@@ -40,6 +41,7 @@ final class EditorModel {
         set { selected = newValue.map { [$0] } ?? [] }
     }
     var pickingFocus = false
+    var previewTrim: EditorShortcut?
     var exporting = false  // balão de exportação (popover do botão Exportar); fica aqui para o menu também abri-lo
     let exportJob = ExportJob()  // em segundo plano: a sheet só escolhe e começa
     var importing: MediaKind?  // seletor de arquivo de áudio ou vídeo; idem

@@ -253,6 +253,7 @@ extension TimeRange {
     /// A duração do intervalo na barrinha: abaixo de um minuto, em segundos ("58,5 s"); "0:58.5" se lia como um ponto do
     /// vídeo, e não como a duração.
     static func durationLabel(_ duration: Double) -> String {
-        duration < 60 ? SeamTransitionOptions.seconds(duration) : formatTime(duration)
+        if duration < 0.1 { return ValueSlider.text(duration, .seconds) }
+        return duration < 60 ? SeamTransitionOptions.seconds(duration) : formatTime(duration)
     }
 }

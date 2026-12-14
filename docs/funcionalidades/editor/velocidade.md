@@ -26,5 +26,5 @@ Cada trecho pode tocar mais rápido ou mais devagar, e a gravação inteira tamb
 
 ## Onde fica
 
-- **No app:** para o vídeo todo, o menu **Vídeo** › **Velocidade do vídeo**. Para um trecho, o clique duplo mostra as opções no inspetor, com a **Velocidade** dele. O botão direito e o menu **Vídeo** › **Velocidade do trecho** ou **Velocidade do vídeo** escolhem direto. O **1×** da barra muda só a prévia.
+- **No app:** para o vídeo todo, o menu **Vídeo** › **Velocidade do vídeo**. Para um trecho, o clique duplo mostra as opções no inspetor, com a **Velocidade do trecho**. O botão direito e o menu **Vídeo** › **Velocidade do trecho** ou **Velocidade do vídeo** escolhem direto. A velocidade da **Prévia** na barra muda só a reprodução no editor.
 - **Pelo comando `foca`:** `foca speed <gravação> <velocidade>`, `foca speed <gravação> <trecho> <velocidade>` e `foca speed <gravação> track`.

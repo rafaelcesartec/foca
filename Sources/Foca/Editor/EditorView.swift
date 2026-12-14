@@ -138,11 +138,12 @@ struct EditorContent: View {
         .sheet(isPresented: Binding(get: { model.editingCaptions }, set: { model.editingCaptions = $0 })) { CaptionEditor(model: model) }
         .focusedSceneValue(\.editor, model)
         .background { ExtraKeys(model: model) }
-        // Esc sai da tela cheia do vídeo, do modo do GIF, desfaz o modo de escolher foco e depois a seleção, como no Finder.
+        // Esc fecha primeiro a mira, que pode estar sobre a tela cheia ou o GIF.
         .onExitCommand {
-            if model.videoOnly { toggleVideoOnly(model) }
+            if model.pickingFocus { model.pickingFocus = false }
+            else if model.videoOnly { toggleVideoOnly(model) }
             else if model.gifWindow != nil { model.gifWindow = nil }
-            else if model.pickingFocus { model.pickingFocus = false } else { model.deselect() }
+            else { model.deselect() }
         }
     }
 

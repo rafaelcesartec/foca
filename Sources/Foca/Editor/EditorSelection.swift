@@ -58,10 +58,19 @@ enum SplitTarget: Equatable {
     case media(MediaKind, Int)
     case video
 
-    static func of(selection: EditorSelection?, range: TimeRange?, edits: Edits, at t: Double) -> SplitTarget {
+    var title: LocalizedStringResource {
+        switch self {
+        case .video: "Dividir vídeo na agulha"
+        case .range: "Dividir nas pontas do intervalo"
+        case .caption: "Dividir frase"
+        case .media: "Dividir áudio na agulha"
+        }
+    }
+
+    static func of(selection: EditorSelection?, range: TimeRange?, edits: Edits, at t: @autoclosure () -> Double) -> SplitTarget {
         if let range { return .range(range) }
         switch selection {
-        case .caption(let i) where edits.captionSplittable(i, at: Timeline(keep: edits.keep).sourceTime(t)): return .caption(i)
+        case .caption(let i) where edits.captionSplittable(i, at: Timeline(keep: edits.keep).sourceTime(t())): return .caption(i)
         case .media(let kind, let i): return .media(kind, i)
         default: return .video
         }
@@ -74,10 +83,12 @@ extension Array {
 }
 
 extension EditorModel {
+    var splitTarget: SplitTarget { SplitTarget.of(selection: selection, range: range, edits: edits, at: clock.time) }
+
     /// A tesoura e o ⌘B: divide o que `SplitTarget` diz.
     func splitAtPlayhead() {
         let t = clock.time
-        switch SplitTarget.of(selection: selection, range: range, edits: edits, at: t) {
+        switch splitTarget {
         case .range(let range):
             let before = edits.keep.count
             change { _ = $0.splitAround(range) }
@@ -320,10 +331,21 @@ extension EditorModel {
         addZoom(atEdited: clock.time)
     }
 
+    func setPinned(_ pinned: Bool, _ targets: [Int]) {
+        // Só o clique na prévia confirma a mudança de um zoom. Esc preserva as panorâmicas.
+        pickingFocus = pinned && targets.count == 1
+        guard !pickingFocus else { return }
+        change(named: "Foco do zoom") { edits in
+            for j in targets where edits.zoom[safe: j]?.pinned != pinned {
+                if pinned { edits.updateZoom(j) { $0.pin(x: $0.x, y: $0.y) } } else { edits.followMouse(zoom: j) }
+            }
+        }
+    }
+
     /// Foco escolhido clicando no preview. Sem as panorâmicas do texto: a pessoa quer este ponto.
     func setFocus(x: Double, y: Double) {
         guard case .zoom(let i) = selection else { return }
-        change { $0.updateZoom(i) { $0.pin(x: x, y: y) } }
+        change(named: "Foco do zoom") { $0.updateZoom(i) { $0.pin(x: x, y: y) } }
         pickingFocus = false
     }
 }

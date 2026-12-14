@@ -73,7 +73,7 @@ struct SeamTransitionOptions: View {
 
 extension SeamTransitionOptions {
     /// "2,3 s": quanto uma emenda corta, no painel e na dica do botão.
-    static func seconds(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(1)))) s" }
+    nonisolated static func seconds(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(1)))) s" }
 }
 
 extension EditorModel {
