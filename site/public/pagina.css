@@ -528,6 +528,8 @@ pre code { font: inherit }
 .roadmap .capa-interna { padding-bottom: 54px }
 .roadmap #all { scroll-margin-top: 132px }
 .roadmap .atalhos { position: sticky; top: var(--top); z-index: 3; box-shadow: 0 8px 20px var(--shadow) }
+/* coluna sem item some, junto com a aba dela */
+:is(#progress,#planned,#ideas):not(:has(.item)),body:not(:has(#progress .item)) .atalhos a[href="#progress"],body:not(:has(#planned .item)) .atalhos a[href="#planned"],body:not(:has(#ideas .item)) .atalhos a[href="#ideas"] { display: none }
 .coluna > ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px }
 .coluna > ul:has(> li:only-child) { grid-template-columns: 1fr }
 .coluna .item { display: grid; grid-template-columns: 20px minmax(0,1fr); padding: 22px; align-content: start; gap: 7px 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px }
