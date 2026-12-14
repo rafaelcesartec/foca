@@ -21,6 +21,15 @@ struct InputEvent: Codable, Equatable, Sendable {
     /// Tamanho, em fração da área capturada (o lado maior): no `.down`, o do controle sob o clique; no `.caret`, o do card
     /// (folha, diálogo, pop-over) em volta do texto. Nil = não se sabe (gravação antiga, app sem Acessibilidade, sem card).
     var extent: Double? = nil
+    /// `.down` com o botão direito ou ⌃: o menu de contexto que abriu. Nil = clique comum, ou menu que não se leu.
+    var menu: Menu? = nil
+
+    /// O meio do menu (0…1, como `x` e `y`) e o lado maior dele (como `extent`).
+    struct Menu: Codable, Equatable, Sendable {
+        var x: Double
+        var y: Double
+        var extent: Double
+    }
 
     /// Tecla de digitação: ⌘ e ⌃ viram atalho, que não move o cursor de texto nem abre zoom.
     var isTyping: Bool { kind == .key && !(modifiers ?? "").contains { "⌃⌘".contains($0) } }

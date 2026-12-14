@@ -104,6 +104,47 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     CameraPath(zoom: zoom, cursor: cursor, duration: duration, viewRatio: sampleLayout.viewRatio)
 }
 
+@Test func desfoqueDeMovimentoSoComRastroAcimaDoLimiarEAteOTeto() {
+    let unit = sampleLayout.unit
+    #expect(MotionBlur.length(0, unit: unit) == 0)
+    #expect(MotionBlur.length(MotionBlur.threshold * unit, unit: unit) == 0)  // quase parado: nítido
+    #expect(abs(MotionBlur.length(MotionBlur.threshold * unit + 4, unit: unit) - 4) < 1e-9)  // cresce sem salto a partir do limiar
+    #expect(MotionBlur.length(10_000, unit: unit) == MotionBlur.cap * unit)
+    #expect(MotionBlur.length(20, unit: 2) < MotionBlur.length(20, unit: 1))  // na saída maior, o mesmo rastro em pixels é menor
+}
+
+@Test func desfoqueDeMovimentoAconteceNoZoomENaoComACameraParada() {
+    let camera = path([ZoomSegment(start: 1, end: 6, x: 0.3, y: 0.4, scale: 2)])
+    let layout = sampleLayout, half = MotionBlur.shutter / 2
+    let image = CIImage(color: .white).cropped(to: CGRect(origin: .zero, size: layout.output))
+    func blurred(at t: Double) -> Bool {
+        let from = layout.camera(camera.pose(at: t - half)), to = layout.camera(camera.pose(at: t + half))
+        let view = layout.camera(camera.pose(at: t))
+        let still = image.transformed(by: view).extent
+        return MotionBlur.camera(image, fit: .identity, view: view, from: from, to: to, size: layout.output,
+                                 unit: layout.unit).extent != still
+    }
+    #expect(!blurred(at: 0.5))  // antes do zoom: a mesma imagem, sem filtro nenhum
+    #expect(!blurred(at: 3.5))  // ampliado e parado
+    #expect(blurred(at: 1.15))  // entrando
+    // As cópias somam a mesma cor, opaca: nem escurece nem deixa ver o fundo.
+    let gray = CIImage(color: CIColor(red: 0.4, green: 0.5, blue: 0.6)).cropped(to: CGRect(x: -500, y: -500, width: 3000, height: 2500))
+    let t = 1.15, view = layout.camera(camera.pose(at: t))
+    let mixed = MotionBlur.camera(gray, fit: .identity, view: view, from: layout.camera(camera.pose(at: t - half)),
+                                  to: layout.camera(camera.pose(at: t + half)), size: layout.output, unit: layout.unit)
+    func pixel(_ image: CIImage) -> [Float] {
+        var rgba = [Float](repeating: 0, count: 4)
+        CIContext().render(image, toBitmap: &rgba, rowBytes: 16, bounds: CGRect(x: 1600, y: 100, width: 1, height: 1),
+                           format: .RGBAf, colorSpace: nil)
+        return rgba
+    }
+    #expect(zip(pixel(mixed), pixel(gray.transformed(by: view))).allSatisfy { abs($0 - $1) < 0.002 })
+    #expect(pixel(mixed)[3] == 1)
+    // O cursor parado não ganha rastro; andando rápido, ganha.
+    #expect(MotionBlur.streak(image, by: CGVector(dx: 0, dy: 0), unit: layout.unit) === image)
+    #expect(MotionBlur.streak(image, by: CGVector(dx: 18, dy: 0), unit: layout.unit) !== image)
+}
+
 @Test func cameraChegaAoAlvoDoZoom() {
     let camera = path([ZoomSegment(start: 1, end: 6, x: 0.5, y: 0.45, scale: 2)])
     let pose = camera.pose(at: 3)
@@ -1998,6 +2039,10 @@ private func caminhosBase() -> (info: RecordingInfo, events: [InputEvent], edits
     let clean = try AVAudioFile(forReading: project.cleanMicrophoneURL).length
     // O atraso do filtro (~0,13 s) é descontado: nem sobra nem falta voz no fim.
     #expect(abs(clean - original) < 1024)
+    try await AudioNormalizer.prepare(project.cleanMicrophoneURL, in: project)
+    let normalized = project.microphone(denoised: true, normalized: true)
+    #expect(normalized == project.normalizedURL(of: project.cleanMicrophoneURL))
+    #expect(abs(try AVAudioFile(forReading: normalized).length - clean) < 1024)
     #expect(!FileManager.default.fileExists(atPath: project.folder.appending(path: "microphone-clean.partial.m4a").path))
     let edits = Edits(keep: [TimeRange(start: 0, end: info.duration)], zoom: [])
     let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)

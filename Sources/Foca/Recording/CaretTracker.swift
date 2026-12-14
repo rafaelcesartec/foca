@@ -16,6 +16,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     private var active = false
     private var samples: [InputEvent] = []  // t no relógio do host
     private var roles: [Double: Control] = [:]  // t do clique → o que estava sob ele
+    private var menus: [Double: InputEvent.Menu] = [:]  // t do clique → o menu de contexto que ele abriu
     private var seenApps: Set<pid_t> = []
     private var enhancedApps: Set<pid_t> = []  // precisam voltar ao normal no fim
     private var manualApps: Set<pid_t> = []  // Electron com a árvore ligada à mão: também voltam, senão gastam até fechar
@@ -41,6 +42,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
             self.active = true
             self.samples = []
             self.roles = [:]
+            self.menus = [:]
         }
         nudge(after: [0])
     }
@@ -64,8 +66,21 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     /// O controle sob o clique em `point` (global, origem em cima), guardado para o clique do instante `t`. Fora da
     /// thread principal, para um app lento não atrasar a gravação; `own` (clique numa janela do Foca), na principal.
+    /// Com `menu` (botão direito, ⌃-clique), também o menu de contexto que o clique abriu, lido quando ele já está na tela.
     @MainActor
-    func identify(at point: CGPoint, t: Double, own: Bool) {
+    func identify(at point: CGPoint, t: Double, own: Bool, menu: Bool = false) {
+        if menu {
+            for delay in [0.25, 0.6] {  // o menu leva um instante para aparecer; um app lento, mais
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    if own {
+                        let rect = self.menu(near: point)
+                        self.queue.async { self.storeMenu(rect, t: t) }
+                    } else {
+                        self.queue.async { self.storeMenu(self.menu(near: point), t: t) }
+                    }
+                }
+            }
+        }
         if own {
             DispatchQueue.main.async {
                 let control = self.control(at: point)
@@ -79,8 +94,8 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
         }
     }
 
-    /// Para de registrar, desfaz o que foi ligado nos navegadores e devolve as amostras e os papéis dos cliques.
-    func stop() -> (samples: [InputEvent], roles: [Double: Control]) {
+    /// Para de registrar, desfaz o que foi ligado nos navegadores e devolve as amostras, os papéis e os menus dos cliques.
+    func stop() -> (samples: [InputEvent], roles: [Double: Control], menus: [Double: InputEvent.Menu]) {
         queue.sync {
             active = false
             for pid in enhancedApps {
@@ -95,8 +110,9 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
             defer {
                 samples = []
                 roles = [:]
+                menus = [:]
             }
-            return (samples, roles)
+            return (samples, roles, menus)
         }
     }
 
@@ -114,6 +130,12 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
         var event = InputEvent(t: caret.t, x: point.x, y: point.y, kind: .caret)
         event.extent = caret.card.map(extent)
         if samples.last.map({ $0.x == event.x && $0.y == event.y }) != true { samples.append(event) }
+    }
+
+    private func storeMenu(_ rect: CGRect?, t: Double) {
+        guard active, let rect, menus[t] == nil else { return }
+        let center = area.normalize(CGPoint(x: rect.midX, y: rect.midY))
+        menus[t] = InputEvent.Menu(x: center.x, y: center.y, extent: extent(rect))
     }
 
     /// O lado maior de `rect` em fração da área capturada.
@@ -164,6 +186,23 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
             element = unsafeDowncast(parent, to: AXUIElement.self)
         }
         return leaf.map { Control(role: $0) }
+    }
+
+    /// O menu aberto junto do ponto do clique: o macOS abre o menu de contexto com um canto no cursor, virado para o lado
+    /// que cabe na tela, então um dos quatro pontos em volta cai num item dele. Nil sem menu (ou sem Acessibilidade).
+    private func menu(near point: CGPoint) -> CGRect? {
+        for (dx, dy) in [(20.0, 16.0), (-20, 16), (20, -16), (-20, -16)] {  // dentro do primeiro item, longe do canto arredondado
+            var hit: AXUIElement?
+            guard AXUIElementCopyElementAtPosition(system, Float(point.x + dx), Float(point.y + dy), &hit) == .success,
+                  var element = hit
+            else { continue }
+            for _ in 0..<4 {
+                if value(element, "AXRole") as? String == "AXMenu" { return bounds(element) }
+                guard let parent = value(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
+                element = unsafeDowncast(parent, to: AXUIElement.self)
+            }
+        }
+        return nil
     }
 
     /// Chromium e Electron só montam a árvore de acessibilidade da página quando alguém pede.

@@ -109,6 +109,7 @@ func zoomFit(at p: (x: Double, y: Double), size: Double? = nil, card: Double? = 
 /// Um zoom por grupo de atividade. Clique num controle (botão, campo, seletor, slider): foca no clique. Clique numa
 /// caixa de texto: foca no texto (caret), não no ponto clicado. Selecionar texto arrastando: foca no meio da seleção
 /// e fica até soltar. Clique solto (texto, fundo) não dá zoom, a não ser triplo, que é pedir zoom ali de propósito; gravação sem o papel do clique (antiga, sem Acessibilidade) conta todos. Digitação: mantém o zoom e a câmera acompanha o texto.
+/// Botão direito que abre um menu: o zoom mostra o menu inteiro, centrado nele.
 /// Cliques próximos no tempo e que cabem juntos na área ampliada dividem um zoom; se não cabem, o
 /// seguinte começa onde o anterior termina e a câmera desliza de um foco ao outro. Cada passo de uma ação ganha o seu
 /// zoom: o botão que abre um diálogo, o texto digitado nele, o clique seguinte. A ampliação de cada um vem de `zoomFit`.
@@ -153,6 +154,14 @@ func planZoom(_ events: [InputEvent], scale: Double = ZoomTuning.scale) -> [Zoom
         }
         switch event.kind {
         case .down where event.isInside:
+            if let menu = event.menu {
+                // Menu de contexto: um card, mostrado inteiro a partir do meio dele. O clique seguinte (no item) abre outro
+                // zoom, como depois da digitação: juntar recentraria este e cortaria o menu.
+                open(at: t, (menu.x, menu.y), fit: zoomFit(at: (menu.x, menu.y), card: menu.extent, track: scale))
+                segments[segments.count - 1].pinned = true
+                (onText, typed) = (false, true)
+                break
+            }
             let caret = carets.first { $0.t >= t && $0.t <= t + ZoomTuning.textClick }
             // Seleção: apertou num texto e soltou longe dali.
             let selection = event.role.map(ZoomTuning.textRoles.contains) == true

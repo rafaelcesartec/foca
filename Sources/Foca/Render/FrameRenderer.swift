@@ -54,6 +54,9 @@ enum FrameRenderer {
         let cropped = layout.isCropped
         let pose = cameraFills ? CameraPose(scale: 1, x: 0.5, y: 0.5) : state.camera.pose(at: time)
         let view = layout.camera(pose)
+        // A cena no começo e no fim do obturador, para o desfoque de movimento do zoom e do cursor.
+        let half = MotionBlur.shutter / 2
+        let shutter = (layout.camera(state.camera.pose(at: time - half)), layout.camera(state.camera.pose(at: time + half)))
         let frameView = cropped ? .identity : view
 
         // Paralaxe: o fundo amplia só 1/8 do zoom, como se estivesse longe atrás da tela.
@@ -99,9 +102,12 @@ enum FrameRenderer {
                 $0.transformed(by: view).applyingFilter("CISourceInCompositing", parameters: [kCIInputBackgroundImageKey: scene.mask])
             } ?? scene.mask.transformed(by: frameView)
             // Borda estendida antes de escalar: senão o último pixel se mistura com o transparente de fora e o fundo vaza.
-            var content = Self.solid(screen).cropped(to: shown).clampedToExtent().transformed(by: fit.concatenating(view))
+            var content = MotionBlur.camera(Self.solid(screen).cropped(to: shown).clampedToExtent(), fit: fit, view: view,
+                                            from: shutter.0, to: shutter.1, size: size, unit: layout.unit)
             // Recortada: o cursor vai junto com a tela, para o recorte da área também cortá-lo.
-            if cropped { content = cursor(over: content, at: time, layout: layout, view: view, scale: pose.scale, state: state) }
+            if cropped {
+                content = cursor(over: content, at: time, layout: layout, view: view, shutter: shutter, scale: pose.scale, state: state)
+            }
             // Por cima do que já há, e não no lugar: numa gravação sem o papel de parede, onde ele estaria aparece o
             // fundo do Foca. Com a tela opaca dá o mesmo resultado de antes.
             let masked = content.applyingFilter("CIBlendWithAlphaMask", parameters: [
@@ -111,7 +117,7 @@ enum FrameRenderer {
             if scene.windowShadow > 0 { image = windowShadow(of: masked, width: layout.output.width, strength: scene.windowShadow).composited(over: image) }
             image = masked.composited(over: image)
         }
-        if !cropped { image = cursor(over: image, at: time, layout: layout, view: view, scale: pose.scale, state: state) }
+        if !cropped { image = cursor(over: image, at: time, layout: layout, view: view, shutter: shutter, scale: pose.scale, state: state) }
         if shot == .orb, split, let area = layout.cameraArea {
             image = place(orbIn: area, fraction: 0.75, over: image, time: orbTime, state: state)
         } else if split, let camera, let mask = scene.cameraMask, let area = layout.cameraArea {
@@ -333,8 +339,9 @@ enum FrameRenderer {
             .premultiplyingAlpha()
     }
 
+    /// `shutter`: a transformação da cena no começo e no fim do obturador (`MotionBlur`).
     private static func cursor(over image: CIImage, at time: Double, layout: RenderLayout, view: CGAffineTransform,
-                               scale: Double, state: RenderState) -> CIImage {
+                               shutter: (CGAffineTransform, CGAffineTransform), scale: Double, state: RenderState) -> CIImage {
         let style = state.cursorStyle
         guard !state.cursor.isEmpty else { return image }
         var image = image
@@ -367,6 +374,11 @@ enum FrameRenderer {
         var arrow = sprite.image(height: height * track.pressScale(at: time))
             .transformed(by: CGAffineTransform(rotationAngle: style.tilts ? track.tilt(at: time) : 0)
                 .concatenating(CGAffineTransform(translationX: point.x, y: point.y)))
+        // O rastro é o caminho da ponta na saída: o do mouse somado ao da câmera.
+        let half = MotionBlur.shutter / 2
+        let (a, b) = (track.state(at: time - half), track.state(at: time + half))
+        let from = layout.scenePoint(x: a.x, y: a.y).applying(shutter.0), to = layout.scenePoint(x: b.x, y: b.y).applying(shutter.1)
+        arrow = MotionBlur.streak(arrow, by: CGVector(dx: to.x - from.x, dy: to.y - from.y), unit: layout.unit)
         if now.opacity < 0.99 {
             arrow = arrow.applyingFilter("CIColorMatrix", parameters: [
                 "inputAVector": CIVector(x: 0, y: 0, z: 0, w: now.opacity),

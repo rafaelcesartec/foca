@@ -1021,10 +1021,39 @@ private func click(_ t: Double, _ x: Double, _ y: Double, role: String?, clicks:
     #expect(withLoose == buttons)
 }
 
+// MARK: zoom no menu de contexto
+
+private func rightClick(_ t: Double, _ x: Double, _ y: Double, menu: InputEvent.Menu?) -> InputEvent {
+    var event = click(t, x, y, role: "AXStaticText")
+    event.menu = menu
+    return event
+}
+
+@Test func menuDeContextoDaZoomQueMostraOMenuInteiro() {
+    let menu = InputEvent.Menu(x: 0.6, y: 0.65, extent: 0.3)
+    let plan = planZoom([rightClick(5, 0.5, 0.5, menu: menu)])
+    #expect(plan.count == 1)
+    #expect(plan[0].x == menu.x && plan[0].y == menu.y)  // o meio do menu, não o ponto clicado
+    #expect(plan[0].pinned)
+    #expect(plan[0].scale * menu.extent <= ZoomTuning.cardFit + 1e-9)
+    // Menu alto amplia menos para caber; o mesmo clique sem menu (texto solto) não dá zoom.
+    let tall = planZoom([rightClick(5, 0.5, 0.5, menu: .init(x: 0.5, y: 0.5, extent: 0.7))])[0]
+    #expect(tall.scale < plan[0].scale && tall.scale * 0.7 <= ZoomTuning.cardFit + 1e-9)
+    #expect(planZoom([rightClick(5, 0.5, 0.5, menu: nil)]).isEmpty)
+}
+
+@Test func cliqueNoItemDoMenuNaoMexeNoZoomDoMenu() {
+    let menu = InputEvent.Menu(x: 0.6, y: 0.65, extent: 0.3)
+    let plan = planZoom([rightClick(5, 0.5, 0.5, menu: menu), click(6, 0.55, 0.6, role: "AXMenuItem")])
+    #expect(plan.count == 2)
+    #expect(plan[0].x == menu.x && plan[0].y == menu.y)
+    #expect(plan[0].end == plan[1].start)  // a câmera desliza do menu ao item, sem sair do zoom
+}
+
 @Test func eventosAntigosSemPapelAbremIguais() throws {
     let old = #"[{"t":1,"x":0.5,"y":0.5,"kind":"down"}]"#
     let events = try JSONDecoder().decode([InputEvent].self, from: Data(old.utf8))
-    #expect(events[0].role == nil && events[0].clicks == nil)
+    #expect(events[0].role == nil && events[0].clicks == nil && events[0].menu == nil)
     let saved = String(decoding: try JSONEncoder().encode(events), as: UTF8.self)
     #expect(!saved.contains("role") && !saved.contains("clicks"))  // nada novo no arquivo de quem não tem
 }

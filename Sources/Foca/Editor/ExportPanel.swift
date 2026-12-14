@@ -18,7 +18,7 @@ struct ExportPanel: View {
     private var isGIF: Bool { settings.format == .gif }
     /// Sem frases no idioma em uso (ou no GIF), só há o vídeo para exportar.
     private var what: Output { hasCaptions && !isGIF ? output : .video }
-    private var ready: Bool { model.video != nil && !model.isRebuilding && model.rebuildError == nil }
+    private var ready: Bool { model.video != nil && !model.isRebuilding && (isGIF || !model.isPreparingVoice) && model.rebuildError == nil }
 
     var body: some View {
         // O balão tem a altura do conteúdo, medida a cada troca (MP4 ↔ GIF): sem a altura dada, ele ficava no tamanho com
@@ -139,7 +139,7 @@ struct ExportPanel: View {
             Label(error, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
                 .textSelection(.enabled)
-        } else if what != .captions, model.video == nil || model.isRebuilding {
+        } else if what != .captions, !ready {
             Label("Preparando o vídeo…", systemImage: "hourglass").foregroundStyle(.secondary)
         }
     }

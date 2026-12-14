@@ -42,7 +42,8 @@ final class EventRecorder {
         record(.move, at: now)
         checkCursor(at: now, force: true)
         caret.start()
-        let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .leftMouseDown, .leftMouseUp, .keyDown]
+        let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .leftMouseDown, .leftMouseUp, .rightMouseDragged,
+                                           .rightMouseDown, .rightMouseUp, .keyDown]
         // O global não recebe o que acontece nas janelas do próprio Foca: gravando o editor, o cursor ficava parado.
         monitors = [
             NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] in self?.handle($0) },
@@ -55,15 +56,16 @@ final class EventRecorder {
         var key: (label: String, modifiers: String?)?
         var clickModifiers: String?
         switch event.type {
-        case .leftMouseDown:
+        case .leftMouseDown, .rightMouseDown:
             kind = .down
             clickModifiers = Self.modifiers(of: event.modifierFlags)
             caret.nudge(after: [0.15, 0.4])
             let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
             // Só o monitor local (cliques nas janelas do Foca) traz a janela no evento.
             caret.identify(at: CaptureArea.global(appKit: NSEvent.mouseLocation, primaryHeight: primaryHeight),
-                           t: event.timestamp, own: event.window != nil)
-        case .leftMouseUp:
+                           t: event.timestamp, own: event.window != nil,
+                           menu: event.type == .rightMouseDown || event.modifierFlags.contains(.control))
+        case .leftMouseUp, .rightMouseUp:
             kind = .up
         case .keyDown:
             kind = .key
@@ -89,11 +91,12 @@ final class EventRecorder {
         try? journalFile?.close()
         journalFile = nil
         defer { raw = [] }
-        let (samples, roles) = caret.stop()
-        // O papel do controle chega depois, pela fila da Acessibilidade: junta no clique do mesmo instante.
+        let (samples, roles, menus) = caret.stop()
+        // O papel do controle e o menu chegam depois, pela fila da Acessibilidade: juntam no clique do mesmo instante.
         let events = raw.map { event in
             var event = event
             if event.kind == .down, let control = roles[event.t] { (event.role, event.extent) = (control.role, control.extent) }
+            if event.kind == .down { event.menu = menus[event.t] }
             return event
         }
         return events + samples

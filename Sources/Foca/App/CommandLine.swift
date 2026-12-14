@@ -412,6 +412,7 @@ enum FocaCommand {
                 if let role = event.role { item["role"] = role }
                 if let clicks = event.clicks, clicks > 1 { item["clicks"] = clicks }
                 if let extent = event.extent { item["extent"] = extent }
+                if let menu = event.menu { item["menu"] = ["x": menu.x, "y": menu.y, "extent": menu.extent] }
                 return item
             })
         case "timeline":
