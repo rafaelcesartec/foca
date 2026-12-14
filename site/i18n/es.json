@@ -546,7 +546,7 @@
   "roadmap.context-menu-zoom.d": "El clic derecho también se graba, para que el menú que se abre reciba zoom.",
   "roadmap.natural-motion.t": "Movimiento más natural",
   "roadmap.natural-motion.d": "El zoom y el cursor se mueven con un leve desenfoque, sin controles extra.",
-  "roadmap.even-volume.t": "Voz con el mismo volumen",
+  "roadmap.even-volume.t": "Normalizar audio",
   "roadmap.even-volume.d": "Foca iguala el volumen de tu voz de principio a fin del vídeo.",
   "roadmap.long-recordings.t": "Grabaciones largas sin perderte",
   "roadmap.long-recordings.d": "Una vista de todo el vídeo y marcadores en la línea de tiempo, para encontrar el punto en una grabación larga.",

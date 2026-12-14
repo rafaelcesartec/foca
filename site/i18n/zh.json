@@ -546,7 +546,7 @@
   "roadmap.context-menu-zoom.d": "右键点击也会被记录，弹出的菜单就能获得缩放。",
   "roadmap.natural-motion.t": "更自然的运动",
   "roadmap.natural-motion.d": "缩放和光标移动时带有轻微的动态模糊，不需要额外设置。",
-  "roadmap.even-volume.t": "音量保持一致",
+  "roadmap.even-volume.t": "音频标准化",
   "roadmap.even-volume.d": "Foca 会让你的声音从头到尾保持相同的音量。",
   "roadmap.long-recordings.t": "长录制也不迷路",
   "roadmap.long-recordings.d": "显示整段视频的概览，并在时间轴上加标记，帮你在长录制里找到位置。",
