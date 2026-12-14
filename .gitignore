@@ -15,3 +15,5 @@ xcuserdata/
 .dev.vars
 *.env
 !example.env
+# Configuração local da ferramenta do PostHog
+posthog.json
