@@ -175,12 +175,14 @@ git push (com mudança em site/)                              # publica foca.raf
 Filmes/Foca Dev, permissões próprias), o build de desenvolvimento, que nunca se atualiza; o **Foca** (`app.foca.Foca`, comando
 `foca`) é o que todo mundo instala, pelo `Foca.dmg` do site. Só o Foca Dev leva o carimbo vermelho DEV sobre o ícone
 nos temas claro e escuro. O Makefile aplica o carimbo em uma cópia local de `Foca.icon`.
-Teste recurso novo no Foca Dev; teste a versão que vai sair no Foca, pelo canal de teste. Existe uma versão só, a estável:
-a Aurora deixou de ser canal (dezembro de 2026) e o nome ficou para o tema escuro, a noite polar.
+São duas versões: a de **desenvolvimento** (o Foca Dev, compilado aqui) e a de **produção** (o Foca, que todo mundo instala).
+Teste recurso novo no Foca Dev; teste a versão que vai sair no Foca, pelo canal de teste. A Aurora deixou de ser canal
+(dezembro de 2026) e o nome ficou para o tema escuro, a noite polar; "estável" virou "produção".
+**"Atualizar a versão de produção"** é lançar tudo da `main` que ainda não saiu: `make release` e `make promote` da versão seguinte.
 
 **Uma branch só: a `main`.** O commit vai direto na `main` local e não publica nada; o push publica só o site e só sai com o
 "pode" do dono. O Foca muda com uma versão lançada da `main` (`make release` e `make promote`, abaixo), então tudo que entra
-na `main` vai na versão seguinte. Correção no estável com a `main` cheia de coisa pela metade: uma branch tirada da última
+na `main` vai na versão seguinte. Correção na produção com a `main` cheia de coisa pela metade: uma branch tirada da última
 versão (`git switch -c correcao-0.4.x v0.4.1`), lançada dali e apagada depois; o `make promote` envia a branch, e não a
 `main`, então a correção e o changelog voltam à `main` à mão.
 
@@ -188,7 +190,7 @@ versão (`git switch -c correcao-0.4.x v0.4.1`), lançada dali e apagada depois;
 como o Foca instalado no Mac de quem desenvolve, recebe o que o `make release` sobe; os outros só veem a
 versão depois do `make promote`. O arquivo testado é o que sai: nada é compilado de novo. O `release` esconde a versão
 no changelog do site (`hidden` na `<section>`) e o `promote` a mostra, então o `git push` sai a qualquer hora. Versão de teste com defeito é apagada
-(o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a estável: o
+(o `make release` imprime os comandos) e a correção sai com o número seguinte. Duas travas seguram a produção: o
 `make release` roda os testes e recusa mudança sem commit nos arquivos do app (`APP_FILES`), porque a tag tem de ser o app
 montado; o `make promote` recusa versão com menos de uma semana no canal de teste (`SOAK`, o padrão do mercado) ou com falha aberta no Sentry
 naquela versão, e `FORCE=1` passa por ela só para correção urgente. As versões ficam nas Releases do

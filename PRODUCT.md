@@ -26,7 +26,7 @@ digitou e falou, e a edição vem dessas anotações. Pelo comando `foca`, o Cla
 
 ## Operating Context
 
-Baixa-se pelo `Foca.dmg` do site ou pelo Homebrew. Uma versão só, o Foca estável. Assinado com o Developer ID da Apple e notarizado desde a 0.4.2: abre de primeira, sem aviso.
+Baixa-se pelo `Foca.dmg` do site ou pelo Homebrew. O que se instala é a versão de produção, o Foca; o build local é o Foca Dev. Assinado com o Developer ID da Apple e notarizado desde a 0.4.2: abre de primeira, sem aviso.
 O site fala 5 idiomas (en, pt-BR, es, fr, zh); o inglês é a fonte e as traduções ficam em `site/i18n/`.
 
 ## Capabilities and Constraints

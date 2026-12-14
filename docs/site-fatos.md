@@ -195,7 +195,7 @@ Quantidade de funcionalidades documentadas: 36 arquivos (Gravador 5, Editor 25, 
 - Permissões pedidas na primeira vez: Gravação de Tela (obrigatória), Acessibilidade, Câmera, Microfone (opcionais).
   [README.md]
 
-## 4. Versão: o Foca estável
+## 4. Versão: o Foca de produção
 
 - Foca: uma versão só, a que todo mundo usa; se atualiza sozinha quando sai versão nova; comando `foca`; gravações em
   Filmes/Foca. Não há canal de novidades antes; o build local de desenvolvimento é o Foca Dev
@@ -378,4 +378,4 @@ Frases de dor fora dos docs de funcionalidades:
     entrada nova (0.4.0). Quem lê a página inteira ainda vê a história antiga.
 11. `docs/fork-gravador.md` é um plano de um fork "só gravador" (pasta crua para a IA editar) que "nada foi criado"; não faz parte
     do produto e não entrou em nada abaixo.
-12. O fluxo de teste da versão é interno; no site existe uma versão só, o Foca estável, na página de Download.
+12. O fluxo de teste da versão é interno; no site existe uma versão só, a de produção, na página de Download.
