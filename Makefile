@@ -55,10 +55,13 @@ ifndef RELEASE
 		'.groups |= [{layers: [$$stamp], shadow: {kind: "none", opacity: 0.5}, specular: false, translucency: {enabled: false, value: 0.5}}] + .' \
 		Foca.icon/icon.json > $(ICON)/icon.json
 endif
-	# Compila o ícone com as versões clara e escura (Assets.car) e o .icns dos macOS antigos. Exige o Xcode.
-	xcrun actool $(ICON) \
-		--compile $(APP)/Contents/Resources --app-icon Foca --platform macosx \
-		--minimum-deployment-target 15.0 --output-partial-info-plist build/icon.plist >/dev/null
+	# Com caminhos relativos, o actool pode gravar em outra cópia do projeto e retornar sucesso.
+	rm -f $(APP)/Contents/Resources/Assets.car $(APP)/Contents/Resources/Foca.icns
+	xcrun actool "$(CURDIR)/$(ICON)" \
+		--compile "$(CURDIR)/$(APP)/Contents/Resources" --app-icon Foca --platform macosx \
+		--minimum-deployment-target 15.0 --output-partial-info-plist "$(CURDIR)/build/icon.plist" --output-format human-readable-text
+	@test -s $(APP)/Contents/Resources/Assets.car && test -s $(APP)/Contents/Resources/Foca.icns \
+		|| { echo "O ícone do Foca ficou incompleto em $(APP)."; exit 1; }
 	# Só no build local (fora do RELEASE), deixa o leaks e o Instruments lerem o Foca aberto (memória, quem segura o quê).
 	# Com Developer ID, o runtime protegido que a notarização exige; nele, câmera e microfone só funcionam pelo Foca.entitlements.
 	codesign --force --sign "$(SIGN)" $(ADHOC_REQ) $(if $(RELEASE),,--entitlements Debug.entitlements) \
