@@ -24,7 +24,6 @@ extension Edits {
     func transcript() -> [TranscriptPiece] {
         guard let captions, let lines = captions.tracks[captions.language] else { return [] }
         var pieces: [TranscriptPiece] = []
-        var placed = Set<Int>()  // frase sem tempos das palavras: entra uma vez, no primeiro trecho em que aparece
         var at = 0.0
         for (c, clip) in Timeline(keep: keep).keep.enumerated() {
             defer { at += clip.editedDuration }
@@ -35,8 +34,7 @@ extension Edits {
                     for w in words where clip.contains(w.start) {
                         inClip.append(TranscriptPiece(text: w.text, start: w.start, end: w.end, at: edited(w.start), clip: c, line: l))
                     }
-                } else if !placed.contains(l), line.start < clip.end, clip.start < line.end, !line.text.isEmpty {
-                    placed.insert(l)
+                } else if line.start < clip.end, clip.start < line.end, !line.text.isEmpty {
                     inClip.append(TranscriptPiece(text: line.text, start: line.start, end: line.end, at: edited(line.start), clip: c, line: l))
                 }
             }
@@ -53,16 +51,11 @@ extension Edits {
         return pieces
     }
 
-    /// Os pedaços da gravação que apagar `chosen` tira, para `cut`. Cada palavra vai do começo dela até o começo da
-    /// seguinte da mesma frase (não sobra meia sílaba nem silêncio dobrado); a última de uma frase, até o fim dela; e
-    /// entre duas escolhidas, até a seguinte. Nunca passa do trecho em que está, nem pega uma palavra não escolhida.
-    /// Uma pausa apagada sozinha deixa `pauseBreath` de cada lado.
-    // shortcut: `cut` tira o tempo da gravação em todo trecho (as duas cópias de um duplicado) e some com a sobra menor que
-    // `minClip` (uma palavra curta entre dois cortes); se incomodar, cortar pelo tempo editado como `deleteEdited`.
-    func transcriptCuts(_ pieces: [TranscriptPiece], chosen: ClosedRange<Int>) -> [TimeRange] {
-        let clips = Timeline(keep: keep).keep
-        return chosen.compactMap { i -> TimeRange? in
-            guard pieces.indices.contains(i), clips.indices.contains(pieces[i].clip) else { return nil }
+    /// Cada corte mantém o índice da cópia escolhida e os tempos exatos das palavras na gravação.
+    func transcriptCuts(_ pieces: [TranscriptPiece], chosen: ClosedRange<Int>) -> [Int: [TimeRange]] {
+        let clips = Timeline(keep: keep).keep, starts = clipEditedStarts
+        var cuts: [Int: [TimeRange]] = [:]
+        for i in chosen where pieces.indices.contains(i) && clips.indices.contains(pieces[i].clip) {
             let piece = pieces[i], clip = clips[piece.clip]
             func neighbor(_ j: Int) -> TranscriptPiece? { pieces.indices.contains(j) && pieces[j].clip == piece.clip ? pieces[j] : nil }
             let next = neighbor(i + 1), nextChosen = next != nil && chosen.contains(i + 1)
@@ -78,7 +71,21 @@ extension Edits {
             }
             start = max(start, clip.start)
             end = min(end, clip.end)
-            return end > start ? TimeRange(start: start, end: end) : nil
+            guard end > start, let first = Self.clipIndex(atEdited: piece.at + 1e-9, starts: starts) else { continue }
+            // A transcrição junta as metades de um Dividir. O corte pode passar pela divisão.
+            let until = piece.at + (end - max(piece.start, clip.start)) / clip.speed
+            for j in first..<keep.count {
+                if starts[j] >= until - 1e-9 { break }
+                cuts[j, default: []].append(TimeRange(start: start, end: end))
+            }
+        }
+        return cuts
+    }
+
+    mutating func cutTranscript(_ cuts: [Int: [TimeRange]]) -> Bool {
+        keepParts { i, clip in
+            guard let spans = cuts[i] else { return [clip] }
+            return spans.reduce([clip]) { $0.removing($1) }
         }
     }
 }

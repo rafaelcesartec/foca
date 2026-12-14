@@ -227,6 +227,38 @@ extension Captions {
     }
 }
 
+extension Edits {
+    /// Uma frase por ocorrência no vídeo editado. Voltar na gravação começa outra cópia da frase.
+    func editedCaptions(_ line: Caption) -> [Caption] {
+        let timed = line.words.map { $0.map(\.text).joined(separator: " ") == line.text } ?? false
+        var result: [Caption] = []
+        var at = 0.0, lastEnd = -Double.infinity
+        for clip in keep {
+            defer { at += clip.editedDuration }
+            let lo = max(line.start, clip.start), hi = min(line.end, clip.end)
+            guard lo < hi else { continue }
+            func edited(_ t: Double) -> Double { at + (t - clip.start) / clip.speed }
+            let start = edited(lo), end = edited(hi)
+            if let last = result.last, abs(last.end - start) < 1e-9, lo >= lastEnd {
+                result[result.count - 1].end = end
+            } else {
+                result.append(Caption(start: start, end: end, text: line.text, words: timed ? [] : nil, source: line.source))
+            }
+            lastEnd = hi
+            if timed, let words = line.words {
+                for word in words where clip.contains(word.start) {
+                    result[result.count - 1].words?.append(Word(text: word.text, start: edited(word.start), end: edited(min(word.end, clip.end))))
+                }
+            }
+        }
+        if timed {
+            result.removeAll { $0.words?.isEmpty == true }
+            for i in result.indices { result[i].text = result[i].words?.map(\.text).joined(separator: " ") ?? "" }
+        }
+        return result
+    }
+}
+
 /// Uma palavra falada, com o tempo na gravação.
 struct Word: Codable, Equatable, Hashable, Sendable {
     var text: String

@@ -15,16 +15,17 @@ enum FrameRenderer {
         var shot = shot ?? defaultShot(at: time, state: state)
         // Sem quadro da câmera, a tela no lugar dela, sem esticar.
         if shot == .camera, camera == nil { shot = .screen }
+        let editedTime = edited ?? state.timeline.editedTime(time) ?? time
         var image = composed(screen: screen, camera: camera, at: time, size: size, state: state, shot: shot, background: background,
-                             orbTime: edited ?? state.timeline.editedTime(time) ?? time)
+                             orbTime: editedTime)
         if let captions = state.captions, captions.visible {
-            let lines = captions.lines(at: time).filter { !$0.text.isEmpty }
+            let lines = captions.lines(at: editedTime).filter { !$0.text.isEmpty }
             let layout = lines.isEmpty ? nil : state.scene(size, shot).layout
             for line in lines {
-                image = caption(line, at: time, over: image, layout: layout!, captions: captions, shot: shot, state: state)
+                image = caption(line, at: editedTime, over: image, layout: layout!, captions: captions, shot: shot, state: state)
             }
         }
-        image = keystrokes(over: image, at: time, size: size, state: state, shot: shot, sample: sampleKeys)
+        image = keystrokes(over: image, at: time, edited: editedTime, size: size, state: state, shot: shot, sample: sampleKeys)
         return image.cropped(to: CGRect(origin: .zero, size: size))
     }
 
@@ -173,7 +174,7 @@ enum FrameRenderer {
     /// borda (para cima, e para baixo nas posições de cima). Se a pilha cai sobre uma legenda, sai da frente dela inteira.
     // shortcut: a pilha pode ficar sobre a bolha da câmera quando os dois estão no mesmo canto; desviar dela se incomodar.
     // shortcut: a pilha que cresce até uma legenda pula para o outro lado dela de uma vez; animar se incomodar.
-    private static func keystrokes(over image: CIImage, at time: Double, size: CGSize, state: RenderState, shot: Shot,
+    private static func keystrokes(over image: CIImage, at time: Double, edited: Double, size: CGSize, state: RenderState, shot: Shot,
                                    sample: Bool) -> CIImage {
         let style = state.keystrokeStyle
         guard style.visible else { return image }
@@ -210,7 +211,7 @@ enum FrameRenderer {
         var y: Double = top ? size.height - marginY - h : bottom ? marginY : (size.height - h) / 2
         if top || bottom {
             let gap = 12 * unit
-            for (_, caption) in captionFrames(at: time, size: size, state: state, shot: shot) {
+            for (_, caption) in captionFrames(at: edited, size: size, state: state, shot: shot) {
                 let stack = rects(y).reduce(CGRect.null) { $0.union($1) }
                 guard stack.intersects(caption) else { continue }
                 y += top ? caption.minY - gap - stack.maxY : caption.maxY + gap - stack.minY
@@ -270,12 +271,12 @@ enum FrameRenderer {
         return (label, CGRect(x: x.rounded(), y: y.rounded(), width: size.width, height: size.height))
     }
 
-    /// Onde cada frase no ar em `time` (tempo da gravação) aparece num vídeo de `size`, para o editor poder arrastá-la.
+    /// Onde cada frase no ar em `time` (tempo editado) aparece num vídeo de `size`, para o editor poder arrastá-la.
     /// Vazio sem legenda no ar. `shot`: o plano no tempo editado (ver `image`).
     static func captionFrames(at time: Double, size: CGSize, state: RenderState,
                               shot: Shot? = nil) -> [(source: Edits.Source, frame: CGRect)] {
         guard let captions = state.captions, captions.visible else { return [] }
-        let shot = shot ?? defaultShot(at: time, state: state)
+        let shot = shot ?? state.shot(atEdited: time)
         let layout = state.layout(size, shot)
         // Sem o destaque da palavra: o tamanho é o mesmo, e a legenda inteira sai do cache em vez de ser desenhada na
         // thread principal a cada palavra.

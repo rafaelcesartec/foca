@@ -339,7 +339,7 @@ extension Edits {
         case .zoom(let i): return zoom.indices.contains(i) ? zoomEditedPieces(i) : []
         case .caption(let i):
             guard let line = captions.flatMap({ $0.tracks[$0.language] })?[safe: i] else { return [] }
-            return editedPieces(of: TimeRange(start: line.start, end: line.end))
+            return editedCaptions(line).map { TimeRange(start: $0.start, end: $0.end) }
         case .media(let kind, let i):
             guard let clip = self[keyPath: kind.clips][safe: i] else { return [] }
             return [TimeRange(start: clip.start, end: clip.start + clip.length)]

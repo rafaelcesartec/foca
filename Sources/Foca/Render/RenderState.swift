@@ -71,7 +71,11 @@ final class RenderState: Sendable {
             ?? CursorSprite.loadPack(named: edits.cursor.pack, in: packs)
         click = previous.flatMap { $0.cursorStyle.clickPack == edits.cursor.clickPack ? $0.click : nil }
             ?? ClickAnimation.load(named: edits.cursor.clickPack, in: clickPacks)
-        captions = edits.captions?.kept(in: edits.keep)
+        var shown = edits.captions
+        if let language = shown?.language, let lines = shown?.tracks[language] {
+            shown?.tracks[language] = lines.flatMap(edits.editedCaptions)
+        }
+        captions = shown
         captionImages = previous?.captionImages ?? CaptionImages()
         keystrokeStyle = edits.keystrokes
         keystrokeImages = previous?.keystrokeImages ?? KeystrokeImages()

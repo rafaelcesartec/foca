@@ -12,7 +12,9 @@ struct CaptionTrack: View {
     /// O que cada frase mostra, refeito só quando as frases ou os trechos mudam: arrastar outro item não refaz as contas das ~150 frases.
     private final class Display {
         struct Item: Identifiable {
-            let id: Int  // posição da frase na faixa
+            var id: String { "\(index)-\(occurrence)" }
+            let index: Int
+            let occurrence: Int
             let text: String
             let piece: TimeRange
             let system: Bool
@@ -28,14 +30,9 @@ struct CaptionTrack: View {
             items = []
             occupied = []
             for (i, line) in lines.enumerated() {
-                let pieces = edits.editedPieces(of: TimeRange(start: line.start, end: line.end))
-                // Uma frase cortada pela metade aparece só na parte que ficou.
-                // shortcut: num trecho duplicado a frase toca duas vezes no vídeo mas aparece uma só aqui; mostrar
-                // todas as partes quando duplicar trechos com legenda virar comum.
-                let shown = line.kept(in: edits.keep)
-                // Sem palavras que aparecem, o vídeo esconde a frase; a faixa também.
-                if shown.words?.isEmpty != true, let piece = pieces.first {
-                    items.append(Item(id: i, text: shown.text, piece: piece, system: edits.captionSource(i) == .system))
+                for (n, shown) in edits.editedCaptions(line).enumerated() {
+                    items.append(Item(index: i, occurrence: n, text: shown.text, piece: TimeRange(start: shown.start, end: shown.end),
+                                      system: edits.captionSource(i) == .system))
                 }
             }
             // Ocupado é só o que a faixa desenha: uma frase sem palavras que aparecem (cortadas pelo texto ou pelos
@@ -67,9 +64,9 @@ struct CaptionTrack: View {
             // Uma pista só; a frase sobreposta a outra de outra fonte divide a altura: em cima o microfone, embaixo o som da tela.
             let hidden = edits.captions?.visible == false
             // A escolhida continua viva fora da janela: sumir no meio do arrasto cancelaria o gesto.
-            ForEach(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.id)) }) { item in
-                Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.id, text: item.text, piece: item.piece,
-                     selected: selected.contains(.caption(item.id)), system: item.system, hidden: hidden)
+            ForEach(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.index)) }) { item in
+                Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.index, occurrence: item.occurrence, text: item.text, piece: item.piece,
+                     selected: selected.contains(.caption(item.index)), system: item.system, hidden: hidden)
                     .frame(height: item.half ? 13.5 : nil)
                     .frame(maxHeight: .infinity, alignment: item.half ? (item.system ? .bottom : .top) : .center)
             }
@@ -90,6 +87,7 @@ struct CaptionTrack: View {
         let pps: Double
         let sourceDuration: Double
         let index: Int
+        let occurrence: Int
         let text: String
         let piece: TimeRange
         let selected: Bool  // vem do pai: ler `model.selected` aqui refaria as ~150 frases a cada seleção
@@ -141,7 +139,7 @@ struct CaptionTrack: View {
                             trimming = true
                             model.drag { edits in
                                 guard let line = edits.captions.flatMap({ $0.tracks[$0.language] })?[safe: i],
-                                      let shown = edits.editedPieces(of: TimeRange(start: line.start, end: line.end)).first else { return }
+                                      let shown = edits.editedCaptions(line)[safe: occurrence] else { return }
                                 let target = model.snapped(shown.start + dx / pps, pps: pps, excluding: .caption(i), playhead: true)
                                 edits.resizeCaption(i, start: Timeline(keep: edits.keep).sourceTime(target), duration: sourceDuration)
                             }
@@ -155,7 +153,7 @@ struct CaptionTrack: View {
                             trimming = true
                             model.drag { edits in
                                 guard let line = edits.captions.flatMap({ $0.tracks[$0.language] })?[safe: i],
-                                      let shown = edits.editedPieces(of: TimeRange(start: line.start, end: line.end)).first else { return }
+                                      let shown = edits.editedCaptions(line)[safe: occurrence] else { return }
                                 let target = model.snapped(shown.end + dx / pps, pps: pps, excluding: .caption(i), playhead: true)
                                 edits.resizeCaption(i, end: Timeline(keep: edits.keep).sourceEnd(target),
                                                     duration: sourceDuration)
@@ -189,12 +187,12 @@ struct CaptionTrack: View {
                         model.drag { edits in
                             guard let line = edits.captions.flatMap({ $0.tracks[$0.language] })?[safe: i] else { return }
                             let range = TimeRange(start: line.start, end: line.end)
-                            guard let first = edits.editedPieces(of: range).first else { return }
+                            guard let shown = edits.editedCaptions(line)[safe: occurrence] else { return }
                             let dx = value.translation.width / pps
-                            let shift = model.snapShift(start: first.start + dx, end: first.end + dx, pps: pps, excluding: .caption(i))
+                            let shift = model.snapShift(start: shown.start + dx, end: shown.end + dx, pps: pps, excluding: .caption(i))
                             // O corpo anda em tempo editado, como as bordas.
                             // shortcut: com trechos fora de ordem, passar por uma junção pode saltar o item; tratar quando alguém reordenar e reclamar.
-                            edits.moveCaption(i, toStart: edits.sourceStart(of: range, movedTo: first.start + dx + shift), duration: sourceDuration)
+                            edits.moveCaption(i, toStart: edits.sourceStart(of: range, movedTo: shown.start + dx + shift), duration: sourceDuration)
                         }
                     }
                     .onEnded { _ in dragging = false; model.endGesture(); edgeDrag(nil) })

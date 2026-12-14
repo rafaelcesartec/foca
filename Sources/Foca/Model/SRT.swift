@@ -22,9 +22,13 @@ enum SRT {
 extension Edits {
     /// As frases de `language` como deixas do .srt, nos tempos do vídeo editado: uma por pedaço que aparece (um trecho
     /// duplicado mostra a frase duas vezes; a frase cortada some), em ordem. Vazio sem legenda nesse idioma.
-    func srtCues(language: String) -> [SRT.Cue] {
+    func srtCues(language: String, range: TimeRange? = nil) -> [SRT.Cue] {
         (captions?.tracks[language] ?? []).filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.flatMap { line in
-            editedPieces(of: TimeRange(start: line.start, end: line.end)).map { SRT.Cue(start: $0.start, end: $0.end, text: line.text) }
+            editedCaptions(line).compactMap { piece -> SRT.Cue? in
+                let origin = range?.start ?? 0
+                let start = max(piece.start, origin), end = min(piece.end, range?.end ?? piece.end)
+                return start < end ? SRT.Cue(start: start - origin, end: end - origin, text: piece.text) : nil
+            }
         }
         .sorted { $0.start < $1.start }
     }

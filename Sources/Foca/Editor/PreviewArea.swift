@@ -147,11 +147,8 @@ private struct CaptionHandle: View {
             let scale = geometry.size.width / max(output.width, 1)
             // Sem legenda no ar não há o que arrastar: nem lê o relógio (30 Hz) nem refaz as contas de posição.
             let onAir = model.edits.captions.map { $0.visible && !($0.tracks[$0.language] ?? []).isEmpty } ?? false
-            let time = onAir ? Timeline(keep: model.edits.keep).sourceTime(model.clock.time) : 0
             let state = onAir ? model.video?.state.current : nil
-            // O plano do instante editado: um trecho duplicado pode mostrar a câmera numa cópia e a tela na outra.
-            let frames = state.map { FrameRenderer.captionFrames(at: time, size: output, state: $0,
-                                                                 shot: $0.shot(atEdited: model.clock.time)) } ?? []
+            let frames = state.map { FrameRenderer.captionFrames(at: model.clock.time, size: output, state: $0) } ?? []
             ForEach([Edits.Source.microphone, .system], id: \.self) { source in
                 if let frame = frames.first(where: { $0.source == source })?.frame {
                     // Do vídeo (origem embaixo, pixels de saída) para a prévia (origem em cima, pontos).

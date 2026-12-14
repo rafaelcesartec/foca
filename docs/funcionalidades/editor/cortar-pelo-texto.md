@@ -23,9 +23,10 @@ A transcrição que o Foca já faz vira um jeito de cortar. Você lê a sua fala
 - Pausas longas aparecem no meio do texto, como **· 1,8 s ·**. Escolha e apague como uma palavra: sobra um respiro curto de cada lado.
 - **⌫** ou o botão **Cortar 3 palavras · 1,2 s** tira o pedaço. O botão diz quantas palavras saem e quanto o vídeo encurta. ⌘Z devolve.
 - Frase sem o tempo de cada palavra (escrita à mão ou traduzida) conta como uma unidade só.
-- Limite: precisa das legendas geradas (macOS 26 ou mais recente). Um trecho duplicado na timeline perde as duas cópias da palavra apagada.
+- Se o trecho aparece duas vezes, o corte afeta só a ocorrência escolhida. Corrigir a grafia de uma frase altera o texto nas duas cópias.
+- A geração automática de legendas requer macOS 26 ou mais recente.
 
 ## Onde fica
 
-- **No app:** aba **Legenda** do inspetor, abaixo de **Editar todas as frases…**, e o menu **Vídeo**.
+- **No app:** no alto da aba **Legenda**, junto de **Corrigir texto…**, mesmo com a legenda oculta, e o menu **Vídeo**.
 - **Pelo comando `foca`:** `foca transcript` devolve as palavras com o tempo de cada uma, e `foca cut` corta pelo tempo.

@@ -2764,7 +2764,7 @@ private func edits(_ keep: [TimeRange], _ lines: [Caption]) -> Edits {
 private func cutLeavesTheOthers(_ e: Edits, _ chosen: ClosedRange<Int>) -> [String] {
     let before = e.transcript()
     var after = e
-    let cut = after.cut(e.transcriptCuts(before, chosen: chosen))
+    let cut = after.cutTranscript(e.transcriptCuts(before, chosen: chosen))
     #expect(cut)
     let expected = before.indices.filter { !chosen.contains($0) }.compactMap { before[$0].text }
     let left = after.transcript().compactMap(\.text)
@@ -2779,21 +2779,52 @@ private func cutLeavesTheOthers(_ e: Edits, _ chosen: ClosedRange<Int>) -> [Stri
     #expect(e.transcript().map(\.at) == [1, 6.5, 7])
 }
 
+@MainActor
+@Test func cortarPeloTextoSoMudaACopiaEscolhidaEDesfazDeUmaVez() {
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.undoManager = undo
+    for speed in [1.0, 2.0] {
+        var original = edits([range(0, 4), range(0, 4, speed: speed)],
+                             [line([("eu", 1, 1.3), ("hum", 1.5, 1.8), ("acho", 2, 2.4)])])
+        original.keep[1].volumes[.microphone] = 0.4
+        original.split(atEdited: 4 + 1.75 / speed)
+        model.edits = original
+        undo.beginUndoGrouping()
+        model.cutByText(original.transcript(), chosen: 4...4)
+        undo.endUndoGrouping()
+        #expect(model.edits.transcript().compactMap(\.text) == ["eu", "hum", "acho", "eu", "acho"])
+        #expect(model.duration == 4 + 3.5 / speed)
+        let cues = model.edits.srtCues(language: "pt-BR")
+        #expect(cues.map(\.text) == ["eu hum acho", "eu acho"])
+        #expect(cues.last?.start == 4 + 1 / speed)
+        let info = RecordingInfo(createdAt: .now, duration: 4, pixelWidth: 320, pixelHeight: 200, pixelsPerPoint: 1,
+                                 hasSystemAudio: false, hasMicrophone: true, hasCamera: false, cursors: [])
+        let state = RenderState(info: info, events: [], edits: model.edits, sprites: [:])
+        #expect(state.captions?.line(at: 4 + 1.6 / speed)?.text == "eu acho")
+        #expect(state.captions?.line(at: 4 + 1.6 / speed)?.words?.last?.start == 4 + 1.5 / speed)
+        #expect(model.edits.keep.dropFirst().allSatisfy { $0.volumes[.microphone] == 0.4 })
+        model.undo()
+        #expect(model.edits == original && !undo.canUndo)
+    }
+}
+
 @Test func cortarPalavraDoMeioVaiAteOComecoDaSeguinte() {
     let e = edits([range(0, 10)], [line([("eu", 1, 1.3), ("hum", 1.5, 1.8), ("acho", 2, 2.4)])])
-    #expect(e.transcriptCuts(e.transcript(), chosen: 1...1) == [range(1.5, 2)])
+    #expect(e.transcriptCuts(e.transcript(), chosen: 1...1) == [0: [range(1.5, 2)]])
     #expect(cutLeavesTheOthers(e, 1...1) == ["eu", "acho"])
 }
 
 @Test func ultimaPalavraDaFraseVaiAteOFimDela() {
     let e = edits([range(0, 10)], [line([("eu", 1, 1.3), ("acho", 1.5, 1.9)]), line([("que", 2.3, 2.5)])])
-    #expect(e.transcriptCuts(e.transcript(), chosen: 1...1) == [range(1.5, 1.9)])
+    #expect(e.transcriptCuts(e.transcript(), chosen: 1...1) == [0: [range(1.5, 1.9)]])
     #expect(cutLeavesTheOthers(e, 1...1) == ["eu", "que"])
 }
 
 @Test func escolhaEmDuasFrasesLevaOVaoEntreElas() {
     let e = edits([range(0, 10)], [line([("eu", 1, 1.3), ("acho", 1.5, 1.9)]), line([("que", 2.3, 2.5), ("sim", 2.7, 3)])])
-    #expect(e.transcriptCuts(e.transcript(), chosen: 1...2) == [range(1.5, 2.3), range(2.3, 2.7)])
+    #expect(e.transcriptCuts(e.transcript(), chosen: 1...2) == [0: [range(1.5, 2.3), range(2.3, 2.7)]])
     #expect(cutLeavesTheOthers(e, 1...2) == ["eu", "sim"])
 }
 
@@ -2802,7 +2833,7 @@ private func cutLeavesTheOthers(_ e: Edits, _ chosen: ClosedRange<Int>) -> [Stri
     let e = edits([range(0, 10)], [line([("oi", 1, 1.6), ("tudo", 2, 2.3)], source: .microphone),
                                    line([("bem", 1.4, 1.8)], source: .system)])
     #expect(e.transcript().compactMap(\.text) == ["oi", "bem", "tudo"])
-    #expect(e.transcriptCuts(e.transcript(), chosen: 0...0) == [range(1, 1.4)])
+    #expect(e.transcriptCuts(e.transcript(), chosen: 0...0) == [0: [range(1, 1.4)]])
     #expect(cutLeavesTheOthers(e, 0...0) == ["bem", "tudo"])
 }
 
@@ -2811,8 +2842,14 @@ private func cutLeavesTheOthers(_ e: Edits, _ chosen: ClosedRange<Int>) -> [Stri
     let e = edits([range(5, 8), range(0, 3)], [line([("um", 0.5, 0.9), ("dois", 1, 1.4)]),
                                                line([("cinco", 6, 6.5), ("seis", 7, 7.5)])])
     #expect(e.transcript().compactMap(\.text) == ["cinco", "seis", "um", "dois"])
-    #expect(e.transcriptCuts(e.transcript(), chosen: 1...2) == [range(7, 7.5), range(0.5, 1)])
+    #expect(e.transcriptCuts(e.transcript(), chosen: 1...2) == [0: [range(7, 7.5)], 1: [range(0.5, 1)]])
     #expect(cutLeavesTheOthers(e, 1...2) == ["cinco", "dois"])
+}
+
+@Test func corteNaSegundaCopiaDaFraseManualMantemAPrimeira() {
+    let e = edits([range(0, 2), range(0, 2)], [Caption(start: 0, end: 2, text: "teste")])
+    #expect(e.editedSpans(of: .caption(0)) == [range(0, 2), range(2, 4)])
+    #expect(cutLeavesTheOthers(e, 1...1) == ["teste"])
 }
 
 @Test func fraseSemTempoDasPalavrasEUmaUnidadeSo() {
@@ -2826,9 +2863,9 @@ private func cutLeavesTheOthers(_ e: Edits, _ chosen: ClosedRange<Int>) -> [Stri
     let pieces = e.transcript()
     #expect(pieces.map(\.isPause) == [false, true, false])
     #expect(pieces[1].start == 1.5 && pieces[1].end == 3.5)
-    #expect(e.transcriptCuts(pieces, chosen: 1...1) == [range(1.7, 3.3)])
+    #expect(e.transcriptCuts(pieces, chosen: 1...1) == [0: [range(1.7, 3.3)]])
     // Escolhida junto com a palavra seguinte, a pausa vai inteira só do lado dela.
-    #expect(e.transcriptCuts(pieces, chosen: 1...2) == [range(1.7, 3.5), range(3.5, 4)])
+    #expect(e.transcriptCuts(pieces, chosen: 1...2) == [0: [range(1.7, 3.5), range(3.5, 4)]])
 }
 
 // MARK: - Copiar, colar, duplicar e empurrar

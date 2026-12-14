@@ -58,7 +58,9 @@ struct TranscriptCutter: View {
     private func cutTitle(_ pieces: [TranscriptPiece], _ chosen: ClosedRange<Int>) -> String? {
         let cuts = model.edits.transcriptCuts(pieces, chosen: chosen)
         guard !cuts.isEmpty else { return nil }
-        let saved = Self.seconds(model.edits.silencePreview(cuts).saved)
+        var after = model.edits
+        guard after.cutTranscript(cuts) else { return nil }
+        let saved = Self.seconds(model.duration - Timeline(keep: after.keep).duration)
         let words = chosen.filter(pieces.indices.contains).reduce(0) { $0 + (pieces[$1].text?.split(separator: " ").count ?? 0) }
         return switch words {
         case 0: String(localized: "Cortar a pausa · \(saved)")
@@ -90,7 +92,7 @@ extension EditorModel {
     func cutByText(_ pieces: [TranscriptPiece], chosen: ClosedRange<Int>) {
         let cuts = edits.transcriptCuts(pieces, chosen: chosen)
         guard !cuts.isEmpty else { return }
-        guard change(named: "Cortar pelo texto", { $0.cut(cuts) }) else {
+        guard change(named: "Cortar pelo texto", { $0.cutTranscript(cuts) }) else {
             problem = String(localized: "Não dá para apagar o vídeo inteiro.")
             return
         }
