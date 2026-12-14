@@ -1,17 +1,26 @@
 // Idiomas: o HTML em inglês de public/ é a fonte; aqui o texto é trocado pelo de i18n/<idioma>.json (data-i18n, data-i18n-attr).
-// Só roda em páginas (ver ehPagina e public/_routes.json); os arquivos soltos passam direto.
+// Só roda nas páginas e nos vídeos (run_worker_first no wrangler.toml); os outros arquivos soltos saem direto de public/.
 import en from "../i18n/en.json";
 import ptBr from "../i18n/pt-br.json";
 import es from "../i18n/es.json";
 import fr from "../i18n/fr.json";
 import zh from "../i18n/zh.json";
-import { HTML_LANG, SITE, canonico, escolher, ehPagina, hreflangs, montar, prefixar, separar } from "./_lib/idioma.js";
+import { HTML_LANG, SITE, canonico, escolher, ehPagina, hreflangs, montar, prefixar, separar } from "./idioma.js";
+import { faixa } from "./faixa.js";
 
 const TEXTOS = { en, "pt-br": ptBr, es, fr, zh };
 const VARY = "Accept-Language, Cookie";
 
-export async function onRequest({ request, env, next }) {
-  const url = new URL(request.url);
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/video/")) return comFaixa(request, await env.ASSETS.fetch(request));
+    return pagina(request, env, url);
+  },
+};
+
+async function pagina(request, env, url) {
+  const next = () => env.ASSETS.fetch(request);
   const { idioma, caminho } = separar(url.pathname);
   // HEAD também: robô e leitor de link perguntam com HEAD antes de ler, e a página traduzida não existe como arquivo.
   if (!["GET", "HEAD"].includes(request.method) || !ehPagina(caminho)) return next();
@@ -93,7 +102,7 @@ function traduzir(resposta, idioma, caminho) {
 function comVary(resposta) {
   const r = new Response(resposta.body, resposta);
   r.headers.set("Vary", VARY);
-  // os mesmos cabeçalhos gerais de public/_headers, que não vale para resposta de Function
+  // os mesmos cabeçalhos gerais de public/_headers, que não vale para resposta gerada pelo Worker
   r.headers.set("X-Content-Type-Options", "nosniff");
   r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   r.headers.set("Strict-Transport-Security", "max-age=31536000");
@@ -104,4 +113,27 @@ function comVary(resposta) {
 
 function redirecionar(para, status) {
   return new Response(null, { status, headers: { Location: para, Vary: VARY } });
+}
+
+// O Safari só toca vídeo de servidor que responde 206 a um pedido com Range, e os arquivos do Worker respondem 200 com o
+// arquivo inteiro. Os vídeos têm poucos MB, então cortar o arquivo já lido aqui custa pouco.
+async function comFaixa(request, resposta) {
+  const pedido = request.headers.get("range");
+  if (request.method !== "GET" || !pedido || resposta.status !== 200) return comBytes(resposta);
+  const corpo = await resposta.arrayBuffer();
+  const total = corpo.byteLength;
+  const parte = faixa(pedido, total);
+  if (!parte) return comBytes(new Response(corpo, resposta));
+  if (parte.invalida) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${total}` } });
+  const r = new Response(corpo.slice(parte.inicio, parte.fim + 1), { status: 206, headers: resposta.headers });
+  r.headers.set("Content-Range", `bytes ${parte.inicio}-${parte.fim}/${total}`);
+  r.headers.set("Accept-Ranges", "bytes");
+  r.headers.delete("Content-Length"); // o runtime põe o do pedaço
+  return r;
+}
+
+function comBytes(resposta) {
+  const r = new Response(resposta.body, resposta);
+  r.headers.set("Accept-Ranges", "bytes");
+  return r;
 }

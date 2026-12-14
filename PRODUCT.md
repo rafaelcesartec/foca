@@ -5,7 +5,7 @@
 web
 
 O app é macOS nativo (Swift 6, SwiftUI + AppKit, macOS 15+); este registro serve ao site foca.rafaelcesar.com
-(`site/`, HTML/CSS/JS estático no Cloudflare Pages, com Functions que traduzem as páginas).
+(`site/`, HTML/CSS/JS estático no Cloudflare Workers, com um Worker que traduz as páginas).
 
 ## Users
 

@@ -1,3 +1,11 @@
 name = "foca"
-pages_build_output_dir = "public"
-compatibility_date = "2026-11-01"
+main = "worker/index.js"
+compatibility_date = "2026-12-14"
+routes = [{ pattern = "foca.rafaelcesar.com", custom_domain = true }]
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# o Worker só roda nas páginas (para traduzir) e nos vídeos (para responder por partes); o resto sai direto de public/
+run_worker_first = ["/", "/download", "/download/*", "/features/*", "/changelog", "/changelog/*", "/privacy/*", "/donate/*", "/roadmap/*", "/pt-br", "/pt-br/*", "/es", "/es/*", "/fr", "/fr/*", "/zh", "/zh/*", "/video/*"]

@@ -1,5 +1,5 @@
-# Cabeçalhos dos arquivos estáticos (os arquivos soltos). As páginas passam pelo middleware, que põe os
-# mesmos cabeçalhos gerais (functions/_middleware.js), porque este arquivo não vale para resposta de Function.
+# Cabeçalhos dos arquivos estáticos (os arquivos soltos). As páginas e os vídeos passam pelo Worker, que põe os
+# mesmos cabeçalhos gerais (worker/index.js), porque este arquivo não vale para resposta gerada pelo Worker.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

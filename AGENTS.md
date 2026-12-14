@@ -74,7 +74,7 @@ mudar inteiro sem tocar no editor, e o editor pode sumir sem tocar na gravação
 | `Tests/FocaTests/` | um arquivo por camada (`<Camada>Tests.swift`) | |
 | `docs/` | pesquisa e referências; o manual da marca (`docs/marca.html`: a foca, as cores, os tipos e o jeito de falar) | código |
 | `design/` | arte-fonte (SVG); o `Makefile` gera o `Foca.icon` dela | |
-| `site/` | a página foca.rafaelcesar.com (`public/`, Cloudflare Pages) | código do app |
+| `site/` | a página foca.rafaelcesar.com (`public/` e `worker/`, Cloudflare Workers) | código do app |
 
 Regra de bolso: **se o export precisa, é `Render`; se é salvo no disco, é `Model`; se só a janela usa, fica na pasta da janela.**
 
@@ -168,7 +168,7 @@ make icon            # regenera as camadas do ícone e o carimbo DEV a partir do
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
 make cli             # instala o comando `foca-dev` (o do Foca Dev) e a skill `foca` no Claude Code e no Codex
 node site/idiomas.test.mjs                     # confere as traduções do site
-git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Pages, projeto foca)
+git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Workers, Worker foca)
 ```
 
 **Dois apps no mesmo Mac.** O que se compila é o **Foca Dev** (`app.foca.Foca.dev`, comando `foca-dev`, gravações em

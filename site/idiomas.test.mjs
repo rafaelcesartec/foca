@@ -1,7 +1,8 @@
 // Roda com: node site/idiomas.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { IDIOMAS, canonico, doCabecalho, doCookie, escolher, separar, montar, ehPagina, prefixar, hreflangs } from "./functions/_lib/idioma.js";
+import { IDIOMAS, canonico, doCabecalho, doCookie, escolher, separar, montar, ehPagina, prefixar, hreflangs } from "./worker/idioma.js";
+import { faixa } from "./worker/faixa.js";
 
 // idioma: cookie ganha do cabeçalho; o preferido por q que o site tem; nada serve = inglês
 assert.equal(doCabecalho("pt-BR,pt;q=0.9,en;q=0.8"), "pt-br");
@@ -94,5 +95,17 @@ for (const p of paginas) for (const l of IDIOMAS) {
 const texto = [...paginas.map((p) => readFileSync(new URL(`./public/${p}`, import.meta.url), "utf8")), readFileSync(new URL("./public/sitemap.xml", import.meta.url), "utf8")].join("\n");
 for (const p of ["/pricing/", "/terms/", "/refunds/", "/admin/", "/api/", "paddle", "checkout"]) assert.ok(!texto.includes(p), `sobrou ${p}`);
 for (const l of IDIOMAS) for (const k of Object.keys(json(l))) assert.ok(!/^(pricing|terms|refunds)\./.test(k), `${l}: chave de página que saiu: ${k}`);
+
+// vídeo por partes (worker/faixa.js): o Safari pede bytes=0-1 antes de tocar
+assert.deepEqual(faixa("bytes=0-1", 1000), { inicio: 0, fim: 1 });
+assert.deepEqual(faixa("bytes=500-", 1000), { inicio: 500, fim: 999 });
+assert.deepEqual(faixa("bytes=900-5000", 1000), { inicio: 900, fim: 999 });
+assert.deepEqual(faixa("bytes=-100", 1000), { inicio: 900, fim: 999 });
+assert.deepEqual(faixa("bytes=-5000", 1000), { inicio: 0, fim: 999 });
+assert.deepEqual(faixa("bytes=1000-", 1000), { invalida: true });
+assert.deepEqual(faixa("bytes=5-2", 1000), { invalida: true });
+assert.equal(faixa("bytes=0-1,5-9", 1000), null);
+assert.equal(faixa("items=0-1", 1000), null);
+assert.equal(faixa("bytes=-", 1000), null);
 
 console.log(`idiomas: ok (${Object.keys(en).length} chaves)`);

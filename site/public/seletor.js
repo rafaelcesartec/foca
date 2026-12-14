@@ -1,4 +1,4 @@
-// Seletor de idioma: grava o cookie lang (o servidor lê em functions/_middleware.js) e abre a mesma página no idioma escolhido.
+// Seletor de idioma: grava o cookie lang (o servidor lê em worker/index.js) e abre a mesma página no idioma escolhido.
 const PREFIXO = /^\/(pt-br|es|fr|zh)(?=\/|$)/;
 const atual = location.pathname.match(PREFIXO)?.[1] ?? "en";
 const caminho = location.pathname.replace(PREFIXO, "") || "/";
