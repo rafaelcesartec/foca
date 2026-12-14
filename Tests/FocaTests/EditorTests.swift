@@ -3311,6 +3311,31 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(e.keep.allSatisfy { $0.blurAreas.isEmpty })
 }
 
+@Test func areaDeCliqueDosMarcadoresDivideOEspacoEntreVizinhos() {
+    let visible = CGRect(x: 100, y: 0, width: 200, height: 20)
+    let marks = Ruler.markerTargets([0, 1, 1.1, 2, 3, 4], pps: 100, visible: visible)
+    #expect(marks.map(\.time) == [1, 1.1, 2, 3])
+    #expect(marks[0].hit.contains(4) && !marks[0].hit.contains(6))
+    #expect(marks[1].hit.contains(6) && !marks[1].hit.contains(4))
+    #expect(marks[2].hit == 88..<112)
+    #expect(marks[3].hit.contains(199))
+}
+
+@MainActor @Test func imaEncaixaNoMarcadorDepoisDeCortarSilencio() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    let original = model.snapping
+    defer { model.snapping = original }
+    model.edits = Edits(keep: [range(0, 2), range(4, 10)], zoom: [])
+    model.edits.markers = [6]
+    model.snapping = true
+    #expect(model.snapped(4.07, pps: 100) == 4)
+    #expect(model.snapped(4.09, pps: 100) == 4.09)
+    #expect(model.snapped(4.07, pps: 200) == 4.07)
+    #expect(!model.edits.editPoints().contains(4))
+    model.snapping = false
+    #expect(model.snapped(4.07, pps: 100) == 4.07)
+}
+
 @Test func marcadorSegueOCorteEARepeticao() throws {
     var e = Edits(keep: [range(0, 10)], zoom: [])
     e.toggleMarker(atEdited: 6, tolerance: 0.01)

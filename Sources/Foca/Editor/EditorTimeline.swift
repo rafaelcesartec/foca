@@ -95,13 +95,28 @@ struct EditorTimeline: View {
     }
 
     private func ruler(duration: Double, pps: Double) -> some View {
-        RulerWithHead(clock: model.clock, pps: pps, viewport: viewport, duration: duration)
+        let markers = Ruler.markerTargets(model.edits.editedMarkers, pps: pps, visible: viewport.rect)
+        return RulerWithHead(clock: model.clock, pps: pps, viewport: viewport, duration: duration)
             .frame(height: 20)
+            .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
+            .overlay(alignment: .bottomLeading) { NarrowSelectionMarks(model: model, pps: pps, viewport: viewport) }
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .leading) {
+                    ForEach(markers, id: \.time) { marker in
+                        RulerMarker(model: model, time: marker.time, x: marker.x, hit: marker.hit)
+                            .offset(x: marker.hit.lowerBound)
+                    }
+                }
+            }
             .contentShape(Rectangle())
             // Clicar ou arrastar na régua leva a agulha junto (com o ímã).
-            .gesture(DragGesture(minimumDistance: 0).onChanged {
-                model.scrubSnapped((viewport.rect.minX + $0.location.x) / max(pps, 1e-6), pps: pps)
-                viewport.edgeDrag(abs($0.translation.width) > 2 ? viewport.rect.minX + $0.location.x : nil)  // clique simples não rola a vista
+            .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { value in
+                let dragging = abs(value.translation.width) > 2
+                // O clique vai para o marcador. Arrastar a partir dele continua movendo a agulha.
+                if !dragging, markers.contains(where: { $0.hit.contains(value.startLocation.x) }) { return }
+                let x = viewport.rect.minX + value.location.x
+                model.scrubSnapped(x / max(pps, 1e-6), pps: pps)
+                viewport.edgeDrag(dragging ? x : nil)
             }.onEnded { _ in model.endScrub(); viewport.edgeDrag(nil) })
             .clickable()
             // Na régua também: a linha mostra onde a agulha vai parar antes de clicar ou de pegar a cabeça dela.
@@ -109,22 +124,8 @@ struct EditorTimeline: View {
                 viewport.pointerTime = if case .active(let p) = phase { (viewport.rect.minX + p.x) / max(pps, 1e-6) } else { nil }
                 guard !scrolling else { return }
                 if case .active(let p) = phase, NSEvent.pressedMouseButtons == 0 {
-                    model.skim(to: (viewport.rect.minX + p.x) / max(pps, 1e-6))
+                    model.skim(to: markers.first { $0.hit.contains(p.x) }?.time ?? viewport.pointerTime)
                 } else { model.skim(to: nil) }
-            }
-            .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
-            .overlay(alignment: .bottomLeading) { NarrowSelectionMarks(model: model, pps: pps, viewport: viewport) }
-            .overlay(alignment: .topLeading) {
-                ForEach(model.edits.editedMarkers.filter { viewport.rect.minX...viewport.rect.maxX ~= $0 * pps }, id: \.self) { time in
-                    let x = time * pps - viewport.rect.minX
-                    Button { model.seek(to: time) } label: {
-                        Image(systemName: "bookmark.fill").foregroundStyle(.orange).frame(width: 14, height: 18)
-                    }
-                    .buttonStyle(.plain).clickable()
-                    .accessibilityLabel(Text("Marcador em \(formatTime(time))"))
-                    .contextMenu { Button("Remover marcador") { model.removeMarker(at: time) } }
-                    .offset(x: x - 7)
-                }
             }
             .overlay(alignment: .topLeading) { PlayheadHead(model: model, pps: pps, viewport: viewport) }
             .overlay(alignment: .topLeading) { RangeRuler(model: model, pps: pps, viewport: viewport) }
@@ -560,11 +561,50 @@ private struct FollowPlayhead: View {
 
 // MARK: - Régua
 
+private struct RulerMarker: View {
+    let model: EditorModel
+    let time: Double
+    let x: Double
+    let hit: Range<Double>
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let title: LocalizedStringResource = "Marcador em \(formatTime(time))"
+        Button { model.seek(to: time) } label: {
+            Image(systemName: "bookmark.fill")
+                .foregroundStyle(.orange)
+                .scaleEffect(hovering ? 1.2 : 1)
+                .frame(width: 20, height: 20)
+                .background(.orange.opacity(hovering ? 0.2 : 0), in: Design.shape(Design.Radius.clip))
+                .offset(x: x - hit.lowerBound - 10)
+                .frame(width: hit.upperBound - hit.lowerBound, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).clickable()
+        .onHover { inside in withAnimation(Design.snappy(reduceMotion)) { hovering = inside } }
+        .accessibilityLabel(title)
+        .tooltip(title)
+        .contextMenu { Button("Remover marcador") { model.removeMarker(at: time) } }
+    }
+}
+
 struct Ruler: View {
     let pps: Double
     let viewport: TimelineViewport
     let duration: Double
     var hidden: Int?  // o traço (em passos menores) cujo rótulo fica sob a cabeça da agulha
+
+    /// A área de clique vai até 12 pt de cada lado ou até o meio do caminho para o vizinho.
+    nonisolated static func markerTargets(_ times: [Double], pps: Double, visible: CGRect) -> [(time: Double, x: Double, hit: Range<Double>)] {
+        let shown = times.filter { visible.minX...visible.maxX ~= $0 * pps }
+        return shown.enumerated().map { i, t in
+            let x = t * pps - visible.minX
+            let left = shown[safe: i - 1].map { (t - $0) * pps / 2 } ?? 12
+            let right = shown[safe: i + 1].map { ($0 - t) * pps / 2 } ?? 12
+            return (t, x, (x - min(12, left))..<(x + min(12, right)))
+        }
+    }
 
     private static let steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800]
     static func minorStep(pps: Double) -> Double { (steps.first { $0 * pps >= 70 } ?? 3600) / 5 }

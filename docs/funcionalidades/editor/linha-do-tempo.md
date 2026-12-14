@@ -44,7 +44,7 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 - Em **…** › **Desfocar área…**, arraste no vídeo e clique em **Desfocar**. A área fica fixa no quadro final durante a seleção. Confira se o conteúdo permanece dentro dela durante movimentos e zooms. **Remover desfoques da seleção** retira as áreas marcadas nesse período.
 - A lupa amplia a seleção. Com a linha do tempo ampliada, arraste na visão geral abaixo da régua para navegar pelo vídeo inteiro.
 - **Miniaturas da câmera** mostra uma faixa adicional em gravações de tela com câmera. O ícone da câmera na barra e o menu **…** alternam essa faixa.
-- **M** adiciona ou remove um marcador na agulha. Clique no marcador para voltar ao ponto. O marcador acompanha o instante da gravação, inclusive nas cópias do trecho.
+- **M** adiciona ou remove um marcador na agulha. Passe o mouse sobre um marcador para realçá-lo e ver o tempo. Clique para voltar ao ponto exato, mesmo com o ímã desligado. O marcador acompanha o instante da gravação, inclusive nas cópias do trecho.
 - **…** › **Histórico de edições** lista as últimas 30 operações da sessão. Escolher uma restaura o estado anterior a ela. **⌘Z** desfaz a restauração.
 - A barra junta as ações em grupos: desfazer e refazer; **Dividir**, **Apagar antes da agulha** (Q), **Apagar depois da agulha** (W) e **Apagar** (⌫); **Adicionar zoom** e **Adicionar áudio**. O **Ímã** e a **Prévia ao passar o mouse** são modos da linha do tempo e ficam à direita, junto do zoom dela.
 - Passe o mouse sobre **Apagar antes da agulha** ou **Apagar depois da agulha** para ver listras vermelhas na parte que vai sair da gravação e da câmera. A lixeira apaga o que está escolhido ou o intervalo marcado; sem nada escolhido, ela some. O **Adicionar zoom** é um bloco com as setas de ampliar e um "+": um zoom novo na agulha.
@@ -61,7 +61,7 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 - **⌘D** duplica também zoom, frase e áudio: a cópia entra logo depois do original, ou na primeira vaga depois dele, e fica escolhida.
 - **,** e **.** empurram o zoom, a frase ou o áudio escolhido um quadro para trás e para a frente (com **⌥**, dez quadros), parando no vizinho e sem o ímã. Uma série de empurrões seguidos se desfaz com um **⌘Z** só.
 - **/** toca o intervalo marcado do começo ao fim, uma vez, e para: dá para conferir antes de apagar, sem ligar o **Repetir**.
-- **Ímã** (N) encaixa os itens nas bordas uns dos outros. **Prévia ao passar o mouse** (S) mostra o quadro sob o mouse.
+- **Ímã** (N) encaixa a agulha e as pontas dos intervalos nos marcadores e nos pontos de edição. **Prévia ao passar o mouse** (S) mostra o quadro sob o mouse.
 - **⌘Z** desfaz e **⇧⌘Z** refaz. **⌥⌘C** copia o quadro atual como imagem. **⇧⌘F** mostra o vídeo em tela cheia.
 - J, K e L tocam para trás, param e tocam para frente. **⌘/** mostra todos os atalhos do editor.
 - Limite: o Foca edita só o que ele gravou. Não importa outros vídeos.

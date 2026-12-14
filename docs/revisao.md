@@ -67,6 +67,12 @@ Muda o que as seções "Opções no inspetor" e "Clique e botão direito" abaixo
 - [ ] Aba Zoom: "Adicionar zoom na agulha" primeiro (com ⌥⌘Z na dica), Ampliação, a contagem, Gerar de novo e "Limpar zooms" com nome.
 - [ ] Aba Som: Microfone, Volume da voz (e a linha de exceções embaixo dele), Remover ruído; depois Som da tela e o volume dele; por fim Entrada e Saída suave.
 - [ ] `foca caption <g> split 3 12.5` divide a frase 3 nesse segundo; `foca caption <g> join 3` junta com a próxima; o editor aberto mostra na hora.
+## Marcadores da régua
+
+- [ ] Com o ímã desligado, passe o mouse ao lado de um marcador. O símbolo cresce, o fundo acende e a dica mostra o tempo. Clique e confira se a agulha vai para o instante exato.
+- [ ] Coloque dois marcadores próximos. Confira se o clique e o realce correspondem ao mais próximo, inclusive depois de rolar e ampliar a linha do tempo.
+- [ ] Arraste a agulha até perto do marcador. Com o ímã ligado, ela encaixa. Com o ímã desligado, ela acompanha o mouse livremente. Comece o arraste sobre o marcador e confira se consegue sair dele.
+
 ## Onda da voz e intervalo (2026-12-01)
 
 - [ ] Cada trecho da faixa Gravação mostra a onda da voz embaixo, numa banda escura sob as miniaturas: onde você não fala, uma linha reta. Sem microfone, a onda é a do som da tela. Lê bem no claro e no escuro, também sobre miniaturas claras.

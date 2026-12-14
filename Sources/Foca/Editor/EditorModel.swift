@@ -401,7 +401,9 @@ final class EditorModel {
     private func editPoints(excluding item: EditorSelection?) -> [Double] {
         let key = SnapKey(revision: gestureOrigin == nil ? editsRevision : -1, item: item)
         if let snapCache, snapCache.key == key { return snapCache.points }
-        let points = (gestureOrigin ?? edits).editPoints(excluding: item)
+        let source = gestureOrigin ?? edits
+        // Marcadores atraem o ímã sem mudar os saltos entre cortes com ↑ e ↓.
+        let points = source.editPoints(excluding: item) + source.editedMarkers
         snapCache = (key, points)
         return points
     }
