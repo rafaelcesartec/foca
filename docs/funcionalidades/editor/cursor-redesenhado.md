@@ -21,7 +21,7 @@ O Foca não grava o cursor na imagem. Ele guarda o caminho do mouse e desenha o 
 - Escolha o **Estilo**: **Do sistema**, **Seta moderna** (o padrão) ou **Ponto**.
 - **Tamanho** vai de 1× a 3× (padrão 1,5×). **Suavidade** controla o quanto o movimento é alisado (padrão 60%).
 - **Esconder quando parado** e **Esconder enquanto digita** vêm ligados. Ao digitar, o cursor some depois de duas teclas seguidas e volta quando o mouse anda ou clica.
-- **Inclinar ao mover** inclina o cursor para o lado em que ele anda e o endireita quando para.
+- **Inclinar ao mover** inclina o cursor para o lado em que ele anda e o endireita com um balanço curto quando para.
 - **Mostrar cursor** desligado tira o cursor do vídeo todo e guarda os ajustes.
 - O cursor gravado muda de forma como no Mac: a mão nos links, o cursor de texto nos campos.
 

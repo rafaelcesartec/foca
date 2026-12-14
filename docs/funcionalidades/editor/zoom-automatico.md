@@ -19,6 +19,8 @@ Enquanto você grava, o Foca anota onde você clicou e o que digitou. Ao abrir o
 ## Como funciona
 
 - Um clique num controle aproxima: botão, campo, seletor, menu, slider, caixa de marcar ou link. Um clique solto no vazio não aproxima.
+- O quanto aproxima depende do que você clicou: um botão pequeno chega mais perto, e um diálogo, folha ou menu cabe inteiro na tela.
+- Um botão que abre um diálogo leva o zoom ao botão; o diálogo ganha o zoom quando você digita ou clica nele.
 - Um clique triplo em qualquer lugar aproxima de propósito.
 - Ao digitar, a imagem segue o cursor de texto e só se move quando ele chega perto da borda.
 - Selecionar um texto arrastando aproxima no meio da seleção.
