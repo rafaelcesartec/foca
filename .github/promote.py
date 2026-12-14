@@ -25,7 +25,8 @@ def candidates(now, preview):
     production = max(v for v, r in versions.items() if r["prerelease"] is False)
     early, ready = [], []
     for v, r in sorted(versions.items()):
-        if v <= production or r["prerelease"] is not True:
+        # A 0.4.11 foi publicada sem o ícone do app e fica só no canal de teste.
+        if v <= production or r["prerelease"] is not True or v == (0, 4, 11):
             continue
         age = now - datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))
         if age >= WEEK and not preview:
