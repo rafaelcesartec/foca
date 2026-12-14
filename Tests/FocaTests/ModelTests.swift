@@ -754,12 +754,12 @@ private func falada(_ text: String, from start: Double) -> Caption {
     #expect(project.microphone(denoised: false) == project.microphoneURL)
 }
 
-@Test func normalizarAudioComecaDesligadoGuardaOLigadoEUsaAVozNormalizadaDaVozEmUso() throws {
+@Test func normalizarAudioLigaNaGravacaoNovaGuardaODesligadoEUsaAVozNormalizadaDaVozEmUso() throws {
     let old = try JSONDecoder().decode(AudioMix.self, from: Data(#"{"systemVolume":1}"#.utf8))
-    #expect(!old.normalize && !AudioMix().normalize)  // edits.json de antes e gravação nova: desligada, o som não muda
-    var on = AudioMix()
-    on.normalize = true
-    #expect(try JSONDecoder().decode(AudioMix.self, from: JSONEncoder().encode(on)).normalize)
+    #expect(!old.normalize && AudioMix().normalize)  // edits.json de antes: desligada, o som não muda; gravação nova: ligada
+    var off = AudioMix()
+    off.normalize = false
+    #expect(try !JSONDecoder().decode(AudioMix.self, from: JSONEncoder().encode(off)).normalize)
     let project = Project(folder: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).foca"))
     try FileManager.default.createDirectory(at: project.folder, withIntermediateDirectories: true)
     #expect(project.microphone(denoised: false, normalized: true) == project.microphoneURL)  // ainda não feita
