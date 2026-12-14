@@ -29,6 +29,17 @@ enum FrameRenderer {
         return image.cropped(to: CGRect(origin: .zero, size: size))
     }
 
+    static func blurred(_ image: CIImage, areas: [Sides], size: CGSize) -> CIImage {
+        guard !areas.isEmpty else { return image }
+        let softened = image.clampedToExtent().applyingGaussianBlur(sigma: max(8, min(size.width, size.height) / 32))
+        return areas.reduce(image) { result, area in
+            let rect = CGRect(x: area.left * size.width, y: area.bottom * size.height,
+                              width: (1 - area.left - area.right) * size.width, height: (1 - area.top - area.bottom) * size.height)
+            guard rect.width > 0, rect.height > 0, rect.intersects(image.extent) else { return result }
+            return softened.cropped(to: rect.integral.intersection(image.extent)).composited(over: result)
+        }
+    }
+
     private static func defaultShot(at time: Double, state: RenderState) -> Shot {
         state.shot(atEdited: state.timeline.editedTime(time) ?? 0)
     }

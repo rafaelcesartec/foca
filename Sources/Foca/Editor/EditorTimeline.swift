@@ -54,9 +54,16 @@ struct EditorTimeline: View {
             }
             .frame(height: 20)
             .padding(.top, 8)
+            if model.timelineZoom > 1 {
+                TimelineOverview(model: model, viewport: viewport, pps: pps) { x in
+                    viewport.lastUserScroll = .now
+                    position.scrollTo(x: x)
+                }
+                .padding(.leading, labels + 9).padding(.trailing, 8)
+            }
             ScrollView(.vertical) {
                 HStack(spacing: 0) {
-                    TrackLabels(model: model, filmHeight: Self.filmHeight, showsCaptions: showsCaptions,
+                    TrackLabels(model: model, showsCamera: showsCamera, filmHeight: Self.filmHeight, showsCaptions: showsCaptions,
                                 soundLanes: model.edits.soundLanes.count)
                         .frame(width: labels)
                     Rectangle()
@@ -107,9 +114,19 @@ struct EditorTimeline: View {
             }
             .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
             .overlay(alignment: .bottomLeading) { NarrowSelectionMarks(model: model, pps: pps, viewport: viewport) }
+            .overlay(alignment: .topLeading) {
+                ForEach(model.edits.editedMarkers.filter { viewport.rect.minX...viewport.rect.maxX ~= $0 * pps }, id: \.self) { time in
+                    let x = time * pps - viewport.rect.minX
+                    Button { model.seek(to: time) } label: {
+                        Image(systemName: "bookmark.fill").foregroundStyle(.orange).frame(width: 14, height: 18)
+                    }
+                    .buttonStyle(.plain).clickable()
+                    .accessibilityLabel(Text("Marcador em \(formatTime(time))"))
+                    .contextMenu { Button("Remover marcador") { model.removeMarker(at: time) } }
+                    .offset(x: x - 7)
+                }
+            }
             .overlay(alignment: .topLeading) { PlayheadHead(model: model, pps: pps, viewport: viewport) }
-            // Por cima do arrasto da régua e da cabeça da agulha: com I, O ou X a agulha fica na ponta ou dentro do
-            // intervalo, e a cabeça tiraria o clique de um botão da barrinha. A agulha ainda se arrasta pela régua.
             .overlay(alignment: .topLeading) { RangeRuler(model: model, pps: pps, viewport: viewport) }
             .background(RightClickCatcher { model.rangeMenu(at: viewport.pointerTime) })
             .simultaneousGesture(pinch)
@@ -119,7 +136,7 @@ struct EditorTimeline: View {
             .clipped()  // a cabeça sai 8 pt para os lados em t = 0 e no fim
     }
 
-    /// A faixa de legenda aparece sempre que há microfone (ela se preenche sozinha ao abrir) ou já há legenda.
+    private var showsCamera: Bool { info.hasCamera && info.kind != .camera && model.showsCameraStrip }
     private var showsCaptions: Bool { info.hasMicrophone || model.edits.captions != nil }
 
     private func scroller(duration: Double, pps: Double) -> some View {
@@ -156,14 +173,27 @@ struct EditorTimeline: View {
                     ClipsTrack(model: model, pps: pps, visible: window, thumbnails: showsThumbnails)
                 }
                 .frame(height: Self.filmHeight)
+                .overlay(alignment: .leading) { TrimPreview(model: model, pps: pps, visible: window) }
                 .task(id: FilmstripID(url: model.project.screenURL, timeline: timeline, shown: showsThumbnails)) {
                     if showsThumbnails { await filmstrip.load(model.project.screenURL, timeline: timeline, height: Self.filmHeight) }
                 }
-                // A da câmera só quando alguma parte do vídeo é só a câmera.
-                .task(id: FilmstripID(url: model.project.cameraURL, timeline: timeline, shown: showsThumbnails && info.hasCamera && !screenOff.isEmpty)) {
-                    if showsThumbnails, info.hasCamera, !screenOff.isEmpty {
+                .task(id: FilmstripID(url: model.project.cameraURL, timeline: timeline,
+                                      shown: showsCamera || (showsThumbnails && info.hasCamera && !screenOff.isEmpty))) {
+                    if showsCamera || (showsThumbnails && info.hasCamera && !screenOff.isEmpty) {
                         await cameraFilmstrip.load(model.project.cameraURL, timeline: timeline, height: Self.filmHeight)
                     }
+                }
+                if showsCamera {
+                    FilmstripRow(filmstrip: cameraFilmstrip, pps: pps, visible: window, width: duration * pps)
+                        .mask { OffHoles(pieces: model.edits.offPieces(.camera, hasCamera: true), pps: pps) }
+                        .background(Design.Surface.well)
+                        .clipShape(Design.shape(Design.Radius.clip))
+                        .frame(height: Self.laneHeight)
+                        .overlay(alignment: .leading) { TrimPreview(model: model, pps: pps, visible: window) }
+                        .overlay {
+                            Color.clear.contentShape(Rectangle()).clickable()
+                                .onTapGesture { point in model.seek(to: point.x / max(pps, 1e-6)) }
+                        }
                 }
                 ZoomTrack(model: model, pps: pps, sourceDuration: info.duration, visible: window)
                     .frame(height: EditorTimeline.laneHeight)
@@ -184,6 +214,11 @@ struct EditorTimeline: View {
             .padding(.top, 2)
             .padding(.bottom, 8)
             .frame(width: max(duration * pps, width), alignment: .leading)
+            .overlay {
+                if model.rangeTool && model.gifWindow == nil {
+                    RangeDrag(model: model, pps: pps)
+                }
+            }
             .coordinateSpace(.named(timelineSpace))
             .onContinuousHover(coordinateSpace: .named(timelineSpace)) { phase in
                 viewport.pointerTime = if case .active(let p) = phase { p.x / max(pps, 1e-6) } else { nil }
@@ -198,7 +233,7 @@ struct EditorTimeline: View {
                 }
             }
             .overlay(alignment: .topLeading) { GIFWindowOverlay(model: model, pps: pps) }
-            .overlay(alignment: .topLeading) { RangeOverlay(model: model, pps: pps) }
+            .overlay(alignment: .topLeading) { RangeOverlay(model: model, pps: pps, visible: window) }
             .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps) }
             .overlay(alignment: .topLeading) { Playhead(model: model, pps: pps) }
             // A guia do ímã: onde o que está sendo arrastado grudou. Por cima da agulha: grudada nela, a guia a cobre.
@@ -252,7 +287,6 @@ struct EditorTimeline: View {
         .onChange(of: model.timelineZoom) { old, new in
             guard old > 0 else { return }
             let pps = fitPPS * new
-            model.timelineVisible = TimeRange(start: viewport.rect.minX / max(pps, 1e-6), end: viewport.rect.maxX / max(pps, 1e-6))
             if let a = anchor, a.at.timeIntervalSinceNow > -Self.anchorLife {
                 let x = Self.anchoredOffset(time: a.time, screen: a.screen, pps: pps,
                                             content: max(model.duration * pps, width), width: width)
@@ -271,6 +305,9 @@ struct EditorTimeline: View {
             anchor = ((focus.offset + width / 2) / max(fitPPS * focus.zoom, 1e-6), width / 2, .now)
             model.setTimelineZoom(focus.zoom)
             position.scrollTo(x: focus.offset)
+        }
+        .onChange(of: pps) { _, pps in
+            model.timelineVisible = TimeRange(start: viewport.rect.minX / max(pps, 1e-6), end: viewport.rect.maxX / max(pps, 1e-6))
         }
         .onChange(of: fitPPS, initial: true) { _, fit in
             model.timelineMaxZoom = fit > 0 ? max(400 / fit, 1) : 1
@@ -413,6 +450,30 @@ extension EnvironmentValues {
     }
 }
 
+/// Só esta camada acompanha a agulha enquanto o botão está em foco.
+private struct TrimPreview: View {
+    let model: EditorModel
+    let pps: Double
+    let visible: CGRect
+
+    var body: some View {
+        if let action = model.previewTrim,
+           let cut = model.edits.trimmedRange(atEdited: model.clock.time, keepAfter: action == .trimStart) {
+            let x = max(visible.minX, cut.start * pps), end = min(visible.maxX, cut.end * pps)
+            if end > x {
+                let tint = Design.TrackColor.silence
+                tint.opacity(0.35)
+                    .overlay { Stripes().stroke(tint, lineWidth: 1.5) }
+                    .frame(width: end - x)
+                    .clipped()
+                    .offset(x: x)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 /// A linha sob o ponteiro ao passar o mouse com o vídeo parado. Separada: só ela redesenha a cada movimento.
 private struct SkimLine: View {
     let clock: PlayheadClock
@@ -435,6 +496,7 @@ private struct TrackLabels: View {
     static let width = 40.0
 
     let model: EditorModel
+    let showsCamera: Bool
     let filmHeight: Double
     let showsCaptions: Bool
     let soundLanes: Int
@@ -442,6 +504,7 @@ private struct TrackLabels: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             label("Gravação", "display").frame(height: filmHeight)
+            if showsCamera { label("Câmera", "video").frame(height: EditorTimeline.laneHeight) }
             label("Zoom", InspectorGroup.zoom.symbol).frame(height: EditorTimeline.laneHeight)
             // O rótulo tem a mesma condição da faixa, para as duas colunas ficarem alinhadas.
             if showsCaptions { label("Legendas", "captions.bubble").frame(height: EditorTimeline.laneHeight) }
@@ -770,7 +833,7 @@ extension View {
 extension EditorModel {
     /// O que "Ampliar até a seleção" mostra (tempo editado): o intervalo ou, sem ele, do começo ao fim dos itens escolhidos.
     var focusSpan: TimeRange? {
-        if let range { return range }
+        if let first = ranges.first, let last = ranges.last { return TimeRange(start: first.start, end: last.end) }
         let spans = selected.flatMap { edits.editedSpans(of: $0) }
         guard let lo = spans.map(\.start).min(), let hi = spans.map(\.end).max() else { return nil }
         return TimeRange(start: lo, end: hi)

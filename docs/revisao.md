@@ -19,7 +19,7 @@ Abra com `pkill -x Foca; make run`. Marque o que conferiu.
 - [ ] Clicar nas listras de uma marca a mantém (contorno tracejado, sem tom): o botão vira "Cortar 4 silêncios" e a duração diminui; clicar de novo a devolve. O mouse em cima a realça e a dica diz o que o clique faz. O clique não escolhe o trecho nem marca intervalo.
 - [ ] "Cortar N silêncios" tira só os vermelhos; um ⌘Z volta tudo. A marca mantida continua tracejada e pode ser cortada depois.
 - [ ] Clicar no botão de uma emenda que esconde algo: "1,8 s cortados aqui" e Restaurar. Restaurar devolve o pedaço (os dois trechos viram um quando têm as mesmas escolhas), o trecho fica escolhido e a agulha vai ao começo do que voltou; ⌘Z desfaz. A dica do botão da emenda diz quanto foi cortado ali.
-- [ ] A banda da onda é toda da onda: sem alças de aparar nem botão de emenda nela (as alças ficam na altura das miniaturas, o botão da emenda logo acima da onda). Começar um intervalo bem numa emenda marca o intervalo. Parar o mouse na onda mostra "Arraste para marcar um intervalo".
+- [ ] A banda da onda é toda da onda: sem alças de aparar nem botão de emenda nela (as alças ficam na altura das miniaturas, o botão da emenda logo acima da onda). Com Intervalo (R), começar o arraste na emenda marca um intervalo.
 ## Cortar pelo texto (2026-12-01)
 
 - [ ] Aba Legenda: abaixo de "Editar todas as frases…" aparece "Cortar pelo texto…" (tesoura); o resto da aba não mudou. Também em Vídeo › Cortar pelo texto…
@@ -35,7 +35,7 @@ Abra com `pkill -x Foca; make run`. Marque o que conferiu.
 Muda o que a seção "Funções à vista e painéis de item" abaixo diz sobre as setas ‹ › e o voltar à "aba de antes" no painel do item.
 
 - [ ] Barra em grupos com um divisor fino: ↶ ↷ | tesoura, apagar antes, apagar depois, lixeira | adicionar zoom, adicionar áudio. Ímã e prévia ao passar o mouse estão à direita, antes do zoom da linha do tempo. Cabe em 960 e na janela mínima (640).
-- [ ] Sem ler a dica: o botão de apagar antes da agulha (× apagado à esquerda, bloco cheio à direita) e o de depois (espelhado) se entendem? O adicionar zoom (bloco com setas e "+") se lê como "zoom novo", e não como ampliar a linha do tempo?
+- [ ] Sem ler a dica: o botão de apagar antes da agulha (× à esquerda, bloco cheio à direita) e o de depois (espelhado) se entendem? Confira a cor uniforme no ×, no bloco e na ponta da agulha nos dois temas. O adicionar zoom (bloco com setas e "+") se lê como "zoom novo", e não como ampliar a linha do tempo?
 - [ ] Lixeira: aparece com um item escolhido ou um intervalo marcado e apaga ele (dica "Apagar ⌫"); sem nada, some.
 - [ ] ⌘B e a tesoura: com uma frase escolhida e a agulha dentro dela, dividem a frase; com um áudio, o áudio; com um zoom ou nada, o vídeo. Com um intervalo (I e O), cortam o vídeo nas duas pontas e o intervalo fica.
 - [ ] Com um intervalo marcado, clicar num trecho dentro dele só leva a agulha (o intervalo fica); clicar fora, ou Esc, limpa.
@@ -72,7 +72,10 @@ Muda o que as seções "Opções no inspetor" e "Clique e botão direito" abaixo
 - [ ] Cada trecho da faixa Gravação mostra a onda da voz embaixo, numa banda escura sob as miniaturas: onde você não fala, uma linha reta. Sem microfone, a onda é a do som da tela. Lê bem no claro e no escuro, também sobre miniaturas claras.
 - [ ] Um trecho a 2× mostra a onda comprimida; aparar um trecho leva a onda junto; Vídeo › Miniaturas na linha do tempo desligado deixa a onda mais alta.
 - [ ] Gravação de 8 minutos ajustada à janela: abrir, rolar, ampliar e arrastar continuam lisos com a onda.
-- [ ] Sobre a banda da onda o ponteiro vira a barra de texto; arrastar ali marca um intervalo, mesmo atravessando vários trechos, com a linha amarela do ímã nas emendas e na agulha. Arrastar nas miniaturas continua mudando a ordem do trecho; clicar na banda escolhe o trecho e leva a agulha, como antes; a mão não pisca.
+- [ ] Com o Ponteiro (A), arrastar pela onda ou pelas miniaturas pega o trecho inteiro. Nenhum intervalo aparece durante o gesto. Soltar em outra junção muda a ordem. Repita com as miniaturas desligadas.
+- [ ] Com apenas um trecho e o Ponteiro (A), arrastar pelas miniaturas ou pela onda, com ou sem ⇧, nunca cria um intervalo, inclusive enquanto o botão do mouse fica pressionado.
+- [ ] Com Intervalo (R), arrastar sobre a onda, as miniaturas ou a câmera marca um intervalo sem deslocar o trecho, mesmo cruzando cortes de silêncio. ⇧ + arraste acrescenta outro. Arrastar sem ⇧ substitui a seleção.
+- [ ] Volte ao Ponteiro (A) e confira que um clique na onda escolhe o trecho e leva a agulha e que ⇧ + clique estende a seleção de trechos.
 - [ ] I marca o começo na agulha, O o fim, X o trecho sob a agulha; os três estão no menu Vídeo, com Limpar intervalo, e na folha de atalhos (⌘/).
 - [ ] O intervalo: tom da cor de destaque na régua e nas faixas, linhas nas duas pontas, o resto levemente escurecido. As alças na régua ajustam as pontas (com o ímã, ponteiro de redimensionar), por cima da cabeça da agulha; a barrinha na régua mostra a duração e segue o ajuste.
 - [ ] Barrinha: lixeira apaga, a de recortar mantém só o intervalo, o velocímetro abre as velocidades, a lupa cria um zoom cobrindo o intervalo (ele fica escolhido). Cada ícone tem dica ao parar o mouse. Num intervalo estreito ela fica ao lado dele, nunca cortada na borda.

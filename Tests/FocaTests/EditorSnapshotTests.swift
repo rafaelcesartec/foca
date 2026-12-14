@@ -61,6 +61,11 @@ func editorSampleAbreEditaESalva() async throws {
         try await snapshot(EditorInspector(model: model, info: info), size: CGSize(width: 348, height: 1100), to: base + "-inspetor.png")
         try await snapshot(ExportPanel(model: model), size: CGSize(width: 340, height: 640), to: base + "-exportar.png")
         try await snapshot(EditorStyles(model: model, info: info), size: CGSize(width: 400, height: 230), to: base + "-estilos.png")
+        model.chooseTool(range: true)
+        model.range = TimeRange(start: model.duration / 4, end: model.duration / 2)
+        try await snapshot(EditorContent(model: model, info: info), size: CGSize(width: 640, height: 480), to: base + "-intervalo.png")
+        try await snapshot(CutPreview(model: model), size: CGSize(width: 560, height: 390), to: base + "-corte.png")
+        #expect(model.edits == saved && model.hasRange)
     }
     model.close()
 }

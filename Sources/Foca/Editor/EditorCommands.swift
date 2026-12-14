@@ -74,7 +74,7 @@ struct EditorCommands: Commands {
                 Button(EditorShortcut.duplicateClip.title) { editor?.duplicateSelection() }
                     .shortcut(.duplicateClip, typing: typing)
                 NudgeCommands(model: editor, typing: typing)
-                RangeCommands(model: editor, typing: typing)
+                RangeCommands(model: editor, typing: typing).disabled(editor?.gifWindow != nil)
                 ClipSpeedMenu(model: editor)
                 VideoSpeedMenu(model: editor)
                 TransitionMenu(model: editor)
@@ -192,25 +192,36 @@ private struct RangeCommands: View {
     let typing: Bool?
 
     var body: some View {
+        Group {
+            Button(EditorShortcut.pointer.title) { model?.chooseTool(range: false) }.shortcut(.pointer, typing: typing)
+            Button(EditorShortcut.rangeTool.title) { model?.chooseTool(range: true) }.shortcut(.rangeTool, typing: typing)
+            Button(EditorShortcut.marker.title) { model?.toggleMarker() }.shortcut(.marker, typing: typing)
+            if let model, model.info?.hasCamera == true, model.info?.kind != .camera {
+                Toggle("Miniaturas da câmera", isOn: Binding(get: { model.showsCameraStrip }, set: { model.showsCameraStrip = $0 }))
+            }
+        }
         Button(EditorShortcut.markIn.title) { model?.markRangeStart() }
             .shortcut(.markIn, typing: typing)
         Button(EditorShortcut.markOut.title) { model?.markRangeEnd() }
             .shortcut(.markOut, typing: typing)
         Button(EditorShortcut.markClip.title) { model?.markClipRange() }
             .shortcut(.markClip, typing: typing)
-        Button("Limpar intervalo") { model?.range = nil }
-            .disabled(model?.hasRange != true)
+        Button("Limpar intervalo") { model?.chooseTool(range: false) }
+            .disabled(model?.canExitRange != true)
         Button(EditorShortcut.playRange.title) { model?.playRange() }
             .shortcut(.playRange, typing: typing)
             .disabled(model?.hasRange != true)
         // As ações da barrinha do intervalo e do botão direito nele.
         Group {
-            Button("Apagar intervalo") { model?.deleteRange() }
-            Button("Manter só o intervalo") { model?.keepRange() }
+            Button(EditorShortcut.previewCut.title) { model?.previewCut() }.shortcut(.previewCut, typing: typing)
+            Button("Apagar intervalo") { model?.deleteSelection() }
+            Button("Manter só a seleção") { model?.keepRange() }
             Menu("Velocidade do intervalo") {
                 ForEach(TimeRange.speeds, id: \.self) { speed in Button(formatSpeed(speed)) { model?.setRangeSpeed(speed) } }
             }
-            Button("Zoom no intervalo") { model?.zoomRange() }
+            .disabled(model?.ranges.count != 1)
+            Button("Zoom no intervalo") { model?.zoomRange() }.disabled(model?.ranges.count != 1)
+            if let model { RangeSourceActions(model: model) }
         }
         .disabled(model?.hasRange != true)
     }

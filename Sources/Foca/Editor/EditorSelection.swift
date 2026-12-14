@@ -89,9 +89,9 @@ extension EditorModel {
     func splitAtPlayhead() {
         let t = clock.time
         switch splitTarget {
-        case .range(let range):
+        case .range:
             let before = edits.keep.count
-            change { _ = $0.splitAround(range) }
+            change { _ = $0.splitSelection(ranges) }
             if edits.keep.count == before { report(String(localized: "Não dá para dividir tão perto de uma ponta do trecho.")) }
         case .caption(let i):
             splitCaption(i)
@@ -220,7 +220,7 @@ extension EditorModel {
 
     /// Clique num item da linha do tempo, lido do evento que o trouxe: quantos cliques e as teclas apertadas.
     func click(_ item: EditorSelection, at t: Double) {
-        let flags = NSEvent.modifierFlags
+        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
         click(item, at: t, count: NSApp.currentEvent?.clickCount ?? 1, shift: flags.contains(.shift), command: flags.contains(.command))
     }
 
@@ -228,7 +228,7 @@ extension EditorModel {
     /// (`EditorSelection.clicked`). O segundo clique de um clique duplo mostra as opções no inspetor; a frase já com o
     /// cursor no texto.
     func click(_ item: EditorSelection, at t: Double, count: Int, shift: Bool, command: Bool) {
-        if EditorSelection.clickKeepsRange(range, at: t, shift: shift, command: command) { return seek(to: t) }
+        if ranges.contains(where: { EditorSelection.clickKeepsRange($0, at: t, shift: shift, command: command) }) { return seek(to: t) }
         if count >= 2 { return openOptions(item, editing: true) }
         // Sem âncora que valha (o item veio de um arrasto, do ⌘D, de um zoom novo), estende a partir do escolhido.
         let anchor = selectionAnchor.flatMap { selected.contains($0) ? $0 : nil } ?? selection
@@ -274,9 +274,9 @@ extension EditorModel {
     }
 
     func deleteSelection() {
-        if let range {
+        if hasRange {
             // Apagar o que não se vê é perder trabalho sem saber: o primeiro Delete só leva a linha do tempo até ele.
-            guard Self.isShown(range, in: timelineVisible) else { timelineFocus = range; return }
+            guard ranges.allSatisfy({ Self.isShown($0, in: timelineVisible) }) else { timelineFocus = focusSpan; return }
             return deleteRange()
         }
         guard !selected.isEmpty else { return }

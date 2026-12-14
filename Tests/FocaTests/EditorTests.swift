@@ -2676,15 +2676,11 @@ private func range(_ a: Double, _ b: Double, speed: Double = 1) -> TimeRange { T
     #expect(edits.zoom[1].manual)
 }
 
-@Test func barrinhaDoIntervaloFicaDentroDeleOuAoLadoESempreAVista() {
-    // Cabe: centrada no intervalo.
-    #expect(RangeRuler.barX(rangeX: 100, rangeWidth: 300, barWidth: 120, viewWidth: 1000) == 190)
-    // Estreito: logo depois do fim; sem lugar à direita, antes do começo.
-    #expect(RangeRuler.barX(rangeX: 100, rangeWidth: 4, barWidth: 120, viewWidth: 1000) == 112)
-    #expect(RangeRuler.barX(rangeX: 950, rangeWidth: 4, barWidth: 120, viewWidth: 1000) == 822)
-    // Maior que a vista: no meio do que se vê. Fora da vista: some.
-    #expect(RangeRuler.barX(rangeX: -500, rangeWidth: 2000, barWidth: 120, viewWidth: 1000) == 440)
-    #expect(RangeRuler.barX(rangeX: 1200, rangeWidth: 50, barWidth: 120, viewWidth: 1000) == nil)
+@Test func alcasNaoInvademOIntervaloVizinho() {
+    var spans = [range(1, 2), range(4, 5)]
+    spans.moveEdge(1, start: true, to: 0, duration: 10)
+    spans.moveEdge(0, start: false, to: 6, duration: 10)
+    #expect(spans == [range(1, 2), range(2, 5)])
 }
 
 @Test func ondaMedeAFalaPeloUmPorCentoMaisAltoENaoPeloPico() {
@@ -3229,4 +3225,156 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     var edits = Edits(keep: [TimeRange(start: 0, end: 2.1), TimeRange(start: 3.9, end: 10)], zoom: [])
     edits.captions = Captions(spoken: "pt-BR", lines: [line])
     #expect(edits.addCaption(at: 2, duration: 10, language: "pt-BR") != nil)
+}
+
+@MainActor @Test func marcarIntervaloAtravessaEmendasSemMoverTrechosNemAgulha() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    let edits = Edits(keep: [range(0, 2), range(4, 6), range(8, 12)], zoom: [])
+    model.edits = edits
+    model.clock.time = 3
+    model.selection = .clip(1)
+    model.markRange(from: 5, to: 1, addingTo: [])
+    #expect(!model.hasRange && model.selection == .clip(1) && model.rangeFrame == nil)
+
+    model.chooseTool(range: true)
+    model.beginRangeDrag()
+    model.markRange(from: 5, to: 1, addingTo: [])
+    #expect(model.ranges == [range(1, 5)])
+    #expect(model.rangeFrame == 1 && model.selected.isEmpty && model.rangeTool)
+    model.endGesture()
+
+    let previous = model.ranges
+    model.beginRangeDrag()
+    model.markRange(from: 6, to: 7, addingTo: previous)
+    #expect(model.ranges == [range(1, 5), range(6, 7)])
+    #expect(abs((model.rangeFrame ?? 0) - (7 - model.frameDuration)) < 1e-9)
+    #expect(abs(model.edgeTime(of: range(6, 7.001), start: false) - 7) < 1e-9)
+    #expect(model.edgeTime(of: range(6.999, 7), start: false) == 6.999)
+    model.markRange(from: 6, to: 4, addingTo: previous)
+    #expect(model.ranges == [range(1, 6)])
+    model.markRange(from: 6, to: 6, addingTo: previous)
+    #expect(model.ranges == previous && model.rangeFrame == nil)
+    model.endGesture()
+    #expect(model.clock.time == 3 && model.edits == edits && model.history.isEmpty)
+}
+
+@MainActor @Test func marcarPeloTecladoUsaOQuadroSobOMouseOuAAgulha() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.edits = Edits(keep: [range(0, 2), range(4, 9)], zoom: [])
+    model.clock.time = 1
+    model.clock.skim = 2.5
+    model.markRangeStart()
+    model.clock.skim = 4
+    model.markRangeEnd()
+    #expect(model.range == range(2.5, 4))
+    model.markClipRange()
+    #expect(model.range == range(2, 7))
+    model.clock.skim = nil
+    model.markClipRange()
+    #expect(model.range == range(0, 2))
+}
+
+@Test func intervaloDepoisDosSilenciosApagaSoOQueFoiMarcado() throws {
+    var e = Edits(keep: [range(0, 12)], zoom: [])
+    let cut = e.cutSilences([range(2, 4), range(6, 8)])
+    #expect(cut)
+    let original = e
+    let selection = [range(1, 5), range(6, 7)]
+    try e.retainSelection(selection, keeping: false)
+    #expect(e.keep == [range(0, 1), range(9, 10), range(11, 12)])
+    var kept = original
+    try kept.retainSelection(selection, keeping: true)
+    #expect(kept.keep == [range(1, 2), range(4, 6), range(8, 9), range(10, 11)])
+    #expect(e.restorableSilences.isEmpty)
+    #expect(CutPreview.windows(selection, duration: 8) == [range(0, 3), range(0, 3)])
+}
+
+@Test func ocultarAtravessaEmendasSemAtingirACopiaNemMudarODuracao() throws {
+    var e = Edits(keep: [range(0, 4), range(0, 4, speed: 2), range(8, 12)], zoom: [])
+    let before = e, spans = [range(4.02, 6.02), range(8, 9)]
+    e.setSource(.camera, on: false, inEdited: spans, hasCamera: true)
+    e.setSource(.microphone, on: false, inEdited: spans, hasCamera: true)
+    #expect(e.keepsTiming(of: before))
+    for t in [4.03, 5.99, 6.01, 8.5] {
+        #expect(!e.isOn(.camera, atEdited: t, hasCamera: true))
+        #expect(!e.isOn(.microphone, atEdited: t, hasCamera: true))
+        #expect(e.isOn(.screen, atEdited: t, hasCamera: true))
+        #expect(e.isOn(.system, atEdited: t, hasCamera: true))
+    }
+    for t in [1.0, 4.01, 6.03, 7, 9.01] { #expect(e.isOn(.camera, atEdited: t, hasCamera: true)) }
+    let area = Sides(top: 0.1, bottom: 0.2, left: 0.3, right: 0.1)
+    e.blur(area, inEdited: spans)
+    let restored = try JSONDecoder().decode(Edits.self, from: JSONEncoder().encode(e))
+    #expect(restored == e)
+    #expect(restored.keep.filter { !$0.blurAreas.isEmpty }.count == 3)
+    e.blur(nil, inEdited: spans)
+    #expect(e.keep.allSatisfy { $0.blurAreas.isEmpty })
+}
+
+@Test func marcadorSegueOCorteEARepeticao() throws {
+    var e = Edits(keep: [range(0, 10)], zoom: [])
+    e.toggleMarker(atEdited: 6, tolerance: 0.01)
+    try e.deleteEdited(range(2, 4))
+    e.duplicateClip(1)
+    #expect(e.editedMarkers == [4, 10])
+    e.toggleMarker(atEdited: 10, tolerance: 0.01)
+    #expect(e.markers.isEmpty)
+}
+
+@Test func restaurarUmaPausaPreservaAsOutrasEOCorteManual() throws {
+    var e = Edits(keep: [range(0, 10)], zoom: [])
+    let cut = e.cutSilences([range(0, 1), range(3, 4), range(6, 7), range(9, 10)])
+    #expect(cut)
+    e = try JSONDecoder().decode(Edits.self, from: JSONEncoder().encode(e))
+    #expect(e.restorableSilences.map(\.time) == [0, 2, 4, 6])
+    let at = e.restoreSilence(range(3, 4))
+    #expect(at == 2)
+    #expect(e.restorableSilences.map(\.time) == [0, 5, 7])
+    try e.deleteEdited(range(1, 1.5))
+    #expect(e.restorableSilences.map(\.pause) == [range(0, 1), range(6, 7), range(9, 10)])
+}
+
+@Test func previaMostraDoisSegundosDeCadaLadoSemPassarDasPontas() {
+    #expect(CutPreview.windows([range(4, 6), range(10, 11)], duration: 15) == [range(2, 6), range(6, 10)])
+    #expect(CutPreview.windows([range(0, 1)], duration: 10) == [range(0, 2)])
+    #expect(CutPreview.windows([range(8, 10)], duration: 10) == [range(6, 8)])
+    #expect(TimelineOverview.offset(fraction: 0.5, width: 100, total: 500) == 200)
+    #expect(TimelineOverview.offset(fraction: 1, width: 100, total: 500) == 400)
+    #expect(BlurPicker.rectangle(from: CGPoint(x: 80, y: 90), to: CGPoint(x: -4, y: 10),
+                                 size: CGSize(width: 100, height: 100)) == CGRect(x: 0, y: 0.1, width: 0.8, height: 0.8))
+}
+
+@MainActor @Test func escRespeitaPreviaEDesfoqueEVoltaAoPonteiro() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.chooseTool(range: true)
+    #expect(model.canExitRange)
+    model.ranges = [range(1, 2), range(3, 4)]
+    model.previewingCut = true
+    #expect(!model.canExitRange)
+    model.previewingCut = false
+    model.pickingBlur = true
+    #expect(!model.canExitRange)
+    model.pickingBlur = false
+    #expect(model.canExitRange)
+    model.chooseTool(range: false)
+    #expect(!model.hasRange && !model.rangeTool && !model.canExitRange)
+}
+
+@MainActor @Test func removerVariosIntervalosGeraUmPassoNoHistorico() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+    model.undoManager = undo
+    model.edits = Edits(keep: [range(0, 10)], zoom: [])
+    model.chooseTool(range: true)
+    model.ranges = [range(1, 2), range(5, 7)]
+    #expect(model.focusSpan == range(1, 7))
+    undo.beginUndoGrouping()
+    model.deleteSelection()
+    undo.endUndoGrouping()
+    #expect(model.duration == 7 && model.history.count == 1 && !model.hasRange)
+    model.undo()
+    #expect(model.duration == 10 && !model.canUndo)
+    model.redo()
+    #expect(model.duration == 7 && model.history.count == 1)
 }

@@ -30,6 +30,7 @@ final class EditorModel {
         didSet {
             guard selected != oldValue else { return }
             pickingFocus = false
+            if !selected.isEmpty { rangeTool = false }
             if !selected.isEmpty, range != nil { range = nil }  // escolher um item limpa o intervalo
             inspected = InspectorItem.following(inspected, selected: selected)
             tabChosen = false
@@ -84,10 +85,22 @@ final class EditorModel {
     var loops = false           // no fim, volta ao começo e continua tocando
     @ObservationIgnored var playsUntil: Double?  // tocando o intervalo uma vez (`playRange`): para aqui
     var clipboard: EditorClipboard?  // o que ⌘C e ⌘X guardaram (`EditorClipboard.swift`)
-    /// O intervalo marcado (tempo editado), por cima dos trechos (`RangeOperations.swift`). Não vai para o edits.json e não
-    /// convive com a seleção: marcar um tira a outra.
+    var rangeTool = false
+    var showsCameraStrip = false
+    var pickingBlur = false
+    var previewingCut = false
+    var history: [(name: String, before: Edits)] = []
     var range: TimeRange? {
+        get { ranges.first }
+        set { ranges = newValue.map { [$0] } ?? [] }
+    }
+    /// Intervalos em ordem no vídeo editado. A seleção de itens e a de tempo se excluem.
+    var ranges: [TimeRange] = [] {
         didSet {
+            guard ranges != oldValue else { return }
+            pickingBlur = false
+            previewingCut = false
+            playsUntil = nil
             if range != nil, !selected.isEmpty { selected = [] }
             if (range != nil) != hasRange { hasRange = range != nil }
         }
@@ -170,18 +183,18 @@ final class EditorModel {
 
     // MARK: Janela do GIF (as funções ficam em EditorGIF.swift)
 
-    @ObservationIgnored private var rangeBeforeGIF: TimeRange?
+    @ObservationIgnored private var rangesBeforeGIF: [TimeRange] = []
     /// O modo de exportar uma animação: a janela (tempo editado) que a pessoa escolhe na linha do tempo e que toca em repetição.
     /// nil fora do modo; não é salva. Mexer nela descarta o cálculo do GIF (`fitGIF`) que ainda rodava.
     var gifWindow: ClosedRange<Double>? {
         didSet {
             guard oldValue != gifWindow else { return }
             if oldValue == nil {
-                rangeBeforeGIF = range
+                rangesBeforeGIF = ranges
                 range = nil
             } else if gifWindow == nil {
-                if range == nil, selected.isEmpty { range = rangeBeforeGIF }
-                rangeBeforeGIF = nil
+                if range == nil, selected.isEmpty { ranges = rangesBeforeGIF }
+                rangesBeforeGIF = []
             }
             gifFitTask?.cancel()
             gifFitTask = nil
@@ -228,6 +241,11 @@ final class EditorModel {
                     if let window = self.gifWindow {
                         self.seek(to: window.lowerBound)
                         self.player.play()
+                        return
+                    }
+                    if self.playsUntil != nil {
+                        self.playsUntil = nil
+                        self.clock.time = self.duration
                         return
                     }
                     guard self.loops else { self.clock.time = self.player.currentTime().seconds; return }
@@ -284,6 +302,7 @@ final class EditorModel {
         transcription?.cancel()
         silenceTask?.cancel()
         stillTask?.cancel()
+        history.removeAll()
         undoManager = nil
         // O decodificador do player e o vídeo montado (com as cenas na GPU) são o grosso da memória de um editor: soltos
         // aqui, não dependem de o modelo inteiro ser liberado.
@@ -349,10 +368,15 @@ final class EditorModel {
         }
     }
 
+    /// Ao soltar a ponta, volta ao quadro da agulha sem deslocá-la.
+    var rangeFrame: Double? {
+        didSet { if rangeFrame != oldValue { seekPlayer(rangeFrame ?? clock.time) } }
+    }
+
     /// Mostra na prévia o quadro de `t` (nil: o da agulha) sem mexer a agulha; só com o vídeo parado.
     func skim(to t: Double?) {
         if let t {
-            guard skimming, player.rate == 0, gestureOrigin == nil else { return }
+            guard skimming, !pickingBlur, player.rate == 0, gestureOrigin == nil else { return }
             let new = min(max(0, t), duration)
             guard clock.skim != new else { return }  // mexer o mouse na vertical não pede quadro
             clock.skim = new
@@ -407,7 +431,13 @@ final class EditorModel {
             // Com a janela do GIF, passou do fim dela: volta ao começo e continua tocando.
             if let window = gifWindow, seconds >= window.upperBound { return seek(to: window.lowerBound) }
             // Repetir com um intervalo marcado: passou do fim dele, volta ao começo.
-            if loops, let range, clock.time < range.end, seconds >= range.end { return seek(to: range.start) }
+            if let end = playsUntil, seconds >= end, let next = ranges.first(where: { $0.start >= end }) {
+                playsUntil = next.end
+                return seek(to: next.start)
+            }
+            if playsUntil == nil, loops, let current = ranges.first(where: { $0.contains(clock.time) }), seconds >= current.end {
+                return seek(to: ranges.first(where: { $0.start >= current.end })?.start ?? ranges[0].start)
+            }
             if let end = playsUntil, seconds >= end {
                 playsUntil = nil
                 player.pause()
@@ -486,6 +516,7 @@ final class EditorModel {
         gestureDuration = nil
         snapGuide = nil
         edgeFrame = nil
+        if rangeFrame != nil { rangeFrame = nil }
         guard let origin = gestureOrigin else { return }
         gestureOrigin = nil
         edits = marked(edits)  // a tela parada que chegou no meio do arrasto
@@ -604,6 +635,10 @@ final class EditorModel {
     }
 
     private func registerUndo(restoring snapshot: Edits, named name: String) {
+        if let undoManager, !undoManager.isUndoing, !undoManager.isRedoing {
+            history.append((name, snapshot))
+            if history.count > 30 { history.removeFirst() }
+        }
         undoManager?.registerUndo(withTarget: self) { model in
             MainActor.assumeIsolated {
                 // Desfazer registra o estado atual, e isso vira o refazer, com o mesmo nome.
@@ -618,10 +653,12 @@ final class EditorModel {
 
     private func editsChanged(from old: Edits) {
         guard old != edits else { return }
-        if (range != nil || rangeBeforeGIF != nil || lastSilenceCut != nil), !edits.keepsTiming(of: old) {
+        previewingCut = false
+        if old.frame.aspect != edits.frame.aspect { pickingBlur = false }
+        if old.keep != edits.keep, !edits.keepsTiming(of: old) {
             lastSilenceCut = nil
             range = nil
-            rangeBeforeGIF = nil
+            rangesBeforeGIF = []
         }
         guard info != nil else { return }
         editsRevision += 1
@@ -633,7 +670,6 @@ final class EditorModel {
         let kept = Set(selected.compactMap { edits.following($0, from: old) })
         if kept != selected { selected = kept }
         hovered = hovered.flatMap { edits.following($0, from: old) }
-        if case .zoom = selection {} else { pickingFocus = false }
         scheduleSave()
         // Dissolver precisa da trilha com as sobras de cada emenda, montada junto com a composição.
         // O som desligado por trecho vira rampas da mixagem, que troca sem remontar o vídeo.
@@ -653,7 +689,11 @@ final class EditorModel {
             // estado é montado fora do thread principal: arrastar um zoom simulava a câmera do vídeo inteiro a cada passo.
             let reshapes = old.frame.aspect != edits.frame.aspect || old.export.resolution != edits.export.resolution
                 || old.export.fps != edits.export.fps
-            if reshapes { video?.update(edits) } else { video?.updateSoon(edits) { [weak self] in self?.redrawIfPaused() } }
+            if reshapes || old.keep.map(\.sources) != edits.keep.map(\.sources) || old.keep.map(\.blurAreas) != edits.keep.map(\.blurAreas) {
+                // Uma exportação imediata já precisa usar a câmera oculta e os desfoques novos.
+                video?.update(edits)
+                if !reshapes { redrawIfPaused() }
+            } else { video?.updateSoon(edits) { [weak self] in self?.redrawIfPaused() } }
             // Só a mixagem: o vídeo segue tocando sem piscar nem cortar o som.
             if old.audio != edits.audio || old.sounds != edits.sounds || mutes(old) != mutes(edits)
                 || old.keep.map(\.volumes) != edits.keep.map(\.volumes) {

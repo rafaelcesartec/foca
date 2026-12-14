@@ -106,17 +106,14 @@ struct ThinSlider: View {
 /// sem esperar. A largura não muda com o número, para o botão não pular nem empurrar os vizinhos.
 struct RateButton: View {
     let model: EditorModel
-    var showsLabel = false
 
     var body: some View {
         // Durante o J/L o player anda numa velocidade que não é a escolhida no botão: mostra a real.
         let shown = model.clock.rate != 0 ? Double(abs(model.clock.rate)) : model.playbackRate
         Button { model.cycleRate() } label: {
-            HStack(spacing: 0) {
-                if showsLabel { Text("Prévia") }
-                Text(Self.title(shown)).frame(width: 34)
-            }
-            .font(.caption.weight(.semibold).monospacedDigit())
+            Text(verbatim: Self.title(shown))
+                .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                .frame(width: 36, height: 28)
         }
         .buttonStyle(ActOnPress())
         .labelStyle(.titleOnly)

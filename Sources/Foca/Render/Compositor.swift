@@ -108,8 +108,11 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                 }
             }
             let size = CGSize(width: CVPixelBufferGetWidth(output), height: CVPixelBufferGetHeight(output))
-            let camera = frame(instruction.cameraTrack), background = frame(instruction.backgroundTrack)
-            let screen = frame(instruction.screenTrack), sourceTime = instruction.timeline.sourceTime(t)
+            // Nenhuma mistura ou ausência de quadro pode trazer de volta a fonte ocultada.
+            let protection = state.protection(atEdited: t)
+            let camera = protection?.sources[.camera] == false ? nil : frame(instruction.cameraTrack)
+            let screen = protection?.sources[.screen] == false ? nil : frame(instruction.screenTrack)
+            let background = frame(instruction.backgroundTrack), sourceTime = instruction.timeline.sourceTime(t)
             var image = FrameRenderer.image(screen: screen, camera: camera, at: sourceTime, size: size, state: state,
                                             shot: state.shot(atEdited: t), sampleKeys: sampleKeys, background: background, edited: t)
             // Transição: só a menos de meia duração da emenda mais próxima, com a transição dela.
@@ -117,7 +120,7 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
             let half = min(max(seam?.duration ?? 0, 0), TimeRange.longestTransition) / 2
             let inSeam = seam.map { $0.transition != .none && half > 0 && abs($0.offset) < half } == true
             // Troca de plano (só eu, só a tela, os dois): dissolver curto, a não ser que a emenda já esteja misturando.
-            if !inSeam, let change = state.shotChange(near: t), abs(change.at - t) < Self.shotBlend {
+            if protection == nil, !inSeam, let change = state.shotChange(near: t), abs(change.at - t) < Self.shotBlend {
                 let other = FrameRenderer.image(screen: screen, camera: camera, at: sourceTime, size: size,
                                                 state: state, shot: t < change.at ? change.after : change.before, sampleKeys: sampleKeys,
                                                 background: background, edited: t)
@@ -126,7 +129,7 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                     kCIInputTargetImageKey: to, kCIInputTimeKey: (t - change.at + Self.shotBlend) / (2 * Self.shotBlend),
                 ])
             }
-            if inSeam, let seam {
+            if protection == nil, inSeam, let seam {
                 // O outro trecho no tempo dele (antes da emenda, o começo do de depois; depois, o fim do de antes), montado
                 // inteiro, para zoom, cursor e legenda serem os dele. Só os efeitos que misturam os dois o pedem.
                 var other: CIImage?
@@ -139,6 +142,9 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                                                 shot: otherShot, sampleKeys: sampleKeys, background: background, edited: t)
                 }
                 image = SeamEffect.image(seam.transition, current: image, other: other, offset: seam.offset, half: half, size: size)
+            }
+            if let protection {
+                image = FrameRenderer.blurred(image, areas: protection.blurAreas, size: size)
             }
             // A GPU desenha enquanto o AVFoundation já pede o quadro seguinte: esperar aqui deixava a montagem (CPU) e o
             // desenho (GPU) em fila, um quadro de cada vez.

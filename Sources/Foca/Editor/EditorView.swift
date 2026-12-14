@@ -136,14 +136,18 @@ struct EditorContent: View {
             EditorShortcutsSheet()
         }
         .sheet(isPresented: Binding(get: { model.editingCaptions }, set: { model.editingCaptions = $0 })) { CaptionEditor(model: model) }
+        .sheet(isPresented: Binding(get: { model.previewingCut }, set: { model.previewingCut = $0 })) {
+            CutPreview(model: model)
+        }
         .focusedSceneValue(\.editor, model)
         .background { ExtraKeys(model: model) }
         // Esc fecha primeiro a mira, que pode estar sobre a tela cheia ou o GIF.
         .onExitCommand {
-            if model.pickingFocus { model.pickingFocus = false }
+            if model.pickingBlur { model.pickingBlur = false }
+            else if model.pickingFocus { model.pickingFocus = false }
             else if model.videoOnly { toggleVideoOnly(model) }
             else if model.gifWindow != nil { model.gifWindow = nil }
-            else { model.deselect() }
+            else { model.chooseTool(range: false) }
         }
     }
 
@@ -181,7 +185,9 @@ struct EditorContent: View {
                              standard: Self.standardTimeline) { commit(.timeline, saved: $savedTimeline) }
                 EditorPanel {
                     VStack(spacing: 0) {
-                        if model.gifWindow != nil { gifBar } else { TransportBar(model: model) }
+                        if model.gifWindow != nil { gifBar }
+                        else if model.hasRange { RangeBar(model: model) }
+                        else { TransportBar(model: model) }
                         Rectangle()
                             .fill(Design.Surface.divider)
                             .frame(height: 1)
@@ -307,9 +313,10 @@ struct EditorContent: View {
 private struct ExtraKeys: View {
     let model: EditorModel
     @FocusedValue(\.typing) private var typing
+    @State private var escapeMonitor: Any?
 
     var body: some View {
-        Group {
+        ZStack {
             Group {
                 Button("Apagar seleção") { model.deleteSelection() }.shortcut(.deleteCommand, typing: typing)
                 Button("Apagar seleção") { model.deleteSelection() }.shortcut(.deleteForward, typing: typing)
@@ -319,7 +326,26 @@ private struct ExtraKeys: View {
             Button(EditorShortcut.endKey.title) { model.seek(to: model.duration) }.shortcut(.endKey, typing: typing)
         }
         .opacity(0)
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear { [weak model] in
+            // Sem controle em foco, a linha do tempo não recebe onExitCommand.
+            escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak model] event in
+                let handled = MainActor.assumeIsolated { () -> Bool in
+                    guard event.keyCode == 53, event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
+                          let model, model.canExitRange, let window = model.window, event.window === window,
+                          window.isKeyWindow, window.attachedSheet == nil,
+                          (window.firstResponder as? NSTextView)?.isEditable != true else { return false }
+                    model.chooseTool(range: false)
+                    return true
+                }
+                return handled ? nil : event
+            }
+        }
+        .onDisappear {
+            if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+            escapeMonitor = nil
+        }
     }
 }
 

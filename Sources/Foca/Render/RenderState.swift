@@ -40,6 +40,7 @@ final class RenderState: Sendable {
     let shotChanges: [(at: Double, before: Shot, after: Shot)]
     /// Onde a tela e a câmera estão desligadas no vídeo editado (tempo editado), já com a câmera automática.
     private let screenOff: [TimeRange], cameraOff: [TimeRange]
+    private let protectedClips: [(span: TimeRange, clip: TimeRange)]
     /// Se há câmera gravada, e se o orbe vale (`Edits.presenter`): ele ocupa o lugar da câmera onde ela não aparece.
     private let hasCamera: Bool, orb: Bool
     // As entradas dos caminhos acima, para o próximo estado saber se pode reaproveitá-los.
@@ -83,6 +84,12 @@ final class RenderState: Sendable {
             ?? KeystrokeTrack(events: events, style: edits.keystrokes)
         let hasCamera = info.hasCamera, orb = cameraStyle.look == .orb, cameraOnly = info.kind == .camera
         (self.hasCamera, self.orb) = (hasCamera, orb)
+        protectedClips = zip(edits.keep, edits.clipEditedStarts).compactMap { clip, start in
+            var protected = clip
+            if !info.hasCamera || info.kind == .camera { protected.sources = [:] }
+            guard !clip.blurAreas.isEmpty || protected.sources[.screen] == false || protected.sources[.camera] == false else { return nil }
+            return (TimeRange(start: start, end: start + clip.editedDuration), protected)
+        }
         let screenOff = edits.offPieces(.screen, hasCamera: hasCamera)
         let cameraOff = edits.offPieces(.camera, hasCamera: hasCamera)
         (self.screenOff, self.cameraOff) = (screenOff, cameraOff)
@@ -136,6 +143,11 @@ final class RenderState: Sendable {
             let cached = previous.scenes.withLock { $0 }
             scenes.withLock { $0 = cached }
         }
+    }
+
+    /// A Timeline pode juntar pedaços vizinhos com fontes diferentes.
+    func protection(atEdited t: Double) -> TimeRange? {
+        protectedClips.first { $0.span.contains(t) }?.clip
     }
 
     /// O plano no instante `t` do vídeo editado: um trecho duplicado pode mostrar outra coisa em cada cópia.

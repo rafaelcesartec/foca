@@ -120,7 +120,7 @@ enum FocaCommand {
             var before = 0.0
             let after = try save(project, edits, events: events, info: info) {
                 before = Timeline(keep: $0.keep).duration
-                guard $0.cutsTouchingKeep(cuts) == 0 || $0.cut(cuts) else { throw FocaError.message("Isso cortaria o vídeo inteiro; nada mudou.") }
+                guard $0.cutsTouchingKeep(cuts) == 0 || $0.cutSilences(cuts) else { throw FocaError.message("Isso cortaria o vídeo inteiro; nada mudou.") }
             }
             output(clips(after).merging(["before": before, "cuts": cuts.map { [$0.start, $0.end] }]) { $1 })
         case "auto-camera": try autoCamera(rest)

@@ -25,6 +25,7 @@ O Foca acha os silêncios longos e corta todos de uma vez. Por padrão, uma paus
 - Com a aba à mostra, cada silêncio que vai sair aparece na faixa **Gravação**, em vermelho com listras sobre a onda. Clique nas listras para manter uma pausa. O silêncio ganha um contorno tracejado. A contagem e a duração são atualizadas. Clicar de novo o devolve ao corte. O que você manteve continua mantido ao mudar o **Cortar a partir de**, enquanto o editor estiver aberto.
 - Clique em **Cortar silêncios**. O Foca diz quantos cortou e quanto o vídeo encurtou.
 - O corte vale para o vídeo todo: tela, câmera, som do Mac e microfone saem juntos.
+- Em **Pausas removidas**, clique no tempo para ir até a emenda e em **Restaurar** para recolocar só aquela pausa. A lista guarda os novos cortes automáticos enquanto a posição ainda puder ser identificada. Gravações antigas continuam com a opção **Restaurar** na própria emenda.
 - ⌘Z desfaz. A gravação original nunca muda.
 - Limite: o corte não é automático ao abrir o editor. Você decide quando cortar.
 

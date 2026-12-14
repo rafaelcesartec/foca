@@ -30,17 +30,9 @@ struct TransportBar: View {
             HStack(spacing: 2) {
                 TimeLabel(clock: model.clock, duration: model.duration)
                     .padding(.trailing, 6)
-                Button("Desfazer", systemImage: "arrow.uturn.backward") { model.undo() }
-                    .chromeButton()
-                    .disabled(!model.canUndo)  // depois do estilo: antes, ele não via o desativado e desenhava aceso
-                    .clickable()
-                    .tooltip(model.undoTitle, shortcut: EditorShortcut.undo.label)
-                Button("Refazer", systemImage: "arrow.uturn.forward") { model.redo() }
-                    .chromeButton()
-                    .disabled(!model.canRedo)
-                    .clickable()
-                    .tooltip(model.redoTitle, shortcut: EditorShortcut.redo.label)
+                UndoButtons(model: model)
                 separator
+                TimelineTools(model: model)
                 SplitButton(model: model)
                 TrimButton(model: model, action: .trimStart)
                 TrimButton(model: model, action: .trimEnd)
@@ -49,17 +41,19 @@ struct TransportBar: View {
                     .clickable()
                     .tooltip("Apagar", shortcut: EditorShortcut.delete.label)
                     .unavailable(model.selected.isEmpty && !model.hasRange)
-                separator
-                Button { model.addZoomAtPlayhead() } label: {
-                    Label { Text("Adicionar zoom") } icon: { AddZoomIcon() }
+                if squeeze < 4 {
+                    separator
+                    Button { model.addZoomAtPlayhead() } label: {
+                        Label { Text("Adicionar zoom") } icon: { AddZoomIcon() }
+                    }
+                        .chromeButton()
+                        .clickable()
+                        .tooltip(EditorShortcut.addZoom.title, shortcut: EditorShortcut.addZoom.label)
+                    Button("Adicionar áudio", systemImage: "music.note") { model.chooseMedia(.audio) }
+                        .chromeButton()
+                        .clickable()
+                        .tooltip("Adicionar áudio", shortcut: EditorShortcut.importAudio.label)
                 }
-                    .chromeButton()
-                    .clickable()
-                    .tooltip(EditorShortcut.addZoom.title, shortcut: EditorShortcut.addZoom.label)
-                Button("Adicionar áudio", systemImage: "music.note") { model.chooseMedia(.audio) }
-                    .chromeButton()
-                    .clickable()
-                    .tooltip("Adicionar áudio", shortcut: EditorShortcut.importAudio.label)
                 // No fim do grupo, onde aparecer e sumir não empurra nenhum botão.
                 if model.isRebuilding || model.importingMedia {
                     ProgressView()
@@ -73,9 +67,18 @@ struct TransportBar: View {
 
             HStack(spacing: 2) {
                 VolumeControl(model: model, slider: squeeze < 1)
-                RateButton(model: model, showsLabel: squeeze < 3)
+                RateButton(model: model)
                 LoopButton(model: model)
                 FullScreenButton(model: model)
+                if squeeze < 2 {
+                    Button(EditorShortcut.marker.title, systemImage: "bookmark") { model.toggleMarker() }
+                        .chromeButton().clickable().tooltip(EditorShortcut.marker.title, shortcut: EditorShortcut.marker.label)
+                    if model.info?.hasCamera == true, model.info?.kind != .camera {
+                        toggleButton("Miniaturas da câmera", "video", on: model.showsCameraStrip) { model.showsCameraStrip.toggle() }
+                            .clickable().tooltip("Miniaturas da câmera")
+                    }
+                }
+                TimelineMenu(model: model)
                 // Ímã e prévia são modos da linha do tempo, não ações de edição: ficam com o zoom dela.
                 if squeeze < 4 {
                     separator
@@ -126,6 +129,26 @@ struct TransportBar: View {
     }
 
     private func zoom(at position: Double) -> Double { pow(max(model.timelineMaxZoom, 1), position) }
+}
+
+struct UndoButtons: View {
+    let model: EditorModel
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Button("Desfazer", systemImage: "arrow.uturn.backward") { model.undo() }
+                .chromeButton()
+                .disabled(!model.canUndo)  // depois do estilo: antes, ele não via o desativado e desenhava aceso
+                .clickable()
+                .tooltip(model.undoTitle, shortcut: EditorShortcut.undo.label)
+            Button("Refazer", systemImage: "arrow.uturn.forward") { model.redo() }
+                .chromeButton()
+                .disabled(!model.canRedo)
+                .clickable()
+                .tooltip(model.redoTitle, shortcut: EditorShortcut.redo.label)
+        }
+        .labelStyle(.iconOnly)
+    }
 }
 
 /// Botão que liga e desliga: aceso em pílula quando ligado.
@@ -231,8 +254,7 @@ private struct TrimButton: View {
     }
 }
 
-/// Apagar antes da agulha: a agulha no meio, o lado que some apagado com um × por cima e o que fica cheio (espelhado,
-/// depois). Desenhado porque nenhum ícone da Apple diz isso sem se confundir com a tecla ⌫ ou com a prévia ao passar o mouse.
+/// O × indica o lado que sai. O botão de apagar depois usa o mesmo desenho espelhado.
 private struct TrimIcon: View {
     var body: some View {
         Canvas { context, size in
@@ -241,26 +263,23 @@ private struct TrimIcon: View {
             var needle = Path()
             needle.move(to: CGPoint(x: mid, y: top + s * 0.1))
             needle.addLine(to: CGPoint(x: mid, y: top + s))
-            context.stroke(needle, with: .foreground, style: StrokeStyle(lineWidth: line, lineCap: .round))
             var head = Path()
             head.move(to: CGPoint(x: mid - s * 0.17, y: top))
             head.addLine(to: CGPoint(x: mid + s * 0.17, y: top))
             head.addLine(to: CGPoint(x: mid, y: top + s * 0.2))
             head.closeSubpath()
-            context.fill(head, with: .foreground)
-            let gone = CGRect(x: left, y: top + s * 0.3, width: s * 0.4, height: s * 0.6)
-            let kept = CGRect(x: mid + s * 0.1, y: gone.minY, width: s * 0.4, height: gone.height)
-            context.fill(Path(roundedRect: kept, cornerRadius: s * 0.08), with: .foreground)
-            var faded = context
-            faded.opacity = 0.32
-            faded.fill(Path(roundedRect: gone, cornerRadius: s * 0.08), with: .foreground)
-            let c = CGPoint(x: gone.midX, y: gone.midY), r = s * 0.17
+            // Um único preenchimento evita que a cor semitransparente se acumule na junção da agulha.
+            var icon = head.union(needle.strokedPath(StrokeStyle(lineWidth: line, lineCap: .round)))
+            let kept = CGRect(x: mid + s * 0.1, y: top + s * 0.3, width: s * 0.4, height: s * 0.6)
+            icon.addRoundedRect(in: kept, cornerSize: CGSize(width: s * 0.08, height: s * 0.08))
+            let c = CGPoint(x: left + kept.width / 2, y: kept.midY), r = s * 0.17
             var cross = Path()
             cross.move(to: CGPoint(x: c.x - r, y: c.y - r))
             cross.addLine(to: CGPoint(x: c.x + r, y: c.y + r))
             cross.move(to: CGPoint(x: c.x + r, y: c.y - r))
             cross.addLine(to: CGPoint(x: c.x - r, y: c.y + r))
-            context.stroke(cross, with: .foreground, style: StrokeStyle(lineWidth: s * 0.12, lineCap: .round))
+            icon.addPath(cross.strokedPath(StrokeStyle(lineWidth: s * 0.12, lineCap: .round)))
+            context.fill(icon, with: .foreground)
         }
         .frame(width: 17, height: 17)
         .accessibilityHidden(true)

@@ -3356,3 +3356,36 @@ func animacaoCanceladaNaoDeixaArquivoNemApagaOAnterior(format: ExportSettings.Fo
         #expect(left[color] > 200 && left[1 - color] < 50, "\(crop)")
     }
 }
+
+@Test func ocultarCameraProtegeAsDuasPontasEADissolucaoNoMeio() async throws {
+    let (project, sourceInfo) = try await syntheticProject()
+    let (camera, _) = try await syntheticProject(fps: 10)
+    defer {
+        try? FileManager.default.removeItem(at: project.folder)
+        try? FileManager.default.removeItem(at: camera.folder)
+    }
+    try FileManager.default.copyItem(at: camera.screenURL, to: project.cameraURL)
+    var info = sourceInfo
+    info.hasCamera = true
+    var edits = Edits(keep: [TimeRange(start: 0, end: 1.3), TimeRange(start: 1.7, end: 3)], zoom: [])
+    edits.setTransition(1, .dissolve)
+    edits.setSource(.screen, false, hasCamera: true)
+    edits.setSource(.camera, on: false, inEdited: [TimeRange(start: 0.8, end: 2)], hasCamera: true)
+    let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+    for t in [0.8, 0.84, 1.25, 1.35, 1.95] {
+        let actual = try await centerLevel(video, at: t)
+        let expected = Timeline(keep: edits.keep).sourceTime(t) * 75
+        #expect(abs(actual - expected) < 9, "Em \(t) s, o quadro tem nível \(actual) em vez de \(expected)")
+    }
+    #expect(try await centerLevel(video, at: 0.4) < 20)
+}
+
+@Test func desfoqueSoAlteraOInteriorDoRetangulo() {
+    let size = CGSize(width: 200, height: 100)
+    let image = CIImage(color: .white).cropped(to: CGRect(x: 100, y: 0, width: 100, height: 100))
+        .composited(over: CIImage(color: .black).cropped(to: CGRect(origin: .zero, size: size)))
+    let result = FrameRenderer.blurred(image, areas: [Sides(top: 0, bottom: 0.5, left: 0.4, right: 0.4)], size: size)
+    let top = pixel(result, 99, 75)
+    #expect(top[0] > 20 && top[0] < 235)
+    #expect(pixel(result, 99, 25)[0] == 0)
+}

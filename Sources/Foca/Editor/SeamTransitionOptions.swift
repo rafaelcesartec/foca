@@ -88,7 +88,7 @@ extension EditorModel {
     }
 }
 
-/// O botão da emenda na faixa de trechos, logo acima da banda da onda (que fica só para marcar intervalo): aparece com o mouse nos
+/// O botão da emenda na faixa de trechos, logo acima da onda, aparece com o mouse nos
 /// trechos vizinhos; a emenda que tem efeito mostra uma marca fixa. Os dois mostram `SeamTransitionOptions` no inspetor.
 struct SeamTransitionButton: View {
     static let width = 24.0

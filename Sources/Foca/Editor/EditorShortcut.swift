@@ -9,7 +9,7 @@ enum EditorShortcut: CaseIterable {
     case undo, redo, itemOptions, split, trimStart, trimEnd, duplicateClip, toggleSource, addZoom, copyFrame, importAudio, delete, deleteCommand, deleteForward
     case deselect, selectAll
     case copy, cut, paste, nudgeBack, nudgeForward, nudgeBackMore, nudgeForwardMore, playRange
-    case markIn, markOut, markClip
+    case markIn, markOut, markClip, pointer, rangeTool, marker, previewCut
     case export, fullScreen, inspector, shortcuts
 
     enum Group: CaseIterable {
@@ -68,6 +68,10 @@ enum EditorShortcut: CaseIterable {
         case .nudgeBackMore: "Empurrar 10 quadros para trás"
         case .nudgeForwardMore: "Empurrar 10 quadros para a frente"
         case .playRange: "Tocar o intervalo"
+        case .pointer: "Ponteiro"
+        case .rangeTool: "Selecionar intervalo"
+        case .marker: "Adicionar ou remover marcador"
+        case .previewCut: "Prévia do corte"
         case .markIn: "Marcar começo do intervalo"
         case .markOut: "Marcar fim do intervalo"
         case .markClip: "Marcar o trecho"
@@ -87,7 +91,7 @@ enum EditorShortcut: CaseIterable {
         case .zoomIn, .zoomOut, .fitTimeline, .zoomToSelection, .snapping, .skimming: .timeline
         case .undo, .redo, .itemOptions, .split, .trimStart, .trimEnd, .duplicateClip, .toggleSource, .addZoom, .copyFrame, .importAudio, .delete, .deleteCommand,
              .deleteForward, .deselect, .selectAll: .editing
-        case .markIn, .markOut, .markClip, .copy, .cut, .paste, .nudgeBack, .nudgeForward, .nudgeBackMore, .nudgeForwardMore: .editing
+        case .pointer, .rangeTool, .marker, .previewCut, .markIn, .markOut, .markClip, .copy, .cut, .paste, .nudgeBack, .nudgeForward, .nudgeBackMore, .nudgeForwardMore: .editing
         case .export, .fullScreen, .inspector, .shortcuts: .window
         }
     }
@@ -139,6 +143,10 @@ enum EditorShortcut: CaseIterable {
         case .nudgeBackMore: KeyboardShortcut(",", modifiers: .option)  // ⇧, chega como "<" e depende do teclado
         case .nudgeForwardMore: KeyboardShortcut(".", modifiers: .option)
         case .playRange: KeyboardShortcut("/", modifiers: [])
+        case .pointer: KeyboardShortcut("a", modifiers: [])
+        case .rangeTool: KeyboardShortcut("r", modifiers: [])
+        case .marker: KeyboardShortcut("m", modifiers: [])
+        case .previewCut: KeyboardShortcut("k", modifiers: .shift)
         case .markIn: KeyboardShortcut("i", modifiers: [])
         case .markOut: KeyboardShortcut("o", modifiers: [])
         case .markClip: KeyboardShortcut("x", modifiers: [])

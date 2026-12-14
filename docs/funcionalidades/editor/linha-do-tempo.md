@@ -18,8 +18,8 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 
 ## Como funciona
 
-- As faixas são **Gravação**, **Zoom**, **Legendas** e **Áudio**. Faixa sem conteúdo não aparece.
-- À esquerda, cada faixa mostra só o ícone (**Gravação**, **Zoom**, **Legendas** e **Áudio**); o nome aparece ao parar o mouse em cima. Os ajustes ficam no inspetor.
+- As faixas são **Gravação**, **Câmera** (opcional), **Zoom**, **Legendas** e **Áudio**. Faixa sem conteúdo não aparece.
+- À esquerda, cada faixa mostra só o ícone. Passe o mouse sobre ele para ver o nome. Os ajustes ficam no inspetor.
 - **⌘B** divide o trecho na agulha. **Q** apaga o que vem antes da agulha no trecho e **W** o que vem depois.
 - Arraste as pontas de um trecho para aparar. Ele pode crescer de volta sobre o que foi cortado.
 - Arraste um trecho para mudar a ordem. **⌘D** duplica o trecho logo depois dele.
@@ -35,15 +35,23 @@ O editor abre com a gravação, os zooms, a legenda e os áudios em poucas faixa
 - Arrastando a agulha ou a régua, o tempo aparece ao lado da cabeça da agulha e a linha amarela do ímã mostra onde ela grudou. Arrastando um trecho para mudar a ordem, o tempo mostra onde ele vai começar.
 - O rótulo da régua sob a cabeça da agulha some, e o último rótulo nunca sai cortado.
 - **A voz se vê.** Cada trecho da Gravação mostra embaixo a onda da sua voz (sem microfone, a do som da tela). Onde você não fala, é uma linha reta: dá para ver onde cortar. A onda acompanha os cortes e a velocidade do trecho.
-- **Intervalo.** Arraste sobre a onda para marcar um pedaço do vídeo, mesmo atravessando vários trechos. **I** marca o começo na agulha, **O** o fim e **X** o trecho sob a agulha. As alças na régua ajustam as pontas, com o ímã. A onda fica toda para isso: as alças de aparar ficam na altura das miniaturas e o botão da emenda, logo acima da onda.
-- Com um intervalo marcado, **Delete** apaga e fecha o buraco, e uma barrinha na régua mostra a duração e oferece **Apagar**, **Manter só isto**, **Velocidade** e **Zoom aqui**. O botão direito dentro dele traz as mesmas ações. **Esc** limpa o intervalo, e com **Repetir** ligado a reprodução fica dentro dele.
+- **Ponteiro (A)** move o trecho inteiro ao arrastar pelas miniaturas ou pela onda de áudio. Na faixa da câmera, clique para levar a agulha até aquele ponto.
+- **Intervalo (R)** marca um intervalo ao arrastar em qualquer faixa, mesmo cruzando cortes de silêncio. Um novo arraste substitui a seleção. Use **⇧ + arraste** para acrescentar outro intervalo. Se eles se sobrepõem, eles se juntam.
+- **I** marca o começo, **O** marca o fim e **X** seleciona o trecho inteiro. Com a prévia sob o mouse, vale o quadro mostrado. Fora dela, vale a agulha. Arraste as alças na régua para conferir o quadro de cada ponta. **N** liga ou desliga o ímã.
+- A barra da seleção mostra a duração total e dá acesso direto a desfazer, refazer, velocidade de reprodução, câmera e microfone. **Reproduzir** (/) toca as partes marcadas. **Prévia do corte** (⇧K) mostra até dois segundos de cada lado da emenda, pulando o que vai sair. Revise cada emenda com as setas ou cancele para voltar sem editar.
+- **Apagar trecho** ou **⌫** remove o que foi marcado e fecha os espaços. Com vários intervalos, **Apagar seleção** remove todos de uma vez. **⌘Z** desfaz em um passo. **Manter só a seleção** faz o inverso.
+- **Ocultar câmera** conserva a tela e a narração. O menu **…** também permite ocultar a tela, silenciar o microfone ou o som do Mac e reativar as fontes disponíveis. A seleção continua marcada após essas ações.
+- Em **…** › **Desfocar área…**, arraste no vídeo e clique em **Desfocar**. A área fica fixa no quadro final durante a seleção. Confira se o conteúdo permanece dentro dela durante movimentos e zooms. **Remover desfoques da seleção** retira as áreas marcadas nesse período.
+- A lupa amplia a seleção. Com a linha do tempo ampliada, arraste na visão geral abaixo da régua para navegar pelo vídeo inteiro.
+- **Miniaturas da câmera** mostra uma faixa adicional em gravações de tela com câmera. O ícone da câmera na barra e o menu **…** alternam essa faixa.
+- **M** adiciona ou remove um marcador na agulha. Clique no marcador para voltar ao ponto. O marcador acompanha o instante da gravação, inclusive nas cópias do trecho.
+- **…** › **Histórico de edições** lista as últimas 30 operações da sessão. Escolher uma restaura o estado anterior a ela. **⌘Z** desfaz a restauração.
 - A barra junta as ações em grupos: desfazer e refazer; **Dividir**, **Apagar antes da agulha** (Q), **Apagar depois da agulha** (W) e **Apagar** (⌫); **Adicionar zoom** e **Adicionar áudio**. O **Ímã** e a **Prévia ao passar o mouse** são modos da linha do tempo e ficam à direita, junto do zoom dela.
-- Passe o mouse sobre **Apagar antes da agulha** ou **Apagar depois da agulha** para ver listras na parte que vai sair. A lixeira apaga o que está escolhido ou o intervalo marcado; sem nada escolhido, ela some. O **Adicionar zoom** é um bloco com as setas de ampliar e um "+": um zoom novo na agulha.
+- Passe o mouse sobre **Apagar antes da agulha** ou **Apagar depois da agulha** para ver listras vermelhas na parte que vai sair da gravação e da câmera. A lixeira apaga o que está escolhido ou o intervalo marcado; sem nada escolhido, ela some. O **Adicionar zoom** é um bloco com as setas de ampliar e um "+": um zoom novo na agulha.
 - A dica da tesoura e o menu **Vídeo** mostram o que ⌘B vai dividir. Com a agulha dentro da frase escolhida, a tesoura divide a frase. Com um áudio escolhido, divide o áudio. Com um intervalo marcado, divide o vídeo nas duas pontas e mantém a marcação. Nos demais casos, divide o vídeo na agulha.
-- Com um intervalo marcado, clicar dentro dele só leva a agulha, para conferir antes de apagar. Clicar fora dele, ou **Esc**, limpa o intervalo.
+- Com um intervalo marcado, clicar dentro dele só leva a agulha, para conferir antes de apagar. No Ponteiro, clicar em outro trecho limpa o intervalo. **Esc** limpa a seleção e volta ao Ponteiro.
 - Os menus de botão direito mostram a tecla de cada ação: **Dividir vídeo na agulha** ⌘B, **Apagar antes da agulha** Q, **Apagar depois da agulha** W, **Duplicar** ⌘D, **Opções…** ↩ e **Apagar** ⌫; no intervalo, **Apagar** ⌫ e **Limpar intervalo** Esc.
-- O menu **Vídeo** também tem **Apagar intervalo**, **Manter só o intervalo**, **Velocidade do intervalo** e **Zoom no intervalo**; **Ampliação** e **Escolher foco** do zoom escolhido; **Dividir frase** e **Juntar com a próxima** da frase escolhida. Os que não valem agora ficam indisponíveis.
-- Na barrinha do intervalo, **Manter só isto** mostra o intervalo cheio entre as duas pontas e o de fora apagado. No tema escuro, o intervalo clareia por dentro e escurece por fora, para se ver de relance.
+- O menu **Vídeo** também tem **Apagar intervalo**, **Manter só a seleção**, **Velocidade do intervalo** e **Zoom no intervalo**; **Ampliação** e **Escolher foco** do zoom escolhido; **Dividir frase** e **Juntar com a próxima** da frase escolhida. Os que não valem agora ficam indisponíveis.
 - O painel de um item diz qual ele é, na ordem do vídeo editado e no tempo dele: "Zoom 3 de 48 · 0:24.1 a 0:27.0". A seta **‹** no alto volta à aba do tipo do item (o zoom à aba Zoom, a frase à Legenda, o áudio à Som), com o item ainda escolhido; o trecho volta à aba em que você estava. As setas **⌃ ⌄** vão para o item anterior e o próximo do mesmo tipo, também nos trechos, e levam a agulha junto.
 - Com vários itens do mesmo tipo escolhidos, o painel diz quantos ("3 trechos") e cada controle muda todos; onde eles diferem, aparece **—**. O **Return** também abre esse painel, e vários zooms, frases ou áudios o mostram no clique. Com tipos misturados, o painel diz quantos itens são e oferece apagá-los.
 - Com trechos escolhidos e uma aba à mostra, uma faixa fina no alto do inspetor mostra o trecho ("Trecho 2 · 0:21.3") e **Opções ›** abre o painel dele.

@@ -10,7 +10,7 @@ extension EditorModel {
         } else {
             playFromSkimmer()
             // Repetir com um intervalo: a reprodução fica nele, a partir do começo se a agulha estava fora.
-            if loops, let range, clock.time < range.start || clock.time >= range.end - frameDuration { seek(to: range.start) }
+            if loops, let range, !ranges.contains(where: { $0.contains(clock.time) }) { seek(to: range.start) }
             if clock.time >= duration - frameDuration / 2 { seek(to: 0) }
             player.rate = Float(playbackRate)
         }

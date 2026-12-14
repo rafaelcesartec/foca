@@ -255,6 +255,56 @@ extension Edits {
         cuts.count { c in keep.contains { $0.start < c.end && c.start < $0.end } }
     }
 
+    /// Guarda só as partes removidas nesta operação, sem os cortes manuais vizinhos.
+    mutating func cutSilences(_ cuts: [TimeRange]) -> Bool {
+        let original = keep
+        guard cut(cuts) else { return false }
+        for clip in original {
+            for cut in cuts where cut.start < clip.end && clip.start < cut.end {
+                var removed = clip
+                removed.start = max(clip.start, cut.start)
+                removed.end = min(clip.end, cut.end)
+                if removed.start - clip.start < Self.minClip { removed.start = clip.start }
+                if clip.end - removed.end < Self.minClip { removed.end = clip.end }
+                removed.transition = .none
+                if !removedSilences.contains(removed) { removedSilences.append(removed) }
+            }
+        }
+        return true
+    }
+
+    /// Só oferece a pausa enquanto a emenda ainda corresponde ao corte original.
+    var restorableSilences: [(index: Int, time: Double, pause: TimeRange)] {
+        guard !removedSilences.isEmpty, !keep.isEmpty else { return [] }
+        let starts = clipEditedStarts + [Timeline(keep: keep).duration]
+        var result: [(index: Int, time: Double, pause: TimeRange)] = []
+        for pause in removedSilences where pause.duration > 0 {
+            guard !keep.contains(where: { $0.start < pause.end && pause.start < $0.end }),
+                  let i = starts.indices.first(where: { i in
+                      (i == 0 || keep[i - 1].end == pause.start) && (i == keep.count || keep[i].start == pause.end)
+                  }) else { continue }
+            result.append((i, starts[i], pause))
+        }
+        return result.sorted { $0.time < $1.time }
+    }
+
+    mutating func restoreSilence(_ pause: TimeRange) -> Double? {
+        guard let entry = restorableSilences.first(where: { $0.pause == pause }) else { return nil }
+        var part = pause
+        // A pausa restaurada respeita as fontes ocultadas dos dois lados.
+        let neighbors = [keep[safe: entry.index - 1], keep[safe: entry.index]].compactMap { $0 }
+        for source in Source.allCases where neighbors.allSatisfy({ $0.sources[source] == false }) {
+            part.sources[source] = false
+            if source == .camera { part.sources[.screen] = true }
+            if source == .screen { part.sources[.camera] = true }
+        }
+        keep.insert(part, at: entry.index)
+        removedSilences.removeAll { $0 == pause }
+        rippleMedia(at: entry.time, by: part.editedDuration)
+        settleMedia()
+        return entry.time
+    }
+
     /// Tira `cuts` (tempos da gravação) dos trechos mantidos, de onde eles aparecerem. O que sobrar menor que `minClip`
     /// some. Falso, sem mudar nada, se não sobraria trecho nenhum.
     @discardableResult

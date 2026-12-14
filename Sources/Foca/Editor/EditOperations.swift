@@ -177,6 +177,7 @@ extension Edits {
                 // do começo do trecho fica com a primeira parte; as que um corte abre no meio nascem em corte seco.
                 if piece.start > cursor { removed.append(TimeRange(start: at + (cursor - range.start) / range.speed, end: at + (piece.start - range.start) / range.speed)) }
                 (piece.speed, piece.ownSpeed) = (range.speed, range.ownSpeed)
+                piece.blurAreas = range.blurAreas
                 (piece.sources, piece.volumes, piece.still) = (range.sources, range.volumes, range.still)
                 if p == 0, !gone { (piece.transition, piece.transitionDuration) = (range.transition, range.transitionDuration) }
                 result.append(piece)
@@ -235,7 +236,7 @@ extension Edits {
         guard let gap = cutAtSeam(i) else { return false }
         trimClip(i - 1, end: gap.end, duration: gap.end)
         let a = keep[i - 1], b = keep[i]
-        if (a.speed, a.ownSpeed, a.sources, a.volumes, a.still) == (b.speed, b.ownSpeed, b.sources, b.volumes, b.still) {
+        if a.blurAreas == b.blurAreas, (a.speed, a.ownSpeed, a.sources, a.volumes, a.still) == (b.speed, b.ownSpeed, b.sources, b.volumes, b.still) {
             keep[i - 1].end = b.end
             keep.remove(at: i)
         }
@@ -651,6 +652,7 @@ extension Edits {
             (autoCamera != old.autoCamera, "Câmera automática"),
             (zoomScale != old.zoomScale, "Ampliação do zoom"),
             (speed != old.speed, "Velocidade"),
+            (markers != old.markers, "Marcadores"),
             (export != old.export, "Exportação"),
         ]
         let names = parts.filter(\.changed).map { String(localized: $0.name) }

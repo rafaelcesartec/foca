@@ -15,7 +15,7 @@ struct ExportPanel: View {
     private var job: ExportJob { model.exportJob }
     private var settings: ExportSettings { model.edits.export }
     private var language: String { model.edits.captions?.language ?? "" }
-    private var range: TimeRange? { exportsRange && !isAnimation ? model.range : nil }
+    private var range: TimeRange? { exportsRange && !isAnimation && model.ranges.count == 1 ? model.range : nil }
     private var duration: Double { range?.duration ?? model.duration }
     private var title: String { range == nil ? model.exportTitle : String(localized: "\(model.exportTitle) (trecho)") }
     private var hasCaptions: Bool { model.edits.captions?.tracks[language]?.isEmpty == false }
@@ -50,7 +50,7 @@ struct ExportPanel: View {
                     }
                 }
                 if isAnimation { animationSettings } else {
-                    if let marked = model.range {
+                    if let marked = model.range, model.ranges.count == 1 {
                         columns(2) {
                             ExportTile(title: "Vídeo inteiro", detail: TimeRange.durationLabel(model.duration), selected: !exportsRange) { exportsRange = false }
                             ExportTile(title: "Intervalo", detail: TimeRange.durationLabel(marked.duration), selected: exportsRange) { exportsRange = true }
@@ -152,7 +152,7 @@ struct ExportPanel: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if model.hasRange { Text("A animação usa o intervalo marcado. Ajuste a duração de 1 a 20 segundos.").font(.caption) }
+        if model.ranges.count == 1 { Text("A animação usa o intervalo marcado. Ajuste a duração de 1 a 20 segundos.").font(.caption) }
         InspectorSwitch(title: "Repetir sem parar", isOn: Binding(get: { settings.gif.loops }, set: { loops in choose { $0.gif.loops = loops } }))
         Text(model.edits.captions?.visible == true ? String(localized: "Sem som. A legenda ligada no editor sai desenhada.") : String(localized: "Sem som."))
             .font(.caption)
@@ -163,7 +163,9 @@ struct ExportPanel: View {
 
     @ViewBuilder
     private var status: some View {
-        if needsCaptions {
+        if model.ranges.count > 1 {
+            Text("Marque um único intervalo para exportar uma seleção.").font(.caption)
+        } else if needsCaptions {
             Text("O intervalo não tem legendas. Escolha Vídeo para exportar só o MP4.")
                 .font(.caption)
         } else if let error = model.rebuildError {
@@ -185,7 +187,7 @@ struct ExportPanel: View {
                 .prominentButtonStyle(glass: false)
                 .clickable()
                 .keyboardShortcut(.defaultAction)
-                .disabled(needsCaptions || (what != .captions && !ready))
+                .disabled((isAnimation && model.ranges.count > 1) || needsCaptions || (what != .captions && !ready))
             }
         }
     }
@@ -196,7 +198,7 @@ struct ExportPanel: View {
     private var buttonTitle: LocalizedStringResource {
         if what == .captions { return "Exportar legenda" }
         if choosesWindow { return "Escolher o trecho" }
-        if !isAnimation, model.hasRange { return exportsRange ? "Exportar intervalo" : "Exportar vídeo inteiro" }
+        if !isAnimation, model.hasRange { return range != nil ? "Exportar intervalo" : "Exportar vídeo inteiro" }
         if job.finished != nil { return "Exportar de novo" }
         return "Exportar vídeo"
     }

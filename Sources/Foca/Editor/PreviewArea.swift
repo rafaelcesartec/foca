@@ -49,6 +49,7 @@ struct PreviewArea: View {
                     Button(EditorShortcut.copyFrame.title, systemImage: "photo.on.rectangle") { model.copyFrame() }
                         .keyboardShortcut(EditorShortcut.copyFrame.shortcut)
                 }
+                .overlay { if model.pickingBlur { BlurPicker(model: model) } }
                 .aspectRatio(size, contentMode: .fit)
                 .clipShape(frameShape)
                 .overlay(frameShape.strokeBorder(.white.opacity(full ? 0 : 0.08), lineWidth: 0.5))
@@ -208,7 +209,7 @@ private struct CaptionHandle: View {
 }
 
 /// AVPlayerLayer sem controles do sistema, proporção mantida e tarja preta.
-private struct PlayerSurface: NSViewRepresentable {
+struct PlayerSurface: NSViewRepresentable {
     let player: AVPlayer
 
     func makeNSView(context: Context) -> PlayerLayerView {
@@ -223,7 +224,7 @@ private struct PlayerSurface: NSViewRepresentable {
     }
 }
 
-private final class PlayerLayerView: NSView {
+final class PlayerLayerView: NSView {
     let playerLayer = AVPlayerLayer()
 
     override init(frame: NSRect) {

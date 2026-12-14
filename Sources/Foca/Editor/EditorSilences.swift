@@ -64,6 +64,25 @@ struct EditorSilences: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            let pauses = model.edits.restorableSilences
+            if !pauses.isEmpty {
+                InspectorBlock(title: "Pausas removidas") {
+                    LazyVStack(spacing: 8) {
+                        ForEach(pauses, id: \.pause) { entry in
+                            HStack {
+                                Button { model.seek(to: entry.time) } label: {
+                                    Label(formatTime(entry.time), systemImage: "scope").monospacedDigit()
+                                }
+                                .buttonStyle(.plain).clickable().tooltip("Ir até a emenda")
+                                Spacer()
+                                Text(TimeRange.durationLabel(entry.pause.editedDuration))
+                                    .foregroundStyle(.secondary).monospacedDigit()
+                                Button("Restaurar") { model.restoreSilence(entry.pause) }.clickable()
+                            }
+                        }
+                    }
+                }
+            }
         }
         // Mede ao abrir a aba: a contagem aparece antes de cortar e muda na hora com a pausa mínima e a chave.
         .task { model.measureSilences() }
@@ -125,12 +144,19 @@ extension EditorModel {
         let cuts = SilenceCuts.unspared(measure.cuts(minimum: minimum, keepActivity: keepActivity), spared: sparedSilences)
         let hits = edits.cutsTouchingKeep(cuts), before = duration
         lastSilenceCut = nil
-        if hits > 0, !change(named: "Cortar silêncios", { $0.cut(cuts) }) {
+        if hits > 0, !change(named: "Cortar silêncios", { $0.cutSilences(cuts) }) {
             problem = String(localized: "Isso cortaria o vídeo inteiro; nada mudou.")
             return
         }
         lastSilenceCut = (hits, before - duration)
         Usage.silencesCut.post(["seconds": .number((before - duration).rounded())])
+    }
+
+    func restoreSilence(_ pause: TimeRange) {
+        if let time = change(named: "Restaurar pausa", { $0.restoreSilence(pause) }) {
+            sparedSilences.append((pause.start + pause.end) / 2)
+            seek(to: time)
+        }
     }
 
     func cancelSilenceCut() { silenceTask?.cancel() }

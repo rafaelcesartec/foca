@@ -21,13 +21,23 @@ extension TimeRange {
     }
 }
 
+extension [TimeRange] {
+    mutating func moveEdge(_ i: Int, start: Bool, to t: Double, duration: Double) {
+        guard indices.contains(i) else { return }
+        let lo = self[safe: i - 1]?.end ?? 0
+        let hi = self[safe: i + 1]?.start ?? duration
+        if start { self[i].start = Swift.max(lo, Swift.min(t, self[i].end - 1.0 / 60)) }
+        else { self[i].end = Swift.min(hi, Swift.max(t, self[i].start + 1.0 / 60)) }
+    }
+}
+
 extension Edits {
     /// Se cada instante do vídeo editado ainda mostra o mesmo ponto da gravação: só assim o intervalo marcado continua
     /// valendo depois de uma edição. Dividir não muda isso (a `Timeline` junta as metades); aparar, apagar, mudar a ordem
     /// ou a velocidade mudam.
     func keepsTiming(of old: Edits) -> Bool {
         let a = Timeline(keep: keep).keep, b = Timeline(keep: old.keep).keep
-        return a.count == b.count && zip(a, b).allSatisfy { $0.start == $1.start && $0.end == $1.end && $0.speed == $1.speed }
+        return a.count == b.count && zip(a, b).allSatisfy { abs($0.start - $1.start) < 1e-9 && abs($0.end - $1.end) < 1e-9 && $0.speed == $1.speed }
     }
 
     /// Divide os trechos nas duas pontas de `range` e devolve, em ordem, os que ficam dentro dele. Uma ponta a menos de
@@ -39,16 +49,83 @@ extension Edits {
         return keep.indices.filter { range.contains(starts[$0] + keep[$0].editedDuration / 2) }
     }
 
-    /// Apaga o intervalo e fecha o buraco, trecho a trecho pelo índice (a cópia de um trecho duplicado fica): zooms e
-    /// legendas somem com o que cobriam e os áudios trazidos andam junto, como num corte. Erro, sem mudar nada, se ele é
-    /// curto demais ou levaria o vídeo inteiro.
+    /// Cada limite pertence ao tempo editado. Uma cópia ou um trecho acelerado só muda onde foi marcado.
+    mutating func splitSelection(_ ranges: [TimeRange]) -> [Int] {
+        let starts = clipEditedStarts
+        var parts: [TimeRange] = [], inside: [Int] = []
+        for (clip, start) in zip(keep, starts) {
+            let end = start + clip.editedDuration
+            let spans = ranges.filter { $0.start < end && $0.end > start }
+            var cursor = clip.start
+            func append(_ until: Double, selected: Bool) {
+                guard until - cursor > 1e-9 else { return }
+                var part = clip
+                part.start = cursor
+                part.end = until
+                if cursor > clip.start { part.transition = .none }
+                if selected { inside.append(parts.count) }
+                parts.append(part)
+                cursor = until
+            }
+            for span in spans {
+                append(clip.start + (span.start - start) * clip.speed, selected: false)
+                append(min(clip.end, clip.start + (span.end - start) * clip.speed), selected: true)
+            }
+            append(clip.end, selected: false)
+        }
+        keep = parts
+        return inside
+    }
+
     mutating func deleteEdited(_ range: TimeRange) throws {
+        try retainSelection([range], keeping: false)
+    }
+
+    /// A prévia e o corte definitivo usam a mesma montagem, inclusive nos intervalos descontínuos.
+    mutating func retainSelection(_ ranges: [TimeRange], keeping: Bool) throws {
+        guard !ranges.isEmpty, ranges.allSatisfy({ $0.duration >= Self.minClip - 1e-9 }) else {
+            throw FocaError.message(String(localized: "O intervalo é curto demais."))
+        }
         var cut = self
-        let inside = cut.splitAround(range)
+        let inside = Set(cut.splitSelection(ranges))
         guard !inside.isEmpty else { throw FocaError.message(String(localized: "O intervalo é curto demais.")) }
-        guard inside.count < cut.keep.count else { throw FocaError.message(String(localized: "Não dá para apagar o vídeo inteiro.")) }
-        cut.delete(Set(inside.map(EditorSelection.clip)))
+        guard keeping || inside.count < cut.keep.count else {
+            throw FocaError.message(String(localized: "Não dá para apagar o vídeo inteiro."))
+        }
+        cut.keepParts { i, part in inside.contains(i) == keeping ? [part] : [] }
         self = cut
+    }
+
+    mutating func setSource(_ source: Source, on: Bool, inEdited ranges: [TimeRange], hasCamera: Bool) {
+        for i in splitSelection(ranges) { setSource(source, on, clip: i, hasCamera: hasCamera) }
+    }
+
+    func hasBlur(inEdited ranges: [TimeRange]) -> Bool {
+        zip(keep, clipEditedStarts).contains { clip, start in
+            !clip.blurAreas.isEmpty && ranges.contains { $0.start < start + clip.editedDuration && start < $0.end }
+        }
+    }
+
+    mutating func blur(_ area: Sides?, inEdited ranges: [TimeRange]) {
+        guard area != nil || hasBlur(inEdited: ranges) else { return }
+        for i in splitSelection(ranges) {
+            if let area { keep[i].blurAreas.append(area) } else { keep[i].blurAreas = [] }
+        }
+    }
+
+    var editedMarkers: [Double] {
+        let timeline = Timeline(keep: keep)
+        return markers.flatMap(timeline.editedTimes).sorted()
+    }
+
+    mutating func toggleMarker(atEdited time: Double, tolerance: Double) {
+        let timeline = Timeline(keep: keep)
+        let t = min(max(0, time), max(0, timeline.duration - 1e-6))
+        if let i = markers.firstIndex(where: { timeline.editedTimes($0).contains { abs($0 - t) <= tolerance } }) {
+            markers.remove(at: i)
+        } else {
+            markers.append(timeline.sourceTime(t))
+        }
     }
 
     /// Divide nas pontas do intervalo e põe `speed` nos trechos de dentro. Devolve onde eles ficaram no vídeo editado: a

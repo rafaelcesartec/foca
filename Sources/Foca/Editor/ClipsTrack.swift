@@ -101,13 +101,8 @@ struct ClipsTrack: View {
         let raised = Set([moving?.i, hover.trim?.i].compactMap { $0 }.map { $0 / Self.chunkSize })
         ZStack(alignment: .leading) {
             Color.clear
-            // O ponteiro dos trechos estreitos demais para ter o seu (a gravação longa ajustada à janela): mão aberta nas
-            // miniaturas, cursor de texto na onda. Embaixo dos trechos: o de um trecho largo fica por cima.
-            VStack(spacing: 0) {
-                Color.clear.grabbable()
-                Color.clear.frame(height: band).cursor(.iBeam)
-            }
-            .frame(width: model.duration * pps)  // só sobre os trechos, nunca no vazio depois do fim
+            // Os trechos estreitos demais para ter ponteiro próprio usam o da faixa.
+            Color.clear.frame(width: model.duration * pps).grabbable()
             // Onde o trecho arrastado vai cair.
             if let moving {
                 let j = model.edits.clipJunction(nearest: moving.at)
@@ -131,7 +126,6 @@ struct ClipsTrack: View {
                 .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
                 .zIndex(1)  // um grupo que subiu não cobre as marcas dos vizinhos do trecho aparado
-            TrimPreview(model: model, pps: pps, visible: visible).zIndex(2)
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
                 let roomy = { (i: Int) in min(keep[i - 1].editedDuration, keep[i].editedDuration) * pps >= SeamTransitionButton.width }
@@ -144,7 +138,7 @@ struct ClipsTrack: View {
                     Seam(model: model, hover: hover, clip: i, transition: keep[i].transition, cut: model.edits.cutAtSeam(i)?.duration,
                          roomy: roomy(i))
                         .frame(maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, band)  // a banda da onda é só dela: marcar intervalo começa até numa emenda
+                        .padding(.bottom, band)
                         .offset(x: starts[i] * pps - SeamTransitionButton.width / 2)
                         .zIndex(1)  // nem as emendas deles
                 }
@@ -206,30 +200,6 @@ private struct ClipChunk: View {
     }
 }
 
-/// Só esta camada acompanha a agulha enquanto o botão está em foco.
-private struct TrimPreview: View {
-    let model: EditorModel
-    let pps: Double
-    let visible: CGRect
-
-    var body: some View {
-        if let action = model.previewTrim,
-           let cut = model.edits.trimmedRange(atEdited: model.clock.time, keepAfter: action == .trimStart) {
-            let x = max(visible.minX, cut.start * pps), end = min(visible.maxX, cut.end * pps)
-            if end > x {
-                let tint = Design.TrackColor.silence
-                tint.opacity(0.35)
-                    .overlay { Stripes().stroke(tint, lineWidth: 1.5) }
-                    .frame(width: end - x)
-                    .clipped()
-                    .offset(x: x)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-}
-
 /// Um trecho da faixa: o bloco com a duração, as alças, o clique e o arrasto para mudar a ordem.
 private struct ClipBlock: View {
     let model: EditorModel
@@ -250,7 +220,7 @@ private struct ClipBlock: View {
 
     var body: some View {
         let width = max(clip.editedDuration * pps - 2, 2)
-        let detailed = width >= detailWidth  // senão, o ponteiro e o balão são os da faixa (`ClipsTrack`)
+        let detailed = width >= detailWidth
         let clipShape = Design.shape(Design.Radius.track)
         let own = clip.hasOwnChoices  // o trecho escolheu fontes ou velocidade diferentes da faixa
         // As miniaturas aparecem por baixo: o bloco é só o contorno, um véu leve e a duração.
@@ -291,16 +261,9 @@ private struct ClipBlock: View {
             .overlay(clipShape.strokeBorder(.white.opacity(0.2), lineWidth: 0.75))
             .selectionRing(selected, in: clipShape)
             .clipShape(clipShape)
-            // Duas áreas que não se cobrem, cada uma com o seu ponteiro: as miniaturas mudam a ordem; a onda marca um intervalo.
-            .overlay(alignment: .top) {
-                Color.clear
-                    .frame(height: max(0, ClipBlock.height - band))
-                    .contentShape(Rectangle())
-                    .grabbable(dragging: dx != nil, when: detailed || dx != nil)
-            }
-            .overlay(alignment: .bottom) { MarkBand(model: model, pps: pps, decorated: detailed).frame(height: band) }
-            // Alças só no trecho escolhido ou sob o mouse, as das pontas também: alças vizinhas não brigam pelo lugar. Só na
-            // altura das miniaturas: a banda da onda fica inteira para marcar intervalo.
+            .contentShape(Rectangle())
+            .grabbable(dragging: dx != nil, when: detailed || dx != nil)
+            // As alças ficam nas miniaturas para deixar livres as marcas de silêncio na onda.
             .overlay(alignment: .topLeading) {
                 ClipGrip(model: model, hover: hover, pps: pps, i: i, start: true, chosen: chosen, width: width)
                     .frame(height: max(0, ClipBlock.height - band))
@@ -367,41 +330,6 @@ private struct ClipAccessibility: ViewModifier {
         case (false, false): String(localized: "Trecho \(i + 1), \(time), velocidade \(speed)")
         case (false, true): String(localized: "Trecho \(i + 1), \(time), velocidade \(speed), com fontes próprias")
         }
-    }
-}
-
-/// A banda da onda num trecho: arrastar nela marca um intervalo, que pode atravessar vários trechos, com o ímã nas
-/// duas pontas. Um clique continua sendo o do trecho (escolher e levar a agulha). Antes do `.offset` do bloco, como os
-/// outros ponteiros.
-private struct MarkBand: View {
-    let model: EditorModel
-    let pps: Double
-    let decorated: Bool  // com ponteiro e balão próprios; num trecho estreito, valem os da faixa
-    @Environment(\.timelineEdgeDrag) private var edgeDrag
-    @State private var marking = false
-
-    var body: some View {
-        Color.clear
-            .contentShape(Rectangle())
-            .cursor(.iBeam, when: decorated)
-            .tooltip("Arraste para marcar um intervalo", when: decorated)
-            .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named(timelineSpace))
-                .onChanged { value in
-                    marking = true
-                    model.beginGesture()  // a guia do ímã e a escala parada; sem edição, não vira passo de desfazer
-                    let from = model.snapped(value.startLocation.x / max(pps, 1e-6), pps: pps, playhead: true)
-                    let to = model.snapped(value.location.x / max(pps, 1e-6), pps: pps, playhead: true)  // a guia fica na ponta que anda
-                    model.range = TimeRange.marked(from: from, to: to, duration: model.duration)
-                    edgeDrag(value.location.x)
-                }
-                .onEnded { _ in finish() })
-            .onDisappear { if marking { finish() } }  // gesto cancelado sem onEnded
-    }
-
-    private func finish() {
-        marking = false
-        model.endGesture()
-        edgeDrag(nil)
     }
 }
 

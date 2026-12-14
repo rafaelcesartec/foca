@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 extension EditorModel {
     /// Uma nova exportação aproveita a marcação. Tentar de novo recupera a janela que falhou.
     func startGIFWindow(reopening previous: ClosedRange<Double>? = nil) {
+        rangeTool = false
         let retry = previous.flatMap { $0.upperBound <= duration ? $0 : nil }
         let window = retry ?? GIFWindow.initial(at: clock.time, duration: duration, range: range)
         if retry == nil, let range, !GIFWindow.lengths.contains(range.duration), duration >= GIFWindow.lengths.lowerBound {

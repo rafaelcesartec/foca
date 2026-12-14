@@ -25,6 +25,8 @@ struct Edits: Codable, Equatable, Sendable {
     /// Tela parada vira só a câmera (ver `isOn`). Vale para o vídeo todo; um trecho com tela ou câmera escolhida à mão
     /// não muda.
     var autoCamera = false
+    var markers: [Double] = []  // instantes da gravação, para acompanharem cortes e mudanças de velocidade
+    var removedSilences: [TimeRange] = []
 
     /// A aparência do apresentador que vale nesta gravação (`CameraStyle.look`). Gravada só a câmera, ela é o vídeo: o
     /// Padrão. Sem câmera gravada sobram o orbe e o Ocultar: Padrão e Desfoque viram o orbe, o que as gravações sem câmera
@@ -59,7 +61,7 @@ struct Edits: Codable, Equatable, Sendable {
 
 extension Edits {
     private enum CodingKeys: String, CodingKey {
-        case keep, speed, zoom, zoomScale, frame, cursor, keystrokes, camera, audio, export, captions, sounds, shown, autoCamera
+        case keep, speed, zoom, zoomScale, frame, cursor, keystrokes, camera, audio, export, captions, sounds, shown, autoCamera, markers, removedSilences
     }
 
     // O `Set` codifica em ordem que muda de um objeto para outro: `shown` vai ordenado, para o edits.json não mudar à toa.
@@ -79,6 +81,8 @@ extension Edits {
         try c.encode(sounds, forKey: .sounds)
         try c.encode(shown.map(\.rawValue).sorted(), forKey: .shown)
         try c.encode(autoCamera, forKey: .autoCamera)
+        try c.encode(markers, forKey: .markers)
+        try c.encode(removedSilences, forKey: .removedSilences)
     }
 
     // Campo que falta fica no padrão: edits.json de versões antigas e os escritos à mão por um agente continuam
@@ -102,6 +106,8 @@ extension Edits {
         captions = try c.decodeIfPresent(Captions.self, forKey: .captions)
         sounds = try c.decodeIfPresent([MediaClip].self, forKey: .sounds) ?? []
         autoCamera = try c.decodeIfPresent(Bool.self, forKey: .autoCamera) ?? false  // antes, a câmera automática era um botão de uma vez
+        markers = try c.decodeIfPresent([Double].self, forKey: .markers) ?? []
+        removedSilences = try c.decodeIfPresent([TimeRange].self, forKey: .removedSilences) ?? []
         // Lido por nome: uma fonte que esta versão não conhece (escrita à mão) é ignorada, sem derrubar o arquivo.
         if let names = try c.decodeIfPresent([String].self, forKey: .shown) {
             shown = Set(names.compactMap(Source.init(rawValue:)))
@@ -221,6 +227,7 @@ struct TimeRange: Equatable, Hashable, Sendable {
     /// Só vale num trecho de `keep`: o volume do som da tela (`system`) e da voz (`microphone`) neste trecho, de 0 a 1,
     /// por cima do da faixa (`AudioMix`). O que falta segue a faixa.
     var volumes: [Edits.Source: Double] = [:]
+    var blurAreas: [Sides] = []  // margens da área no quadro final, em frações
     /// Só vale num trecho de `keep`: a tela ficou parada aqui (`Edits.markStill`). Com a câmera automática ligada, o
     /// trecho mostra só a câmera; a escolha do trecho (`sources`) ganha, e desligar a regra não tira a marca.
     var still = false
@@ -265,7 +272,7 @@ struct TimeRange: Equatable, Hashable, Sendable {
 
 // Na extensão para o init memberwise continuar sintetizado.
 extension TimeRange: Codable {
-    private enum CodingKeys: String, CodingKey { case start, end, speed, ownSpeed, transition, transitionDuration, sources, volumes, still }
+    private enum CodingKeys: String, CodingKey { case start, end, speed, ownSpeed, transition, transitionDuration, sources, volumes, still, blurAreas }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -279,6 +286,7 @@ extension TimeRange: Codable {
         sources = Dictionary(uniqueKeysWithValues: chosen.compactMap { key, on in Edits.Source(rawValue: key).map { ($0, on) } })
         let levels = try c.decodeIfPresent([String: Double].self, forKey: .volumes) ?? [:]
         volumes = Dictionary(uniqueKeysWithValues: levels.compactMap { key, v in Edits.Source(rawValue: key).map { ($0, min(max(v, 0), 1)) } })
+        blurAreas = try c.decodeIfPresent([Sides].self, forKey: .blurAreas) ?? []
         still = try c.decodeIfPresent(Bool.self, forKey: .still) ?? false
     }
 
@@ -294,6 +302,7 @@ extension TimeRange: Codable {
         }
         if !sources.isEmpty { try c.encode(sources, forKey: .sources) }
         if !volumes.isEmpty { try c.encode(volumes, forKey: .volumes) }
+        if !blurAreas.isEmpty { try c.encode(blurAreas, forKey: .blurAreas) }
         if still { try c.encode(still, forKey: .still) }
     }
 }
