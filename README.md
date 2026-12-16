@@ -15,6 +15,8 @@
 
 **Foca is a free, open-source screen recorder for Mac.** Record a walkthrough at your usual pace. Foca zooms in on the controls you click and follows the text as you type. You can adjust every zoom afterward.
 
+Or ask Claude Code or Codex. Your agent records the demo, checks what made it into the video, edits it and adds a presenter. [See how](#record-and-edit-with-your-ai-agent).
+
 ## One recording, two views
 
 Watch the command palette, the Python code, then the output in the terminal. **On the left**, the original recording. **On the right**, the same moments with Foca.

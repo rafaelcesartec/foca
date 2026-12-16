@@ -15,6 +15,8 @@
 
 **O Foca é um gravador de tela para Mac, grátis e de código aberto.** Grave o passo a passo no seu ritmo. O Foca aproxima os controles em que você clica e acompanha o texto enquanto você digita. Depois, dá para ajustar cada zoom.
 
+Ou peça ao Claude Code ou ao Codex: o agente grava a demonstração, confere o que entrou no vídeo, edita e encaixa um apresentador. [Veja como](#grave-e-edite-com-seu-agente-de-ia).
+
 ## A mesma gravação, com e sem o Foca
 
 Repare na paleta de comandos, no código Python e no resultado que aparece no terminal. **À esquerda**, a gravação original. **À direita**, os mesmos instantes com o Foca.
