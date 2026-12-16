@@ -709,3 +709,34 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     let plain = String(decoding: try JSONEncoder().encode(InputEvent(t: 3, x: 0.5, y: 0.5, kind: .key)), as: UTF8.self)
     #expect(!plain.contains("keyLabel") && !plain.contains("modifiers"))
 }
+
+@Test func previaMantemUltimoQuadroAceitoEDescontaPausas() async throws {
+    let project = try temporaryProject()
+    defer { try? FileManager.default.removeItem(at: project.folder.deletingLastPathComponent()) }
+    let writers = try RecordingWriters(project: project, width: 320, height: 240, systemAudio: false, queue: DispatchQueue(label: "previa"))
+    writers.appendScreen(try screenFrame(at: 10, status: .idle))
+    #expect(writers.preview() == nil)
+    writers.appendScreen(try screenFrame(at: 11))
+    let frame = try #require(writers.preview())
+    #expect(frame.time == 0 && frame.image.extent.size == CGSize(width: 320, height: 240))
+    writers.pause(at: time(12))
+    writers.appendScreen(try screenFrame(at: 13))
+    #expect(writers.preview()?.time == 0)
+    writers.resume(at: time(15))
+    #expect(writers.preview()?.time == 1)
+    writers.appendScreen(try screenFrame(at: 16))
+    writers.appendScreen(try screenFrame(at: 17, status: .idle))
+    #expect(writers.preview()?.time == 2)
+    _ = await finish(writers, at: 18)
+    #expect(writers.preview() == nil)
+}
+
+@Test func avisoDeAtividadeForaExigeDoisCliquesRecentesSemCliqueDentro() {
+    let first = InputEvent(t: 2, x: -0.3, y: 0, kind: .down)
+    let second = InputEvent(t: 3, x: 1.2, y: 0, kind: .down)
+    let inside = InputEvent(t: 4, x: 0.2, y: 0.3, kind: .down)
+    #expect(!EventRecorder.activityOutside([first], since: 1))
+    #expect(EventRecorder.activityOutside([first, second], since: 1))
+    #expect(!EventRecorder.activityOutside([first, second], since: 2.5))
+    #expect(!EventRecorder.activityOutside([first, second, inside], since: 1))
+}

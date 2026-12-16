@@ -148,6 +148,19 @@ final class RecordingSession {
     }
 
     private(set) var state = State.idle
+    /// Muda a cada início e cancelamento: um `start` cancelado não mexe no estado de quem veio depois.
+    private(set) var id = UUID()
+    private(set) var config: RecordingConfig?
+    private(set) var hasFrame = false
+    var activityOutside: Bool {
+        guard !isPaused, let active else { return false }
+        return active.events.activityOutside(since: partial?.manifest.pauses.last?.upperBound ?? 0)
+    }
+
+    func preview() async -> (png: Data, time: Double)? {
+        await active?.engine.preview()
+    }
+
     /// Gravando e parado nas pausas: a captura segue ligada, mas nada vai para os arquivos. Não é um `State` para não
     /// mexer em quem já faz `switch` nele.
     private(set) var isPaused = false
@@ -177,17 +190,17 @@ final class RecordingSession {
     @ObservationIgnored private var microphoneWatch: Task<Void, Never>?
     @ObservationIgnored private var microphoneSince = 0.0  // relógio do host: o começo da gravação ou da última volta de uma pausa
     @ObservationIgnored private var tick: Task<Void, Error>?
-    /// Muda a cada início e cancelamento: um `start` cancelado não mexe no estado de quem veio depois.
-    @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var pausedBefore: TimeInterval = 0  // soma das pausas já terminadas
     @ObservationIgnored private var pausedSince: Date?
 
-    func start(_ config: RecordingConfig) async throws {
+    func start(_ config: RecordingConfig, promptForAccessibility: Bool = true) async throws {
         guard state == .idle else { throw FocaError.message(String(localized: "Já existe uma gravação em andamento.")) }
         try Self.checkFreeSpace(in: Library.folder)
         interruption = nil
-        attempt += 1
-        let mine = attempt
+        id = UUID()
+        self.config = config
+        hasFrame = false
+        let mine = id
         // A preparação (permissões, lista de telas) acontece durante o primeiro número da contagem.
         state = config.countdown > 0 ? .countingDown(config.countdown) : .warmingUp
         var project: Project?
@@ -201,7 +214,7 @@ final class RecordingSession {
             let created = try Project.create()
             project = created
             let made = try await CaptureEngine.make(config, project: created) { [weak self] message in
-                self?.interrupted(message)
+                if self?.id == mine { self?.interrupted(message) }
             }
             engine = made
             if let camera = made.camera { willStartCamera?(camera) }
@@ -230,16 +243,21 @@ final class RecordingSession {
                                                  start: Self.hostNow().seconds))
             persistPartial()
             events.onNewCursor = { [weak self] cursors in
+                guard self?.id == mine else { return }
                 self?.partial?.manifest.cursors = cursors
                 self?.persistPartial()
             }
             made.onFirstFrame { [weak self] seconds in
-                self?.partial?.manifest.start = seconds
-                self?.persistPartial()
+                guard let self, self.id == mine, self.partial != nil else { return }
+                self.hasFrame = true
+                self.partial?.manifest.start = seconds
+                self.persistPartial()
             }
             // Só a câmera: não há tela onde cliques e cursor façam sentido.
             if config.target != .camera {
-                AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)  // sem ela, só mouse e cliques
+                if promptForAccessibility {
+                    AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+                }
                 events.start()
             }
             do {
@@ -248,7 +266,7 @@ final class RecordingSession {
                 _ = events.stop()
                 throw error
             }
-            if attempt != mine {  // cancelado enquanto a captura ligava
+            if id != mine {  // cancelado enquanto a captura ligava
                 _ = events.stop()
                 _ = await made.stop(at: Self.hostNow())
                 throw CancellationError()
@@ -266,7 +284,7 @@ final class RecordingSession {
                 if partial?.project == project { partial = nil }
                 try? FileManager.default.removeItem(at: project.folder)
             }
-            if attempt == mine {
+            if id == mine {
                 tick = nil
                 state = .idle
             }
@@ -388,7 +406,7 @@ final class RecordingSession {
     func cancel() {
         switch state {
         case .countingDown, .warmingUp:
-            attempt += 1  // `start` vê, apaga a pasta e sai
+            id = UUID()  // `start` vê, apaga a pasta e sai
             tick?.cancel()
             state = .idle
         case .recording:
@@ -406,8 +424,8 @@ final class RecordingSession {
         }
     }
 
-    private func checkNotCancelled(_ mine: Int) throws {
-        if attempt != mine { throw CancellationError() }
+    private func checkNotCancelled(_ mine: UUID) throws {
+        if id != mine { throw CancellationError() }
     }
 
     /// O stream parou sem pedirmos: fecha os arquivos para o que foi gravado continuar assistível.

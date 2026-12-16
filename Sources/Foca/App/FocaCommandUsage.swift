@@ -6,6 +6,18 @@ extension FocaCommand {
           permissions                          acessos do processo da CLI, sem pedir permissões
           sources                              telas, janelas, microfones e câmeras disponíveis, com IDs
 
+        Gravar pelo app
+          record sources                       fontes disponíveis para o app
+          record status                        estado, permissões do app, sessão, alvo, tempo e avisos
+          record start (--window ID | --display ID) [--countdown 0|3|5]
+                       [--microphone ID] [--camera ID] [--system-audio on|off]
+                                               aguarda o primeiro quadro; por padrão só imagem e contagem zero
+          record preview <sessão> <saída.png>  último quadro bruto aceito e seu tempo, sem substituir arquivo
+          record pause <sessão>                pausa
+          record resume <sessão>               continua
+          record stop <sessão>                 salva e devolve o projeto sem abrir o editor
+          record cancel <sessão> [--discard]   cancela a contagem; --discard confirma apagar a tomada em curso
+
         Ver e achar
           list                                 gravações da página Início
           info <gravação>                      dados da gravação e resumo das edições (fontes desligadas, câmera automática,

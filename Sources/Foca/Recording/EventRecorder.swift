@@ -12,6 +12,22 @@ final class EventRecorder {
     private let cursors: CursorStore
     private let caret: CaretTracker
     private var raw: [InputEvent] = []
+    func activityOutside(since: Double) -> Bool {
+        Self.activityOutside(raw, since: max(since, ProcessInfo.processInfo.systemUptime - 5))
+    }
+
+    nonisolated static func activityOutside(_ events: [InputEvent], since: Double) -> Bool {
+        var clicks = 0
+        for event in events.reversed() {
+            if event.t < since { break }
+            guard event.kind == .down else { continue }
+            if event.isInside { return false }
+            clicks += 1
+            if clicks == 2 { return true }
+        }
+        return false
+    }
+
     private var monitors: [Any] = []
     private var lastCursor: String?
     private var lastCursorCheck = -Double.infinity

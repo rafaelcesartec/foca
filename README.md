@@ -73,7 +73,11 @@ Automatic captions and transcript editing require **macOS 26 or later**. You can
 
 [Explore all features](https://foca.rafaelcesar.com/features/) · [See what's coming](https://foca.rafaelcesar.com/roadmap/)
 
-## Edit with your AI agent
+## Record and edit with your AI agent
+
+> Record a tutorial in the VS Code window. Wait three seconds, check the first action in the preview, then save the project.
+
+An agent with local command access can use `foca record sources` to choose a window or display and `foca record status` to check the app’s permissions. Once recording starts, `foca record preview` shows a raw frame. The camera, microphone and system audio are off by default for CLI recordings. You can pause or stop from the menu bar at any time.
 
 > Make a GIF of the bug from 0:02 to 0:10. Then export a vertical copy of the full demo for Reels.
 

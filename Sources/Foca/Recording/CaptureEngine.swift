@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import ImageIO
 import os
 import ScreenCaptureKit
@@ -245,6 +246,14 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
     /// Chama `handler` (na thread principal) com o PTS do primeiro quadro da tela, que alinha os eventos.
     func onFirstFrame(_ handler: @escaping @MainActor @Sendable (Double) -> Void) {
         writers.onStart = { time in Task { @MainActor in handler(time.seconds) } }
+    }
+
+    /// Só a leitura usa a fila de captura. A compressão do PNG corre fora dela.
+    func preview() async -> (png: Data, time: Double)? {
+        guard let frame = queue.sync(execute: { writers.preview() }),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let png = CIContext().pngRepresentation(of: frame.image, format: .RGBA8, colorSpace: space) else { return nil }
+        return (png, frame.time)
     }
 
     /// O último instante com som no microfone (relógio do host); nil se ainda não houve.

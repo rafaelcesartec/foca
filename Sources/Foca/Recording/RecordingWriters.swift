@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import os
 import ScreenCaptureKit
 import VideoToolbox
@@ -104,9 +105,16 @@ final class RecordingWriters: @unchecked Sendable {
             }
             start = frame.presentationTimeStamp
             screen.writer.startSession(atSourceTime: frame.presentationTimeStamp)
-            onStart?(frame.presentationTimeStamp)
         }
-        if screen.append(frame) { lastFrame = frame } else { checkScreenFailure() }
+        guard screen.append(frame) else { return checkScreenFailure() }
+        if lastFrame == nil, let start { onStart?(start) }
+        lastFrame = frame
+    }
+
+    /// O quadro retido já desconta as pausas. A imagem mantém o buffer vivo até o fim da leitura.
+    func preview() -> (image: CIImage, time: Double)? {
+        guard let start, let lastFrame, let pixels = lastFrame.imageBuffer else { return nil }
+        return (CIImage(cvPixelBuffer: pixels), (lastFrame.presentationTimeStamp - start).seconds)
     }
 
     /// Pausa: tudo que a captura mandar com PTS daqui em diante é descartado. A captura e a câmera seguem ligadas,

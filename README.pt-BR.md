@@ -73,7 +73,11 @@ As legendas automáticas e o corte pela transcrição exigem **macOS 26 ou mais 
 
 [Explorar todos os recursos](https://foca.rafaelcesar.com/pt-br/features/) · [Ver o que vem por aí](https://foca.rafaelcesar.com/pt-br/roadmap/)
 
-## Edite com seu agente de IA
+## Grave e edite com seu agente de IA
+
+> Grave um tutorial na janela do VS Code. Espere três segundos, confira a primeira ação na prévia e salve o projeto.
+
+Um agente com acesso a comandos locais pode escolher uma janela ou tela com `foca record sources` e conferir as permissões do app com `foca record status`. Durante a gravação, `foca record preview` mostra um quadro bruto. Nas gravações iniciadas pelo comando, a câmera, o microfone e o som do Mac começam desligados por padrão. Você pode pausar ou parar pela barra de menus a qualquer momento.
 
 > Faça um GIF do bug de 0:02 a 0:10. Depois, exporte uma cópia da demo inteira na vertical para o Reels.
 

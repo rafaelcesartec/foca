@@ -39,6 +39,7 @@ final class AppModel {
     @ObservationIgnored private var currentTarget = CaptureTarget.display(CGMainDisplayID())
     @ObservationIgnored private var sourcesLoaded = false
     @ObservationIgnored private var starting = false
+    @ObservationIgnored private var recordListener: DispatchSourceRead?
     @ObservationIgnored private var didLaunchCheck = false
     @ObservationIgnored private var askedSharesUsage = false
     // Reaberto sozinho para ficar leve, a pessoa não abriu nada: não pergunta de novo, sobra o botão.
@@ -66,6 +67,8 @@ final class AppModel {
         answerOpenRequests()
         Task.detached(priority: .utility) { AgentSetup.apply() }
         recoverInterrupted()
+        do { recordListener = try RecordingChannel.listen(model: self) }
+        catch { log.error("Canal de gravação: \(error.localizedDescription, privacy: .public)") }
         NotificationCenter.default.addObserver(forName: ExportJob.runningChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.reportActivity() }
         }
@@ -85,7 +88,7 @@ final class AppModel {
                 let item = StatusItem(model: self)
                 self.statusItem = item
                 // Na primeira vez, as opções aparecem sozinhas: o clique na foca grava o que foi escolhido aqui.
-                if UserDefaults.standard.bool(forKey: SettingsKey.agentSetupComplete),
+                if !CommandLine.arguments.contains(Relaunch.argument), UserDefaults.standard.bool(forKey: SettingsKey.agentSetupComplete),
                    self.savedTarget == nil, CGPreflightScreenCaptureAccess() { item.showPanel() }
             }
         }
@@ -196,7 +199,7 @@ final class AppModel {
             didLaunchCheck = true
             let screen = CGPreflightScreenCaptureAccess()
             log.notice("Permissões ao abrir: tela=\(screen) acessibilidade=\(AXIsProcessTrusted())")
-            if !screen { show(.permissions) }
+            if !screen && !CommandLine.arguments.contains(Relaunch.argument) { show(.permissions) }
         }
         askSharesUsage()
         askUpdate()
@@ -276,7 +279,6 @@ final class AppModel {
 
     func start(_ target: CaptureTarget) {
         guard session.state == .idle, !starting else { return }
-        targetHighlight.hide()  // a borda é do Foca e não pode entrar no vídeo
         starting = true
         UserDefaults.standard.set(target.stored, forKey: SettingsKey.lastTarget)
         Task {
@@ -284,11 +286,7 @@ final class AppModel {
             do {
                 if !sourcesLoaded { await refreshSources() }
                 let config = Settings.config(for: target, sources: sources, excludedWindows: [cameraMirror.windowID])
-                currentTarget = config.target  // com o Mac desligado, é a câmera: a contagem e o espelho vão para a tela principal
-                try await session.start(config)
-                Usage.recordingStarted.post(["target": .name(TargetKind(config.target)), "camera": .flag(config.camera != nil),
-                                             "microphone": .flag(config.microphone != nil), "system_audio": .flag(config.systemAudio),
-                                             "countdown": .number(Double(config.countdown))])
+                try await begin(config, promptForAccessibility: true)
             } catch is CancellationError {
                 // Cancelar a contagem é escolha da pessoa, não erro: só volta ao estado parado.
             } catch {
@@ -298,14 +296,44 @@ final class AppModel {
         }
     }
 
+    func startRecording(_ request: RecordingConfig) async throws {
+        guard session.state == .idle, !starting else { throw FocaError.message("Já existe uma gravação em andamento.") }
+        starting = true
+        defer { starting = false }
+        _ = await recovery?.value
+        guard Permission.screen.status == .granted else { throw FocaError.message("Libere a gravação de tela para o Foca.") }
+        if request.camera != nil && Permission.camera.status != .granted { throw FocaError.message("Libere a câmera para o Foca.") }
+        if request.microphone != nil && Permission.microphone.status != .granted { throw FocaError.message("Libere o microfone para o Foca.") }
+        try RecordCommand.validate(request, sources: try await CaptureSources.load())
+        var config = request
+        config.excludedWindows = [cameraMirror.windowID]
+        try await begin(config, promptForAccessibility: false)
+    }
+
+    private func begin(_ config: RecordingConfig, promptForAccessibility: Bool) async throws {
+        targetHighlight.hide()
+        currentTarget = config.target
+        try await session.start(config, promptForAccessibility: promptForAccessibility)
+        Usage.recordingStarted.post(["target": .name(TargetKind(config.target)), "camera": .flag(config.camera != nil),
+                                     "microphone": .flag(config.microphone != nil), "system_audio": .flag(config.systemAudio),
+                                     "countdown": .number(Double(config.countdown))])
+    }
+
+    func stopRecording() async throws -> Project {
+        let seconds = session.elapsed(at: .now)
+        let project = try await session.stop()
+        Usage.recordingFinished.post(["seconds": .number(seconds.rounded())])
+        libraryRevision += 1
+        return project
+    }
+
     func stop() {
         guard case .recording = session.state else { return }
-        let seconds = session.elapsed(at: .now)
+        let id = session.id
         Task {
+            guard session.id == id, case .recording = session.state else { return }
             do {
-                let project = try await session.stop()
-                Usage.recordingFinished.post(["seconds": .number(seconds.rounded())])
-                libraryRevision += 1
+                let project = try await stopRecording()
                 show(.editor(project.folder))
             } catch {
                 Usage.recordingFailed.post(error: error)

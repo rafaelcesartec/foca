@@ -63,6 +63,8 @@ enum FocaCommand {
             print(usage)
         case "version", "--version", "-v":
             print(versionLine())
+        case "record":
+            try await RecordingChannel.send(rest)
         case "permissions":
             guard rest.isEmpty else { throw FocaError.message("Use: foca permissions") }
             output(permissionReport { $0.status })

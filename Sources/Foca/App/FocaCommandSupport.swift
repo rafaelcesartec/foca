@@ -403,8 +403,8 @@ extension FocaCommand {
         return arguments[i + 1]
     }
 
-    static func output(_ value: Any) {
-        guard let data = try? JSONSerialization.data(withJSONObject: rounded(value), options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
+    static func output(_ value: Any, precise: Bool = false) {
+        guard let data = try? JSONSerialization.data(withJSONObject: precise ? value : rounded(value), options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
               let text = String(data: data, encoding: .utf8) else { return }
         print(text)
     }

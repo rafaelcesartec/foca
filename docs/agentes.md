@@ -6,10 +6,10 @@ ensina o fluxo. Não há chat, conta ou modelo de IA dentro do Foca.
 
 ## Estado da implementação
 
-A primeira entrega cobre a configuração inicial, os Ajustes, `permissions`, `sources` e os
-limites originais em `timeline`. O teste em clientes reais ainda está pendente. A operação
-da gravação pela CLI, a prévia ao vivo e a entrada de vídeo do apresentador estão planejadas.
-A skill distribuída com o app descreve só as operações disponíveis.
+A configuração inicial, as consultas de fontes e permissões, o controle da gravação e a prévia
+bruta estão implementados. A linha do tempo informa também os limites originais de cada trecho.
+Ainda faltam a validação por cliente de Computer Use, a cobertura completa da biblioteca e
+a entrada de vídeo do apresentador. A skill distribuída com o app descreve as operações disponíveis.
 
 ## Duas formas de gravar
 
@@ -45,17 +45,18 @@ A skill distribuída com o app descreve só as operações disponíveis.
 
 ### 2. Controle de gravação e conferência ao vivo
 
-Contrato proposto para a próxima entrega. Os comandos disponíveis em cada build ficam em
+Os comandos disponíveis em cada build ficam em
 `foca help` e [no guia da skill](comando-foca.md).
 
 | Operação | Resultado esperado |
 | --- | --- |
+| `record sources` | Listar os IDs vistos pela instância do app que vai gravar. |
 | `record start --window ID --countdown 3` ou `--display ID` | Validar a fonte exata, contagem e dispositivos. Retornar a sessão e a fonte efetiva quando o gravador aceitar o primeiro quadro. |
 | `record status` | Estado, sessão, alvo, tempo útil, fontes, primeiro quadro e avisos. JSON pequeno, sem imagem. |
 | `record preview SESSÃO saída.png` | Último quadro bruto aceito pelo gravador, instante e identificação da sessão. |
 | `record pause SESSÃO` e `record resume SESSÃO` | Estado confirmado. Repetir uma ordem mantém o estado pedido. |
 | `record stop SESSÃO` | Esperar os arquivos fecharem e devolver o caminho do projeto pronto para editar. |
-| `record cancel SESSÃO` | Cancelar a contagem. Descartar uma gravação em curso só com pedido explícito e confirmação. |
+| `record cancel SESSÃO` | Cancelar a contagem. Descartar uma gravação em curso só com pedido explícito e confirmação por `--discard`. |
 
 - A instância do app é dona de uma única RecordingSession. Menu, atalhos e CLI compartilham
   as ações. A CLI termina após a resposta. Usar comunicação local restrita ao usuário, com

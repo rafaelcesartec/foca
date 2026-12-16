@@ -942,3 +942,46 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(Telemetry.activity(recording: false, exporting: false, editing: true) == .editing)
     #expect(Telemetry.activity(recording: false, exporting: false, editing: false) == .idle)
 }
+
+@Test func gravacaoPeloComandoUsaSoAJanelaPedidaPorPadrao() throws {
+    guard case .start(let config) = try RecordCommand(["start", "--window", "42"]) else {
+        Issue.record("Esperava uma gravação")
+        return
+    }
+    #expect(config == RecordingConfig(target: .window(42), systemAudio: false, countdown: 0))
+    let screens = CaptureSources(displays: [.init(id: 42, name: "Monitor", width: 800, height: 600)])
+    #expect(throws: FocaError.self) { try RecordCommand.validate(config, sources: screens) }
+    try RecordCommand.validate(config, sources: .init(windows: [.init(id: 42, app: "Code", title: "Demo")]))
+}
+
+@Test func gravacaoPeloComandoExigeOsDispositivosExatos() throws {
+    let args = ["start", "--countdown", "3", "--display", "7", "--system-audio", "on", "--camera", "cam", "--microphone", "mic"]
+    guard case .start(let config) = try RecordCommand(args) else {
+        Issue.record("Esperava uma gravação")
+        return
+    }
+    #expect(config == RecordingConfig(target: .display(7), systemAudio: true, microphone: "mic", camera: "cam", countdown: 3))
+    var sources = CaptureSources(displays: [.init(id: 7, name: "Monitor", width: 800, height: 600)],
+                                 microphones: [.init(id: "outro", name: "Outro")])
+    #expect(throws: FocaError.self) { try RecordCommand.validate(config, sources: sources) }
+    sources.cameras = [.init(id: "cam", name: "Câmera")]
+    #expect(throws: FocaError.self) { try RecordCommand.validate(config, sources: sources) }
+    sources.microphones.append(.init(id: "mic", name: "Microfone"))
+    try RecordCommand.validate(config, sources: sources)
+}
+
+@Test func comandoDeGravacaoRecusaAmbiguidadeEExigeSessaoParaAlterar() throws {
+    let id = UUID()
+    for args in [[], ["start"], ["start", "--window", "0"], ["start", "--display", "-1"],
+                 ["start", "--window", "1", "--display", "2"], ["start", "--window", "1", "--window", "2"],
+                 ["start", "--display", "1", "--countdown", "2"], ["start", "--window", "1", "--camera"],
+                 ["start", "--window", "1", "--system-audio", "sim"], ["stop"], ["pause", "last"],
+                 ["preview", id.uuidString, "a.mov"], ["resume", id.uuidString, "--discard"], ["cancel", id.uuidString, "sim"]] {
+        #expect(throws: FocaError.self) { try RecordCommand(args) }
+    }
+    guard case .cancel(let session, let discard) = try RecordCommand(["cancel", id.uuidString, "--discard"]) else {
+        Issue.record("Esperava cancelamento com confirmação")
+        return
+    }
+    #expect(session == id && discard)
+}

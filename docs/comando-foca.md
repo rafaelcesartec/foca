@@ -1,6 +1,6 @@
 ---
 name: foca
-description: Consultar as fontes e permissões para gravar, preparar roteiro de narração, editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
+description: Gravar a tela ou uma janela do Mac, conferir a captura ao vivo, pausar, continuar e salvar tutoriais, preparar roteiro de narração, editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem uma gravação, uma demonstração com Computer Use ou para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
 ---
 
 # Comando `foca` (para agentes e scripts)
@@ -48,8 +48,44 @@ Rode um comando que muda a gravação de cada vez, nunca dois em paralelo: os do
 - `foca sources` precisa de acesso à tela. Lista `displays` (id, nome, largura e altura em pontos),
   `windows` (id, app, título), `microphones` e `cameras` (id e nome). Confira a janela pelo app
   e título. IDs valem para a consulta atual. Não envie a lista a serviços de terceiros.
-- Estes comandos só consultam. Nesta versão, use os controles do app para começar e parar.
-  Faça login antes da tomada e use dados de exemplo. Confirme o projeto pelo nome e duração antes de editar.
+
+### Gravar uma demonstração
+
+O agente usa o computador para demonstrar o produto. O Foca cuida da captura. Use o comando
+da instalação escolhida (`foca-dev` para testar o Dev). Os comandos `record` abrem o app em
+segundo plano se necessário. A gravação permanece ativa entre comandos. Evite exibir o terminal,
+as instruções e os dados de login. Prepare uma conta de exemplo antes da tomada.
+
+1. Consulte `foca record status` e `foca record sources`. Esses dois consultam **o app que grava**.
+   Confira em `permissions` se `screen` vale `granted`. Acessibilidade permite registrar teclas e o
+   cursor de texto. Se faltar uma permissão necessária, oriente a pessoa a abrir Permissões no Foca.
+   Se já houver uma sessão, não interfira sem pedido. Selecione o alvo pelo ID, conferindo app
+   e título. Em caso de ambiguidade peça a escolha. Prefira uma janela. Use tela inteira só se
+   for o escopo autorizado, por exemplo para mostrar vários apps.
+2. Use `foca record start --window ID --countdown 3` ou `foca record start --display ID`.
+   A contagem aceita 0 (padrão), 3 ou 5 segundos. Por padrão grava só a imagem. Acrescente
+   `--camera ID`, `--microphone ID` ou `--system-audio on` apenas quando a pessoa pedir.
+   As escolhas valem para esta tomada. Espere `status: recording` e `ready: true` antes de agir.
+   Guarde o identificador `session` da resposta. O alvo vem em `target` como `window:ID` ou
+   `display:ID`. Se houver erro ou demora, consulte o estado antes de repetir.
+3. Com `foca record preview SESSÃO saída.png`, veja o último quadro bruto aceito. Use um caminho
+   novo em uma pasta temporária privada. A resposta traz `file`, `session`, `paused` e `time`
+   em segundos gravados. Confira a primeira imagem, o resultado da primeira ação e mudanças
+   de janela ou diálogo. Uma janela separada pode ficar de fora. Tela parada pode manter
+   o mesmo quadro. A prévia não inclui efeitos, cursor redesenhado nem câmera sobreposta.
+   Remova as prévias temporárias ao terminar.
+4. Entre etapas, `foca record status` informa o tempo útil (`elapsed`), as fontes e os avisos.
+   `activity_outside_capture` indica dois cliques consecutivos fora da área nos últimos 5 s,
+   `microphone_silent` indica microfone silencioso e `interrupted` indica interrupção.
+   Confira o conteúdo antes de prosseguir. Em caso de alvo errado, pause e preserve a tomada.
+   Não amplie o escopo por conta própria.
+5. `foca record pause SESSÃO` pausa e `foca record resume SESSÃO` retoma. Repetir a mesma ordem
+   mantém o estado. Respeite pausas e paradas manuais. Se a sessão mudar, pare de agir.
+   `foca record cancel SESSÃO` cancela a contagem (obtenha o ID por `status`).
+   Com a gravação em curso, só use `cancel SESSÃO --discard` se a pessoa confirmar o descarte.
+6. Termine com `foca record stop SESSÃO`. Espere `status: saved`, confira `foca info` com o
+   caminho `folder` devolvido e diga que a gravação terminou. Para editar, use esse caminho ou
+   `recording`, nunca deduza o projeto por `last`. O editor só abre se você pedir com `foca open`.
 
 ### Roteiro para uma ferramenta de voz ou apresentador
 
