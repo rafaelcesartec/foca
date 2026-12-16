@@ -9,8 +9,8 @@ ensina o fluxo. Não há chat, conta ou modelo de IA dentro do Foca.
 A configuração inicial, as consultas de fontes e permissões, o controle da gravação e a prévia
 bruta estão implementados. A linha do tempo informa os limites originais dos trechos e as anotações.
 A captura de eventos foi verificada com Computer Use do Codex no VS Code. A CLI também controla
-os projetos da biblioteca, os padrões de gravação e os estilos de edição. Ainda faltam a validação
-com outros clientes e mouse físico e a entrada de vídeo do apresentador. A skill distribuída com
+os projetos da biblioteca, os padrões de gravação e os estilos de edição. O apresentador externo entra como clipe editável. Ainda falta validar
+com outros clientes e mouse físico. A skill distribuída com
 o app descreve as operações disponíveis.
 
 ## Duas formas de gravar
@@ -158,6 +158,13 @@ aparece em ambas as cópias depois de duplicar o trecho e some quando removido.
 5. Aceite com e sem legenda, voz isolada e vídeo com áudio, fala mais longa, cena duplicada,
    projeto reaberto e exportação vertical. Conferir sincronismo, ausência de voz duplicada
    e se o rosto cobre o controle demonstrado. O Foca não precisa conhecer a API do fornecedor.
+
+#### Uso no Foca Dev
+
+`narration` organiza as cenas para o agente escrever a fala. `add-presenter` importa o resultado
+local. O clipe reaproveita os controles de mídia, conserva a imagem e a voz juntas e identifica
+o intervalo original de tela para detectar mudanças internas. `media --sync` confirma uma revisão.
+O arquivo externo é copiado para o projeto. O Foca não transmite imagens ou áudios a fornecedores.
 
 ### Exemplo de sincronização
 

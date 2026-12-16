@@ -85,6 +85,8 @@ struct EditorCommands: Commands {
                     .shortcut(.addZoom, typing: typing)
                 ChosenItemCommands(model: editor)
                 TrackCommands(model: editor)
+                Button("Importar apresentador…") { editor?.importingPresenter = true }
+                    .disabled(editor?.info == nil || editor?.info?.kind == .camera)
                 Button(EditorShortcut.importAudio.title) { editor?.chooseMedia(.audio) }
                     .shortcut(.importAudio, typing: typing)
                 // ⌫ é a tecla "delete" do Mac; ⌘⌫ (como no Finder) e ⌦ também apagam (atalhos na janela do editor).

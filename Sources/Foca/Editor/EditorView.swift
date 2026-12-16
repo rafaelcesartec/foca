@@ -128,6 +128,10 @@ struct EditorContent: View {
             model.videoOnly = false
             model.ownsFullScreen = false
         }
+        .fileImporter(isPresented: Binding(get: { model.importingPresenter }, set: { model.importingPresenter = $0 }),
+                      allowedContentTypes: [.movie]) { result in
+            if case .success(let url) = result { model.importPresenter(url) }
+        }
         .fileImporter(isPresented: Binding(get: { model.importing != nil }, set: { if !$0 { model.importing = nil } }),
                       allowedContentTypes: [.audio]) { result in
             if case .success(let url) = result { model.importMedia(url) }

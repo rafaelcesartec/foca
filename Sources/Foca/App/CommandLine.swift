@@ -326,22 +326,46 @@ enum FocaCommand {
             let start = try number("--start", in: rest), from = try number("--from", in: rest), to = try number("--to", in: rest)
             let volume = try number("--volume", in: rest)
             if let volume, !(0...1).contains(volume) { throw FocaError.message("--volume vai de 0 a 1.") }
+            let original = edits.sounds[i]
+            if original.presenter != nil {
+                var flags = rest.dropFirst(2), seen = Set<String>()
+                while let flag = flags.popFirst() {
+                    guard seen.insert(flag).inserted else { throw FocaError.message("Opção repetida: \(flag).") }
+                    if flag == "--sync" { continue }
+                    guard ["--start", "--from", "--to", "--volume", "--audio", "--file"].contains(flag),
+                          let value = flags.popFirst(), !value.hasPrefix("--") else {
+                        throw FocaError.message("Opção inválida ou sem valor: \(flag).")
+                    }
+                }
+                guard [start, from, to].compactMap({ $0 }).allSatisfy({ $0.isFinite && $0 >= 0 }) else {
+                    throw FocaError.message("Use tempos válidos em segundos.")
+                }
+            }
+            let audio = try option("--audio", in: rest)
+            let sync = rest.contains("--sync")
+            if let audio, !["on", "off"].contains(audio) { throw FocaError.message("Use --audio on ou off.") }
+            if original.presenter == nil && (sync || audio != nil) { throw FocaError.message("Escolha um clipe de apresentador.") }
             var length: Double?
             if from != nil || to != nil {
                 let url = project.mediaFolder.appending(path: edits[keyPath: kind.clips][i].file)
                 length = try await AVURLAsset(url: url).load(.duration).seconds
             }
+            var presenter: PresenterImport?
             var replacement: (name: String, length: Double, old: Double)?
             if let path = try option("--file", in: rest) {
                 // Arquivo novo em media/ (o antigo fica para o Desfazer), no mesmo lugar.
-                let old = try await AVURLAsset(url: project.mediaFolder.appending(path: edits[keyPath: kind.clips][i].file))
-                    .load(.duration).seconds
-                let (name, newLength) = try await MediaImport.copy(file(path), into: project)
-                replacement = (name, newLength, old)
+                if original.presenter != nil {
+                    guard from == nil, to == nil, start == nil else { throw FocaError.message("Troque o vídeo antes de movê-lo ou apará-lo.") }
+                    presenter = try await PresenterImport.copy(file(path), into: project, at: original.start, edits: edits,
+                                                                audio: audio.map { $0 == "on" }, replacing: i)
+                } else {
+                    let old = try await AVURLAsset(url: project.mediaFolder.appending(path: original.file)).load(.duration).seconds
+                    let (name, newLength) = try await MediaImport.copy(file(path), into: project)
+                    replacement = (name, newLength, old)
+                }
             }
-            // shortcut: o índice i pode apontar para outro clipe se alguém apagou um antes dele no meio; conferir pelo file se incomodar
             let after = try save(project, edits, events: events, info: info) { after in
-                guard after[keyPath: kind.clips].indices.contains(i) else {
+                guard after.sounds[safe: i] == original else {
                     throw FocaError.message("O clipe \(rest[1]) mudou enquanto o comando rodava; veja foca edits.")
                 }
                 if let start { after.moveMedia(kind, i, toStart: start, videoDuration: Timeline(keep: after.keep).duration) }
@@ -349,12 +373,30 @@ enum FocaCommand {
                     after.resizeMedia(kind, i, start: from, end: to, fileLength: length, videoDuration: Timeline(keep: after.keep).duration)
                 }
                 if let volume { after[keyPath: kind.clips][i].volume = volume }
+                if let presenter {
+                    after.sounds[i].file = presenter.file
+                    after.sounds[i].offset = 0
+                    after.sounds[i].length = presenter.length
+                    after.sounds[i].presenter?.hasAudio = presenter.hasAudio
+                    if !presenter.hasAudio { after.sounds[i].presenter?.usesAudio = false }
+                    after.alignPresenter(i)
+                }
+                if let audio {
+                    guard audio == "off" || after.sounds[i].presenter?.hasAudio == true else {
+                        throw FocaError.message("Esse vídeo não tem áudio.")
+                    }
+                    after.sounds[i].presenter?.usesAudio = audio == "on"
+                }
+                if original.presenter != nil {
+                    try after.checkPresenter(after.sounds[i].span, except: i)
+                    if sync { after.alignPresenter(i) }
+                }
                 if let replacement {
                     after.replaceMedia(kind, i, file: replacement.name, fileLength: replacement.length, oldFileLength: replacement.old,
                                        videoDuration: Timeline(keep: after.keep).duration)
                 }
             }
-            output(["path": rest[1], "clip": json(after[keyPath: kind.clips][i])])
+            output(["path": rest[1], "clip": json(after[keyPath: kind.clips][i]), "needsSync": after.needsSync(i)])
         case "fade":
             guard rest.count >= 4, let fadeIn = Double(rest[2]), let fadeOut = Double(rest[3]) else {
                 throw FocaError.message("Use: foca fade <gravação> audio|sounds[i] <entrada> <saída>")
@@ -441,7 +483,7 @@ enum FocaCommand {
         case "timeline":
             let (_, info, events, edits) = try open(rest)
             output(["duration": Timeline(keep: edits.keep).duration,
-                    "clips": timelineClips(edits),
+                    "clips": timelineClips(edits), "presenters": presenters(edits),
                     "markers": edits.markerPositions(info.marks).map { mark in
                         var item: [String: Any] = ["t": mark.t, "original": mark.original]
                         item["text"] = mark.text
@@ -605,6 +647,12 @@ enum FocaCommand {
                 answer["recording"] = project.name
             }
             output(answer)
+        case "add-presenter":
+            try await addPresenter(rest)
+        case "narration":
+            guard rest.count == 1 else { throw FocaError.message("Use: foca narration <gravação>") }
+            let (_, info, events, edits) = try open(rest)
+            output(narration(edits, events: events, marks: info.marks), precise: true)
         case "add-audio":
             guard rest.count >= 2 else { throw FocaError.message("Use: foca add-audio <gravação> <arquivo> [segundo] [volume]") }
             let (project, info, events, edits) = try open(rest)
@@ -626,6 +674,14 @@ enum FocaCommand {
         case "export":
             guard rest.count >= 2 else { throw FocaError.message("Use: foca export <gravação> <saída.mp4|saída.gif|saída.jxl>") }
             let (project, info, events, saved) = try open(rest)
+            for i in saved.sounds.indices where saved.sounds[i].presenter != nil {
+                let clip = saved.sounds[i]
+                guard FileManager.default.fileExists(atPath: project.mediaFolder.appending(path: clip.file).path) else {
+                    throw FocaError.message("Apresentador ausente: \(clip.file). Troque o arquivo ou remova o clipe antes de exportar.")
+                }
+                try saved.checkPresenter(clip.span, except: i)
+                if saved.needsSync(i) { note("Confira a sincronia de sounds[\(i)] com a tela.") }
+            }
             var edits = saved
             if let raw = try option("--aspect", in: rest) {
                 guard let aspect = FrameStyle.Aspect(argument: raw) else { throw FocaError.message("--aspect é auto (ou original), 16:9, 1:1, 4:5 ou 9:16.") }

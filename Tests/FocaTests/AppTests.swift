@@ -1101,3 +1101,25 @@ private func failure(_ body: () throws -> Any) -> String {
     try run(["remove", id, "--confirm"])
     #expect(book.styles.isEmpty && book.forNewVideos == nil)
 }
+
+@Test func roteiroMostraTemposOriginaisDeCadaCopiaMesmoSemLegenda() throws {
+    var edits = Edits(keep: [TimeRange(start: 6, end: 10, speed: 2), TimeRange(start: 6, end: 10)], zoom: [])
+    edits.markers = [8]
+    let events = [InputEvent(t: 8.5, x: 0.5, y: 0.25, kind: .down)]
+    let result = FocaCommand.narration(edits, events: events, marks: [RecordingMark(t: 8, text: "Abrir")])
+    let scenes = try #require(result["scenes"] as? [[String: Any]])
+    #expect(scenes.compactMap { $0["start"] as? Double } == [0, 1, 2, 4])
+    #expect(scenes.compactMap { $0["mark"] as? String } == ["Abrir", "Abrir"])
+    #expect(scenes.compactMap { $0["originalStart"] as? Double } == [6, 8, 6, 8])
+    #expect(scenes.compactMap { ($0["clicks"] as? [[String: Double]])?.first?["t"] } == [1.25, 4.5])
+    #expect(JSONSerialization.isValidJSONObject(result))
+}
+
+@Test func frasePertoDaMarcaPertenceACenaEmQueMaisTempoAparece() throws {
+    var edits = Edits(keep: [TimeRange(start: 0, end: 6)], zoom: [])
+    edits.markers = [3]
+    edits.captions = Captions(spoken: "pt-BR", lines: [Caption(start: 2.95, end: 5, text: "Resultado")])
+    let result = FocaCommand.narration(edits, events: [], marks: [])
+    let scenes = try #require(result["scenes"] as? [[String: Any]])
+    #expect(scenes.compactMap { $0["text"] as? String } == ["", "Resultado"])
+}

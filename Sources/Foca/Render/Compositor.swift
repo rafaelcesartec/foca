@@ -28,6 +28,7 @@ final class RenderInstruction: NSObject, AVVideoCompositionInstructionProtocol, 
     let passthroughTrackID = kCMPersistentTrackID_Invalid
     let screenTrack: CMPersistentTrackID
     let cameraTrack: CMPersistentTrackID?
+    let presenterTrack: PresenterTrack?
     /// O vídeo de fundo (`Background.video`), em loop na composição; nil com outro fundo.
     let backgroundTrack: CMPersistentTrackID?
     /// Para dissolver: a 2ª trilha da tela, com as sobras de cada emenda, e os trechos (tempo editado) em que ela tem quadro.
@@ -36,17 +37,18 @@ final class RenderInstruction: NSObject, AVVideoCompositionInstructionProtocol, 
     let state: RenderStateBox
 
     init(timeRange: CMTimeRange, screenTrack: CMPersistentTrackID, cameraTrack: CMPersistentTrackID?,
-         backgroundTrack: CMPersistentTrackID? = nil,
+         presenterTrack: PresenterTrack? = nil, backgroundTrack: CMPersistentTrackID? = nil,
          transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?, timeline: Timeline, state: RenderStateBox) {
         self.timeRange = timeRange
         self.screenTrack = screenTrack
         self.cameraTrack = cameraTrack
+        self.presenterTrack = presenterTrack
         self.backgroundTrack = backgroundTrack
         self.transitionTrack = transitionTrack
         self.timeline = timeline
         self.state = state
-        requiredSourceTrackIDs = ([screenTrack] + (cameraTrack.map { [$0] } ?? []) + (backgroundTrack.map { [$0] } ?? [])
-                                  + (transitionTrack.map { [$0.id] } ?? [])).map { NSNumber(value: $0) }
+        requiredSourceTrackIDs = [screenTrack, cameraTrack, presenterTrack?.id, backgroundTrack, transitionTrack?.id]
+            .compactMap { $0 }.map { NSNumber(value: $0) }
     }
 }
 
@@ -110,7 +112,18 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
             let size = CGSize(width: CVPixelBufferGetWidth(output), height: CVPixelBufferGetHeight(output))
             // Nenhuma mistura ou ausência de quadro pode trazer de volta a fonte ocultada.
             let protection = state.protection(atEdited: t)
-            let camera = protection?.sources[.camera] == false ? nil : frame(instruction.cameraTrack)
+            let camera: CIImage?
+            if protection?.sources[.camera] == false {
+                camera = nil
+            } else if state.presenterSpans.contains(where: { $0.contains(t) }) {
+                // Um arquivo ausente não pode revelar a câmera original por baixo.
+                camera = instruction.presenterTrack.flatMap { track in
+                    guard let piece = track.pieces.first(where: { $0.span.contains(t) }) else { return nil }
+                    return frame(track.id).map { PresenterTrack.oriented($0, transform: piece.transform) }
+                }
+            } else {
+                camera = frame(instruction.cameraTrack)
+            }
             let screen = protection?.sources[.screen] == false ? nil : frame(instruction.screenTrack)
             let background = frame(instruction.backgroundTrack), sourceTime = instruction.timeline.sourceTime(t)
             var image = FrameRenderer.image(screen: screen, camera: camera, at: sourceTime, size: size, state: state,

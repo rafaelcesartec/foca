@@ -3401,3 +3401,44 @@ func animacaoCanceladaNaoDeixaArquivoNemApagaOAnterior(format: ExportSettings.Fo
     #expect(top[0] > 20 && top[0] < 235)
     #expect(pixel(result, 99, 25)[0] == 0)
 }
+
+@Test func apresentadorEntraSoNoIntervaloDeleMesmoSemCameraGravada() async throws {
+    let (project, info) = try await syntheticProject()
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    var edits = Edits.initial(info: info, events: [])
+    let media = try await PresenterImport.copy(project.screenURL, into: project, at: 1, edits: edits, length: 1)
+    try edits.addPresenter(media, at: 1, audio: nil, hasCamera: false)
+    edits.camera.position = .middleCenter
+    try project.save(edits)
+    let reloaded = try project.loadEdits(info: info, events: [])
+    let video = try await EditedVideo.make(project: project, info: info, events: [], edits: reloaded)
+    try video.validatePresenters()
+    #expect(video.state.current.shot(atEdited: 0.9) == .screen)
+    #expect(video.state.current.shot(atEdited: 1) == .bubble)
+    #expect(video.state.current.shot(atEdited: 2) == .screen)
+    let mid = try await centerLevel(video, at: 1.5)
+    let later = try await centerLevel(video, at: 2.5)
+    #expect(mid < 75 && later > 130)
+    edits.frame.aspect = .vertical
+    edits.frame.verticalLayout = .split
+    video.update(edits)
+    #expect(video.state.current.shot(atEdited: 1.5) == .split)
+    #expect(video.state.current.shot(atEdited: 2.5) == .screen)
+    try FileManager.default.removeItem(at: project.mediaFolder.appending(path: media.file))
+    let missing = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+    #expect(throws: FocaError.self) { try missing.validatePresenters() }
+}
+
+@Test func apresentadorCalaMicrofoneSoQuandoUsaOAudioImportado() throws {
+    var edits = Edits(keep: [TimeRange(start: 0, end: 6)], zoom: [])
+    try edits.addPresenter(PresenterImport(file: "a.mov", length: 2, hasAudio: true), at: 2, audio: true, hasCamera: false)
+    let inputs = [EditedVideo.AudioInput(track: 1, source: .voice, end: 6),
+                  EditedVideo.AudioInput(track: 2, source: .sound(0), start: 2, end: 4)]
+    let voice = try #require(EditedVideo.mix(inputs, edits: edits, hasCamera: false)?.inputParameters.first)
+    var start: Float = -1, end: Float = -1
+    var span = CMTimeRange.invalid
+    #expect(voice.getVolumeRamp(for: CMTime(seconds: 1.99, preferredTimescale: 60000), startVolume: &start, endVolume: &end, timeRange: &span))
+    #expect(start == 1 && end == 0)
+    #expect(voice.getVolumeRamp(for: CMTime(seconds: 4.01, preferredTimescale: 60000), startVolume: &start, endVolume: &end, timeRange: &span))
+    #expect(start == 0 && end == 1)
+}

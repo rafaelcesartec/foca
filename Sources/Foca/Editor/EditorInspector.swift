@@ -17,7 +17,7 @@ struct EditorInspector: View {
 
     private var tabs: [InspectorGroup] {
         let sound = model.availableSources.contains(.system) || model.availableSources.contains(.microphone)
-        return InspectorGroup.tabs(kind: info.kind, presence: info.hasCamera || info.hasMicrophone,
+        return InspectorGroup.tabs(kind: info.kind, presence: true,
                                    captions: model.edits.captions != nil || info.hasMicrophone || info.hasSystemAudio, sound: sound)
     }
 
@@ -124,7 +124,7 @@ struct EditorInspector: View {
         case .silences: InspectorGroup.silenceSummary(minimum: silenceMinimum, running: model.cuttingSilences, last: model.lastSilenceCut)
         case .sound: InspectorGroup.soundSummary(model.edits.audio, microphone: model.availableSources.contains(.microphone),
                                                  system: info.hasSystemAudio)
-        default: group.summary(model.edits, hasCamera: info.hasCamera, kind: info.kind)
+        default: group.summary(model.edits, hasCamera: info.hasCamera || model.edits.hasPresenter, kind: info.kind)
         }
     }
 

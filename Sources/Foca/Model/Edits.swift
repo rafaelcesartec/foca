@@ -18,7 +18,7 @@ struct Edits: Codable, Equatable, Sendable {
     var audio = AudioMix()
     var export = ExportSettings()
     var captions: Captions?  // nil até a pessoa gerar as legendas
-    var sounds: [MediaClip] = []  // áudios trazidos para o projeto (música, efeitos), por cima do vídeo editado
+    var sounds: [MediaClip] = []  // mídias trazidas para o projeto (áudio, apresentador), por cima do vídeo editado
     /// Fontes ligadas na faixa da gravação inteira (abas Apresentador e Som do inspetor). Um trecho liga ou desliga por cima
     /// (`TimeRange.sources`), e o trecho sempre ganha.
     var shown = Set(Source.allCases)
@@ -34,7 +34,7 @@ struct Edits: Codable, Equatable, Sendable {
     func presenter(_ info: RecordingInfo) -> CameraStyle.Look {
         if info.kind == .camera { return .standard }
         var look = camera.look
-        if !info.hasCamera, look != .hidden { look = .orb }
+        if !info.hasCamera, !hasPresenter, look != .hidden { look = .orb }
         return look == .orb && !info.hasMicrophone ? .hidden : look
     }
 
@@ -169,7 +169,7 @@ extension [TimeRange] {
     }
 }
 
-/// Um áudio trazido para o projeto (música, efeito), em `media/`, no tempo do vídeo editado: cortar trechos antes dele
+/// Um clipe trazido para o projeto (áudio, apresentador), em `media/`, no tempo do vídeo editado: cortar trechos antes dele
 /// o puxa junto; reordenar não.
 struct MediaClip: Codable, Equatable, Sendable {
     var file: String     // nome do arquivo em `media/`
@@ -180,6 +180,7 @@ struct MediaClip: Codable, Equatable, Sendable {
     var lane = 0         // faixa na linha do tempo; áudios em faixas diferentes podem tocar juntos
     var fadeIn = 0.0     // segundos em que o som sobe do zero no começo
     var fadeOut = 0.0    // segundos em que o som desce até o zero no fim
+    var presenter: PresenterClip?
     var language: String?  // a voz dublada desse idioma (BCP 47): só toca com `audio.voice` nele; vem de um projeto de outra versão
 
     init(file: String, start: Double, offset: Double = 0, length: Double, volume: Double = 1, lane: Int = 0,
@@ -203,6 +204,7 @@ struct MediaClip: Codable, Equatable, Sendable {
         lane = try c.decodeIfPresent(Int.self, forKey: .lane) ?? 0
         fadeIn = try c.decodeIfPresent(Double.self, forKey: .fadeIn) ?? 0
         fadeOut = try c.decodeIfPresent(Double.self, forKey: .fadeOut) ?? 0
+        presenter = try c.decodeIfPresent(PresenterClip.self, forKey: .presenter)
         language = try c.decodeIfPresent(String.self, forKey: .language)
     }
 }

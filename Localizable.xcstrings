@@ -480,6 +480,7 @@
       }
     },
     "%@ é um vídeo. O Foca só traz áudio (música ou efeito).": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -503,6 +504,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@是视频。Foca 只能添加音频（音乐或音效）。"
+          }
+        }
+      }
+    },
+    "%@ é um vídeo. Use Importar apresentador.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is a video. Use Import presenter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ es un vídeo. Usa Importar presentador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est une vidéo. Utilisez Importer un présentateur."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ é um vídeo. Use Importar apresentador."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 是视频。请使用“导入演示者视频”。"
           }
         }
       }
@@ -3593,6 +3628,40 @@
         }
       }
     },
+    "Apresentador: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenter: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presentador: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Présentateur : %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apresentador: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演示者：%@"
+          }
+        }
+      }
+    },
     "Ardósia": {
       "localizations": {
         "en": {
@@ -5366,6 +5435,108 @@
         }
       }
     },
+    "Confira a duração do vídeo do apresentador.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the length of the presenter video."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la duración del vídeo del presentador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez la durée de la vidéo du présentateur."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira a duração do vídeo do apresentador."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查演示者视频的时长。"
+          }
+        }
+      }
+    },
+    "Confira a sincronia do apresentador com a tela.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the presenter is in sync with the screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que el presentador esté sincronizado con la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que le présentateur est synchronisé avec l’écran."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira a sincronia do apresentador com a tela."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查演示者视频与屏幕是否同步。"
+          }
+        }
+      }
+    },
+    "Confira o arquivo e o intervalo do apresentador: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the presenter file and time range: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba el archivo y el intervalo del presentador: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez le fichier et la plage du présentateur : %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira o arquivo e o intervalo do apresentador: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查演示者视频文件及时间范围：%@"
+          }
+        }
+      }
+    },
     "Confira se já existe um arquivo ou se falta permissão para alterar estes caminhos.": {
       "localizations": {
         "en": {
@@ -5396,6 +5567,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "请检查以下路径是否已有文件，或是否缺少写入权限。"
+          }
+        }
+      }
+    },
+    "Confirmar sincronia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm sync"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar sincronización"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer la synchronisation"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar sincronia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认同步"
           }
         }
       }
@@ -6498,6 +6703,40 @@
         }
       }
     },
+    "Escolha um arquivo de vídeo para o apresentador.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a video file for the presenter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un archivo de vídeo para el presentador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un fichier vidéo pour le présentateur."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um arquivo de vídeo para o apresentador."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择演示者的视频文件。"
+          }
+        }
+      }
+    },
     "Escolhe esses itens na linha do tempo": {
       "localizations": {
         "en": {
@@ -6834,6 +7073,40 @@
         }
       }
     },
+    "Importar apresentador…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import presenter…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar presentador…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un présentateur…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar apresentador…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入演示者视频…"
+          }
+        }
+      }
+    },
     "Instalar o comando foca-dev": {
       "localizations": {
         "en": {
@@ -6892,6 +7165,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "反转颜色"
+          }
+        }
+      }
+    },
+    "Já existe um apresentador neste intervalo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is already a presenter in this time range."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya hay un presentador en este intervalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a déjà un présentateur dans cet intervalle."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um apresentador neste intervalo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此时间段已有演示者。"
           }
         }
       }
@@ -7490,6 +7797,40 @@
         }
       }
     },
+    "O apresentador passa do fim do vídeo. Escolha um trecho mais curto ou mova a agulha para trás.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The presenter clip runs past the end of the video. Choose a shorter clip or move the playhead back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El presentador supera la duración del vídeo. Elige un clip más corto o retrocede el cabezal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le clip du présentateur dépasse la fin de la vidéo. Choisissez un clip plus court ou reculez la tête de lecture."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O apresentador passa do fim do vídeo. Escolha um trecho mais curto ou mova a agulha para trás."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演示者片段超出了视频时长。请选择更短的片段或将播放头往前移。"
+          }
+        }
+      }
+    },
     "O intervalo é curto demais.": {
       "localizations": {
         "en": {
@@ -7626,6 +7967,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动块的边缘可调整这句的时间。按 Tab 转到下一句。"
+          }
+        }
+      }
+    },
+    "O vídeo entra na agulha. A voz dele substitui o microfone durante o clipe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video starts at the playhead. Its audio replaces the microphone for this clip."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El vídeo empieza en el cabezal. Su audio sustituye al micrófono durante el clip."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vidéo commence à la tête de lecture. Son audio remplace le micro pendant le clip."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O vídeo entra na agulha. A voz dele substitui o microfone durante o clipe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频从播放头位置开始。该片段的声音会替换麦克风录音。"
           }
         }
       }
@@ -24035,6 +24410,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "片段 %lld/%lld · %@ 至 %@"
+          }
+        }
+      }
+    },
+    "Usar a voz do apresentador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use presenter voice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar la voz del presentador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser la voix du présentateur"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar a voz do apresentador"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用演示者的声音"
           }
         }
       }

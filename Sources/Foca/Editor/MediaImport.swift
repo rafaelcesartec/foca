@@ -9,9 +9,9 @@ enum MediaImport {
         guard try await !asset.loadTracks(withMediaType: .audio).isEmpty else {
             throw FocaError.message(String(localized: "\(url.path) não tem áudio."))
         }
-        // O Foca edita só o que gravou: um vídeo de fora não entra, nem só o som dele.
+        // Importar áudio não deve trazer a imagem de um vídeo sem querer.
         guard try await asset.loadTracks(withMediaType: .video).isEmpty else {
-            throw FocaError.message(String(localized: "\(url.lastPathComponent) é um vídeo. O Foca só traz áudio (música ou efeito)."))
+            throw FocaError.message(String(localized: "\(url.lastPathComponent) é um vídeo. Use Importar apresentador."))
         }
         return (try project.addMedia(url), try await asset.load(.duration).seconds)
     }

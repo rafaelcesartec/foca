@@ -3410,3 +3410,58 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     model.redo()
     #expect(model.duration == 7 && model.history.count == 1)
 }
+
+@Test func apresentadorAcompanhaCortesAntesDeleEMarcaMudancaInterna() throws {
+    var e = Edits(keep: [range(0, 12)], zoom: [])
+    let file = PresenterImport(file: "voz.mp4", length: 4, hasAudio: true)
+    try e.addPresenter(file, at: 4, audio: nil, hasCamera: false)
+    #expect(!e.needsSync(0) && e.sounds[0].presenter?.usesAudio == true && !e.camera.mirror)
+    #expect(throws: FocaError.self) { try e.addPresenter(file, at: 5, audio: nil, hasCamera: false) }
+    #expect(throws: FocaError.self) { try e.addPresenter(file, at: 9, audio: nil, hasCamera: false) }
+    try e.deleteEdited(range(1, 2))
+    #expect(e.sounds[0].start == 3 && !e.needsSync(0))
+    try e.deleteEdited(range(4, 5))
+    #expect(e.needsSync(0))
+    e.alignPresenter(0)
+    #expect(!e.needsSync(0))
+    #expect(try JSONDecoder().decode(Edits.self, from: JSONEncoder().encode(e)) == e)
+    e.moveMedia(.audio, 0, toStart: 0, videoDuration: 10)
+    #expect(e.needsSync(0))
+}
+
+@Test func trechoExportadoRecortaApresentadorNaPosicaoDoArquivo() throws {
+    var e = Edits(keep: [range(0, 10)], zoom: [])
+    let file = PresenterImport(file: "vídeo.mov", length: 5, hasAudio: false)
+    try e.addPresenter(file, at: 2, audio: nil, hasCamera: false)
+    let excerpt = try e.excerpt(fromEdited: 3, to: 5)
+    let clip = try #require(excerpt.sounds.first)
+    #expect(clip.start == 0 && clip.length == 2 && clip.offset == 1 && !excerpt.needsSync(0))
+    #expect(try e.excerpt(fromEdited: 8, to: 9).sounds.isEmpty)
+    #expect(e.splitMedia(.audio, 0, at: 4) == 1)
+    #expect(!e.needsSync(0) && !e.needsSync(1))
+    #expect(e.sounds[1].offset == 2 && e.sounds[1].presenter?.usesAudio == false)
+}
+
+@Test func apresentadorDuplicadoMantemReferenciaESinalizaMudancaDeVelocidade() throws {
+    var e = Edits(keep: [range(0, 4), range(0, 4)], zoom: [])
+    try e.addPresenter(PresenterImport(file: "cena.mp4", length: 2, hasAudio: true), at: 5, audio: false, hasCamera: true)
+    #expect(!e.needsSync(0) && e.sounds[0].presenter?.usesAudio == false)
+    e.setSpeed(0, 2)
+    #expect(e.sounds[0].start == 3 && !e.needsSync(0))
+    e.setSpeed(1, 2)
+    #expect(e.needsSync(0))
+}
+
+@Test func importarApresentadorPreservaACameraOcultaESeparaAsFaixas() throws {
+    var edits = Edits(keep: [range(0, 10)], zoom: [])
+    edits.camera.look = .hidden
+    edits.shown.remove(.camera)
+    let media = PresenterImport(file: "animado.mov", length: 2, hasAudio: false)
+    try edits.addPresenter(media, at: 1, audio: nil, hasCamera: true)
+    edits.addMedia(.audio, file: "aviso.wav", fileLength: 1, at: 4, videoDuration: 10)
+    try edits.addPresenter(media, at: 6, audio: nil, hasCamera: true)
+    #expect(edits.camera.look == .hidden && !edits.shown.contains(.camera))
+    #expect(edits.sounds.map(\.lane) == [0, 1, 0])
+    let moved = edits.moveMedia(.audio, 1, toLane: 0, start: 4, videoDuration: 10)
+    #expect(!moved)
+}

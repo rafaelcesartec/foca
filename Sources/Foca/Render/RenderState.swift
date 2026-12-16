@@ -42,7 +42,8 @@ final class RenderState: Sendable {
     private let screenOff: [TimeRange], cameraOff: [TimeRange]
     private let protectedClips: [(span: TimeRange, clip: TimeRange)]
     /// Se há câmera gravada, e se o orbe vale (`Edits.presenter`): ele ocupa o lugar da câmera onde ela não aparece.
-    private let hasCamera: Bool, orb: Bool
+    private let orb: Bool
+    let presenterSpans: [TimeRange]
     // As entradas dos caminhos acima, para o próximo estado saber se pode reaproveitá-los.
     private let zoomInput: [ZoomSegment]
     private let cameraViewRatio: SIMD2<Double>
@@ -82,15 +83,18 @@ final class RenderState: Sendable {
         keystrokeImages = previous?.keystrokeImages ?? KeystrokeImages()
         keystrokes = previous.flatMap { KeystrokeTrack.sameTrack($0.keystrokeStyle, edits.keystrokes) ? $0.keystrokes : nil }
             ?? KeystrokeTrack(events: events, style: edits.keystrokes)
-        let hasCamera = info.hasCamera, orb = cameraStyle.look == .orb, cameraOnly = info.kind == .camera
-        (self.hasCamera, self.orb) = (hasCamera, orb)
+        let spans = edits.sounds.filter { $0.presenter != nil }.map(\.span)
+        presenterSpans = spans
+        let hasCamera = info.hasCamera || !spans.isEmpty, orb = cameraStyle.look == .orb, cameraOnly = info.kind == .camera
+        self.orb = orb
         protectedClips = zip(edits.keep, edits.clipEditedStarts).compactMap { clip, start in
             var protected = clip
-            if !info.hasCamera || info.kind == .camera { protected.sources = [:] }
+            if !info.hasCamera { protected.sources[.screen] = nil }
+            if !hasCamera || info.kind == .camera { protected.sources = [:] }
             guard !clip.blurAreas.isEmpty || protected.sources[.screen] == false || protected.sources[.camera] == false else { return nil }
             return (TimeRange(start: start, end: start + clip.editedDuration), protected)
         }
-        let screenOff = edits.offPieces(.screen, hasCamera: hasCamera)
+        let screenOff = edits.offPieces(.screen, hasCamera: info.hasCamera)
         let cameraOff = edits.offPieces(.camera, hasCamera: hasCamera)
         (self.screenOff, self.cameraOff) = (screenOff, cameraOff)
         let timeline = Timeline(keep: edits.keep)
@@ -100,7 +104,7 @@ final class RenderState: Sendable {
             ?? voice?.edited(timeline.keep)
         let probe = { (t: Double) in
             Self.shot(screen: !screenOff.contains { $0.contains(t) }, camera: !cameraOff.contains { $0.contains(t) },
-                      hasCamera: hasCamera, orb: orb, cameraOnly: cameraOnly, stacked: frame.stacked)
+                      hasCamera: info.hasCamera || spans.contains { $0.contains(t) }, orb: orb, cameraOnly: cameraOnly, stacked: frame.stacked)
         }
         let bounds = Set((screenOff + cameraOff).flatMap { [$0.start, $0.end] }).filter { $0 > 0 && $0 < timeline.duration }.sorted()
         shotChanges = bounds.compactMap { at in
@@ -153,7 +157,8 @@ final class RenderState: Sendable {
     /// O plano no instante `t` do vídeo editado: um trecho duplicado pode mostrar outra coisa em cada cópia.
     func shot(atEdited t: Double) -> Shot {
         Self.shot(screen: !screenOff.contains { $0.contains(t) }, camera: !cameraOff.contains { $0.contains(t) },
-                  hasCamera: hasCamera, orb: orb, cameraOnly: info.kind == .camera, stacked: frame.stacked)
+                  hasCamera: info.hasCamera || presenterSpans.contains { $0.contains(t) }, orb: orb,
+                  cameraOnly: info.kind == .camera, stacked: frame.stacked)
     }
 
     /// Sempre a tela ou a câmera de verdade. Com a câmera ligada: dividido no 9:16 Dividido e bolha nos outros se a tela

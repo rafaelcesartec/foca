@@ -88,6 +88,8 @@ foca export last bug.gif --start 2 --end 10
 foca export last demo.mp4 --aspect 9:16 --resolution 1080
 ```
 
+Depois de editar, use `foca narration` com o ID do projeto para organizar o roteiro por cena. Importe um vídeo gerado na ferramenta de sua escolha com `foca add-presenter` ou em **Vídeo → Importar apresentador**. A voz do vídeo substitui o microfone durante o clipe. Para manter a voz original use `--audio off`.
+
 Busque projetos com `foca list --search tutorial`. Use o campo `name` com `foca project duplicate` para editar uma cópia. Consulte os padrões de gravação com `foca settings` e os estilos salvos com `foca styles`.
 
 Na primeira abertura ou em Ajustes → Agentes, escolha onde instalar a skill do Foca. O Claude Code usa `.claude`. Codex, Antigravity e Grok Build podem compartilhar a pasta `.agents`. Se pedir ao agente para editar o projeto, você vê as mudanças no editor aberto e pode desfazê-las.

@@ -4,7 +4,7 @@ import Foundation
 
 /// Músicas e efeitos, por cima do som. Os tempos são do vídeo editado: cortar, apagar, aparar e duplicar trechos
 /// empurram o que vem depois (`rippleMedia`); reordenar não.
-// shortcut: um caso só desde que vídeos importados saíram; trocar `kind` por `sounds` direto quando o editor não usar mais.
+// Os apresentadores usam os mesmos clipes, com imagem e voz ligadas no tempo editado.
 enum MediaKind: Sendable {
     case audio
 
@@ -27,10 +27,10 @@ extension Edits {
 
     /// A primeira faixa, a partir de `first`, sem nada tocando em `range` e só com música e efeito (sem voz dublada);
     /// uma faixa sem clipes serve.
-    func freeLane(_ kind: MediaKind, _ range: TimeRange, from first: Int = 0) -> Int {
+    func freeLane(_ kind: MediaKind, _ range: TimeRange, from first: Int = 0, presenter: Bool = false) -> Int {
         let clips = self[keyPath: kind.clips]
         var lane = first
-        while !clips.allSatisfy({ $0.lane != lane || ($0.language == nil && !($0.start < range.end && range.start < $0.start + $0.length)) }) {
+        while !clips.allSatisfy({ $0.lane != lane || ($0.language == nil && ($0.presenter != nil) == presenter && !($0.start < range.end && range.start < $0.start + $0.length)) }) {
             lane += 1
         }
         return lane
@@ -70,7 +70,9 @@ extension Edits {
         for i in clips.indices {
             clips[i].start = min(clips[i].start, last)
             let c = clips[i]
-            let busy = { (lane: Int) in clips[..<i].contains { $0.lane == lane && $0.start < c.start + c.length && c.start < $0.start + $0.length } }
+            let busy = { (lane: Int) in clips[..<i].contains {
+                $0.lane == lane && (($0.presenter == nil) != (c.presenter == nil) || $0.start < c.span.end && c.start < $0.span.end)
+            } }
             while busy(clips[i].lane) { clips[i].lane += 1 }
         }
         sounds = clips
@@ -107,6 +109,7 @@ extension Edits {
     mutating func moveMedia(_ kind: MediaKind, _ i: Int, toLane lane: Int, start: Double, videoDuration: Double) -> Bool {
         let clips = self[keyPath: kind.clips]
         guard clips.indices.contains(i) else { return false }
+        guard !clips.contains(where: { $0.lane == lane && ($0.presenter == nil) != (clips[i].presenter == nil) }) else { return false }
         let s = min(max(0, start), max(0, videoDuration - Self.minClip)), end = s + clips[i].length
         guard !clips.indices.contains(where: { $0 != i && clips[$0].lane == lane && clips[$0].start < end && s < clips[$0].start + clips[$0].length })
         else { return false }

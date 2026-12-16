@@ -69,12 +69,15 @@ struct MediaTrack: View {
             shape
                 .fill(Design.TrackColor.audio)
                 .overlay {
-                    WaveformView(url: model.project.mediaFolder.appending(path: clip.file), from: clip.offset, pps: pps, span: span)
+                    if clip.presenter?.usesAudio != false {
+                        WaveformView(url: model.project.mediaFolder.appending(path: clip.file), from: clip.offset, pps: pps, span: span)
+                    }
                 }
                 .overlay(alignment: .bottomLeading) {
                     // Começa depois da bolinha do fade de entrada e não pega o clique: a bolinha fica livre para arrastar.
                     let knob = min(max(clip.fadeIn * pps, FadeOverlay.inset), width - FadeOverlay.inset)
-                    Label(clip.file, systemImage: "music.note")
+                    let icon = clip.presenter == nil ? "music.note" : model.edits.needsSync(i) ? "exclamationmark.triangle" : "person.crop.circle"
+                    Label(clip.file, systemImage: icon)
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -86,9 +89,11 @@ struct MediaTrack: View {
                         .allowsHitTesting(false)
                 }
                 .overlay {  // por cima do nome
-                    FadeOverlay(fadeIn: clip.fadeIn, fadeOut: clip.fadeOut, pps: pps) { fadeIn, fadeOut in
-                        model.drag { $0.setFade(kind, i, in: fadeIn, out: fadeOut) }
-                    } end: { model.endGesture() }
+                    if clip.presenter?.usesAudio != false {
+                        FadeOverlay(fadeIn: clip.fadeIn, fadeOut: clip.fadeOut, pps: pps) { fadeIn, fadeOut in
+                            model.drag { $0.setFade(kind, i, in: fadeIn, out: fadeOut) }
+                        } end: { model.endGesture() }
+                    }
                 }
                 .overlay(shape.strokeBorder(.white.opacity(0.2), lineWidth: 0.75))
                 .selectionRing(selected, in: shape)
@@ -130,7 +135,7 @@ struct MediaTrack: View {
                     withAnimation(Design.snappy(reduceMotion)) { hovering = inside }
                 }
                 .accessibilityElement()
-                .accessibilityLabel("Áudio: \(clip.file)")
+                .accessibilityLabel(clip.presenter == nil ? Text("Áudio: \(clip.file)") : Text("Apresentador: \(clip.file)"))
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                 .accessibilityAction { model.click(.media(kind, i), at: clip.start, count: 1, shift: false, command: false) }
                 .itemOptions(.media(kind, i), model: model)

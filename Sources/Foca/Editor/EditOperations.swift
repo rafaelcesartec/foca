@@ -115,6 +115,24 @@ extension Edits {
         guard !clips.isEmpty, clips.allSatisfy(keep.indices.contains) else { return self }
         var copy = self
         copy.delete(Set(keep.indices.filter { !clips.contains($0) }.map(EditorSelection.clip)))
+        if hasPresenter {
+            copy.sounds.removeAll { $0.presenter != nil }
+            var to = 0.0
+            for (i, at) in clipEditedStarts.enumerated() where clips.contains(i) {
+                let duration = keep[i].editedDuration
+                for var clip in sounds where clip.presenter != nil {
+                    let lo = max(at, clip.start), hi = min(at + duration, clip.span.end)
+                    guard hi > lo + 1e-8 else { continue }
+                    if lo > clip.start { clip.fadeIn = 0 }
+                    if hi < clip.span.end { clip.fadeOut = 0 }
+                    clip.offset += lo - clip.start
+                    clip.start = to + (lo - at)
+                    clip.length = hi - lo
+                    copy.sounds.append(clip)
+                }
+                to += duration
+            }
+        }
         return copy
     }
 

@@ -45,6 +45,7 @@ final class EditorModel {
     var previewTrim: EditorShortcut?
     var exporting = false  // balão de exportação (popover do botão Exportar); fica aqui para o menu também abri-lo
     let exportJob = ExportJob()  // em segundo plano: a sheet só escolhe e começa
+    var importingPresenter = false
     var importing: MediaKind?  // seletor de arquivo de áudio ou vídeo; idem
     var showingShortcuts = false  // folha de atalhos (⌘/); idem
     var editingCaptions = false  // folha de corrigir o texto das legendas; idem

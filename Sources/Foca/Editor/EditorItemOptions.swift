@@ -230,19 +230,42 @@ struct EditorItemOptions: View {
     private func media(_ kind: MediaKind, _ i: Int, _ targets: [Int]) -> some View {
         let clips = targets.compactMap { model.edits[keyPath: kind.clips][safe: $0] }
         let fadeRange = 0...max(0.1, min(5, clips.map(\.length).min() ?? 5))
-        heading(.media(kind, i), count: targets.count)
+        if targets.count == 1, let clip = clips.first, clip.presenter != nil {
+            Text("Apresentador").font(.headline).accessibilityAddTraits(.isHeader)
+            Text(verbatim: "\(formatTime(clip.start)) – \(formatTime(clip.span.end))")
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        } else {
+            heading(.media(kind, i), count: targets.count)
+        }
         if targets.count == 1, let clip = clips.first {
+            if let presenter = clip.presenter {
+                if presenter.hasAudio {
+                    InspectorSwitch(title: "Usar a voz do apresentador", isOn: Binding(get: { presenter.usesAudio }, set: { on in
+                        model.change { if $0.sounds.indices.contains(i) { $0.sounds[i].presenter?.usesAudio = on } }
+                    }))
+                }
+                if model.edits.overlapsPresenter(clip.span, except: i) {
+                    note("Já existe um apresentador neste intervalo.")
+                } else if clip.span.end > model.duration + 0.001 {
+                    note("O apresentador passa do fim do vídeo. Escolha um trecho mais curto ou mova a agulha para trás.")
+                } else if model.edits.needsSync(i) {
+                    note("Confira a sincronia do apresentador com a tela.")
+                    Button("Confirmar sincronia") { model.change { $0.alignPresenter(i) } }.clickable()
+                }
+            }
             Text(verbatim: clip.file)  // o nome do arquivo não se traduz
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
         }
-        ValueSlider(title: "Volume", value: mediaValue(kind, i, \.volume, targets) { edits, j, v in
-                        if edits[keyPath: kind.clips].indices.contains(j) { edits[keyPath: kind.clips][j].volume = min(max(v, 0), 1) }
-                    },
-                    range: 0...1, format: .percent, editing: gesture, mixed: clips.map(\.volume).shared == nil)
-        ValueSlider(title: "Entrada suave", value: mediaValue(kind, i, \.fadeIn, targets) { $0.setFade(kind, $1, in: $2) },
-                    range: fadeRange, format: .seconds, editing: gesture, mixed: clips.map(\.fadeIn).shared == nil)
-        ValueSlider(title: "Saída suave", value: mediaValue(kind, i, \.fadeOut, targets) { $0.setFade(kind, $1, out: $2) },
-                    range: fadeRange, format: .seconds, editing: gesture, mixed: clips.map(\.fadeOut).shared == nil)
+        if clips.contains(where: { $0.presenter?.usesAudio != false }) {
+            ValueSlider(title: "Volume", value: mediaValue(kind, i, \.volume, targets) { edits, j, v in
+                            if edits[keyPath: kind.clips].indices.contains(j) { edits[keyPath: kind.clips][j].volume = min(max(v, 0), 1) }
+                        },
+                        range: 0...1, format: .percent, editing: gesture, mixed: clips.map(\.volume).shared == nil)
+            ValueSlider(title: "Entrada suave", value: mediaValue(kind, i, \.fadeIn, targets) { $0.setFade(kind, $1, in: $2) },
+                        range: fadeRange, format: .seconds, editing: gesture, mixed: clips.map(\.fadeIn).shared == nil)
+            ValueSlider(title: "Saída suave", value: mediaValue(kind, i, \.fadeOut, targets) { $0.setFade(kind, $1, out: $2) },
+                        range: fadeRange, format: .seconds, editing: gesture, mixed: clips.map(\.fadeOut).shared == nil)
+        }
     }
 
     /// Um campo do clipe `i`, gravado em todos os `targets`; lê 0 se ele acabou de ser apagado com o painel ainda na tela.

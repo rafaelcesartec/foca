@@ -27,6 +27,13 @@ extension FocaCommand {
                                                recordsMac, cameraOn, microphoneOn, systemAudio, showsFoca, showsMirror e showsInDock on|off
                                                appearance light|dark|system
 
+        Narração e apresentador
+          narration <gravação>                 cenas, marcações, texto, cliques e tempos para preparar a fala
+          add-presenter <gravação> <vídeo> [segundo] [--audio on|off] [--length segundos]
+                                               importa na edição. Com som, substitui a voz original só no intervalo
+          media <gravação> sounds[i] [--audio on|off] [--sync]
+                                               escolhe a voz ou confirma o alinhamento do apresentador
+
         Ver e achar
           list [--search texto] [--period all|week|month] [--sort created|edited|name] [--reverse]
                                                gravações da página Início, com o ID em name

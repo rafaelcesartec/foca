@@ -11,6 +11,7 @@ enum Exporter {
     /// `progress` recebe valores de 0 a 1, de qualquer thread. Cancelável pela Task.
     static func export(_ video: EditedVideo, range: TimeRange? = nil, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL,
                        progress: @escaping @Sendable (Double) -> Void) async throws {
+        try video.validatePresenters()
         if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
             throw FocaError.message(String(localized: "\(url.path) é uma pasta; diga o arquivo .\(settings.format.rawValue)."))
         }

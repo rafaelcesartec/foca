@@ -63,8 +63,7 @@ struct EditorTimeline: View {
             }
             ScrollView(.vertical) {
                 HStack(spacing: 0) {
-                    TrackLabels(model: model, showsCamera: showsCamera, filmHeight: Self.filmHeight, showsCaptions: showsCaptions,
-                                soundLanes: model.edits.soundLanes.count)
+                    TrackLabels(model: model, showsCamera: showsCamera, filmHeight: Self.filmHeight, showsCaptions: showsCaptions)
                         .frame(width: labels)
                     Rectangle()
                         .fill(Design.Surface.divider)
@@ -502,7 +501,6 @@ private struct TrackLabels: View {
     let showsCamera: Bool
     let filmHeight: Double
     let showsCaptions: Bool
-    let soundLanes: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -511,7 +509,11 @@ private struct TrackLabels: View {
             label("Zoom", InspectorGroup.zoom.symbol).frame(height: EditorTimeline.laneHeight)
             // O rótulo tem a mesma condição da faixa, para as duas colunas ficarem alinhadas.
             if showsCaptions { label("Legendas", "captions.bubble").frame(height: EditorTimeline.laneHeight) }
-            ForEach(0..<soundLanes, id: \.self) { _ in label("Áudio", "music.note").frame(height: EditorTimeline.laneHeight) }
+            ForEach(model.edits.soundLanes, id: \.self) { lane in
+                let presenter = model.edits.sounds.contains { $0.lane == lane && $0.presenter != nil }
+                label(presenter ? "Apresentador" : "Áudio", presenter ? "person.crop.circle" : "music.note")
+                    .frame(height: EditorTimeline.laneHeight)
+            }
             if model.draggingFile { Color.clear.frame(height: 36) }  // a linha de soltar numa faixa nova
         }
         .padding(.top, 2)

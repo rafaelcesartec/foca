@@ -71,11 +71,12 @@ extension Edits {
             return pasted.compactMap { c in lines.firstIndex(of: c).map(EditorSelection.caption) }
         case .sounds(let list):
             guard let first = list.first, video >= Self.minClip else { return [] }
-            return list.map { clip in
+            return list.compactMap { clip in
                 var copy = clip
                 copy.start = min(max(0, edited + clip.start - first.start), video - Self.minClip)
                 copy.length = min(clip.length, video - copy.start)
-                copy.lane = freeLane(.audio, TimeRange(start: copy.start, end: copy.start + copy.length), from: lanes ? clip.lane : 0)
+                if copy.presenter != nil && overlapsPresenter(copy.span) { return nil }
+                copy.lane = freeLane(.audio, copy.span, from: lanes ? clip.lane : 0, presenter: copy.presenter != nil)
                 sounds.append(copy)
                 return .media(.audio, sounds.count - 1)
             }

@@ -25,6 +25,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
     private let clickPacks: [URL]  // o mesmo para o pacote de efeito de clique
     private let screenTrack: CMPersistentTrackID
     private let cameraTrack: CMPersistentTrackID?
+    private let presenterTrack: PresenterTrack?
     private let backgroundTrack: CMPersistentTrackID?
     private let transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?
     private let inputs: [AudioInput]
@@ -55,7 +56,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
 
     private init(composition: AVComposition, inputs: [AudioInput], info: RecordingInfo, events: [InputEvent],
                  edits: Edits, sprites: [String: CursorSprite], packs: [URL], clickPacks: [URL], screenTrack: CMPersistentTrackID,
-                 cameraTrack: CMPersistentTrackID?, backgroundTrack: CMPersistentTrackID?,
+                 cameraTrack: CMPersistentTrackID?, presenterTrack: PresenterTrack?, backgroundTrack: CMPersistentTrackID?,
                  transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?,
                  face: FacePath?, voiceURL: URL?, previous: RenderState?) {
         self.composition = composition
@@ -70,6 +71,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         self.clickPacks = clickPacks
         self.screenTrack = screenTrack
         self.cameraTrack = cameraTrack
+        self.presenterTrack = presenterTrack
         self.backgroundTrack = backgroundTrack
         self.transitionTrack = transitionTrack
         self.face = Mutex(face)
@@ -124,6 +126,10 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
     /// A mixagem de `inputs` com o volume, o fade e o mudo de `edits`; nil sem nenhuma entrada.
     static func mix(_ inputs: [AudioInput], edits: Edits, hasCamera: Bool) -> AVAudioMix? {
         guard !inputs.isEmpty else { return nil }
+        let narration = inputs.compactMap { input -> TimeRange? in
+            guard case .sound(let i) = input.source, edits.sounds[i].presenter?.usesAudio == true else { return nil }
+            return TimeRange(start: input.start, end: input.end)
+        }
         let mixes = inputs.map { input in
             let parameters = AVMutableAudioMixInputParameters()
             parameters.trackID = input.track
@@ -134,13 +140,13 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
                      muted: edits.offPieces(.system, hasCamera: hasCamera), steps: edits.volumeSteps(.system))
             case .voice:  // a dublagem toca nesta trilha: o mudo da voz cala as duas
                 fade(parameters, volume: a.microphoneVolume, start: input.start, end: input.end, in: a.fadeIn, out: a.fadeOut,
-                     muted: edits.offPieces(.microphone, hasCamera: hasCamera), steps: edits.volumeSteps(.microphone))
+                     muted: edits.offPieces(.microphone, hasCamera: hasCamera) + narration, steps: edits.volumeSteps(.microphone))
             case .sound(let i):
                 let c = edits.sounds[i]
                 // Uma fala gerada termina no último som da letra: sem um respiro, o bloco acaba num corte seco (ou estala).
                 let voice = c.language == nil ? 0 : 1.0
                 fade(parameters, volume: c.volume, start: input.start, end: input.end,
-                     in: max(c.fadeIn, 0.01 * voice), out: max(c.fadeOut, 0.06 * voice))
+                     in: max(c.fadeIn, 0.01 * voice), out: max(c.fadeOut, 0.06 * voice), muted: c.language == nil ? [] : narration)
             }
             return parameters
         }
@@ -364,8 +370,12 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
                 try await addVoice(microphoneFile, delay: 0)
             }
         }
+        let presenters = await PresenterTrack.make(edits, project: project, duration: timeline.duration, composition: composition)
         // Músicas e efeitos importados: no tempo do vídeo editado, cortados no fim dele.
         for (i, clip) in edits.sounds.enumerated() where edits.plays(clip) {
+            if let presenter = clip.presenter {
+                guard presenter.usesAudio, presenters?.pieces.contains(where: { $0.index == i }) == true else { continue }
+            }
             let url = project.mediaFolder.appending(path: clip.file)
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
             // Um clipe ilegível some do vídeo em vez de impedir de abrir a gravação.
@@ -395,7 +405,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
                            sprites: sprites,
                            packs: [project.cursorPacksFolder, CursorPack.folder()],
                            clickPacks: [project.clickPacksFolder, ClickPack.folder()], screenTrack: video.trackID, cameraTrack: cameraTrack,
-                           backgroundTrack: backgroundTrack, transitionTrack: transitionTrack, face: face,
+                           presenterTrack: presenters, backgroundTrack: backgroundTrack, transitionTrack: transitionTrack, face: face,
                            voiceURL: info.hasMicrophone ? project.microphoneURL : nil, previous: previous)
     }
 
@@ -483,6 +493,18 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         return item
     }
 
+    /// Uma mídia inválida ainda pode ser trocada no editor. A exportação precisa da imagem e da voz escolhidas.
+    func validatePresenters() throws {
+        for (i, clip) in made.sounds.enumerated() {
+            guard let presenter = clip.presenter else { continue }
+            let audio = inputs.contains { if case .sound(let index) = $0.source { index == i } else { false } }
+            guard presenterTrack?.pieces.contains(where: { $0.index == i }) == true,
+                  clip.span.end <= timeline.duration + 0.001, !presenter.usesAudio || audio else {
+                throw FocaError.message(String(localized: "Confira o arquivo e o intervalo do apresentador: \(clip.file)"))
+            }
+        }
+    }
+
     /// O tamanho da gravação, em pixels.
     var originalSize: CGSize { info.originalSize }
 
@@ -529,7 +551,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         video.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
         video.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
         video.instructions = [RenderInstruction(timeRange: CMTimeRange(start: .zero, duration: composition.duration),
-                                                screenTrack: screenTrack, cameraTrack: cameraTrack, backgroundTrack: backgroundTrack,
+                                                screenTrack: screenTrack, cameraTrack: cameraTrack, presenterTrack: presenterTrack, backgroundTrack: backgroundTrack,
                                                 transitionTrack: transitionTrack, timeline: timeline, state: state)]
         return video
     }

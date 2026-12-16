@@ -16,7 +16,7 @@ struct PresenterPanel: View {
     /// As aparências que esta gravação permite: sem câmera não há bolha, e sem microfone o orbe não tem o que pulsar.
     private var looks: [CameraStyle.Look] {
         guard info.kind != .camera else { return [] }
-        let camera: [CameraStyle.Look] = info.hasCamera ? [.standard, .soft, .hidden] : [.hidden]
+        let camera: [CameraStyle.Look] = info.hasCamera || edits.hasPresenter ? [.standard, .soft, .hidden] : [.hidden]
         return camera + (info.hasMicrophone ? [.orb] : [])
     }
 
@@ -25,12 +25,19 @@ struct PresenterPanel: View {
         let cameraOnly = info.kind == .camera
         let stacked = edits.frame.stacked  // só o Dividido troca a bolha pelo bloco da câmera
         let bubble = !cameraOnly && look != .hidden  // a bolha da câmera, ou o orbe no lugar dela
-        let cameraShown = info.hasCamera && (cameraOnly || look.showsCamera)
+        let cameraShown = (info.hasCamera || edits.hasPresenter) && (cameraOnly || look.showsCamera)
         return VStack(alignment: .leading, spacing: Design.Space.xl) {
             // O que aparece no vídeo, e quando.
+            if !cameraOnly {
+                Button("Importar apresentador…", systemImage: "person.crop.rectangle.badge.plus") { model.importingPresenter = true }
+                    .clickable()
+                if !edits.hasPresenter {
+                    note("O vídeo entra na agulha. A voz dele substitui o microfone durante o clipe.")
+                }
+            }
             sources
             if info.hasCamera, !cameraOnly, look.showsCamera { autoCamera }
-            if cameraShown { soloSize }
+            if info.hasCamera && cameraShown { soloSize }
             // Como aparece: a escolha e, logo abaixo, o que ela abre.
             if looks.count > 1 { section("Aparência") { lookTiles(selected: look) } }
             if look == .orb { section("Cores do orbe") { AuraPicker(model: model, current: edits.camera.auraColors) } }
@@ -46,7 +53,7 @@ struct PresenterPanel: View {
             // A imagem da câmera.
             if cameraShown {
                 crop
-                faceFollow
+                if info.hasCamera { faceFollow }
                 InspectorSwitch(title: "Espelhar", isOn: model.binding(\.camera.mirror))
             }
         }
@@ -137,7 +144,14 @@ struct PresenterPanel: View {
                 }
             }
         }
-        .task(id: model.project.cameraURL) { cameraFrame = await Self.middleFrame(model.project.cameraURL) }
+        .task(id: previewURL) { cameraFrame = await Self.middleFrame(previewURL) }
+    }
+
+    private var previewURL: URL {
+        if let clip = edits.sounds.first(where: { $0.presenter != nil }) {
+            return model.project.mediaFolder.appending(path: clip.file)
+        }
+        return model.project.cameraURL
     }
 
     /// Um quadro do meio da câmera, pequeno, só para mostrar onde o recorte cai.
