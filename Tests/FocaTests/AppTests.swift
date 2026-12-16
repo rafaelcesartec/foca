@@ -985,3 +985,16 @@ private func failure(_ body: () throws -> Any) -> String {
     }
     #expect(session == id && discard)
 }
+
+@Test func comandoDeMarcacaoExigeSessaoETexto() throws {
+    let id = UUID()
+    guard case .mark(let session, let text) = try RecordCommand(["mark", id.uuidString, "  Exibir resultado  "]) else {
+        Issue.record("Esperava uma marcação")
+        return
+    }
+    #expect(id == session && text == "Exibir resultado")
+    for args in [["mark", "last", "A"], ["mark", id.uuidString, "   "], ["mark", id.uuidString, "A\nB"],
+                 ["mark", id.uuidString, String(repeating: "ç", count: 81)]] {
+        #expect(throws: FocaError.self) { try RecordCommand(args) }
+    }
+}

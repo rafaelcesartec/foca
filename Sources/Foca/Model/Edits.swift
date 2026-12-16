@@ -50,6 +50,7 @@ struct Edits: Codable, Equatable, Sendable {
     /// numa bolha quando ela foi gravada, que toma o vídeo quando a tela para.
     static func initial(info: RecordingInfo, events: [InputEvent]) -> Edits {
         var edits = Edits(keep: [TimeRange(start: 0, end: info.duration)], zoom: planZoom(events))
+        edits.markers = info.marks.map(\.t)
         edits.autoCamera = info.hasCamera && info.kind != .camera
         if info.kind == .camera { edits.shown.remove(.screen) }  // a câmera é o vídeo; o screen.mov só repete os quadros dela
         // "Fundo" desligado em toda gravação nova (proporção Automático e sem espaçamento): o vídeo enche o quadro.

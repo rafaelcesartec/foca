@@ -95,7 +95,8 @@ struct EditorTimeline: View {
     }
 
     private func ruler(duration: Double, pps: Double) -> some View {
-        let markers = Ruler.markerTargets(model.edits.editedMarkers, pps: pps, visible: viewport.rect)
+        let positions = model.edits.markerPositions(model.info?.marks ?? [])
+        let markers = Ruler.markerTargets(positions.map(\.t), pps: pps, visible: viewport.rect)
         return RulerWithHead(clock: model.clock, pps: pps, viewport: viewport, duration: duration)
             .frame(height: 20)
             .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
@@ -103,7 +104,8 @@ struct EditorTimeline: View {
             .overlay(alignment: .topLeading) {
                 ZStack(alignment: .leading) {
                     ForEach(markers, id: \.time) { marker in
-                        RulerMarker(model: model, time: marker.time, x: marker.x, hit: marker.hit)
+                        RulerMarker(model: model, time: marker.time, x: marker.x, hit: marker.hit,
+                                    text: positions.first { $0.t == marker.time }?.text)
                             .offset(x: marker.hit.lowerBound)
                     }
                 }
@@ -566,11 +568,12 @@ private struct RulerMarker: View {
     let time: Double
     let x: Double
     let hit: Range<Double>
+    let text: String?
     @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let title: LocalizedStringResource = "Marcador em \(formatTime(time))"
+        let title: LocalizedStringResource = if let text { "\(text) · \(formatTime(time))" } else { "Marcador em \(formatTime(time))" }
         Button { model.seek(to: time) } label: {
             Image(systemName: "bookmark.fill")
                 .foregroundStyle(.orange)

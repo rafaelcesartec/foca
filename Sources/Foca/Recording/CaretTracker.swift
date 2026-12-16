@@ -11,7 +11,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     ]
 
     private let queue = DispatchQueue(label: "foca.caret", qos: .userInitiated)
-    private let system = AXUIElementCreateSystemWide()
+    private let target: AXUIElement
     private let area: CaptureArea
     private var active = false
     private var samples: [InputEvent] = []  // t no relógio do host
@@ -33,7 +33,8 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     init(area: CaptureArea) {
         self.area = area
-        AXUIElementSetMessagingTimeout(system, 0.1)  // um app travado não segura a gravação
+        target = area.window.map { AXUIElementCreateApplication($0.pid) } ?? AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(target, 0.1)  // um app travado não segura a gravação
     }
 
     @MainActor
@@ -51,9 +52,9 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     @MainActor
     func nudge(after delays: [Double]) {
         for delay in delays {
-            // O app da frente é lido no atraso; o próprio Foca só responde à Acessibilidade na thread principal (fora dela caía).
+            // Ao gravar uma janela, o agente pode atuar nela mesmo com outro app na frente.
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
+                let pid = self.area.window?.pid ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
                 if pid == getpid() {
                     let caret = self.focusedCaret()
                     self.queue.async { self.store(caret) }
@@ -146,9 +147,9 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     // MARK: - Leituras da Acessibilidade (na fila, ou na principal quando o alvo é o próprio Foca)
 
-    /// O caret do elemento em foco no Mac, se for uma caixa de texto, e o card em volta dele, se houver.
+    /// O caret do elemento em foco no alvo, se for uma caixa de texto, e o card em volta dele, se houver.
     private func focusedCaret() -> (rect: CGRect, card: CGRect?, t: Double)? {
-        guard let focused = value(system, "AXFocusedUIElement"), CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        guard let focused = value(target, "AXFocusedUIElement"), CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
         let element = unsafeDowncast(focused, to: AXUIElement.self)
         guard let rect = caretRect(element) else { return nil }
         let t = ProcessInfo.processInfo.systemUptime  // antes de subir até o card, que pode demorar: o caret é deste instante
@@ -175,7 +176,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     /// procurando um controle (e mede o controle achado) e, sem achar, fica com o papel de onde clicou. Nil sem Acessibilidade.
     private func control(at point: CGPoint) -> Control? {
         var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success, var element = hit
+        guard AXUIElementCopyElementAtPosition(target, Float(point.x), Float(point.y), &hit) == .success, var element = hit
         else { return nil }
         let leaf = value(element, "AXRole") as? String
         for _ in 0..<4 {
@@ -193,7 +194,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     private func menu(near point: CGPoint) -> CGRect? {
         for (dx, dy) in [(20.0, 16.0), (-20, 16), (20, -16), (-20, -16)] {  // dentro do primeiro item, longe do canto arredondado
             var hit: AXUIElement?
-            guard AXUIElementCopyElementAtPosition(system, Float(point.x + dx), Float(point.y + dy), &hit) == .success,
+            guard AXUIElementCopyElementAtPosition(target, Float(point.x + dx), Float(point.y + dy), &hit) == .success,
                   var element = hit
             else { continue }
             for _ in 0..<4 {

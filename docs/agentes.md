@@ -7,8 +7,9 @@ ensina o fluxo. Não há chat, conta ou modelo de IA dentro do Foca.
 ## Estado da implementação
 
 A configuração inicial, as consultas de fontes e permissões, o controle da gravação e a prévia
-bruta estão implementados. A linha do tempo informa também os limites originais de cada trecho.
-Ainda faltam a validação por cliente de Computer Use, a cobertura completa da biblioteca e
+bruta estão implementados. A linha do tempo informa os limites originais dos trechos e as anotações.
+A captura de eventos foi verificada com Computer Use do Codex no VS Code. Ainda faltam
+a validação com outros clientes e mouse físico, a cobertura completa da biblioteca e
 a entrada de vídeo do apresentador. A skill distribuída com o app descreve as operações disponíveis.
 
 ## Duas formas de gravar
@@ -91,6 +92,21 @@ Os comandos disponíveis em cada build ficam em
 - Permitir marcações temporais da demonstração para orientar cortes, destaques e explicações.
   Usar o relógio do vídeo e descontar pausas. Manter qualquer anotação declarada separada dos
   eventos observados. Testar projetos antigos e não tocar na mídia bruta.
+
+#### Resultado no Foca Dev
+
+Na janela de teste do VS Code em um monitor secundário, o monitor global do AppKit perdeu
+os três cliques enviados pelo agente. A leitura passiva dos eventos do macOS com Acessibilidade
+recuperou os três, o arrasto, as teclas e os atalhos. O Foca mantém a alternativa do AppKit
+quando a leitura direta está indisponível. Atribui o evento à janela e ao processo quando os
+IDs estão presentes. Quando só chega o processo, duas janelas do mesmo aplicativo podem se
+confundir. Uma ação de Acessibilidade sem evento continua sem registro de clique.
+
+Ao gravar uma janela, testar a digitação rápida, o arrasto entre duas palavras e uma busca com
+⌘F. Conferir as posições normalizadas e o resultado com `frame --raw`, `timeline` e o MP4.
+O cursor independente deve alcançar o alvo ao clicar. Usar `record mark SESSÃO "Buscar"`
+antes da busca, repetir depois de uma pausa e comparar os tempos. Conferir se o marcador
+aparece em ambas as cópias depois de duplicar o trecho e some quando removido.
 
 ### 4. Biblioteca, edição e entrega
 

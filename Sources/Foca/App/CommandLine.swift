@@ -427,9 +427,14 @@ enum FocaCommand {
                 return item
             })
         case "timeline":
-            let (_, _, events, edits) = try open(rest)
+            let (_, info, events, edits) = try open(rest)
             output(["duration": Timeline(keep: edits.keep).duration,
                     "clips": timelineClips(edits),
+                    "markers": edits.markerPositions(info.marks).map { mark in
+                        var item: [String: Any] = ["t": mark.t, "original": mark.original]
+                        item["text"] = mark.text
+                        return item
+                    },
                     "words": edits.editedWords().map { ["text": $0.text, "start": $0.start, "end": $0.end] as [String: Any] },
                     "clicks": edits.editedClicks(events).map { ["t": $0.t, "x": $0.x, "y": $0.y] },
                     "zooms": edits.editedZooms().map { ["start": $0.start, "end": $0.end, "x": $0.x, "y": $0.y, "scale": $0.scale] }])

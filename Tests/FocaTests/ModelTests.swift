@@ -102,7 +102,7 @@ private func range(_ a: Double, _ b: Double) -> TimeRange { TimeRange(start: a, 
         {"createdAt":0,"duration":3,"pixelWidth":100,"pixelHeight":100,"pixelsPerPoint":2,
          "hasSystemAudio":false,"hasMicrophone":false,"hasCamera":false,"cursors":[]}
         """#.utf8))
-    #expect(old.hasDesktop && old.kind == nil)
+    #expect(old.hasDesktop && old.kind == nil && old.marks.isEmpty)
     var screen = old
     screen.kind = .screen
     #expect(Edits.initial(info: screen, events: []).frame.spacing.isZero)  // a tela nasce inteira

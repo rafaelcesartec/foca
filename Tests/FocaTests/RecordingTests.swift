@@ -641,6 +641,7 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     _ = try await shortRecording(project, t0: t0)
     var manifest = PartialRecording(createdAt: Date(timeIntervalSince1970: 1_800_000_000), kind: .screen, pixelsPerPoint: 2,
                                     hasDesktop: true, displaySize: nil, start: t0)
+    manifest.marks = [RecordingMark(t: 0.1, text: "Abrir"), RecordingMark(t: 99, text: "Além do arquivo recuperado")]
     manifest.cursors = [CursorImage(id: "seta", width: 12, height: 16, hotspotX: 1, hotspotY: 1)]
     try project.save(manifest)
     let journal = [InputEvent(t: t0 + 0.5, x: 0.6, y: 0.4, kind: .down), InputEvent(t: t0 + 0.6, x: 0.6, y: 0.4, kind: .up)]
@@ -652,6 +653,8 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     let info = try project.loadInfo()
     #expect(info.duration > 0.2 && info.hasSystemAudio && info.hasMicrophone && info.hasCamera)
     #expect(info.createdAt == manifest.createdAt && info.cursors.map(\.id) == ["seta"])
+    #expect(info.marks == [RecordingMark(t: 0.1, text: "Abrir")])
+    #expect(Edits.initial(info: info, events: []).markers == [0.1])
     #expect(zip(try project.loadEvents().map(\.t), [0.5, 0.6]).allSatisfy { abs($0 - $1) < 1e-6 })
     #expect(!FileManager.default.fileExists(atPath: project.partialInfoURL.path))
     #expect(!FileManager.default.fileExists(atPath: project.partialEventsURL.path))
@@ -693,6 +696,7 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(key(40, "k", [.command]) == "K|⌘")
     #expect(key(40, "k", [.command, .option, .shift, .control]) == "K|⌃⌥⇧⌘")
     #expect(key(0, "a") == "a|-")
+    #expect(key(0, "bloco inserido") == nil)
     #expect(key(0, "A", [.shift, .capsLock]) == "A|⇧")  // caps lock não é modificador de atalho
     #expect(key(123, "\u{F702}", [.function, .numericPad]) == "←|-")  // setas trazem flags que o macOS acrescenta
     #expect(key(36, "\r") == "↩|-" && key(53, "\u{1B}") == "⎋|-" && key(49, " ") == "␣|-" && key(96, "\u{F708}") == "F5|-")
@@ -739,4 +743,23 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(EventRecorder.activityOutside([first, second], since: 1))
     #expect(!EventRecorder.activityOutside([first, second], since: 2.5))
     #expect(!EventRecorder.activityOutside([first, second, inside], since: 1))
+}
+
+@Test func janelaGravadaFiltraEventosDeOutraJanelaOuProcesso() {
+    let area = CaptureArea(CGRect(x: -1280, y: 608, width: 1280, height: 800), window: (42, 71))
+    #expect(area.accepts(pid: 71, windowID: 42))
+    #expect(area.accepts(pid: 71, windowID: 0))  // tecla sem número de janela
+    #expect(area.accepts(pid: 0, windowID: 42))
+    #expect(!area.accepts(pid: 0, windowID: 0))
+    #expect(!area.accepts(pid: 71, windowID: 43))
+    #expect(!area.accepts(pid: 72, windowID: 42))
+    #expect(area.normalize(CGPoint(x: -1067, y: 748)) == CGPoint(x: 213.0 / 1280, y: 140.0 / 800))
+}
+
+@Test func marcaDescontaAsPausasDesdeOPrimeiroQuadro() throws {
+    let manifest = PartialRecording(createdAt: .now, kind: .window, pixelsPerPoint: 2, hasDesktop: true,
+                                    displaySize: nil, start: 100, pauses: [101..<103, 106..<109])
+    #expect(manifest.markTime(at: 111) == 6)
+    let old = try JSONDecoder().decode(PartialRecording.self, from: JSONEncoder().encode(manifest))
+    #expect(old.marks == nil)
 }

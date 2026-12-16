@@ -60,7 +60,7 @@ struct CursorTrack: Sendable {
         var p = raw, v = SIMD2<Double>.zero, previous = raw
         var anchor = raw, lastActive = 0.0, opacity = 1.0
         var tilt = 0.0, spin = 0.0
-        var next = 0
+        var next = 0, afterClick = 0
         var samples: [SIMD4<Float>] = []
         samples.reserveCapacity(count / every + 1)
         for i in 0..<count {
@@ -68,7 +68,22 @@ struct CursorTrack: Sendable {
             while next < positions.count, positions[next].t <= t {
                 let e = positions[next]
                 raw = SIMD2(e.x, e.y)
-                if e.kind == .down || e.kind == .up { lastActive = e.t }
+                if e.kind == .down, e.independentPointer == true, e.isInside, smoothing >= 0.01 {
+                    // Sem trajeto físico, a mola chegaria depois do clique. A ponta precisa estar no alvo ao apertar.
+                    let start = min(samples.count, max(afterClick, samples.count - Int(Self.fadeIn * Simulation.rate)))
+                    for index in start..<samples.count {
+                        let f = Float(smoothstep(Double(index - start + 1) / Double(samples.count - start)))
+                        let target = SIMD4(Float(e.x), Float(e.y), 1, samples[index].w)
+                        samples[index] += (target - samples[index]) * f
+                    }
+                    p = raw
+                    v = .zero
+                    opacity = 1
+                }
+                if e.kind == .down || e.kind == .up {
+                    lastActive = e.t
+                    afterClick = samples.count + 1
+                }
                 next += 1
             }
             if abs(raw.x - anchor.x) > Self.idleTolerance || abs(raw.y - anchor.y) > Self.idleTolerance {

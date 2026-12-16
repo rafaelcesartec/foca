@@ -43,7 +43,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         if config.target == .camera { return try cameraOnly(config, project: project, content: content, onInterrupted: onInterrupted) }
         let filter: SCContentFilter
         let rect: CGRect
-        var tracksWindow = false
+        var capturedWindow: SCWindow?
         var monitor: SCDisplay?
         // Tela: o filtro com ou sem o Foca, para trocar no meio da gravação. Janela: não se aplica.
         var displayFilter: ((Bool) -> SCContentFilter)?
@@ -60,7 +60,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
             }
             filter = SCContentFilter(desktopIndependentWindow: window)
             rect = window.frame
-            tracksWindow = true
+            capturedWindow = window
             // O monitor que tem a maior parte da janela: é o tamanho do vídeo no Original.
             let overlap = { (d: SCDisplay) in let r = d.frame.intersection(window.frame); return r.isNull ? 0 : r.width * r.height }
             monitor = content.displays.max { overlap($0) < overlap($1) }.flatMap { overlap($0) > 0 ? $0 : nil }  // fora da tela: vale o tamanho da janela
@@ -84,7 +84,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         stream.height = height
         // shortcut: se a janela mudar de proporção, sobram faixas no vídeo e os eventos (normalizados pelo quadro
         // da janela) ficam levemente deslocados; usar o contentRect de cada frame se isso incomodar.
-        stream.scalesToFit = tracksWindow  // a janela pode crescer depois do início
+        stream.scalesToFit = capturedWindow != nil  // a janela pode crescer depois do início
         // Um pouco menos que 1/60 s: com o intervalo exato, o ScreenCaptureKit rejeita o quadro que chega uma fração antes e
         // a tela de 60 Hz perde de 2 a 4% dos quadros. Com 1/65 s, uma tela de 120 Hz ainda grava 60 por segundo.
         stream.minimumFrameInterval = CMTime(value: 1, timescale: 65)
@@ -98,8 +98,9 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         stream.showsCursor = false  // o Foca redesenha o cursor a partir de events.json
         configureAudio(stream, config)
 
+        let area = CaptureArea(rect, window: capturedWindow.map { ($0.windowID, $0.owningApplication?.processID ?? 0) })
         return try CaptureEngine(
-            project: project, area: CaptureArea(rect), tracksWindow: tracksWindow, pixelsPerPoint: scale,
+            project: project, area: area, tracksWindow: capturedWindow != nil, pixelsPerPoint: scale,
             filter: filter, displayFilter: displayFilter, configuration: stream, config: config, width: width, height: height,
             displaySize: monitor.map { CGSize(width: Double($0.width) * scale, height: Double($0.height) * scale) },
             onInterrupted: onInterrupted)

@@ -3342,6 +3342,13 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     try e.deleteEdited(range(2, 4))
     e.duplicateClip(1)
     #expect(e.editedMarkers == [4, 10])
+    let notes = [RecordingMark(t: 6, text: "Resultado")]
+    e.keep[1].speed = 2
+    let positions = e.markerPositions(notes)
+    #expect(positions.map(\.t) == [3, 7])
+    #expect(positions.map(\.original) == [6, 6])
+    #expect(positions.compactMap(\.text) == ["Resultado", "Resultado"])
+    e.keep[1].speed = 1
     e.toggleMarker(atEdited: 10, tolerance: 0.01)
     #expect(e.markers.isEmpty)
 }

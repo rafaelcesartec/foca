@@ -2,7 +2,7 @@ import Foundation
 
 enum RecordCommand {
     case status, sources, start(RecordingConfig)
-    case preview(UUID), pause(UUID), resume(UUID), stop(UUID), cancel(UUID, discard: Bool)
+    case mark(UUID, String), preview(UUID), pause(UUID), resume(UUID), stop(UUID), cancel(UUID, discard: Bool)
 
     init(_ args: [String]) throws {
         if args == ["status"] { self = .status; return }
@@ -26,9 +26,15 @@ enum RecordCommand {
                                           camera: options["--camera"], countdown: countdown))
             return
         }
-        let usage = FocaError.message("Use: foca record status | sources | start | preview <sessão> <saída.png> | pause, resume, stop ou cancel <sessão> [--discard]")
+        let usage = FocaError.message("Use: foca record status | sources | start | preview <sessão> <saída.png> | mark <sessão> <texto> | pause, resume, stop ou cancel <sessão> [--discard]")
         guard args.count >= 2, let id = UUID(uuidString: args[1]) else { throw usage }
         switch (args[0], args.count) {
+        case ("mark", 3):
+            let text = args[2].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty, text.count <= 80, !text.contains(where: \.isNewline), text.utf8.count <= 1024 else {
+                throw FocaError.message("Use uma linha de até 80 caracteres e 1024 bytes.")
+            }
+            self = .mark(id, text)
         case ("preview", 3) where args[2].lowercased().hasSuffix(".png"): self = .preview(id)
         case ("pause", 2): self = .pause(id)
         case ("resume", 2): self = .resume(id)
@@ -89,6 +95,10 @@ enum RecordCommand {
         case .resume(let id):
             try check(id)
             session.resume(viaMouse: false)
+        case .mark(let id, let text):
+            try check(id)
+            let mark = try session.mark(text)
+            return ["session": id.uuidString, "time": mark.t, "text": mark.text]
         case .preview(let id):
             try check(id)
             guard let frame = await session.preview() else { throw FocaError.message("Ainda não há quadro disponível para a prévia.") }

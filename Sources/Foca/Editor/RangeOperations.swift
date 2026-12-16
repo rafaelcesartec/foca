@@ -113,9 +113,14 @@ extension Edits {
         }
     }
 
-    var editedMarkers: [Double] {
+    var editedMarkers: [Double] { markerPositions([]).map(\.t) }
+
+    func markerPositions(_ marks: [RecordingMark]) -> [(t: Double, original: Double, text: String?)] {
         let timeline = Timeline(keep: keep)
-        return markers.flatMap(timeline.editedTimes).sorted()
+        return markers.flatMap { original in
+            let text = marks.first { $0.t == original }?.text
+            return timeline.editedTimes(original).map { (t: $0, original: original, text: text) }
+        }.sorted { $0.t < $1.t }
     }
 
     mutating func toggleMarker(atEdited time: Double, tolerance: Double) {

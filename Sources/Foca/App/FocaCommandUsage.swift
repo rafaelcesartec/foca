@@ -13,6 +13,7 @@ extension FocaCommand {
                        [--microphone ID] [--camera ID] [--system-audio on|off]
                                                aguarda o primeiro quadro; por padrão só imagem e contagem zero
           record preview <sessão> <saída.png>  último quadro bruto aceito e seu tempo, sem substituir arquivo
+          record mark <sessão> "texto"         marca a etapa na régua e guarda a anotação no projeto
           record pause <sessão>                pausa
           record resume <sessão>               continua
           record stop <sessão>                 salva e devolve o projeto sem abrir o editor
@@ -25,7 +26,7 @@ extension FocaCommand {
           transcript <gravação> [idioma]       frases e palavras com tempo (gera as legendas se faltar, no [idioma], pt-BR, en-US, es-ES…; sem ele, detecta o idioma da fala);
                                                cada frase traz source: microphone (quem apresenta) ou system (o som da tela)
           events <gravação> [início] [fim]     cliques, teclas e cursor de texto (sem o mouse andando)
-          timeline <gravação>                  trechos (fontes e tempos originais), palavras, cliques e zooms no tempo do vídeo editado
+          timeline <gravação>                  trechos (fontes e tempos originais), marcadores, palavras, cliques e zooms no tempo do vídeo editado
           frame <gravação> <saída.png> <segundo>… [--raw]
                                                o quadro final nesses instantes; --raw: a tela gravada, sem edição
           edits <gravação>                     o edits.json inteiro (cria o arquivo se faltar)

@@ -260,6 +260,12 @@ struct LibraryEntry: Codable, Equatable, Sendable {
     var exportedAt: Date?   // última exportação terminada
 }
 
+/// Uma anotação explícita, separada dos cliques e teclas que o Mac entregou.
+struct RecordingMark: Codable, Equatable, Sendable {
+    var t: Double
+    var text: String
+}
+
 /// O que a gravação sabe sobre si mesma. Escrito uma vez, quando a gravação termina.
 struct RecordingInfo: Codable, Equatable, Sendable {
     var createdAt: Date
@@ -280,6 +286,7 @@ struct RecordingInfo: Codable, Equatable, Sendable {
     /// gravações de tela e nas de janela de antes, que seguem no tamanho da janela.
     var displayPixelWidth: Int? = nil
     var displayPixelHeight: Int? = nil
+    var marks: [RecordingMark] = []
 
     /// O tamanho do vídeo na proporção Original.
     var originalSize: CGSize {
@@ -315,6 +322,7 @@ extension RecordingInfo {
         kind = try c.decodeIfPresent(Kind.self, forKey: .kind)
         displayPixelWidth = try c.decodeIfPresent(Int.self, forKey: .displayPixelWidth)
         displayPixelHeight = try c.decodeIfPresent(Int.self, forKey: .displayPixelHeight)
+        marks = try c.decodeIfPresent([RecordingMark].self, forKey: .marks) ?? []
     }
 }
 

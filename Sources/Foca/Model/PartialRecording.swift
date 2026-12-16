@@ -16,6 +16,11 @@ struct PartialRecording: Codable, Equatable, Sendable {
     var openPause: Double?            // o começo da pausa em andamento
     var pausedViaMouse: [Bool] = []   // por pausa, na ordem: começou pelo menu da foca
     var resumedViaMouse: [Bool] = []
+    var marks: [RecordingMark]?
+
+    func markTime(at now: Double) -> Double {
+        max(0, now - start - pauses.reduce(0) { $0 + ($1.upperBound - $1.lowerBound) })
+    }
 
     /// Todas as pausas para alinhar os eventos; a que ficou aberta vale até o fim.
     var allPauses: [Range<Double>] { pauses + (openPause.map { [$0..<Double.infinity] } ?? []) }

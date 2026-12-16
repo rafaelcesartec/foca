@@ -12,8 +12,17 @@ final class EventRecorder {
     private let cursors: CursorStore
     private let caret: CaretTracker
     private var raw: [InputEvent] = []
+    private var recentClicks: [InputEvent] = []  // só para o aviso, inclusive cliques descartados de outras janelas
+    private var tap: CFMachPort?
+    private var lastPoint: CGPoint = .zero
+    // Atrasos pequenos do mouse físico não caracterizam um segundo ponteiro.
+    private var independentPointer: Bool {
+        let pointer = Self.pointer
+        return hypot(lastPoint.x - pointer.x, lastPoint.y - pointer.y) > 8
+    }
+
     func activityOutside(since: Double) -> Bool {
-        Self.activityOutside(raw, since: max(since, ProcessInfo.processInfo.systemUptime - 5))
+        Self.activityOutside(recentClicks, since: max(since, ProcessInfo.processInfo.systemUptime - 5))
     }
 
     nonisolated static func activityOutside(_ events: [InputEvent], since: Double) -> Bool {
@@ -55,19 +64,62 @@ final class EventRecorder {
             journalFile = try? FileHandle(forWritingTo: journal)
         }
         let now = ProcessInfo.processInfo.systemUptime
+        lastPoint = Self.pointer
         record(.move, at: now)
-        checkCursor(at: now, force: true)
+        if area.window == nil || area.current.contains(lastPoint) { checkCursor(at: now, force: true) }
         caret.start()
         let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .leftMouseDown, .leftMouseUp, .rightMouseDragged,
                                            .rightMouseDown, .rightMouseUp, .keyDown]
-        // O global não recebe o que acontece nas janelas do próprio Foca: gravando o editor, o cursor ficava parado.
-        monitors = [
-            NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] in self?.handle($0) },
-            NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] in self?.handle($0); return $0 },
-        ].compactMap { $0 }
+        // O monitor global do AppKit perde ações enviadas direto ao processo por Computer Use.
+        if AXIsProcessTrusted() {
+            tap = CGEvent.tapCreate(tap: .cgAnnotatedSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
+                                    eventsOfInterest: CGEventMask(mask.rawValue), callback: { _, type, event, context in
+                guard let context else { return nil }
+                MainActor.assumeIsolated {
+                    let recorder = Unmanaged<EventRecorder>.fromOpaque(context).takeUnretainedValue()
+                    if type == .tapDisabledByUserInput { return }
+                    if type == .tapDisabledByTimeout {
+                        if let tap = recorder.tap { CGEvent.tapEnable(tap: tap, enable: true) }
+                        return
+                    }
+                    let pid = pid_t(truncatingIfNeeded: event.getIntegerValueField(.eventTargetUnixProcessID))
+                    if pid != getpid(), let input = NSEvent(cgEvent: event) {
+                        recorder.handle(input, at: event.location, pid: pid)
+                    }
+                }
+                return nil
+            }, userInfo: Unmanaged.passUnretained(self).toOpaque())
+        }
+        if let tap {
+            CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+        } else if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
+            let pid = event.cgEvent.map { pid_t(truncatingIfNeeded: $0.getIntegerValueField(.eventTargetUnixProcessID)) }
+            self?.handle(event, at: event.cgEvent?.location ?? Self.pointer, pid: pid ?? 0)
+        }) {
+            monitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
+            self?.handle(event, at: event.cgEvent?.location ?? Self.pointer, pid: getpid())
+            return event
+        }) {
+            monitors.append(local)
+        }
     }
 
-    private func handle(_ event: NSEvent) {
+    private static var pointer: CGPoint {
+        CaptureArea.global(appKit: NSEvent.mouseLocation, primaryHeight: NSScreen.screens.first?.frame.height ?? 0)
+    }
+
+    private func handle(_ event: NSEvent, at point: CGPoint, pid: pid_t) {
+        let accepted = area.accepts(pid: pid, windowID: event.windowNumber)
+        if event.type == .leftMouseDown || event.type == .rightMouseDown {
+            let p = area.normalize(point)
+            recentClicks.append(InputEvent(t: event.timestamp, x: accepted ? p.x : -1, y: p.y, kind: .down))
+            if recentClicks.count > 2 { recentClicks.removeFirst() }
+        }
+        guard accepted else { return }
+        // Uma tecla do agente pode trazer a posição do mouse físico em outro monitor.
+        if event.type != .keyDown || area.window == nil { lastPoint = point }
         let kind: InputEvent.Kind
         var key: (label: String, modifiers: String?)?
         var clickModifiers: String?
@@ -76,17 +128,17 @@ final class EventRecorder {
             kind = .down
             clickModifiers = Self.modifiers(of: event.modifierFlags)
             caret.nudge(after: [0.15, 0.4])
-            let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-            // Só o monitor local (cliques nas janelas do Foca) traz a janela no evento.
-            caret.identify(at: CaptureArea.global(appKit: NSEvent.mouseLocation, primaryHeight: primaryHeight),
-                           t: event.timestamp, own: event.window != nil,
+            caret.identify(at: point, t: event.timestamp, own: pid == getpid(),
                            menu: event.type == .rightMouseDown || event.modifierFlags.contains(.control))
         case .leftMouseUp, .rightMouseUp:
             kind = .up
         case .keyDown:
+            let secure = IsSecureEventInputEnabled()
+            guard !secure else { return }
             kind = .key
-            key = Self.key(of: event)
-            // Atalho não é digitação (não mexe no caret). Com a entrada segura (senha) ele nem é guardado.
+            key = Self.key(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, flags: event.modifierFlags,
+                           repeating: event.isARepeat, secure: secure)
+            // Atalho não é digitação e não move o caret.
             if event.modifierFlags.isDisjoint(with: [.command, .control]) {
                 caret.nudge(after: [0.06, 0.2])
             } else if key == nil {
@@ -101,6 +153,7 @@ final class EventRecorder {
 
     /// Para de registrar e devolve os eventos crus (t no relógio do host).
     func stop() -> [InputEvent] {
+        if let tap { CFMachPortInvalidate(tap); self.tap = nil }
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
         flush()
@@ -120,14 +173,10 @@ final class EventRecorder {
 
     /// A tecla do evento para guardar ou mostrar, ou nil: entrada segura (campo de senha, nada é guardado), tecla segurada
     /// (só o primeiro apertar vira rótulo, para não encher o vídeo de pílulas) ou tecla sem o que mostrar.
-    static func key(of event: NSEvent) -> (label: String, modifiers: String?)? {
-        key(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, flags: event.modifierFlags,
-            repeating: event.isARepeat, secure: IsSecureEventInputEnabled())
-    }
-
     nonisolated static func key(keyCode: UInt16, characters: String?, flags: NSEvent.ModifierFlags, repeating: Bool,
                                 secure: Bool) -> (label: String, modifiers: String?)? {
         guard !secure, !repeating else { return nil }
+        if let characters, !characters.dropFirst().isEmpty { return nil }
         let modifiers = modifiers(of: flags)
         guard let label = KeyLabel.label(keyCode: keyCode, characters: characters, modifiers: modifiers ?? "") else { return nil }
         return (label, modifiers)
@@ -142,10 +191,10 @@ final class EventRecorder {
 
     private func record(_ kind: InputEvent.Kind, at t: Double, cursor: String? = nil, clicks: Int? = nil,
                         key: (label: String, modifiers: String?)? = nil, modifiers: String? = nil) {
-        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-        let point = area.normalize(CaptureArea.global(appKit: NSEvent.mouseLocation, primaryHeight: primaryHeight))
-        let event = InputEvent(t: t, x: point.x, y: point.y, kind: kind, cursor: cursor, clicks: clicks,
+        let point = area.normalize(lastPoint)
+        var event = InputEvent(t: t, x: point.x, y: point.y, kind: kind, cursor: cursor, clicks: clicks,
                                keyLabel: key?.label, modifiers: key?.modifiers ?? modifiers)
+        if kind == .down && independentPointer { event.independentPointer = true }
         raw.append(event)
         guard journalFile != nil else { return }
         unwritten.append(event)
@@ -169,6 +218,7 @@ final class EventRecorder {
     private func checkCursor(at t: Double, force: Bool) {
         guard force || t - lastCursorCheck >= 0.05 else { return }
         lastCursorCheck = t
+        guard !independentPointer else { return }
         let known = cursors.images.count
         guard let cursor = NSCursor.currentSystem,
               let id = try? cursors.id(for: cursor.image, hotSpot: cursor.hotSpot),

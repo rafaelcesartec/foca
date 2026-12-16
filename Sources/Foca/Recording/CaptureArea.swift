@@ -6,7 +6,19 @@ import Synchronization
 final class CaptureArea: Sendable {
     private let rect: Mutex<CGRect>
 
-    init(_ rect: CGRect) { self.rect = Mutex(rect) }
+    let window: (id: CGWindowID, pid: pid_t)?
+
+    init(_ rect: CGRect, window: (id: CGWindowID, pid: pid_t)? = nil) {
+        self.rect = Mutex(rect)
+        self.window = window
+    }
+
+    // shortcut: teclas sem janela valem para o processo. Rever quando o macOS identificar a janela nesses eventos.
+    func accepts(pid: pid_t, windowID: Int) -> Bool {
+        guard let window else { return true }
+        if pid == 0 || window.pid == 0 { return windowID == Int(window.id) }
+        return pid == window.pid && (windowID <= 0 || windowID == Int(window.id))
+    }
 
     var current: CGRect {
         get { rect.withLock { $0 } }

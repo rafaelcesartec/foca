@@ -286,6 +286,18 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
 
 // MARK: - Cursor
 
+@Test func ponteiroIndependenteChegaNoCliqueMesmoComArrastoNoMesmoQuadro() {
+    let events = [InputEvent(t: 0, x: 0.1, y: -1, kind: .move),
+                  InputEvent(t: 1, x: 0.25, y: 0.4, kind: .down, independentPointer: true),
+                  InputEvent(t: 1.0002, x: 0.7, y: 0.4, kind: .up),
+                  InputEvent(t: 1.4, x: 0.8, y: 0.5, kind: .down, independentPointer: true)]
+    let track = CursorTrack(events: events, duration: 2, style: CursorStyle())
+    let at = track.state(at: 1)
+    #expect(abs(at.x - 0.25) < 0.001 && abs(at.y - 0.4) < 0.001 && at.opacity == 1)
+    #expect(abs(track.state(at: 1.4).x - 0.8) < 0.001)
+    #expect(track.state(at: 0.7).opacity == 0)
+}
+
 @Test func cursorSuavizadoChegaSemPassarDoPonto() {
     let events = [InputEvent(t: 0, x: 0.2, y: 0.5, kind: .move), InputEvent(t: 1, x: 0.8, y: 0.5, kind: .move)]
     var style = CursorStyle()

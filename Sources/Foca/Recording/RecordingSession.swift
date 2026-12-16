@@ -292,6 +292,17 @@ final class RecordingSession {
         }
     }
 
+    func mark(_ text: String) throws -> RecordingMark {
+        guard case .recording = state, hasFrame, !isPaused, var journal = partial else {
+            throw FocaError.message("Só dá para marcar com a gravação em curso e o primeiro quadro pronto.")
+        }
+        let mark = RecordingMark(t: journal.manifest.markTime(at: Self.hostNow().seconds), text: text)
+        journal.manifest.marks = (journal.manifest.marks ?? []) + [mark]
+        try journal.project.save(journal.manifest)
+        partial = journal
+        return mark
+    }
+
     func stop() async throws -> Project {
         guard case .recording = state, let active, let journal = partial else { throw FocaError.message(String(localized: "Nenhuma gravação em andamento.")) }
         self.active = nil
@@ -453,7 +464,7 @@ final class RecordingSession {
                            createdAt: active.createdAt, pixelsPerPoint: active.engine.pixelsPerPoint,
                            hasDesktop: true, kind: active.engine.kind,
                            displaySize: active.engine.displaySize, pausedViaMouse: manifest.pausedViaMouse,
-                           resumedViaMouse: manifest.resumedViaMouse)
+                           resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [])
             return active.project
         } catch {
             // Sem nenhum quadro não há o que guardar; com quadros a pasta fica, e `recoverInterrupted` tenta de novo ao abrir.
@@ -479,7 +490,7 @@ final class RecordingSession {
                 try await save(project, summary: summary, events: project.loadPartialEvents(), cursors: manifest.cursors,
                                createdAt: manifest.createdAt, pixelsPerPoint: manifest.pixelsPerPoint, hasDesktop: manifest.hasDesktop,
                                kind: manifest.kind, displaySize: manifest.displaySize, pausedViaMouse: manifest.pausedViaMouse,
-                               resumedViaMouse: manifest.resumedViaMouse)
+                               resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [])
                 recovered += 1
             } catch {
                 log.error("recuperar \(project.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -493,7 +504,7 @@ final class RecordingSession {
     nonisolated static func save(_ project: Project, summary: RecordingWriters.Summary, events: [InputEvent],
                                  cursors: [CursorImage], createdAt: Date, pixelsPerPoint: Double, hasDesktop: Bool,
                                  kind: RecordingInfo.Kind? = nil, displaySize: CGSize? = nil,
-                                 pausedViaMouse: [Bool] = [], resumedViaMouse: [Bool] = []) async throws {
+                                 pausedViaMouse: [Bool] = [], resumedViaMouse: [Bool] = [], marks: [RecordingMark] = []) async throws {
         guard let start = summary.start else {
             throw FocaError.message(String(localized: "Não foi possível salvar a gravação: \(summary.error ?? String(localized: "nenhum quadro da tela foi capturado"))."))
         }
@@ -514,7 +525,8 @@ final class RecordingSession {
             createdAt: createdAt, duration: duration, pixelWidth: Int(size.width), pixelHeight: Int(size.height),
             pixelsPerPoint: pixelsPerPoint, hasSystemAudio: summary.systemAudio, hasMicrophone: hasMicrophone,
             hasCamera: hasCamera, cursors: cursors, hasDesktop: hasDesktop, kind: kind,
-            displayPixelWidth: displaySize.map { Int($0.width) }, displayPixelHeight: displaySize.map { Int($0.height) }))
+            displayPixelWidth: displaySize.map { Int($0.width) }, displayPixelHeight: displaySize.map { Int($0.height) },
+            marks: marks.filter { $0.t >= 0 && $0.t < duration }))
         try? FileManager.default.removeItem(at: project.partialEventsURL)
         try? FileManager.default.removeItem(at: project.partialInfoURL)
     }

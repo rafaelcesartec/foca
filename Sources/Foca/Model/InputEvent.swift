@@ -15,6 +15,7 @@ struct InputEvent: Codable, Equatable, Sendable {
     var kind: Kind
     var cursor: String? = nil
     var role: String? = nil  // `.down`: papel na Acessibilidade do que estava sob o clique (AXButton…); nil = não se sabe
+    var independentPointer: Bool? = nil  // o clique chegou longe do ponteiro do sistema
     var clicks: Int? = nil   // `.down`: 1 no clique simples, 2 no duplo, 3 no triplo
     var keyLabel: String? = nil  // `.key`: a tecla ("K", "a", "↩", "F5"); nil = não se sabe (gravação antiga, entrada segura, tecla repetida)
     var modifiers: String? = nil // `.key` e `.down`: os modificadores ligados na ordem do macOS ("⌃⌥⇧⌘"); nil = nenhum
