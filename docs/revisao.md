@@ -407,7 +407,7 @@ para sentir com o app aberto e o Claude Code de verdade.
 - [ ] **Proporção** (o botão no topo do vídeo): Original e Vertical 9:16; e os botões Tela/Câmera de cada trecho na linha do tempo.
 - [ ] **Agente** (inspetor › Agente): "Achar cortes para shorts" e "Revisar a edição" copiam um pedido; cole no Claude Code, no Codex ou no T3 Code.
 - [ ] **O editor aberto mostra o que o agente muda** na hora, e o Desfazer volta.
-- [ ] **`make cli`** instala o comando e a skill `foca` no Claude Code e no Codex; num chat novo, peça algo da gravação sem explicar o comando.
+- [ ] **`make cli`** instala o comando e a skill `foca-dev` no Claude Code e no Codex; num chat novo, peça algo da gravação sem explicar o comando.
 
 ## Rodada anterior
 

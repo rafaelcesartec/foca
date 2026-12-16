@@ -114,11 +114,19 @@ run: app
 cli: app
 	mkdir -p $(HOME)/.local/bin
 	ln -sf "$(CURDIR)/$(APP)/Contents/MacOS/Foca" $(HOME)/.local/bin/foca-dev
-	@# O guia do comando vira skill: o Claude Code e o Codex aprendem a usar o Foca em qualquer pasta.
-	mkdir -p $(HOME)/.claude/skills/foca $(HOME)/.codex/skills/foca
-	ln -sf "$(CURDIR)/docs/comando-foca.md" $(HOME)/.claude/skills/foca/SKILL.md
-	ln -sf "$(CURDIR)/docs/comando-foca.md" $(HOME)/.codex/skills/foca/SKILL.md
-	@echo "foca-dev instalado em ~/.local/bin/foca-dev (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca no Claude Code e no Codex"
+	@# A skill foca é do Foca instalado. A foca-dev aponta para o guia da branch, então nunca fica velha.
+	@for d in $(HOME)/.claude/skills $(HOME)/.codex/skills; do \
+	  if [ "$$(readlink "$$d/foca/SKILL.md")" = "$(CURDIR)/docs/comando-foca.md" ]; then rm "$$d/foca/SKILL.md"; rmdir "$$d/foca"; fi; \
+	  mkdir -p "$$d/foca-dev"; \
+	  printf '%s\n' '---' 'name: foca-dev' \
+	    'description: Usar o Foca Dev, a versão de desenvolvimento do Foca, pelo comando foca-dev. Use só quando pedirem foca-dev ou Foca Dev, ou para testar uma funcionalidade do Foca que ainda não saiu. Para o Foca instalado, use a skill foca.' \
+	    '---' '' '# Foca Dev' '' \
+	    'Leia o guia completo em `$(CURDIR)/docs/comando-foca.md` e siga-o, com estas trocas:' '' \
+	    '- O comando é `foca-dev` (`~/.local/bin/foca-dev`). Onde o guia diz `foca`, use `foca-dev`.' \
+	    '- As gravações ficam em Filmes/Foca Dev. Nunca use o `foca` nem mexa no Foca instalado e nas gravações dele.' \
+	    > "$$d/foca-dev/SKILL.md"; \
+	done
+	@echo "foca-dev instalado em ~/.local/bin/foca-dev (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca-dev no Claude Code e no Codex"
 
 # A versão do Info.plist; `make release VERSION=x.y.z` a troca.
 VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)

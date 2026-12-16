@@ -19,7 +19,7 @@ continua disponível até a troca. Abra uma nova conversa e peça “Use o Foca 
 
 O comando fica em `~/.local/bin/foca`. A opção “Não instalar” tira também o link do comando.
 O app Foca Dev só gerencia `foca-dev`. O alvo de desenvolvimento `make cli` instala a skill
-do código-fonte para Claude Code e Codex separadamente.
+`foca-dev`, que lê este guia do código-fonte e usa o comando `foca-dev`.
 
 Sem o `foca` no PATH, use o caminho direto: `/Applications/Foca.app/Contents/MacOS/Foca <comando>`.
 
