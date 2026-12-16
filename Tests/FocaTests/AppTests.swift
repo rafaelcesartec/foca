@@ -998,3 +998,106 @@ private func failure(_ body: () throws -> Any) -> String {
         #expect(throws: FocaError.self) { try RecordCommand(args) }
     }
 }
+
+@Test func comandoDeProjetoExigeIdDaBibliotecaEConfirmacaoParaOLixo() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let project = try Project.create(in: folder)
+    let id = project.name
+    let trash = try ProjectCommand(["trash", id, "--confirm"])
+    for args in [["trash", id], ["trash", id, "--yes"], ["trash", "last", "--confirm"],
+                 ["trash", project.folder.path, "--confirm"], ["trash", id, "--confirm", id], ["close", "last"]] {
+        #expect(throws: FocaError.self) { try ProjectCommand(args) }
+    }
+    #expect(throws: FocaError.self) { try trash.resolve(in: folder, open: nil) }
+    let info = RecordingInfo(createdAt: .now, duration: 5, pixelWidth: 800, pixelHeight: 600, pixelsPerPoint: 1,
+                             hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
+    try project.save(info)
+    #expect(try trash.resolve(in: folder, open: nil) == project)
+    let link = folder.appending(path: "atalho.foca")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: project.folder)
+    #expect(throws: FocaError.self) { try trash.resolve(in: folder, open: link) }
+    #expect(throws: FocaError.self) { try ProjectCommand(["trash", "atalho", "--confirm"]).resolve(in: folder, open: nil) }
+    #expect(throws: FocaError.self) { try ProjectCommand(["duplicate", id]).resolve(in: folder, open: project.folder) }
+    #expect(throws: FocaError.self) { try ProjectCommand(["close", id]).resolve(in: folder, open: nil) }
+    #expect(try ProjectCommand(["close", id]).resolve(in: folder, open: project.folder) == project)
+    try Data().write(to: project.partialInfoURL)
+    #expect(throws: FocaError.self) { try trash.resolve(in: folder, open: nil) }
+}
+
+@Test func listaAceitaFiltrosDaBibliotecaERecusaOpcaoRepetida() throws {
+    let items = ["Conta B", "Conta A", "Outro"].map { (name: String) in
+        Foca.LibraryItem(project: Project(folder: URL(filePath: "/tmp/\(name).foca")), info: nil,
+                         entry: LibraryEntry(title: name), editedAt: .now)
+    }
+    let args = ["--search", "conta", "--sort", "name", "--period", "week"]
+    #expect(try Foca.LibraryItem.list(items, options: args).map(\.entry.title) == ["Conta A", "Conta B"])
+    #expect(try Foca.LibraryItem.list(items, options: args + ["--reverse"]).map(\.entry.title) == ["Conta B", "Conta A"])
+    for bad in [["--sort"], ["--sort", "abc"], ["--period", "ontem"], ["--reverse", "--reverse"]] {
+        #expect(throws: FocaError.self) { try Foca.LibraryItem.list(items, options: bad) }
+    }
+}
+
+@Test func ajustesDoAgenteRespeitamAsFontesEValidamAntesDeGravar() throws {
+    let suite = "foca.tests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let sources = CaptureSources(windows: [.init(id: 42, app: "Code", title: "Demo")],
+                                 microphones: [.init(id: "mic", name: "Mic")], cameras: [.init(id: "cam", name: "Cam")])
+    func settings(_ args: [String]) throws -> [String: Any] {
+        try SettingsCommand.changes(["set"] + args, sources: sources, defaults: defaults)
+    }
+    let values = try settings(["recordsMac", "off", "camera", "cam", "countdown", "5", "lastTarget", "window:42"])
+    #expect(values[SettingsKey.cameraOn] as? Bool == true)
+    #expect(values[SettingsKey.recordsMac] as? Bool == false)
+    #expect(values[SettingsKey.lastTarget] as? String == "window:42")
+    #expect(values[SettingsKey.countdown] as? Int == 5)
+    for bad in [["countdown", "3", "camera", "missing"], ["recordsMac", "off", "cameraOn", "off"], ["countdown", "7"],
+                ["cameraOn", "on", "cameraOn", "off"], ["appearance", "blue"], ["lastTarget", "display:42"],
+                ["microphoneOn", "yes"], ["sharesUsage", "on"], ["confirmTrash", "off"], ["recordingsFolder", "/tmp"]] {
+        #expect(throws: FocaError.self) { try settings(bad) }
+    }
+    #expect(defaults.persistentDomain(forName: suite)?.isEmpty != false)
+    for (key, value) in values { defaults.set(value, forKey: key) }
+    let config = Settings.config(for: .window(42), sources: sources, defaults: defaults)
+    #expect(config.target == .camera && config.camera == "cam" && config.countdown == 5 && !config.systemAudio)
+    #expect(try settings(["cameraOn", "off"])[SettingsKey.recordsMac] as? Bool == true)
+    #expect(try settings(["microphone", "default"])[SettingsKey.microphone] as? String == "")
+    #expect(throws: FocaError.self) { try SettingsCommand.changes(["set", "recordsMac", "off"], sources: .init()) }
+}
+
+@Test func comandoGravaSoCameraOuTelaComEspelhoSemMisturarAlvos() throws {
+    let sources = CaptureSources(cameras: [.init(id: "cam", name: "Cam")])
+    guard case .start(let camera) = try RecordCommand(["start", "--camera-only", "cam", "--mirror", "off"]),
+          case .start(let display) = try RecordCommand(["start", "--display", "3", "--show-foca", "on", "--camera", "cam", "--mirror", "on"]) else {
+        Issue.record("Esperava uma gravação")
+        return
+    }
+    try RecordCommand.validate(camera, sources: sources)
+    #expect(camera.target == .camera && camera.camera == "cam" && camera.showsMirror == false && !camera.systemAudio)
+    #expect(display.showsOwnApp && display.showsMirror == true && display.target == .display(3))
+    for args in [["--camera-only", "cam", "--display", "3"], ["--camera-only", "cam", "--camera", "cam"],
+                 ["--camera-only", "cam", "--system-audio", "on"], ["--window", "3", "--show-foca", "on"],
+                 ["--display", "3", "--mirror", "on"]] {
+        #expect(throws: FocaError.self) { try RecordCommand(["start"] + args) }
+    }
+}
+
+@Test func estilosDoAgenteExigemConfirmacaoEPreservamIdentidade() throws {
+    var book = StyleBook()
+    var edits = Edits(keep: [TimeRange(start: 0, end: 3)], zoom: [])
+    func run(_ args: [String]) throws { try StyleCommand.change(&book, args: args) { _ in edits } }
+    try run(["save", "gravacao", "Demo"])
+    let id = try #require(book.styles.first?.id.uuidString)
+    try run(["default", id])
+    try run(["rename", id, "Relatório"])
+    #expect(book.newVideoStyle?.name == "Relatório")
+    #expect(throws: FocaError.self) { try run(["save", "gravacao", "Relatório"]) }
+    #expect(throws: FocaError.self) { try run(["replace", id, "gravacao"]) }
+    #expect(throws: FocaError.self) { try run(["remove", id]) }
+    edits.cursor.size = 2
+    try run(["replace", id, "gravacao", "--confirm"])
+    #expect(book.newVideoStyle?.cursor.size == 2 && book.newVideoStyle?.name == "Relatório")
+    try run(["remove", id, "--confirm"])
+    #expect(book.styles.isEmpty && book.forNewVideos == nil)
+}

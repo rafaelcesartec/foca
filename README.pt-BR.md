@@ -88,6 +88,8 @@ foca export last bug.gif --start 2 --end 10
 foca export last demo.mp4 --aspect 9:16 --resolution 1080
 ```
 
+Busque projetos com `foca list --search tutorial`. Use o campo `name` com `foca project duplicate` para editar uma cópia. Consulte os padrões de gravação com `foca settings` e os estilos salvos com `foca styles`.
+
 Na primeira abertura ou em Ajustes → Agentes, escolha onde instalar a skill do Foca. O Claude Code usa `.claude`. Codex, Antigravity e Grok Build podem compartilhar a pasta `.agents`. Se pedir ao agente para editar o projeto, você vê as mudanças no editor aberto e pode desfazê-las.
 
 [Consultar o guia de comandos](docs/comando-foca.md)

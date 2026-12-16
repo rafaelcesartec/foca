@@ -132,6 +132,7 @@ struct RecordingConfig: Hashable, Sendable {
     var camera: String? = nil
     var countdown = 3              // segundos antes de começar; 0 = direto
     var showsOwnApp = false        // as janelas do Foca aparecem no vídeo; muda no meio com `setShowsOwnApp`
+    var showsMirror: Bool?
     var excludedWindows: Set<CGWindowID> = []  // fora do vídeo mesmo com `showsOwnApp` (ex.: espelho da câmera)
 }
 
@@ -410,8 +411,11 @@ final class RecordingSession {
 
     /// Mostra ou esconde as janelas do Foca no vídeo, sem parar a gravação.
     func setShowsOwnApp(_ on: Bool) async {
+        config?.showsOwnApp = on
         await active?.engine.setShowsOwnApp(on)
     }
+
+    func setShowsMirror(_ on: Bool) { config?.showsMirror = on }
 
     /// Para e apaga a gravação em andamento.
     func cancel() {

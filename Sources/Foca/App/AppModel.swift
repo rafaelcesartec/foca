@@ -39,7 +39,8 @@ final class AppModel {
     @ObservationIgnored private var currentTarget = CaptureTarget.display(CGMainDisplayID())
     @ObservationIgnored private var sourcesLoaded = false
     @ObservationIgnored private var starting = false
-    @ObservationIgnored private var recordListener: DispatchSourceRead?
+    @ObservationIgnored private var commandListener: DispatchSourceRead?
+    @ObservationIgnored private var copying: Set<Project> = []
     @ObservationIgnored private var didLaunchCheck = false
     @ObservationIgnored private var askedSharesUsage = false
     // Reaberto sozinho para ficar leve, a pessoa não abriu nada: não pergunta de novo, sobra o botão.
@@ -67,8 +68,8 @@ final class AppModel {
         answerOpenRequests()
         Task.detached(priority: .utility) { AgentSetup.apply() }
         recoverInterrupted()
-        do { recordListener = try RecordingChannel.listen(model: self) }
-        catch { log.error("Canal de gravação: \(error.localizedDescription, privacy: .public)") }
+        do { commandListener = try AppChannel.listen(model: self) }
+        catch { log.error("Canal do Foca: \(error.localizedDescription, privacy: .public)") }
         NotificationCenter.default.addObserver(forName: ExportJob.runningChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.reportActivity() }
         }
@@ -313,6 +314,8 @@ final class AppModel {
     private func begin(_ config: RecordingConfig, promptForAccessibility: Bool) async throws {
         targetHighlight.hide()
         currentTarget = config.target
+        var config = config
+        if config.camera != nil, config.showsMirror == nil { config.showsMirror = showsMirror }
         try await session.start(config, promptForAccessibility: promptForAccessibility)
         Usage.recordingStarted.post(["target": .name(TargetKind(config.target)), "camera": .flag(config.camera != nil),
                                      "microphone": .flag(config.microphone != nil), "system_audio": .flag(config.systemAudio),
@@ -348,11 +351,15 @@ final class AppModel {
         Task { await session.setShowsOwnApp(on) }
     }
 
-    var showsMirror: Bool { UserDefaults.standard.object(forKey: SettingsKey.showsMirror) as? Bool ?? Settings.defaultShowsMirror }
+    var showsMirror: Bool {
+        if session.state != .idle, let shown = session.config?.showsMirror { return shown }
+        return UserDefaults.standard.object(forKey: SettingsKey.showsMirror) as? Bool ?? Settings.defaultShowsMirror
+    }
 
     /// Liga ou desliga o espelho da câmera: some ou volta na hora se estiver gravando, e vale para as próximas.
     func setShowsMirror(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: SettingsKey.showsMirror)
+        session.setShowsMirror(on)
         guard case .recording = session.state, let camera = session.cameraSession else { return }
         if on { cameraMirror.show(camera, on: displayID(for: currentTarget)) } else { cameraMirror.hide() }
     }
@@ -434,7 +441,7 @@ final class AppModel {
         var failed = 0
         var firstError: Error?
         for project in projects {
-            do { try FileManager.default.trashItem(at: project.folder, resultingItemURL: nil) }
+            do { try Library.trash(project) }
             catch {
                 failed += 1
                 firstError = firstError ?? error
@@ -453,24 +460,41 @@ final class AppModel {
     @discardableResult
     func trash(_ project: Project) -> Bool { trash([project]) == 1 }
 
+    func trashFromCommand(_ project: Project) throws {
+        guard !copying.contains(project) else { throw FocaError.message("Espere a cópia terminar antes de mover para o Lixo.") }
+        try Library.trash(project)
+        libraryRevision += 1
+    }
+
+    func copyProject(_ project: Project) async throws -> Project {
+        guard copying.insert(project).inserted else { throw FocaError.message("Este projeto já está sendo duplicado.") }
+        defer { copying.remove(project) }
+        let copy = try await Task.detached { try Library.duplicate(project) }.value
+        libraryRevision += 1
+        return copy
+    }
+
     /// Outra edição da mesma gravação, ao lado da original; nil se não deu (o erro já apareceu).
     // shortcut: num disco que não é APFS a cópia é de verdade e demora sem mostrar progresso, mostrar quando alguém usar a biblioteca num disco assim.
     func duplicate(_ project: Project) async -> Project? {
+        guard !copying.contains(project) else { return nil }
         do {
-            let copy = try await Task.detached { try Library.duplicate(project) }.value
-            libraryRevision += 1
-            return copy
+            return try await copyProject(project)
         } catch {
             Dialogs.error(error, title: "Não foi possível duplicar")
             return nil
         }
     }
 
+    func setTitle(_ project: Project, to title: String) throws {
+        try Library.rename(project, to: title)
+        libraryRevision += 1
+    }
+
     /// Dá um título à gravação; vazio volta a mostrar a data.
     func rename(_ project: Project, to title: String) {
         do {
-            try Library.rename(project, to: title)
-            libraryRevision += 1
+            try setTitle(project, to: title)
         } catch {
             Dialogs.error(error, title: "Não foi possível renomear")
         }

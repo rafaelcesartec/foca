@@ -8,22 +8,32 @@ enum RecordCommand {
         if args == ["status"] { self = .status; return }
         if args == ["sources"] { self = .sources; return }
         if args.first == "start" {
-            let usage = FocaError.message("Use: foca record start (--window ID | --display ID) [--countdown 0|3|5] [--microphone ID] [--camera ID] [--system-audio on|off]")
+            let usage = FocaError.message("Use: foca record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5] [--microphone ID] [--camera ID] [--system-audio on|off] [--show-foca on|off] [--mirror on|off]")
             var options = [String: String]()
             var rest = args.dropFirst()
             while let key = rest.popFirst() {
-                guard ["--window", "--display", "--countdown", "--microphone", "--camera", "--system-audio"].contains(key),
+                guard ["--window", "--display", "--camera-only", "--countdown", "--microphone", "--camera", "--system-audio", "--show-foca", "--mirror"].contains(key),
                       options[key] == nil, let value = rest.popFirst(), !value.isEmpty, !value.hasPrefix("--") else { throw usage }
                 options[key] = value
             }
-            let window = options["--window"]
-            guard (window == nil) != (options["--display"] == nil),
-                  let id = UInt32(window ?? options["--display"] ?? ""), id > 0,
+            let targets = ["--window", "--display", "--camera-only"].filter { options[$0] != nil }
+            guard targets.count == 1, let option = targets.first, let value = options[option],
                   let countdown = Int(options["--countdown"] ?? "0"), Settings.countdownOptions.contains(countdown),
-                  ["on", "off"].contains(options["--system-audio"] ?? "off") else { throw usage }
-            self = .start(RecordingConfig(target: window == nil ? .display(id) : .window(id),
-                                          systemAudio: options["--system-audio"] == "on", microphone: options["--microphone"],
-                                          camera: options["--camera"], countdown: countdown))
+                  ["--system-audio", "--show-foca", "--mirror"].allSatisfy({ ["on", "off"].contains(options[$0] ?? "off") })
+            else { throw usage }
+            let target: CaptureTarget
+            if option == "--camera-only" {
+                guard options["--camera"] == nil, options["--system-audio"] != "on" else { throw usage }
+                target = .camera
+            } else {
+                guard let id = UInt32(value), id > 0 else { throw usage }
+                target = option == "--display" ? .display(id) : .window(id)
+            }
+            let camera = options["--camera"] ?? options["--camera-only"]
+            guard options["--mirror"] == nil || camera != nil, options["--show-foca"] == nil || option == "--display" else { throw usage }
+            self = .start(RecordingConfig(target: target, systemAudio: options["--system-audio"] == "on",
+                                          microphone: options["--microphone"], camera: camera, countdown: countdown,
+                                          showsOwnApp: options["--show-foca"] == "on", showsMirror: options["--mirror"].map { $0 == "on" }))
             return
         }
         let usage = FocaError.message("Use: foca record status | sources | start | preview <sessão> <saída.png> | mark <sessão> <texto> | pause, resume, stop ou cancel <sessão> [--discard]")
@@ -49,7 +59,7 @@ enum RecordCommand {
         let available = switch config.target {
         case .window(let id): sources.windows.contains { $0.id == id }
         case .display(let id): sources.displays.contains { $0.id == id }
-        case .camera: false
+        case .camera: config.camera != nil
         }
         guard available else { throw FocaError.message("Tela ou janela indisponível. Confira foca record sources.") }
         if let id = config.camera, !sources.cameras.contains(where: { $0.id == id }) {
@@ -152,6 +162,8 @@ enum RecordCommand {
             report["camera"] = config.camera
             report["microphone"] = config.microphone
             report["systemAudio"] = config.systemAudio
+            report["showsFoca"] = config.showsOwnApp
+            report["showsMirror"] = config.showsMirror
         }
         return report
     }

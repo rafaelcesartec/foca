@@ -9,8 +9,8 @@ extension FocaCommand {
         Gravar pelo app
           record sources                       fontes disponíveis para o app
           record status                        estado, permissões do app, sessão, alvo, tempo e avisos
-          record start (--window ID | --display ID) [--countdown 0|3|5]
-                       [--microphone ID] [--camera ID] [--system-audio on|off]
+          record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5]
+                       [--microphone ID] [--camera ID] [--system-audio on|off] [--show-foca on|off] [--mirror on|off]
                                                aguarda o primeiro quadro; por padrão só imagem e contagem zero
           record preview <sessão> <saída.png>  último quadro bruto aceito e seu tempo, sem substituir arquivo
           record mark <sessão> "texto"         marca a etapa na régua e guarda a anotação no projeto
@@ -19,8 +19,17 @@ extension FocaCommand {
           record stop <sessão>                 salva e devolve o projeto sem abrir o editor
           record cancel <sessão> [--discard]   cancela a contagem; --discard confirma apagar a tomada em curso
 
+        Preferências do app
+          settings                             valores salvos e pasta das gravações
+          settings set <chave> <valor> [<chave> <valor>…]
+                                               muda os padrões do painel e do atalho, sem alterar a tomada em curso
+                                               countdown 0|3|5, lastTarget display:ID|window:ID, camera e microphone ID|default
+                                               recordsMac, cameraOn, microphoneOn, systemAudio, showsFoca, showsMirror e showsInDock on|off
+                                               appearance light|dark|system
+
         Ver e achar
-          list                                 gravações da página Início
+          list [--search texto] [--period all|week|month] [--sort created|edited|name] [--reverse]
+                                               gravações da página Início, com o ID em name
           info <gravação>                      dados da gravação e resumo das edições (fontes desligadas, câmera automática,
                                                ampliação do zoom e o que cada trecho escolheu)
           transcript <gravação> [idioma]       frases e palavras com tempo (gera as legendas se faltar, no [idioma], pt-BR, en-US, es-ES…; sem ele, detecta o idioma da fala);
@@ -104,7 +113,14 @@ extension FocaCommand {
                                                grava a escolha neles, que ganha da faixa e da câmera automática
           source <gravação> <fonte> track      todos os trechos voltam a seguir a faixa nessa fonte
           styles                               estilos salvos (visual para reaproveitar) e o dos vídeos novos
-          style <gravação> <estilo>            aplica um estilo pelo nome ("Padrão do Foca" volta ao original)
+          styles save <id do projeto> <nome>   salva o visual sem mudar os vídeos novos
+          styles default <id do estilo>|foca   escolhe o padrão dos vídeos novos
+          styles rename <id do estilo> <nome>  renomeia o estilo
+          styles replace <id do estilo> <id do projeto> --confirm
+                                               substitui o visual guardado
+          styles remove <id do estilo> --confirm
+                                               apaga o estilo, preservando os projetos
+          style <gravação> <estilo>            aplica um estilo pelo ID ou nome ("Padrão do Foca" volta ao original)
           set <gravação> <caminho> <valor> [<caminho> <valor>…]
                                                muda qualquer ajuste do edits.json pelo caminho (frame.blur, cursor.size,
                                                keep[2].transition, captions.size): o valor é JSON (2.4, true, null, {…}) ou
@@ -128,7 +144,14 @@ extension FocaCommand {
           seek <gravação> <segundo> [--play]   põe a agulha nesse segundo da gravação; --play toca dali
           select <gravação> <caminho>          seleciona um item no editor pelo caminho do edits.json
 
-        Projeto
+        Projeto (use o ID de list, sem .foca e sem last)
+          project duplicate <id>               copia o projeto inteiro e devolve o novo ID
+          project rename <id> <título>         muda o título e atualiza a biblioteca
+          project reveal <id>                  mostra a pasta no Finder
+          project close <id>                   volta ao Início se este for o projeto aberto
+          project trash <id> --confirm         move o projeto fechado para o Lixo
+
+        Título e exportação
           rename <gravação> <título>           dá um título no Início (vazio volta à data; a pasta não muda)
           export <gravação> <saída.mp4|saída.gif|saída.jxl> [--resolution original|720|1080|1440|2160] [--fps 24|30|60]
                  [--codec h264|hevc] [--aspect auto|16:9|1:1|4:5|9:16]
@@ -137,9 +160,7 @@ extension FocaCommand {
                                                a extensão da saída decide o formato; as opções valem só para esta
                                                exportação (nada é salvo)
 
-        Conta
-          license                              o estado do acesso: sem conta, liberado (plano, datas), bloqueado ou a conectar
-                                               Sem conta ou bloqueado, só funcionam help, version, list, info e license: abra o Foca e entre na conta.
+        Versão
           version (ou -v, --version)           a versão do Foca deste comando
 
         <gravação> é o nome da pasta (2026-11-17T140229, não o título), a pasta .foca ou "last" para a mais recente.

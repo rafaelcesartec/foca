@@ -101,11 +101,23 @@ struct StyleBook: Codable, Equatable, Sendable {
         try JSONEncoder.foca.encode(self).write(to: url, options: .atomic)
     }
 
+    mutating func replace(_ id: UUID, from edits: Edits) {
+        guard let i = styles.firstIndex(where: { $0.id == id }) else { return }
+        var style = Style(name: styles[i].name, from: edits)
+        style.id = id
+        styles[i] = style
+    }
+
+    mutating func remove(_ id: UUID) {
+        styles.removeAll { $0.id == id }
+        if forNewVideos == id { forNewVideos = nil }
+    }
+
     /// Lê, muda e grava de novo: duas janelas abertas não apagam o que a outra salvou.
     @discardableResult
-    static func update(at url: URL = url, _ change: (inout StyleBook) -> Void) throws -> StyleBook {
+    static func update(at url: URL = url, _ change: (inout StyleBook) throws -> Void) throws -> StyleBook {
         var book = try read(from: url)
-        change(&book)
+        try change(&book)
         try book.save(to: url)
         return book
     }

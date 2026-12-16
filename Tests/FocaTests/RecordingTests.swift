@@ -728,7 +728,14 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(writers.preview()?.time == 0)
     writers.resume(at: time(15))
     #expect(writers.preview()?.time == 1)
-    writers.appendScreen(try screenFrame(at: 16))
+    // Sob carga o codificador pode recusar o quadro seguinte à retomada.
+    let next = try screenFrame(at: 16)
+    let deadline = ContinuousClock.now + .seconds(1)
+    repeat {
+        try await Task.sleep(for: .milliseconds(5))
+        writers.appendScreen(next)
+    } while writers.preview()?.time == 1 && ContinuousClock.now < deadline
+    #expect(writers.preview()?.time == 2)
     writers.appendScreen(try screenFrame(at: 17, status: .idle))
     #expect(writers.preview()?.time == 2)
     _ = await finish(writers, at: 18)

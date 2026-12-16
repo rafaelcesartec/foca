@@ -2,10 +2,9 @@ import AppKit
 import Security
 
 /// Um pedido por conexão local. Só o comando escreve o PNG no caminho escolhido pela pessoa.
-enum RecordingChannel {
+enum AppChannel {
     @MainActor
-    static func send(_ args: [String]) async throws {
-        let command = try RecordCommand(args)
+    static func send(_ args: [String]) async throws -> [String: Any] {
         let bundle = Bundle.main
         guard bundle.bundleURL.pathExtension == "app", let identifier = bundle.bundleIdentifier else {
             throw FocaError.message("Use o comando do Foca instalado ou foca-dev.")
@@ -22,17 +21,11 @@ enum RecordingChannel {
             pid = try await NSWorkspace.shared.openApplication(at: bundle.bundleURL, configuration: options).processIdentifier
         }
         let data = try await request(args, pid: pid)
-        guard var reply = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+        guard let reply = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
             throw FocaError.message("Resposta inválida do Foca.")
         }
         if let message = reply["error"] as? String { throw FocaError.message(message) }
-        if case .preview = command {
-            guard let png = reply.removeValue(forKey: "png") as? Data else { throw FocaError.message("Prévia indisponível.") }
-            let url = FocaCommand.file(args[2])
-            try png.write(to: url, options: .withoutOverwriting)
-            reply["file"] = url.path
-        }
-        FocaCommand.output(reply, precise: reply["time"] != nil)
+        return reply
     }
 
     private static func request(_ args: [String], pid: pid_t) async throws -> Data {
@@ -62,7 +55,7 @@ enum RecordingChannel {
         }
         guard try address(getpid(), { bind(fd, $0, $1) }) == 0,
               chmod(path, 0o600) == 0, Darwin.listen(fd, 8) == 0, fcntl(fd, F_SETFL, O_NONBLOCK) == 0 else {
-            throw FocaError.message("Não foi possível abrir o canal de gravação.")
+            throw FocaError.message("Não foi possível abrir o canal do Foca.")
         }
         let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: .main)
         source.setCancelHandler { try? file.close(); unlink(path) }
@@ -84,7 +77,7 @@ enum RecordingChannel {
                 }
             }
         }
-        atexit { unlink(RecordingChannel.socketPath(getpid())) }
+        atexit { unlink(AppChannel.socketPath(getpid())) }
         source.resume()
         return source
     }
@@ -92,8 +85,16 @@ enum RecordingChannel {
     @MainActor
     private static func response(_ args: [String], model: AppModel) async throws -> Data {
         let reply: [String: Any]
-        do { reply = try await RecordCommand(args).run(on: model) }
-        catch is CancellationError { reply = ["error": "A contagem foi cancelada."] }
+        do {
+            let rest = Array(args.dropFirst())
+            switch args.first {
+            case "record": reply = try await RecordCommand(rest).run(on: model)
+            case "project": reply = try await ProjectCommand(rest).run(on: model)
+            case "styles": reply = try StyleCommand.run(rest)
+            case "settings": reply = try await SettingsCommand.run(rest, on: model)
+            default: throw FocaError.message("Comando do app desconhecido.")
+            }
+        } catch is CancellationError { reply = ["error": "A contagem foi cancelada."] }
         catch { reply = ["error": error.localizedDescription] }
         return try PropertyListSerialization.data(fromPropertyList: reply, format: .binary, options: 0)
     }
@@ -119,7 +120,7 @@ enum RecordingChannel {
 
     private static func socketFile() throws -> FileHandle {
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fd >= 0 else { throw FocaError.message("Não foi possível criar o canal de gravação.") }
+        guard fd >= 0 else { throw FocaError.message("Não foi possível criar o canal do Foca.") }
         return FileHandle(fileDescriptor: fd, closeOnDealloc: true)
     }
 
@@ -161,10 +162,10 @@ enum RecordingChannel {
     private static func read(_ file: FileHandle, limit: Int) throws -> Data {
         var data = Data()
         while let part = try file.read(upToCount: 65536), !part.isEmpty {
-            guard data.count + part.count <= limit else { throw FocaError.message("Mensagem de gravação grande demais.") }
+            guard data.count + part.count <= limit else { throw FocaError.message("Mensagem do comando grande demais.") }
             data.append(part)
         }
-        guard !data.isEmpty else { throw FocaError.message("Sem resposta do Foca. Confira foca record status.") }
+        guard !data.isEmpty else { throw FocaError.message("Sem resposta do Foca. Confira o resultado antes de repetir.") }
         return data
     }
 }

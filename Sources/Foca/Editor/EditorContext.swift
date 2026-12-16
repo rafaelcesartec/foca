@@ -4,9 +4,11 @@ import Foundation
 /// selecionado, para o agente entender "este zoom" sem a pessoa dizer o segundo. Cada editor aberto responde. Com uma
 /// ação (`foca seek`, `foca select`), só o editor da gravação pedida age e responde; `open` vai para o app.
 enum EditorContext {
-    static let request = Notification.Name("app.foca.context.request")
-    static let reply = Notification.Name("app.foca.context.reply")
-    static let open = Notification.Name("app.foca.open.request")  // o app abre a gravação `folder` no editor
+    // Os dois apps podem estar abertos. O comando do Dev só conversa com o editor do Dev.
+    private static let prefix = Bundle.main.bundleIdentifier == "app.foca.Foca.dev" ? "app.foca.dev" : "app.foca"
+    static let request = Notification.Name("\(prefix).context.request")
+    static let reply = Notification.Name("\(prefix).context.reply")
+    static let open = Notification.Name("\(prefix).open.request")  // o app abre a gravação `folder` no editor
 
     /// O item do edits.json no caminho `path`, no formato que o `foca context` devolve (`keep[1]`, `zoom[3]`,
     /// `sounds[0]`, `captions.tracks["pt-BR"][5]` no idioma mostrado); nil se não existe.

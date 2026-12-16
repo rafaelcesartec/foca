@@ -88,6 +88,8 @@ foca export last bug.gif --start 2 --end 10
 foca export last demo.mp4 --aspect 9:16 --resolution 1080
 ```
 
+Find projects with `foca list --search tutorial`. Use the project's `name` with `foca project duplicate` to make a separate edit. `foca settings` shows your recording defaults and `foca styles` lists reusable looks.
+
 On first launch or in Settings → Agents, choose where to install the Foca skill. Claude Code uses `.claude`. Codex, Antigravity and Grok Build can share `.agents`. If you ask an agent to edit the project, the changes appear in the open editor and you can undo them.
 
 [Read the CLI guide in Portuguese](docs/comando-foca.md)

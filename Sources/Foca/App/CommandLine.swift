@@ -64,7 +64,17 @@ enum FocaCommand {
         case "version", "--version", "-v":
             print(versionLine())
         case "record":
-            try await RecordingChannel.send(rest)
+            let action = try RecordCommand(rest)
+            var reply = try await AppChannel.send(arguments)
+            if case .preview = action {
+                guard let png = reply.removeValue(forKey: "png") as? Data else { throw FocaError.message("Prévia indisponível.") }
+                let url = file(rest[2])
+                try png.write(to: url, options: .withoutOverwriting)
+                reply["file"] = url.path
+            }
+            output(reply, precise: reply["time"] != nil)
+        case "project", "settings":
+            output(try await AppChannel.send(arguments))
         case "permissions":
             guard rest.isEmpty else { throw FocaError.message("Use: foca permissions") }
             output(permissionReport { $0.status })
@@ -75,9 +85,11 @@ enum FocaCommand {
             }
             output(sourceReport(try await CaptureSources.load()))
         case "list":
-            output(Library.projects().compactMap { project -> [String: Any]? in
-                guard let info = try? project.loadInfo() else { return nil }
-                return entryFields(project).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,
+            let items = try LibraryItem.list(await LibraryItem.loadAll(), options: rest)
+            output(items.compactMap { item -> [String: Any]? in
+                let project = item.project
+                guard let info = item.info else { return nil }
+                return entryFields(item.entry).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,
                                                      "camera": info.hasCamera, "microphone": info.hasMicrophone]) { $1 }
             })
         case "info":
@@ -91,7 +103,7 @@ enum FocaCommand {
                                          "normalize": edits.audio.normalize,
                                          "captions": edits.captions.map { Array($0.tracks.keys).sorted() } ?? [],
                                          "zoomScale": edits.zoomScale]
-            output(entryFields(project).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,
+            output(entryFields(project.loadEntry()).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,
                     "size": [info.pixelWidth, info.pixelHeight], "camera": info.hasCamera, "microphone": info.hasMicrophone,
                     "systemAudio": info.hasSystemAudio, "events": events.count,
                     "edited": edited.merging(sources(edits)) { $1 },
@@ -101,7 +113,7 @@ enum FocaCommand {
             guard rest.count >= 2 else { throw FocaError.message("Use: foca rename <gravação> <título>") }
             let (project, _, _, _) = try open(rest)
             try Library.rename(project, to: rest.dropFirst().joined(separator: " "))
-            output(entryFields(project).merging(["name": project.name]) { $1 })
+            output(entryFields(project.loadEntry()).merging(["name": project.name]) { $1 })
         case "transcript":
             let (project, info, events, edits) = try open(rest)
             var lines = edits.captions.flatMap { $0.tracks[$0.language] }
@@ -532,16 +544,15 @@ enum FocaCommand {
             let after = try save(project, edits, events: events, info: info) { $0.audio.denoise = rest[1] == "on" }
             output(["denoise": after.audio.denoise, "file": project.microphone(denoised: after.audio.denoise).path])
         case "styles":
-            let book = try StyleBook.read()
-            output(["file": StyleBook.url.path, "forNewVideos": book.newVideoStyle?.name ?? Style.focaName,
-                    "styles": [Style.focaName] + book.styles.map(\.name)])
+            if rest.isEmpty { output(try StyleCommand.report(StyleBook.read())) }
+            else { output(try await AppChannel.send(arguments)) }
         case "style":
             guard rest.count >= 2 else { throw FocaError.message("Use: foca style <gravação> <estilo>. Veja: foca styles") }
             let (project, info, events, edits) = try open(rest)
             let name = rest[1]
             guard let style = name == Style.focaName
                     ? Style.foca(for: info, background: MacWallpapers.current(for: project).map(Background.image))
-                    : try StyleBook.read().styles.first(where: { $0.name == name }) else {
+                    : try StyleBook.read().styles.first(where: { $0.name == name || $0.id.uuidString == name }) else {
                 throw FocaError.message("Estilo não encontrado: \(name). Veja: foca styles")
             }
             let after = try save(project, edits, events: events, info: info) { $0.apply(style, hasCamera: info.hasCamera) }

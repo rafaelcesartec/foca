@@ -8,9 +8,10 @@ ensina o fluxo. Não há chat, conta ou modelo de IA dentro do Foca.
 
 A configuração inicial, as consultas de fontes e permissões, o controle da gravação e a prévia
 bruta estão implementados. A linha do tempo informa os limites originais dos trechos e as anotações.
-A captura de eventos foi verificada com Computer Use do Codex no VS Code. Ainda faltam
-a validação com outros clientes e mouse físico, a cobertura completa da biblioteca e
-a entrada de vídeo do apresentador. A skill distribuída com o app descreve as operações disponíveis.
+A captura de eventos foi verificada com Computer Use do Codex no VS Code. A CLI também controla
+os projetos da biblioteca, os padrões de gravação e os estilos de edição. Ainda faltam a validação
+com outros clientes e mouse físico e a entrada de vídeo do apresentador. A skill distribuída com
+o app descreve as operações disponíveis.
 
 ## Duas formas de gravar
 
@@ -122,6 +123,18 @@ aparece em ambas as cópias depois de duplicar o trecho e some quando removido.
 - Atualizar a skill junto com cada comando. Testar descoberta, invocação e uso visual por
   agentes sem terminal. Avaliar MCP quando houver cliente que precise dele. O suporte
   a um cliente só é confirmado após o teste real.
+
+#### Resultado no Foca Dev
+
+- A busca de `list` usa os filtros do Início. `project` opera pelo ID da biblioteca. A cópia
+  recebe um ID próprio. O descarte exige `--confirm`, recusa caminhos, links, projetos abertos
+  e tomadas incompletas e usa o Lixo do Mac. As operações sobre projetos são individuais.
+- `settings set` grava os padrões do painel e dos atalhos. `record start` continua independente
+  e aceita também câmera sozinha, espelho e visibilidade do Foca. `set` edita apenas um projeto.
+  `styles` salva, renomeia, substitui e remove visuais e escolhe o padrão dos próximos vídeos.
+- Ensaios locais com dados fictícios cobriram a emissão de um relatório e a conexão de uma página
+  para simular uma evidência de revisão. As duas gravações passaram por corte, legenda, exportação,
+  reabertura e nova edição. A cópia preservou a mídia original. Nenhuma submissão externa foi feita.
 
 ### 5. Narração e apresentador gerados fora do Foca
 

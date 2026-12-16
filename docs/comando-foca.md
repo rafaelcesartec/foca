@@ -1,6 +1,6 @@
 ---
 name: foca
-description: Gravar a tela ou uma janela do Mac, conferir a captura ao vivo, pausar, continuar e salvar tutoriais, preparar roteiro de narração, editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem uma gravação, uma demonstração com Computer Use ou para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
+description: Buscar, duplicar, renomear e mover projetos para o Lixo, configurar preferências e estilos. Gravar a tela ou uma janela do Mac, conferir a captura ao vivo, pausar, continuar e salvar tutoriais, preparar roteiro de narração, editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem uma gravação, uma demonstração com Computer Use ou para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
 ---
 
 # Comando `foca` (para agentes e scripts)
@@ -65,6 +65,9 @@ as instruções e os dados de login. Prepare uma conta de exemplo antes da tomad
 2. Use `foca record start --window ID --countdown 3` ou `foca record start --display ID`.
    A contagem aceita 0 (padrão), 3 ou 5 segundos. Por padrão grava só a imagem. Acrescente
    `--camera ID`, `--microphone ID` ou `--system-audio on` apenas quando a pessoa pedir.
+   Para gravar só a câmera, use `--camera-only ID` no lugar do alvo, sem som do Mac.
+   Com câmera, `--mirror on|off` controla a prévia local. Com tela inteira, `--show-foca on|off`
+   inclui ou exclui as janelas do Foca. O espelho da câmera fica fora do vídeo.
    As escolhas valem para esta tomada. Espere `status: recording` e `ready: true` antes de agir.
    Guarde o identificador `session` da resposta. O alvo vem em `target` como `window:ID` ou
    `display:ID`. Se houver erro ou demora, consulte o estado antes de repetir.
@@ -112,11 +115,31 @@ e os tempos necessários com autorização. Confira a duração de cada fala. Pa
 `foca add-audio <gravação> fala.m4a <inícioEditado>` e confira o sincronismo. A importação de um vídeo
 de apresentador ainda não está disponível.
 
+### Preferências permanentes
+
+Rode `foca settings` para ler os padrões do painel e dos atalhos. `recordingsFolder` é só leitura.
+Use `foca settings set <chave> <valor> [<chave> <valor>…]` só quando a pessoa pedir uma mudança
+permanente. Por exemplo, `foca settings set countdown 3 showsMirror off`. Valida o conjunto antes
+de gravar e devolve os valores salvos. Os comandos `record start` continuam exigindo o alvo
+e as fontes explícitas. A tomada atual e os projetos salvos não mudam.
+
+| Chaves | Valores |
+|---|---|
+| `countdown` | `0`, `3` ou `5` |
+| `lastTarget` | `display:ID` ou `window:ID`, com o ID de `foca record sources` |
+| `camera`, `microphone` | ID do aparelho ou `default` para seguir o sistema (retorna string vazia). Escolher o aparelho não liga a fonte. |
+| `recordsMac`, `cameraOn`, `microphoneOn`, `systemAudio`, `showsFoca`, `showsMirror` | `on` ou `off`. Ao desligar o Mac, a câmera liga e vice-versa. Confira o resultado antes de gravar. |
+| `appearance`, `showsInDock` | `system`, `light` ou `dark` para a aparência e `on` ou `off` para o Dock, com efeito imediato. |
+
+A pessoa controla permissões, consentimento, instalação da skill, canal de atualização e
+mudanças da pasta das gravações no app. Para ajustar o vídeo aberto use `foca set` ou o comando
+específico da edição. Para mudar o visual dos próximos vídeos use `foca styles default`.
+
 ### Ver e achar
 
 | Comando | O que faz |
 |---|---|
-| `foca list` | Gravações da página Início (`~/Movies/Foca`, ou a pasta que a pessoa escolheu nos Ajustes), com `title` e `exportedAt` quando houver. |
+| `foca list [--search texto] [--period all\|week\|month] [--sort created\|edited\|name] [--reverse]` | A busca considera título, data e ID. O período usa a última edição (7 ou 30 dias). A ordenação pode ser invertida. Gravações da página Início (`~/Movies/Foca`, ou a pasta que a pessoa escolheu nos Ajustes), com `title` e `exportedAt` quando houver. |
 | `foca info <gravação>` | Duração, tamanho, câmera/microfone, título, última exportação e resumo das edições. `output` é o `format`, o tamanho e o fps do arquivo exportado; nas animações só o `format`, porque o Foca escolhe o tamanho e o fps ao exportar (veja `foca export`). |
 | `foca transcript <gravação> [idioma]` | Frases da legenda com `start`, `end`, `text`, `source` (`microphone`: quem apresenta; `system`: o som da tela; falta em legenda de antes da fonte, marque com `foca captions <gravação> sources`) e, quando a frase veio da transcrição, `words` `[{text, start, end}]`: cada palavra com o tempo dela na gravação. É com as palavras que se acha gagueira, repetição e frase recomeçada e se corta no ponto exato. Se ainda não há legendas, transcreve no Mac (macOS 26) e guarda; sem `[idioma]`, o Foca descobre o idioma da fala testando os idiomas preferidos do Mac (até 3) nos primeiros 20 s de fala, e com `[idioma]` (`pt-BR`, `en-US`, `es-ES`…) usa o que você mandou. Frase sem `words`: frase escrita à mão ou texto mudado direto no edits.json. O `[idioma]` só vale quando ainda não há legendas. Para refazer palavra por palavra (frases sem `words`): tire `captions` do `edits.json` (leia com `foca edits`, grave sem o campo e rode `foca edits <gravação>` para o editor ver) ou peça "Apagar legendas" no editor, e rode `foca transcript <gravação> <idioma>`. As correções somem: avise a pessoa antes. Vídeo de mais de uns 5 min: leia a transcrição em duas etapas (receita no passo 1 de "Editar o vídeo inteiro"). Uma frase do microfone e uma do som da tela podem estar no ar ao mesmo tempo: aparecem as duas, cada uma no seu lugar (no horizontal, a do som da tela em cima, em itálico); duas da mesma fonte, nunca. |
 | `foca events <gravação> [início] [fim]` | Responde `[{t, kind, x, y, role?, clicks?, extent?, menu?}]`, com `kind` igual a `click`, `key` ou `caret`; numa `key` de uma janela, `x`/`y` são a última posição observada do mouse; `x` ou `y` fora de 0…1 é fora da área gravada (outro monitor). Cliques (`click`), digitação sem os atalhos de ⌘ ou ⌃ (`key`) e cursor de texto (`caret`) com tempo e posição (0…1, origem em cima). `extent`, nas gravações novas com Acessibilidade: no clique, o tamanho do controle sob o mouse; no `caret`, o do card em volta do texto (folha, diálogo, pop-over); em fração da área gravada, o lado maior. Nos cliques gravados com Acessibilidade, `role` é o que estava sob o mouse (`AXButton`, `AXTextField`, `AXStaticText`…) e `clicks` aparece no duplo (2) e no triplo (3). `menu` `{x, y, extent}`, nas gravações novas com Acessibilidade: o menu de contexto que o clique (botão direito ou ⌃-clique) abriu, com o meio e o lado maior. O zoom automático só vale para clique que abre um menu de contexto (mostra o menu inteiro, centrado nele), clique num controle (botão, campo, seletor, menu, slider, caixa de marcar, link), clique que abre um cursor de texto, seleção de texto arrastando (do clique até soltar) ou clique triplo; gravações sem `role` contam todos os cliques. |
@@ -185,7 +208,12 @@ Para passar um segundo `t` do vídeo editado (o que a pessoa vê) para a gravaç
 | `foca source <gravação> <fonte> on\|off <início> <fim> [<início> <fim>…]` | Escolha dos **trechos** nesses intervalos (segundos da gravação; divide os trechos nas bordas). |
 | `foca source <gravação> <fonte> track` | Usa a da faixa em todos os trechos (apaga as escolhas de trecho dessa fonte), como "Igualar ao vídeo" no editor (aba Apresentador para tela e câmera, aba Som para som da tela e microfone). Ver "Fontes por trecho". |
 | `foca styles` | Estilos salvos (visual reaproveitável: fundo, moldura, cursor, câmera, exportação) e o que os vídeos novos usam. Ficam em `styles.json`, na pasta das gravações (`~/Movies/Foca`, ou a escolhida nos Ajustes). Lá também fica `lastExport`, a última exportação escolhida no editor: o vídeo novo abre com ela (por cima do estilo dos vídeos novos), e uma resolução maior que a gravação vira `original`. |
-| `foca style <gravação> <estilo>` | Aplica um estilo pelo nome; `"Padrão do Foca"` volta ao visual original. Não liga nem desliga a câmera nem troca o layout (isso é de cada trecho: `foca source`). |
+| `foca styles save <id do projeto> <nome>` | Salva o visual atual num estilo novo. `foca styles` lista os IDs em `items`. |
+| `foca styles default <id do estilo>` | Define o estilo de novos vídeos. Use `foca` no lugar do ID para voltar ao padrão do app. |
+| `foca styles rename <id do estilo> <nome>` | Troca o nome preservando o ID. |
+| `foca styles replace <id do estilo> <id do projeto> --confirm` | Atualiza o estilo com o visual do projeto. |
+| `foca styles remove <id do estilo> --confirm` | Apaga o estilo e desfaz o padrão se ele estava selecionado. Os projetos salvos ficam intactos. |
+| `foca style <gravação> <estilo>` | Aplica um estilo pelo ID ou nome; `"Padrão do Foca"` volta ao visual original. Não liga nem desliga a câmera nem troca o layout (isso é de cada trecho: `foca source`). |
 | `foca set <gravação> <caminho> <valor> [<caminho> <valor>…]` | Muda qualquer campo do `edits.json` pelo caminho (`frame.blur`, `cursor.size`, `'keep[2].transition'`), como o controle do inspetor: passa pelas mesmas regras de leitura (limites e padrões), grava e avisa o editor aberto. O valor é JSON (`2.4`, `true`, `null`, `'["#FFC48A","#E2562B"]'`); o que não é JSON vira texto (`ripple`). Vários pares numa chamada valem de uma vez. Responde o valor que ficou gravado em cada caminho. Caminho que não existe dá erro; os que têm comando próprio (`frame.aspect`, pontas e `speed` dos trechos, `zoom`, `zoomScale`, `sounds`) dão erro dizendo qual usar. Ver "Mudar o visual e os ajustes". |
 | `foca background <gravação> color <#RRGGBB> \| gradient <#cor> <#cor> [<#cor>…] [--angle <graus>] \| image <arquivo> \| video <arquivo> \| default` | Troca o fundo da Cena como a galeria do editor: a cor, o degradê (2 a 5 cores, ângulo como no CSS, padrão 135), a imagem ou o vídeo entram na galeria da pessoa (aparecem na Cena) e a gravação passa a usar; imagem e vídeo são copiados para `media/` dela. `default`: o fundo das gravações novas (o papel de parede da gravação). O `#` é opcional. Responde `background` (como o `edits.json` grava) e `recording`. |
 | `foca backgrounds` | A galeria de fundos da pessoa: `colors`, `gradients` (`colors`, `angle`), `images` e `videos` (caminhos). |
@@ -203,8 +231,19 @@ Para passar um segundo `t` do vídeo editado (o que a pessoa vê) para a gravaç
 
 ### Projeto
 
+Para `project`, use o campo `name` de `foca list` ou `recording` devolvido por `record stop`.
+O ID é o nome da pasta sem a extensão. Use aspas quando houver espaços. O título pode se repetir.
+Nunca use `last`, caminho ou título para descartar um projeto. Só passe `--confirm` após a pessoa
+autorizar o descarte ou substituição do item exato. Não feche um projeto por conta própria para
+contornar a proteção. Espere cópias e exportações concluírem antes de mover o original.
+
 | Comando | O que faz |
 |---|---|
+| `foca project duplicate <id>` | Duplica o projeto fechado, incluindo as edições. Continue na cópia usando o novo `name`. Para duplicar só um trecho, use `foca duplicate`. |
+| `foca project rename <id> <título>` | Renomeia e atualiza o Início. O ID não muda. |
+| `foca project reveal <id>` | Mostra a pasta do projeto no Finder. |
+| `foca project close <id>` | Volta ao Início apenas se o projeto indicado estiver aberto. |
+| `foca project trash <id> --confirm` | Move um projeto fechado para o Lixo do Mac. A confirmação é obrigatória mesmo se a pergunta estiver desligada na interface. |
 | `foca rename <gravação> <título>` | Dá um título à gravação no Início (vazio volta a mostrar a data). A pasta não muda de nome. |
 | `foca export <gravação> <saída.mp4\|saída.gif\|saída.jxl> [--resolution original\|720\|1080\|1440\|2160] [--fps 24\|30\|60] [--codec h264\|hevc] [--aspect auto\|16:9\|1:1\|4:5\|9:16] [--loop on\|off] [--start <s> --end <s>]` | Exporta com as edições atuais e marca a gravação como exportada no Início. **A extensão da saída decide o formato**: `.mp4` (vídeo com som), `.gif` ou `.jxl` (animações sem som). O JPEG XL animado usa até 720p a 15 fps. O tamanho depende do conteúdo. Alguns apps só mostram o primeiro quadro. A opção `--loop` vale para os dois formatos. Sem `--resolution`, vale o do `edits.json`, que por padrão é `original` (o tamanho da gravação: reduzir borra o texto da tela). `--loop` só vale no `.gif` (`--loop off` toca uma vez). No `.gif` o Foca escolhe o tamanho e o fps sozinho, sem opção: grava uma amostra do trecho e fica com a primeira de 720p a 15 fps, 720p a 10 fps ou 480p a 10 fps cujo peso estimado cabe em 90% de 10 MB (o lado menor nunca passa do da gravação); se nenhuma cabe, usa a mais leve e avisa na saída de erro (encurte o trecho com `--start` e `--end`, ou use MP4). `--start` e `--end` (sempre juntos, em segundos) exportam só esse pedaço, **no tempo do vídeo editado**, o de `foca timeline`: divide nas duas pontas e fica com o que cai dentro (música, zooms e legendas acompanham; começo e fim ficam dentro do vídeo, com o começo antes do fim). `--aspect` e todas as opções valem só para esta exportação, numa cópia das edições: nada é salvo e o editor aberto não muda. A resposta diz a `captions` (idioma da legenda que aparece, ou nulo), o `aspect` e o `format` usados, e `start` e `end` quando vieram; no `.gif`, `gif` com o `shortSide` (lado menor) e o `fps` escolhidos, o `bytes` real do arquivo, o `estimatedBytes` e `fits` (falso: passou do que cabe em 10 MB). No `.jxl`, a resposta traz `jxl` com `shortSide`, `fps` e `bytes`. A saída tem de ser um arquivo `.mp4`, `.gif` ou `.jxl` (pasta ou outra extensão dá erro); um arquivo que já existia só é trocado quando a exportação termina. |
 | `foca version` (ou `-v`, `--version`) | A versão deste executável, em texto: `foca 0.2.1`. |
@@ -216,8 +255,8 @@ arquivo inteiro e rode `foca edits <gravação>` de novo: é ele que avisa o edi
 é do `foca aspect`; os campos estão em `frame`, mais abaixo); transição de cada emenda (`keep[n].transition` e `keep[n].transitionDuration`); cursor (`cursor.*`); teclas na tela (`keystrokes.*`); bolha da câmera (`camera.*`); volume do som da tela e da voz
 (`audio.systemVolume`, `audio.microphoneVolume`); faixa de um clipe (`lane`);
 karaokê, cor do destaque, tamanho, lugar, cor da letra, borda, caixa, fonte, peso e maiúsculas da legenda (`captions.karaoke`, `highlight`, `size`, `position`, `textColor`, `strokeColor`, `hasBox`, `boxColor`, `serif`, `font`, `weight`, `uppercase`, `highlightBox`); apagar
-as legendas inteiras (`captions` fora); formato, resolução, fps, codec e repetição da animação (`export.*`). Salvar, renomear e escolher estilos para
-os vídeos novos é no editor (`foca style` só aplica).
+as legendas inteiras (`captions` fora); formato, resolução, fps, codec e repetição da animação (`export.*`). Para salvar, renomear e escolher estilos para
+os vídeos novos, use `foca styles`.
 
 ## Pacote de cursor
 

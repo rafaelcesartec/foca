@@ -154,12 +154,7 @@ extension EditorModel {
     /// Troca o visual guardado num estilo pelo deste vídeo, mantendo o nome.
     func replaceStyle(_ id: UUID) {
         let current = edits
-        updateStyles { book in
-            guard let i = book.styles.firstIndex(where: { $0.id == id }) else { return }
-            var style = Style(name: book.styles[i].name, from: current)
-            style.id = id
-            book.styles[i] = style
-        }
+        updateStyles { $0.replace(id, from: current) }
     }
 
     func renameStyle(_ id: UUID, to name: String) {
@@ -170,10 +165,7 @@ extension EditorModel {
     }
 
     func deleteStyle(_ id: UUID) {
-        updateStyles { book in
-            book.styles.removeAll { $0.id == id }
-            if book.forNewVideos == id { book.forNewVideos = nil }
-        }
+        updateStyles { $0.remove(id) }
     }
 
     /// O estilo das gravações novas; nil = o padrão do Foca.

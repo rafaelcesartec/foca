@@ -369,8 +369,7 @@ extension FocaCommand {
     }
 
     /// Título e última exportação, quando há, do library.json.
-    static func entryFields(_ project: Project) -> [String: Any] {
-        let entry = project.loadEntry()
+    static func entryFields(_ entry: LibraryEntry) -> [String: Any] {
         var fields: [String: Any] = [:]
         fields["title"] = entry.title
         fields["exportedAt"] = entry.exportedAt?.ISO8601Format()

@@ -418,8 +418,7 @@ enum Library {
             n += 1
         } while files.fileExists(atPath: copy.folder.path)
         // Copia com outro nome e só depois renomeia: uma cópia pela metade nunca aparece como gravação nem como interrompida.
-        let partial = library.appending(path: ".\(copy.name).duplicando", directoryHint: .isDirectory)
-        try? files.removeItem(at: partial)  // sobra de uma cópia que o app não terminou
+        let partial = library.appending(path: ".\(UUID().uuidString).duplicando", directoryHint: .isDirectory)
         do {
             try project.lockingEdits { try files.copyItem(at: project.folder, to: partial) }
             let title = project.displayTitle()
@@ -433,6 +432,10 @@ enum Library {
             throw error
         }
         return copy
+    }
+
+    static func trash(_ project: Project) throws {
+        try FileManager.default.trashItem(at: project.folder, resultingItemURL: nil)
     }
 
     /// Só o título muda; título vazio volta a mostrar a data.
