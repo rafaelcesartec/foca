@@ -115,7 +115,9 @@ cli: app
 	mkdir -p $(HOME)/.local/bin
 	ln -sf "$(CURDIR)/$(APP)/Contents/MacOS/Foca" $(HOME)/.local/bin/foca-dev
 	@# A skill foca é do Foca instalado. A foca-dev aponta para o guia da branch, então nunca fica velha.
-	@for d in $(HOME)/.claude/skills $(HOME)/.codex/skills; do \
+	@# O Codex, o Antigravity e o Grok Build leem a .agents; a cópia antiga na .codex sai para o Codex não ver duas.
+	@rm -rf $(HOME)/.codex/skills/foca-dev
+	@for d in $(HOME)/.claude/skills $(HOME)/.agents/skills; do \
 	  if [ "$$(readlink "$$d/foca/SKILL.md")" = "$(CURDIR)/docs/comando-foca.md" ]; then rm "$$d/foca/SKILL.md"; rmdir "$$d/foca"; fi; \
 	  mkdir -p "$$d/foca-dev"; \
 	  printf '%s\n' '---' 'name: foca-dev' \
@@ -126,7 +128,7 @@ cli: app
 	    '- As gravações ficam em Filmes/Foca Dev. Nunca use o `foca` nem mexa no Foca instalado e nas gravações dele.' \
 	    > "$$d/foca-dev/SKILL.md"; \
 	done
-	@echo "foca-dev instalado em ~/.local/bin/foca-dev (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca-dev no Claude Code e no Codex"
+	@echo "foca-dev instalado em ~/.local/bin/foca-dev (ponha ~/.local/bin no PATH se ainda não estiver) e skill foca-dev no Claude Code e na .agents (Codex, Antigravity, Grok Build)"
 
 # A versão do Info.plist; `make release VERSION=x.y.z` a troca.
 VERSION = $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)

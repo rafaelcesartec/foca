@@ -166,7 +166,7 @@ make release VERSION=x.y.z  # roda os testes, monta o Foca.dmg (o que a pessoa b
 make promote VERSION=x.y.z  # libera a mesma versão para todo mundo e envia o código (o site publica o changelog)
 make icon            # regenera as camadas do ícone e o carimbo DEV a partir dos SVGs em design/
 make strings         # atualiza o Localizable.xcstrings com os textos novos da interface (chave que sumiu fica stale)
-make cli             # instala o comando `foca-dev` (o do Foca Dev) e a skill `foca-dev` no Claude Code e no Codex
+make cli             # instala o comando `foca-dev` (o do Foca Dev) e a skill `foca-dev` no Claude Code e na `.agents` (Codex, Antigravity, Grok Build)
 node site/idiomas.test.mjs                     # confere as traduções do site
 git push (com mudança em site/)                              # publica foca.rafaelcesar.com (Cloudflare Workers, Worker foca)
 ```
