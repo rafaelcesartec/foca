@@ -2,6 +2,10 @@ extension FocaCommand {
     static let usage = """
         Uso: foca <comando> [argumentos]
 
+        Preparar a gravação
+          permissions                          acessos do processo da CLI, sem pedir permissões
+          sources                              telas, janelas, microfones e câmeras disponíveis, com IDs
+
         Ver e achar
           list                                 gravações da página Início
           info <gravação>                      dados da gravação e resumo das edições (fontes desligadas, câmera automática,
@@ -9,7 +13,7 @@ extension FocaCommand {
           transcript <gravação> [idioma]       frases e palavras com tempo (gera as legendas se faltar, no [idioma], pt-BR, en-US, es-ES…; sem ele, detecta o idioma da fala);
                                                cada frase traz source: microphone (quem apresenta) ou system (o som da tela)
           events <gravação> [início] [fim]     cliques, teclas e cursor de texto (sem o mouse andando)
-          timeline <gravação>                  trechos (com as fontes de cada um), palavras, cliques e zooms no tempo do vídeo editado
+          timeline <gravação>                  trechos (fontes e tempos originais), palavras, cliques e zooms no tempo do vídeo editado
           frame <gravação> <saída.png> <segundo>… [--raw]
                                                o quadro final nesses instantes; --raw: a tela gravada, sem edição
           edits <gravação>                     o edits.json inteiro (cria o arquivo se faltar)

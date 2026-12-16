@@ -486,7 +486,7 @@ private typealias Item = Foca.LibraryItem  // o SwiftUI também tem um LibraryIt
     try files.createDirectory(at: home.appending(path: ".claude"), withIntermediateDirectories: true)  // só o Claude Code
     func target(_ path: String) -> String? { try? files.destinationOfSymbolicLink(atPath: home.appending(path: path).path) }
     func apply(_ scope: AgentSetup.Scope) {
-        AgentSetup.apply(scope, home: home, recordings: recordings, guide: guide, executable: executable)
+        AgentSetup.apply(scope, home: home, recordings: recordings, guide: guide, executable: executable, destinations: [".claude"])
     }
 
     apply(.everywhere)
@@ -513,10 +513,92 @@ private typealias Item = Foca.LibraryItem  // o SwiftUI também tem um LibraryIt
     try files.removeItem(at: own)
     apply(.everywhere)
     let dev = root.appending(path: "FocaDev.app/Contents/MacOS/Foca")
-    AgentSetup.apply(.everywhere, home: home, recordings: recordings, guide: guide, executable: dev, command: "foca-dev", skills: false)
+    AgentSetup.apply(.everywhere, home: home, recordings: recordings, guide: guide, executable: dev, destinations: nil)
     #expect(target(".local/bin/foca-dev") == dev.path)
     #expect(target(".local/bin/foca") == executable.path)
     #expect(target(".claude/skills/foca/SKILL.md") == guide.path)
+}
+
+@Test func primeiraAberturaOfereceAgentesEAtualizacaoPreservaAEscolha() throws {
+    let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: home) }
+    try FileManager.default.createDirectory(at: home.appending(path: ".codex"), withIntermediateDirectories: true)
+    for existing in [false, true] {
+        let suite = "foca.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        if existing { defaults.set("off", forKey: SettingsKey.agentSkills) }
+        AgentSetup.migrate(defaults: defaults, home: home)
+        Settings.migrate(defaults: defaults)
+        AgentSetup.migrate(defaults: defaults, home: home)
+        #expect(defaults.bool(forKey: SettingsKey.agentSetupComplete) == existing)
+        #expect(defaults.bool(forKey: SettingsKey.codexSkill) == existing)
+        #expect(!defaults.bool(forKey: SettingsKey.sharedSkill))
+        #expect(!defaults.bool(forKey: SettingsKey.claudeSkill))
+        if existing { #expect(defaults.string(forKey: SettingsKey.agentSkills) == "off") }
+    }
+}
+
+@Test func skillCompartilhadaMudaDePastaEAvisaSeHouverConflito() throws {
+    let files = FileManager.default
+    let home = files.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? files.removeItem(at: home) }
+    let guide = home.appending(path: "Foca.app/Contents/Resources/comando-foca.md")
+    let executable = home.appending(path: "Foca.app/Contents/MacOS/Foca")
+    let first = home.appending(path: "primeira"), second = home.appending(path: "segunda")
+    let skill = ".agents/skills/foca/SKILL.md"
+    func apply(_ scope: AgentSetup.Scope, _ folder: URL, old: URL? = nil) -> [URL] {
+        AgentSetup.apply(scope, home: home, recordings: folder, guide: guide, executable: executable,
+                         destinations: [".agents"], previousFolder: old)
+    }
+    #expect(apply(.everywhere, first).isEmpty)
+    #expect(try files.destinationOfSymbolicLink(atPath: home.appending(path: skill).path) == guide.path)
+    #expect(!files.fileExists(atPath: home.appending(path: ".claude").path))
+    #expect(apply(.recordings, first).isEmpty)
+    #expect(try files.destinationOfSymbolicLink(atPath: first.appending(path: skill).path) == guide.path)
+    #expect(apply(.recordings, second, old: first).isEmpty)
+    #expect((try? files.destinationOfSymbolicLink(atPath: first.appending(path: skill).path)) == nil)
+    #expect(try files.destinationOfSymbolicLink(atPath: second.appending(path: skill).path) == guide.path)
+    #expect(apply(.off, second).isEmpty)
+    let own = home.appending(path: skill)
+    try files.createDirectory(at: own.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try files.createSymbolicLink(atPath: own.path, withDestinationPath: "/meu/docs/comando-foca.md")
+    #expect(apply(.everywhere, second).map(\.path) == [own.path])
+    #expect(try files.destinationOfSymbolicLink(atPath: own.path) == "/meu/docs/comando-foca.md")
+}
+
+@Test func comandoDistinguePermissaoIndisponivelDeAcessoNegado() {
+    let report = FocaCommand.permissionReport { permission in
+        switch permission {
+        case .screen: .notDetermined
+        case .accessibility: .granted
+        case .camera: .denied
+        case .microphone: .notDetermined
+        }
+    }
+    #expect(report == ["process": "cli", "screen": "unavailable", "accessibility": "granted",
+                       "camera": "denied", "microphone": "notDetermined"])
+}
+
+@Test func fontesComMesmoNomeMantemIdentificadoresDistintos() throws {
+    let sources = CaptureSources(displays: [.init(id: 9, name: "Monitor", width: 1920, height: 1080)],
+                                 windows: [.init(id: 4, app: "Code", title: "Arquivo"),
+                                           .init(id: 5, app: "Code", title: "Arquivo")],
+                                 microphones: [.init(id: "mic", name: "Interno")])
+    let report = FocaCommand.sourceReport(sources)
+    #expect(JSONSerialization.isValidJSONObject(report))
+    let windows = try #require(report["windows"] as? [[String: Any]])
+    #expect(windows.compactMap { $0["id"] as? UInt32 } == [4, 5])
+    #expect((report["cameras"] as? [[String: String]])?.isEmpty == true)
+}
+
+@Test func timelineIdentificaOrigemDosTrechosReordenadosAceleradosEDuplicados() {
+    let fast = TimeRange(start: 6, end: 10, speed: 2)
+    let clips = FocaCommand.timelineClips(Edits(keep: [fast, TimeRange(start: 2, end: 3), fast], zoom: []))
+    #expect(clips.compactMap { $0["start"] as? Double } == [0, 2, 3])
+    #expect(clips.compactMap { $0["end"] as? Double } == [2, 3, 5])
+    #expect(clips.compactMap { $0["originalStart"] as? Double } == [6, 2, 6])
+    #expect(clips.compactMap { $0["originalEnd"] as? Double } == [10, 3, 10])
 }
 
 private let blankEdits = Edits(keep: [TimeRange(start: 0, end: 5), TimeRange(start: 6, end: 9)], zoom: [])

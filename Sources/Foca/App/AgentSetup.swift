@@ -1,59 +1,100 @@
 import Foundation
+import Synchronization
 
-/// O Foca nos agentes da pessoa (Claude Code, Codex): a skill do comando `foca` e o comando no terminal, para ela editar
-/// também fora do chat do Foca, no app ou no terminal do agente. São links para o app: uma versão nova, ou o app movido
-/// de lugar, se refaz ao abrir. O que é da pessoa (uma skill ou um `foca` que não são links para o Foca) não muda.
+/// A skill é um link para o guia do app. A pasta .agents é lida por vários clientes.
 enum AgentSetup {
     enum Scope: String, CaseIterable {
-        case everywhere  // em qualquer pasta
-        case recordings  // só abrindo o agente na pasta das gravações (Filmes/Foca ou a que a pessoa escolheu)
-        case off
+        case everywhere, recordings, off
     }
+
+    private static let installation = Mutex(())
 
     static var stored: Scope {
         UserDefaults.standard.string(forKey: SettingsKey.agentSkills).flatMap(Scope.init) ?? Settings.defaultAgentSkills
     }
 
-    /// Aplica a escolha com o app de verdade; rodando nos testes, não mexe nos agentes desta máquina.
-    static func apply(_ scope: Scope = stored, bundle: Bundle = .main) {
-        guard bundle.bundleURL.pathExtension == "app", let executable = bundle.executableURL,
-              let guide = bundle.url(forResource: "comando-foca", withExtension: "md") else { return }
-        // O Foca Dev só põe o `foca-dev` no terminal: o `foca` e a skill dos agentes são do Foca instalado.
-        let dev = bundle.bundleIdentifier != "app.foca.Foca"
-        apply(scope, home: FileManager.default.homeDirectoryForCurrentUser, recordings: Library.folder, guide: guide,
-              executable: executable, command: dev ? "foca-dev" : "foca", skills: !dev)
-    }
+    static var installsSkills: Bool { Bundle.main.bundleIdentifier == "app.foca.Foca" }
 
-    static func apply(_ scope: Scope, home: URL, recordings: URL, guide: URL, executable: URL, command: String = "foca", skills: Bool = true) {
-        // Só para o agente que existe neste Mac: criar ~/.codex para quem não usa o Codex seria lixo.
-        for agent in [".claude", ".codex"] where skills && FileManager.default.fileExists(atPath: home.appending(path: agent).path) {
-            let skill = "\(agent)/skills/foca/SKILL.md"
-            link(home.appending(path: skill), to: guide, wanted: scope == .everywhere)
-            link(recordings.appending(path: skill), to: guide, wanted: scope == .recordings)
+    /// Só quem já usava o Foca mantém a instalação automática antiga. Compartilhar com outros agentes é uma escolha nova.
+    static func migrate(defaults: UserDefaults, home: URL) {
+        guard defaults.object(forKey: SettingsKey.agentSetupComplete) == nil else { return }
+        let existing = defaults.object(forKey: SettingsKey.cameraOn) != nil || defaults.object(forKey: SettingsKey.agentSkills) != nil
+        defaults.set(existing, forKey: SettingsKey.agentSetupComplete)
+        guard existing else { return }
+        for (key, folder) in [(SettingsKey.claudeSkill, ".claude"), (SettingsKey.codexSkill, ".codex")] {
+            defaults.set(FileManager.default.fileExists(atPath: home.appending(path: folder).path), forKey: key)
         }
-        // ~/.local/bin é onde o Claude Code se instala: costuma estar no PATH de quem usa um agente.
-        link(home.appending(path: ".local/bin/\(command)"), to: executable, wanted: scope != .off)
     }
 
-    /// Põe ou tira o link `path` → `target`. Um link que aponta para outro Foca (outra cópia do app, o `make cli`) é
-    /// nosso e é trocado; qualquer outra coisa nesse lugar fica.
-    private static func link(_ path: URL, to target: URL, wanted: Bool) {
+    /// O Foca Dev só instala foca-dev. Quem roda fora do app, inclusive os testes, não altera os agentes.
+    @discardableResult
+    static func apply(previousFolder: URL? = nil) -> [URL] {
+        installation.withLock { _ in install(previousFolder: previousFolder) }
+    }
+
+    private static func install(previousFolder: URL?) -> [URL] {
+        let bundle = Bundle.main
+        guard bundle.bundleURL.pathExtension == "app" else { return [] }
+        guard let executable = bundle.executableURL,
+              let guide = bundle.url(forResource: "comando-foca", withExtension: "md") else { return [bundle.bundleURL] }
+        let defaults = UserDefaults.standard
+        var destinations: Set<String> = []
+        if defaults.bool(forKey: SettingsKey.claudeSkill) { destinations.insert(".claude") }
+        if defaults.bool(forKey: SettingsKey.sharedSkill) { destinations.insert(".agents") }
+        if defaults.bool(forKey: SettingsKey.codexSkill) { destinations.insert(".codex") }
+        return apply(stored, home: FileManager.default.homeDirectoryForCurrentUser, recordings: Library.folder,
+                     guide: guide, executable: executable, destinations: installsSkills ? destinations : nil,
+                     previousFolder: previousFolder)
+    }
+
+    /// Devolve os caminhos que não ficaram como a pessoa pediu, inclusive se já houver um arquivo dela.
+    @discardableResult
+    static func apply(_ scope: Scope, home: URL, recordings: URL, guide: URL, executable: URL,
+                      destinations: Set<String>?, previousFolder: URL? = nil) -> [URL] {
+        var failed: [URL] = []
+        let command = destinations == nil ? "foca-dev" : "foca"
+        let bin = home.appending(path: ".local/bin/\(command)")
+        if !link(bin, to: executable, wanted: scope != .off) { failed.append(bin) }
+        guard let destinations else { return failed }
+        let folders = Set([home, recordings, previousFolder].compactMap { $0?.standardizedFileURL.path })
+        for agent in [".claude", ".codex", ".agents"] {
+            let skill = "\(agent)/skills/foca/SKILL.md"
+            let selected = destinations.contains(agent) && scope != .off
+            let target = (scope == .recordings ? recordings : home).appending(path: skill)
+            for folder in folders {
+                let path = URL(filePath: folder).appending(path: skill)
+                if !link(path, to: guide, wanted: selected && path.path == target.standardizedFileURL.path) {
+                    failed.append(path)
+                }
+            }
+        }
+        return failed
+    }
+
+    private static func link(_ path: URL, to target: URL, wanted: Bool) -> Bool {
         let files = FileManager.default
         let current = try? files.destinationOfSymbolicLink(atPath: path.path)
-        let ours = current.map { $0.hasSuffix("/comando-foca.md") || $0.hasSuffix("/MacOS/Foca") } ?? false
-        guard ours || (current == nil && !files.fileExists(atPath: path.path)) else { return }
-        if wanted {
-            guard current != target.path else { return }
-            try? files.removeItem(at: path)
-            try? files.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try? files.createSymbolicLink(at: path, withDestinationURL: target)
-        } else if ours {
-            try? files.removeItem(at: path)
-            // A pasta da skill (skills/foca) fica vazia sem o link; a ~/.local/bin, não se apaga.
+        let skill = path.lastPathComponent == "SKILL.md"
+        let ours = current.map {
+            $0 == target.path || (skill ? $0.hasSuffix(".app/Contents/Resources/comando-foca.md")
+                                       : $0.hasSuffix(".app/Contents/MacOS/Foca"))
+        } ?? false
+        if current == target.path && wanted { return true }
+        if !ours && (current != nil || files.fileExists(atPath: path.path)) { return !wanted }
+        do {
+            if ours { try files.removeItem(at: path) }
             let folder = path.deletingLastPathComponent()
-            if path.lastPathComponent == "SKILL.md", (try? files.contentsOfDirectory(atPath: folder.path))?.isEmpty == true {
+            if wanted {
+                try files.createDirectory(at: folder, withIntermediateDirectories: true)
+                try files.createSymbolicLink(at: path, withDestinationURL: target)
+                return try files.destinationOfSymbolicLink(atPath: path.path) == target.path
+            }
+            if ours && skill && (try? files.contentsOfDirectory(atPath: folder.path))?.isEmpty == true {
                 try? files.removeItem(at: folder)
             }
+            return true
+        } catch {
+            return false
         }
     }
 }

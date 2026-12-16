@@ -9,7 +9,6 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.confirmTrash) private var confirmTrash = true
     @AppStorage(SettingsKey.showsMirror) private var showsMirror = Settings.defaultShowsMirror
     @AppStorage(SettingsKey.appearance) private var appearance = AppAppearance.system
-    @AppStorage(SettingsKey.agentSkills) private var agentSkills = Settings.defaultAgentSkills
     @AppStorage(SettingsKey.recordingsFolder) private var recordingsFolder = ""
     @AppStorage(SettingsKey.sharesUsage) private var sharesUsage = false
     @AppStorage(SettingsKey.testChannel) private var earlyUpdates = false
@@ -84,20 +83,7 @@ struct SettingsView: View {
                     } label: { Text(title) }
                 }
             }
-            Section {
-                Picker("Skill do Foca no Claude Code e no Codex", selection: $agentSkills) {
-                    Text("Em todas as pastas").tag(AgentSetup.Scope.everywhere)
-                    Text("Só na pasta das gravações").tag(AgentSetup.Scope.recordings)
-                    Text("Não instalar").tag(AgentSetup.Scope.off)
-                }
-                .clickable()
-                .onChange(of: agentSkills) { AgentSetup.apply($1) }
-            } header: {
-                Text("Agentes")
-            } footer: {
-                Text("Com a skill e o comando foca, o Claude Code e o Codex editam as suas gravações no app ou no terminal deles. Ela se atualiza junto com o Foca.")
-                    .foregroundStyle(.secondary)
-            }
+            AgentSetupView()
             Section {
                 Toggle("Perguntar antes de mover uma gravação para o Lixo", isOn: $confirmTrash)
                     .clickable()

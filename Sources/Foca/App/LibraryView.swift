@@ -96,6 +96,7 @@ struct LibraryView: View {
     @State private var compact = false
     @FocusState private var focused: Bool
     @FocusState private var searching: Bool
+    @AppStorage(SettingsKey.agentSetupComplete) private var agentSetupComplete = false
     @AppStorage("home.period") private var period = LibraryPeriod.all
     @AppStorage("home.sort") private var sort = LibrarySort.edited
     @AppStorage("home.reversed") private var reversed = false
@@ -111,6 +112,8 @@ struct LibraryView: View {
             EditorPanel {
                 if model.showsSettingsAtHome {
                     SettingsView(model: model).frame(maxWidth: 560).frame(maxWidth: .infinity)
+                } else if !agentSetupComplete {
+                    AgentWelcomeView().frame(maxWidth: 560).frame(maxWidth: .infinity)
                 } else {
                     page
                 }

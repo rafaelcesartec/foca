@@ -1,6 +1,6 @@
 ---
 name: foca
-description: Editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
+description: Consultar as fontes e permissões para gravar, preparar roteiro de narração, editar, revisar e exportar gravações de tela do Foca (app de gravação do Mac) pelo comando foca, e mudar qualquer ajuste do editor dele. Use quando pedirem para editar o vídeo inteiro, cortar gagueira, repetições ou cenas ruins, mudar a ordem dos trechos, achar trechos para shorts, revisar zooms, passar para horizontal ou vertical, legendar, mostrar no editor ou exportar uma gravação do Foca; para trocar o fundo (cor, hexadecimal, degradê, imagem, vídeo), criar ou trocar o cursor, criar um efeito de clique, ou mudar um valor do editor (desfoque, margem, cantos, sombra, tamanho do cursor, suavidade, teclas, câmera, legenda, volume); e sempre que falarem do Foca, de uma gravação dele ou de um cursor, fundo ou efeito "pro Foca".
 ---
 
 # Comando `foca` (para agentes e scripts)
@@ -11,8 +11,15 @@ aberta no editor, cada mudança aparece lá na hora, e a pessoa pode desfazer pe
 
 ## Instalar
 
-O app instala sozinho, ao abrir: o link `~/.local/bin/foca` e este guia como skill do Claude Code e do Codex, em
-todas as pastas ou só na pasta das gravações (Ajustes › Agentes). No código-fonte, `make cli` faz o mesmo.
+Na primeira abertura ou em Ajustes › Agentes, escolha onde instalar este guia. O Claude Code usa
+`.claude/skills/foca/SKILL.md`. Codex, Antigravity e Grok Build podem ler a mesma skill em
+`.agents/skills/foca/SKILL.md`. A pasta fica na sua pasta pessoal ou na pasta de gravações.
+Na segunda opção, abra o agente na pasta das gravações. Uma instalação anterior em `.codex`
+continua disponível até a troca. Abra uma nova conversa e peça “Use o Foca para listar minhas gravações”.
+
+O comando fica em `~/.local/bin/foca`. A opção “Não instalar” tira também o link do comando.
+O app Foca Dev só gerencia `foca-dev`. O alvo de desenvolvimento `make cli` instala a skill
+do código-fonte para Claude Code e Codex separadamente.
 
 Sem o `foca` no PATH, use o caminho direto: `/Applications/Foca.app/Contents/MacOS/Foca <comando>`.
 
@@ -32,6 +39,32 @@ os ajustes simples listados em "O que continua no JSON".
 
 Rode um comando que muda a gravação de cada vez, nunca dois em paralelo: os dois leem o mesmo `edits.json` e o último a gravar apaga a mudança do outro.
 
+### Preparar a gravação
+
+- `foca permissions` consulta os acessos **do processo da CLI** sem abrir pedidos do sistema.
+  Retorna `process` (`cli`), `screen`, `accessibility`, `microphone` e `camera`. Acesso liberado vale
+  `granted`. Para tela e acessibilidade, `unavailable` pode significar que o acesso ainda não foi pedido.
+  Para microfone e câmera, `denied` ou `notDetermined`. O app e o terminal podem ter permissões diferentes.
+- `foca sources` precisa de acesso à tela. Lista `displays` (id, nome, largura e altura em pontos),
+  `windows` (id, app, título), `microphones` e `cameras` (id e nome). Confira a janela pelo app
+  e título. IDs valem para a consulta atual. Não envie a lista a serviços de terceiros.
+- Estes comandos só consultam. Nesta versão, use os controles do app para começar e parar.
+  Faça login antes da tomada e use dados de exemplo. Confirme o projeto pelo nome e duração antes de editar.
+
+### Roteiro para uma ferramenta de voz ou apresentador
+
+Depois dos cortes, rode `foca timeline <gravação>`. Para cada passo, registre a ação, o resultado
+visível, o intervalo no vídeo editado, a fala e onde fazer pausas. Use as palavras de legenda
+quando houver. Se a gravação for muda, confira a tela com `foca frame <gravação> cena.png <segundo> --raw`.
+O segundo original é `originalStart + (tempoEditado - start) * speed` no trecho que contém o instante.
+Por exemplo, se o trecho começa em 6 s do original e em 2 s da edição a 2×, o segundo 3 da edição corresponde
+ao segundo 8 do original. Um clique sozinho não identifica a ação.
+
+Use só o modelo de voz e imagem autorizado pela pessoa. Para a geração externa, envie apenas o roteiro
+e os tempos necessários com autorização. Confira a duração de cada fala. Para inserir só a voz, use
+`foca add-audio <gravação> fala.m4a <inícioEditado>` e confira o sincronismo. A importação de um vídeo
+de apresentador ainda não está disponível.
+
 ### Ver e achar
 
 | Comando | O que faz |
@@ -40,7 +73,7 @@ Rode um comando que muda a gravação de cada vez, nunca dois em paralelo: os do
 | `foca info <gravação>` | Duração, tamanho, câmera/microfone, título, última exportação e resumo das edições. `output` é o `format`, o tamanho e o fps do arquivo exportado; nas animações só o `format`, porque o Foca escolhe o tamanho e o fps ao exportar (veja `foca export`). |
 | `foca transcript <gravação> [idioma]` | Frases da legenda com `start`, `end`, `text`, `source` (`microphone`: quem apresenta; `system`: o som da tela; falta em legenda de antes da fonte, marque com `foca captions <gravação> sources`) e, quando a frase veio da transcrição, `words` `[{text, start, end}]`: cada palavra com o tempo dela na gravação. É com as palavras que se acha gagueira, repetição e frase recomeçada e se corta no ponto exato. Se ainda não há legendas, transcreve no Mac (macOS 26) e guarda; sem `[idioma]`, o Foca descobre o idioma da fala testando os idiomas preferidos do Mac (até 3) nos primeiros 20 s de fala, e com `[idioma]` (`pt-BR`, `en-US`, `es-ES`…) usa o que você mandou. Frase sem `words`: frase escrita à mão ou texto mudado direto no edits.json. O `[idioma]` só vale quando ainda não há legendas. Para refazer palavra por palavra (frases sem `words`): tire `captions` do `edits.json` (leia com `foca edits`, grave sem o campo e rode `foca edits <gravação>` para o editor ver) ou peça "Apagar legendas" no editor, e rode `foca transcript <gravação> <idioma>`. As correções somem: avise a pessoa antes. Vídeo de mais de uns 5 min: leia a transcrição em duas etapas (receita no passo 1 de "Editar o vídeo inteiro"). Uma frase do microfone e uma do som da tela podem estar no ar ao mesmo tempo: aparecem as duas, cada uma no seu lugar (no horizontal, a do som da tela em cima, em itálico); duas da mesma fonte, nunca. |
 | `foca events <gravação> [início] [fim]` | Responde `[{t, kind, x, y, role?, clicks?, extent?, menu?}]`, com `kind` igual a `click`, `key` ou `caret`; numa `key`, `x`/`y` são a posição do mouse; `x` ou `y` fora de 0…1 é fora da área gravada (outro monitor). Cliques (`click`), teclas (`key`) e cursor de texto (`caret`) com tempo e posição (0…1, origem em cima). `extent`, nas gravações novas com Acessibilidade: no clique, o tamanho do controle sob o mouse; no `caret`, o do card em volta do texto (folha, diálogo, pop-over); em fração da área gravada, o lado maior. Nos cliques gravados com Acessibilidade, `role` é o que estava sob o mouse (`AXButton`, `AXTextField`, `AXStaticText`…) e `clicks` aparece no duplo (2) e no triplo (3). `menu` `{x, y, extent}`, nas gravações novas com Acessibilidade: o menu de contexto que o clique (botão direito ou ⌃-clique) abriu, com o meio e o lado maior. O zoom automático só vale para clique que abre um menu de contexto (mostra o menu inteiro, centrado nele), clique num controle (botão, campo, seletor, menu, slider, caixa de marcar, link), clique que abre um cursor de texto, seleção de texto arrastando (do clique até soltar) ou clique triplo; gravações sem `role` contam todos os cliques. |
-| `foca timeline <gravação>` | Fala, cliques e zooms **no tempo do vídeo editado** (o do MP4 exportado), para conferir tempos no vídeo final: `duration`; `clips` `[{start, end, speed}]` (os trechos, para encaixar animação num trecho acelerado); `words` `[{text, start, end}]` (as palavras da legenda mostrada; a frase inteira quando ela não tem palavras, como numa tradução); `clicks` `[{t, x, y}]` (só os dentro da área gravada; clique em outro monitor fica de fora); `zooms` `[{start, end, x, y, scale}]`. `x`/`y` são fração da tela gravada (0…1, origem em cima), não do vídeo final. O que caiu num corte some. |
+| `foca timeline <gravação>` | Fala, cliques e zooms **no tempo do vídeo editado** (o do MP4 exportado), para conferir tempos no vídeo final: `duration`; `clips` `[{start, end, speed, sources, originalStart, originalEnd}]` (os dois últimos campos são os limites na gravação original); `words` `[{text, start, end}]` (as palavras da legenda mostrada; a frase inteira quando ela não tem palavras, como numa tradução); `clicks` `[{t, x, y}]` (só os dentro da área gravada; clique em outro monitor fica de fora); `zooms` `[{start, end, x, y, scale}]`. `x`/`y` são fração da tela gravada (0…1, origem em cima), não do vídeo final. O que caiu num corte some. |
 | `foca frame <gravação> <saída.png> <segundo>… [--raw]` | PNG do quadro final nesses instantes (vários segundos: um arquivo por segundo). `--raw`: a tela gravada, sem edição. Um segundo cortado fica de fora, com aviso na saída de erro; só dá erro se todos foram cortados (`--raw` mostra a tela crua nesse segundo). |
 | `foca edits <gravação>` | O `edits.json` inteiro (cria o arquivo se faltar). |
 
@@ -50,7 +83,7 @@ Rode um comando que muda a gravação de cada vez, nunca dois em paralelo: os do
 `speeds` (a velocidade de cada trecho, na ordem de `keep`) e `duration` (do vídeo editado). Cortar, apagar, aparar e duplicar puxam ou empurram a música
 que vem depois, para continuarem sobre o mesmo conteúdo (detalhes em `sounds`: o que cairia fora do vídeo ou encavalaria muda de `start` ou `lane`).
 
-Para passar um segundo `t` do vídeo editado (o que a pessoa vê) para a gravação: ache em `foca timeline` o `clips[i]` com `start <= t < end`; o segundo da gravação é `keep[i].start + (t − clips[i].start) × speeds[i]`.
+Para passar um segundo `t` do vídeo editado (o que a pessoa vê) para a gravação: ache em `foca timeline` o `clips[i]` com `start <= t < end`; o segundo da gravação é `clips[i].originalStart + (t − clips[i].start) × clips[i].speed`.
 
 | Comando | O que faz |
 |---|---|

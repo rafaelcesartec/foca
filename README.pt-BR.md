@@ -84,7 +84,7 @@ foca export last bug.gif --start 2 --end 10
 foca export last demo.mp4 --aspect 9:16 --resolution 1080
 ```
 
-Ao abrir, o Foca configura o comando e a skill para os agentes instalados. Em Ajustes, você escolhe onde a skill fica disponível. Se pedir ao agente para editar o projeto, você vê as mudanças no editor aberto e pode desfazê-las.
+Na primeira abertura ou em Ajustes → Agentes, escolha onde instalar a skill do Foca. O Claude Code usa `.claude`. Codex, Antigravity e Grok Build podem compartilhar a pasta `.agents`. Se pedir ao agente para editar o projeto, você vê as mudanças no editor aberto e pode desfazê-las.
 
 [Consultar o guia de comandos](docs/comando-foca.md)
 

@@ -3,6 +3,35 @@ import AVFoundation
 import CoreImage
 
 extension FocaCommand {
+    static func permissionReport(_ status: (Permission) -> PermissionStatus) -> [String: String] {
+        var report = ["process": "cli"]
+        for permission in Permission.allCases {
+            let limited = permission == .screen || permission == .accessibility
+            report[permission.rawValue] = switch status(permission) {
+            case .granted: "granted"
+            case .notDetermined: limited ? "unavailable" : "notDetermined"
+            case .denied: limited ? "unavailable" : "denied"
+            }
+        }
+        return report
+    }
+
+    static func sourceReport(_ sources: CaptureSources) -> [String: Any] {
+        func devices(_ list: [CaptureSources.Device]) -> [[String: String]] {
+            list.map { ["id": $0.id, "name": $0.name] }
+        }
+        return ["displays": sources.displays.map { ["id": $0.id, "name": $0.name, "width": $0.width, "height": $0.height] as [String: Any] },
+                "windows": sources.windows.map { ["id": $0.id, "app": $0.app, "title": $0.title] as [String: Any] },
+                "microphones": devices(sources.microphones), "cameras": devices(sources.cameras)]
+    }
+
+    static func timelineClips(_ edits: Edits) -> [[String: Any]] {
+        zip(edits.keep, edits.clipEditedStarts).map { clip, start in
+            ["start": start, "end": start + clip.editedDuration, "speed": clip.speed, "sources": sourceNames(clip),
+             "originalStart": clip.start, "originalEnd": clip.end]
+        }
+    }
+
     // MARK: Peças
 
     /// Pares `<início> <fim>…` em segundos da gravação, na ordem dada e sem se sobrepor.

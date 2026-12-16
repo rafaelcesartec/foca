@@ -84,7 +84,7 @@ foca export last bug.gif --start 2 --end 10
 foca export last demo.mp4 --aspect 9:16 --resolution 1080
 ```
 
-On launch, Foca sets up the CLI and a skill for supported agents. Choose where the skill is available in Settings. If you ask an agent to edit the project, the changes appear in the open editor and you can undo them.
+On first launch or in Settings → Agents, choose where to install the Foca skill. Claude Code uses `.claude`. Codex, Antigravity and Grok Build can share `.agents`. If you ask an agent to edit the project, the changes appear in the open editor and you can undo them.
 
 [Read the CLI guide in Portuguese](docs/comando-foca.md)
 

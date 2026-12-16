@@ -47,6 +47,7 @@ final class AppModel {
     @ObservationIgnored private var recovery: Task<Int, Never>?
 
     init() {
+        AgentSetup.migrate(defaults: .standard, home: FileManager.default.homeDirectoryForCurrentUser)
         Settings.migrate()
         hotKey = HotKey(keyCode: HotKey.record.keyCode, modifiers: HotKey.record.modifiers) { [weak self] in
             self?.toggle()
@@ -63,7 +64,7 @@ final class AppModel {
         cameraMirror.onClose = { [weak self] in self?.setShowsMirror(false) }
         observeState()
         answerOpenRequests()
-        Task.detached(priority: .utility) { AgentSetup.apply() }  // a skill e o comando nos agentes, refeitos a cada abertura
+        Task.detached(priority: .utility) { AgentSetup.apply() }
         recoverInterrupted()
         NotificationCenter.default.addObserver(forName: ExportJob.runningChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.reportActivity() }
@@ -84,7 +85,8 @@ final class AppModel {
                 let item = StatusItem(model: self)
                 self.statusItem = item
                 // Na primeira vez, as opções aparecem sozinhas: o clique na foca grava o que foi escolhido aqui.
-                if self.savedTarget == nil, CGPreflightScreenCaptureAccess() { item.showPanel() }
+                if UserDefaults.standard.bool(forKey: SettingsKey.agentSetupComplete),
+                   self.savedTarget == nil, CGPreflightScreenCaptureAccess() { item.showPanel() }
             }
         }
     }
@@ -389,8 +391,7 @@ final class AppModel {
         }
         UserDefaults.standard.set(new.path, forKey: SettingsKey.recordingsFolder)
         Library.use(new)
-        // shortcut: o link da skill "só na pasta das gravações" que ficou na pasta antiga não é apagado.
-        AgentSetup.apply()
+        AgentSetup.apply(previousFolder: old)
         libraryRevision += 1
     }
 

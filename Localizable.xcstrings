@@ -1984,6 +1984,40 @@
         }
       }
     },
+    "A pasta .agents é compartilhada com outros agentes compatíveis.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other compatible agents also use the .agents folder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros agentes compatibles también usan la carpeta .agents."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’autres agents compatibles utilisent aussi le dossier .agents."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta .agents é compartilhada com outros agentes compatíveis."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他兼容的智能体也会使用 .agents 文件夹。"
+          }
+        }
+      }
+    },
     "A pasta nova já tem “%@”. Escolha outra pasta ou tire esse item de lá.": {
       "localizations": {
         "en": {
@@ -2008,6 +2042,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "新文件夹中已有“%@”。请选择其他文件夹，或将该项目移走。"
+          }
+        }
+      }
+    },
+    "A skill ensina sua IA a editar e exportar vídeos com o comando foca.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The skill teaches your AI how to edit and export videos with the foca command."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La skill enseña a tu IA a editar y exportar vídeos con el comando foca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La skill apprend à votre IA à monter et à exporter des vidéos avec la commande foca."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A skill ensina sua IA a editar e exportar vídeos com o comando foca."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此技能教你的 AI 使用 foca 命令编辑和导出视频。"
           }
         }
       }
@@ -5017,6 +5085,7 @@
       }
     },
     "Com a skill e o comando foca, o Claude Code e o Codex editam as suas gravações no app ou no terminal deles. Ela se atualiza junto com o Foca.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5293,6 +5362,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "Confira se já existe um arquivo ou se falta permissão para alterar estes caminhos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for existing files or missing write permissions at these paths."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba si ya existe un archivo o si faltan permisos de escritura en estas rutas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez si un fichier existe déjà ou si vous avez les droits d’écriture à ces emplacements."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira se já existe um arquivo ou se falta permissão para alterar estes caminhos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查以下路径是否已有文件，或是否缺少写入权限。"
           }
         }
       }
@@ -6361,6 +6464,40 @@
         }
       }
     },
+    "Escolha os agentes ou continue sem instalar a skill. Você pode mudar isso nos Ajustes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your agents or continue without installing the skill. You can change this in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige tus agentes o continúa sin instalar la skill. Puedes cambiarlo en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez vos agents ou continuez sans installer la skill. Vous pourrez modifier ce choix dans les réglages."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha os agentes ou continue sem instalar a skill. Você pode mudar isso nos Ajustes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择智能体，或跳过技能安装并继续。你可以在设置中更改此选项。"
+          }
+        }
+      }
+    },
     "Escolhe esses itens na linha do tempo": {
       "localizations": {
         "en": {
@@ -6693,6 +6830,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "第 %lld 句"
+          }
+        }
+      }
+    },
+    "Instalar o comando foca-dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install the foca-dev command"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar el comando foca-dev"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer la commande foca-dev"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar o comando foca-dev"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装 foca-dev 命令"
           }
         }
       }
@@ -7281,6 +7452,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "该项目之后没有空间放置副本。"
+          }
+        }
+      }
+    },
+    "O Foca Dev deixa as skills a cargo do Foca instalado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The installed version of Foca manages skills for you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión instalada de Foca gestiona las skills."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version installée de Foca gère les skills."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foca Dev deixa as skills a cargo do Foca instalado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "技能由已安装的 Foca 正式版管理。"
           }
         }
       }
@@ -22092,7 +22297,42 @@
         }
       }
     },
+    "Skill do Foca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca skill"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill de Foca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill de Foca"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill do Foca"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foca 技能"
+          }
+        }
+      }
+    },
     "Skill do Foca no Claude Code e no Codex": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -22116,6 +22356,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code 和 Codex 中的 Foca 技能"
+          }
+        }
+      }
+    },
+    "Skill instalada. Abra uma nova conversa no agente e peça “Use o Foca para listar minhas gravações”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill installed. Start a new chat with your agent and ask “Use Foca to list my recordings.”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill instalada. Abre una nueva conversación con el agente y pídele «Usa Foca para mostrar mis grabaciones»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill installée. Ouvrez une nouvelle conversation avec votre agent et demandez-lui « Utilise Foca pour lister mes enregistrements »."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill instalada. Abra uma nova conversa no agente e peça “Use o Foca para listar minhas gravações”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "技能已安装。请与智能体开启新对话，输入“使用 Foca 列出我的录屏”。"
           }
         }
       }
@@ -23761,6 +24035,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "片段 %lld/%lld · %@ 至 %@"
+          }
+        }
+      }
+    },
+    "Use o Foca com a sua IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Foca with your AI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa Foca con tu IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez Foca avec votre IA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use o Foca com a sua IA"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用你的 AI 操作 Foca"
           }
         }
       }

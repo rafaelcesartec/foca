@@ -21,7 +21,11 @@ enum SettingsKey {
     static let showsInDock = "showsInDock"    // ícone no Dock e no ⌘Tab; desligado, o Foca fica só na barra de menus
     static let appearance = "appearance"      // Claro, Escuro ou Sistema (`AppAppearance`)
     static let showsMirror = "showsMirror"    // o espelho da câmera aparece enquanto grava
-    static let agentSkills = "agentSkills"    // onde a skill do Foca vale no Claude Code e no Codex (`AgentSetup.Scope`)
+    static let agentSkills = "agentSkills"
+    static let agentSetupComplete = "agentSetupComplete"
+    static let claudeSkill = "claudeSkill"
+    static let sharedSkill = "sharedSkill"
+    static let codexSkill = "codexSkill"  // instalação anterior à pasta compartilhada
     // "Receber as novidades antes" nos Ajustes: recebe também as versões de pré-lançamento (`make release`, antes do `make promote`).
     static let testChannel = "testChannel"
     // Só no build local, sem controle na tela: `defaults write app.foca.Foca.dev fakeUpdate 9.9.9` finge uma versão nova.

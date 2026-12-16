@@ -63,6 +63,15 @@ enum FocaCommand {
             print(usage)
         case "version", "--version", "-v":
             print(versionLine())
+        case "permissions":
+            guard rest.isEmpty else { throw FocaError.message("Use: foca permissions") }
+            output(permissionReport { $0.status })
+        case "sources":
+            guard rest.isEmpty else { throw FocaError.message("Use: foca sources") }
+            guard Permission.screen.status == .granted else {
+                throw FocaError.message("Este comando precisa de acesso à gravação de tela. Confira Privacidade e Segurança nos Ajustes do Sistema.")
+            }
+            output(sourceReport(try await CaptureSources.load()))
         case "list":
             output(Library.projects().compactMap { project -> [String: Any]? in
                 guard let info = try? project.loadInfo() else { return nil }
@@ -418,9 +427,7 @@ enum FocaCommand {
         case "timeline":
             let (_, _, events, edits) = try open(rest)
             output(["duration": Timeline(keep: edits.keep).duration,
-                    "clips": zip(edits.keep, edits.clipEditedStarts).map {
-                        ["start": $1, "end": $1 + $0.editedDuration, "speed": $0.speed, "sources": sourceNames($0)] as [String: Any]
-                    },
+                    "clips": timelineClips(edits),
                     "words": edits.editedWords().map { ["text": $0.text, "start": $0.start, "end": $0.end] as [String: Any] },
                     "clicks": edits.editedClicks(events).map { ["t": $0.t, "x": $0.x, "y": $0.y] },
                     "zooms": edits.editedZooms().map { ["start": $0.start, "end": $0.end, "x": $0.x, "y": $0.y, "scale": $0.scale] }])
