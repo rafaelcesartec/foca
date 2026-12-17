@@ -436,7 +436,7 @@
   "home.faq.a1": "No. Grabas y exportas. El editor está ahí para cualquier detalle que quieras retocar.",
   "home.faq.q10": "¿Por qué no usar el editor que ya tengo?",
   "home.faq.a10": "Porque ningún editor sabe dónde estaba tu ratón ni en qué botón hiciste clic. Foca sí, porque lo grabó. De ahí sale la edición automática.",
-  "changelog.v0-5-0.date": "16 de diciembre de 2026",
+  "changelog.v0-5-0.date": "17 de diciembre de 2026",
   "changelog.v0-5-0.title": "Tu IA graba, edita y añade un presentador",
   "changelog.v0-5-0.lead": "Claude Code y Codex ahora controlan Foca de principio a fin, desde la grabación hasta el vídeo terminado.",
   "changelog.v0-5-0.new.1": "Tu agente graba con el comando foca: elige la pantalla o la ventana, revisa el fotograma que entra en el vídeo, marca cada escena y se detiene al terminar.",

@@ -436,7 +436,7 @@
   "home.faq.a1": "No. You record and export. The editor is there for any detail you want to tweak.",
   "home.faq.q10": "Why not use the editor I already have?",
   "home.faq.a10": "Because no editor knows where your mouse was or which button you clicked. Foca does, because it recorded that. That is where the automatic edit comes from.",
-  "changelog.v0-5-0.date": "December 16, 2026",
+  "changelog.v0-5-0.date": "December 17, 2026",
   "changelog.v0-5-0.title": "Your AI agent records, edits and adds a presenter",
   "changelog.v0-5-0.lead": "Claude Code and Codex can now run Foca from start to finish, from the recording to the finished video.",
   "changelog.v0-5-0.new.1": "Your agent records with the foca command. It picks a screen or window, checks the frames going into the video, marks each scene and stops when it’s done.",
