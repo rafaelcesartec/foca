@@ -28,5 +28,5 @@ A transcrição que o Foca já faz vira um jeito de cortar. Você lê a sua fala
 
 ## Onde fica
 
-- **No app:** no alto da aba **Legenda**, junto de **Corrigir texto…**, mesmo com a legenda oculta, e o menu **Vídeo**.
+- **No app** · No alto da aba **Legenda**, abaixo de **Corrigir texto…**, mesmo com as legendas ocultas. A opção também fica no menu **Vídeo**.
 - **Pelo comando `foca`:** `foca transcript` devolve as palavras com o tempo de cada uma, e `foca cut` corta pelo tempo.

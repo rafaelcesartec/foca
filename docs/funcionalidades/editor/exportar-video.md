@@ -19,7 +19,7 @@ O Foca exporta o vídeo com tudo o que você editou, em poucas escolhas claras. 
 ## Como funciona
 
 - Em **Formato**, escolha **MP4**.
-- Para exportar só uma parte, pressione **R** e arraste sobre a gravação para marcar o intervalo. Escolha **Intervalo** no painel de exportação. **Vídeo inteiro** é o padrão. O peso e a duração acompanham a escolha, e o arquivo de legenda começa a contar do início da parte exportada.
+- Para exportar só uma parte, pressione **R** e arraste para marcar um único intervalo. Em **Exportar**, escolha **Intervalo**. A opção padrão é **Vídeo inteiro**. A duração e o tamanho estimado acompanham a escolha. No arquivo .srt, o tempo começa no início do intervalo exportado.
 - **Resolução**: **Original** (o tamanho da gravação, na proporção escolhida; o recomendado, com o texto nítido como na tela), **HD**, **Full HD**, **Quad HD** ou **4K**.
 - **Quadros por segundo**: 24, 30 ou 60 (padrão 60).
 - **Codificação**: **H.264**, que abre em qualquer lugar, ou **HEVC**, com arquivo menor.

@@ -18,14 +18,14 @@ Exporte um trecho como animação sem som, em repetição ou tocando uma vez. As
 
 ## Como funciona
 
-1. Em **Exportar**, escolha **GIF**.
-2. Em **Codificação**, escolha **GIF** ou **JXL**. O GIF tem maior compatibilidade. O JPEG XL preserva mais cores e detalhes e pode gerar arquivos menores. Alguns aplicativos exibem apenas o primeiro quadro do JPEG XL.
-3. Ajuste **Repetir sem parar** e clique em **Escolher o trecho**. Se já marcou um intervalo, o Foca usa essa seleção. Arraste as pontas na linha do tempo para ajustar a duração entre 1 e 20 segundos.
-4. Clique em **Exportar GIF** ou **Exportar JXL** para salvar. Cancelar recupera a marcação se os tempos do vídeo continuarem iguais.
-
-No GIF, o Foca estima o peso e testa 720p a 15 fps, 720p a 10 fps e 480p a 10 fps para tentar caber em 10 MB. A barra avisa quando a estimativa ultrapassa o limite. O JPEG XL usa até 720p a 15 fps, sem limite de peso. Os dois respeitam a resolução da gravação.
+- Em **Exportar**, escolha **GIF**.
+- Em **Codificação**, escolha **GIF** ou **JXL**. Mais apps aceitam GIF. O JPEG XL preserva mais cores e detalhes e pode gerar arquivos menores. Alguns apps mostram só o primeiro quadro do JPEG XL.
+- Ajuste **Repetir sem parar** e clique em **Escolher o trecho**. Se já marcou um único intervalo, o Foca usa essa seleção. Arraste as pontas na linha do tempo para ajustar a duração entre 1 e 20 segundos.
+- Clique em **Exportar GIF** ou **Exportar JXL** para salvar. Se cancelar, o Foca recupera a seleção anterior desde que os tempos do vídeo continuem iguais.
+- Para tentar manter o GIF em até 10 MB, o Foca estima o tamanho a 720p com 15 fps, a 720p com 10 fps e a 480p com 10 fps. A barra avisa se a estimativa ultrapassar o limite.
+- O JPEG XL usa até 720p a 15 fps, sem limite de tamanho de arquivo. Nenhum dos formatos ultrapassa a resolução da gravação.
 
 ## Onde fica
 
-- **No app** — **Exportar** › **GIF** › **Codificação**. Para trocar durante a prévia, abra **Ajustes** na barra da animação.
-- **Pelo comando** — `foca export <gravação> saída.jxl --start 2 --end 6 --loop on`. Use a extensão `.gif` para GIF.
+- **No app** · **Exportar** › **GIF** › **Codificação**. Para trocar durante a prévia, abra **Ajustes** na barra da animação.
+- **Pelo comando** · `foca export <gravação> saída.jxl --start 2 --end 6 --loop on`. Para GIF, use a extensão `.gif`.

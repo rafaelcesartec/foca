@@ -173,7 +173,7 @@ O vídeo abre já editado, com zoom e cursor suave, e você ajusta o resto numa 
 | Visual e exportação | [Margem, cantos e sombra](editor/moldura.md) | Margem, cantos arredondados, sombra, fundo desfocado e recorte da tela, tudo por controle deslizante. | disponível |
 | Visual e exportação | [Estilos salvos](editor/estilos-salvos.md) | Salve o visual de um vídeo uma vez e aplique em outros, ou deixe valendo para todas as gravações novas. | disponível |
 | Visual e exportação | [Exportação em MP4](editor/exportar-video.md) | Exporte de 720p a 4K, a 24, 30 ou 60 fps, em H.264 ou HEVC, com o andamento num cartão no canto. | disponível |
-| Visual e exportação | [Exportação em GIF](editor/exportar-gif.md) | Um GIF que sempre cabe em 10 MB, em loop ou tocando uma vez, do trecho que você escolher. | disponível |
+| Visual e exportação | [Exportação em GIF e JPEG XL](editor/exportar-gif.md) | Exporte um trecho em GIF para compartilhar em mais lugares ou em JPEG XL para preservar mais cores e detalhes. | disponível |
 
 ### [Com a sua IA](ia/index.md)
 
