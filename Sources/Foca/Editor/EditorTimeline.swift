@@ -27,6 +27,7 @@ struct EditorTimeline: View {
     /// Mouse sobre a linha do tempo: só assim ela pega a roda e o trackpad. O monitor ouve a janela inteira, e o
     /// retângulo da vista de AppKit não servia para saber: o arrasto lateral em outro painel rolava a linha do tempo e os
     /// passos da rolagem vertical do inspetor sumiam.
+    @AppStorage("editor.timelineHeight") private var panelHeight = EditorContent.standardTimeline
     @State private var pointerOver = false
     @AppStorage(Self.thumbnailsKey) private var showsThumbnails = true
 
@@ -94,8 +95,9 @@ struct EditorTimeline: View {
         .environment(\.timelineEdgeDrag, viewport.edgeDrag)
         .onHover { pointerOver = $0 }
         .onDisappear { filmstrip.release(); cameraFilmstrip.release() }
-        .onChange(of: (showsCamera ? 1 : 0) + 1 + (showsCaptions ? 1 : 0) + model.edits.soundLanes.count, initial: true) { _, lanes in
+        .onChange(of: (showsCamera ? 1 : 0) + 1 + (showsCaptions ? 1 : 0) + model.edits.soundLanes.count, initial: true) { old, lanes in
             model.timelineLanes = lanes
+            panelHeight = EditorContent.timelineHeight(panelHeight, lanes: old, to: lanes)
         }
     }
 

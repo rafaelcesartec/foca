@@ -171,6 +171,12 @@ struct EditorContent: View {
         160...max(160, min(inner - minPreview.height - PanelDivider.thickness, 39 + EditorTimeline.contentHeight(lanes: lanes)))
     }
 
+    /// A altura do painel quando as faixas passam de `old` a `new`: a faixa que entra ou sai leva a altura dela junto,
+    /// e o que estava à vista continua à vista. Parte do que as faixas ocupavam, nunca de um vazio salvo acima disso.
+    static func timelineHeight(_ height: Double, lanes old: Int, to new: Int) -> Double {
+        min(height, 39 + EditorTimeline.contentHeight(lanes: old)) + EditorTimeline.contentHeight(lanes: new) - EditorTimeline.contentHeight(lanes: old)
+    }
+
     private var panels: some View {
         GeometryReader { geometry in
             let inner = CGSize(width: geometry.size.width - 2 * Self.gap, height: geometry.size.height - 2 * Self.gap)

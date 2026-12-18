@@ -3528,3 +3528,11 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(EditorContent.timelineRange(inner: 400, lanes: 4).upperBound < 237)    // janela baixa: o vídeo mantém o mínimo
     #expect(EditorContent.timelineRange(inner: 100, lanes: 2) == 160...160)        // nunca abaixo do mínimo dela
 }
+
+@MainActor @Test func faixaQueEntraOuSaiLevaAAlturaDoPainel() {
+    #expect(EditorContent.timelineHeight(237, lanes: 2, to: 5) == 363)  // três faixas a mais: 3 × 42
+    #expect(EditorContent.timelineHeight(363, lanes: 5, to: 2) == 237)  // e de volta ao tirar
+    #expect(EditorContent.timelineHeight(200, lanes: 2, to: 3) == 242)  // painel menor que as faixas cresce o mesmo tanto
+    #expect(EditorContent.timelineHeight(900, lanes: 2, to: 3) == 279)  // altura salva acima do teto parte do teto
+    #expect(EditorContent.timelineHeight(200, lanes: 2, to: 2) == 200)  // ao abrir, nada muda
+}
