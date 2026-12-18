@@ -26,4 +26,4 @@ O Foca grava a tela, a câmera, o microfone e o som do Mac ao mesmo tempo, cada 
 
 ## Onde fica
 
-- **No app:** clique com o botão direito na foca da barra de menus. As linhas **Câmera**, **Microfone** e **Som do Mac** ficam no painel. As permissões ficam em **Permissões…**, no mesmo painel.
+- **No app:** clique com o botão direito na foca da barra de menus. As linhas **Câmera**, **Microfone** e **Som do Mac** ficam no painel. As permissões ficam em **Permissões…**, no menu **Mais** do mesmo painel.

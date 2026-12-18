@@ -19,7 +19,7 @@ O Foca fica na barra de menus, pronto para gravar com um clique ou um atalho. El
 
 - **Abrir o Foca ao iniciar o Mac** abre o Foca direto na barra de menus.
 - **Mostrar o Foca no Dock** desligado deixa o Foca só na barra de menus. Com uma janela aberta, ele aparece no Dock até ela fechar.
-- O botão direito na foca abre o painel com o que gravar, **Início**, **Permissões…**, **Ajustes…** e **Sair do Foca**.
+- O botão direito na foca abre o painel com o que gravar, **Início**, **Ajustes** e o menu **Mais**, com **Permissões…**, **Apoiar o Foca** e **Sair do Foca**.
 - Só na barra de menus, o Foca solta os dados guardados do editor e da biblioteca. O próximo a abrir carrega de novo.
 
 ## Onde fica
