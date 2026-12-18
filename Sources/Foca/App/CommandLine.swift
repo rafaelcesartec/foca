@@ -58,7 +58,7 @@ enum FocaCommand {
     /// Os marcadores no tempo do vídeo editado, com o nome quando têm: o que o `foca timeline` e o `foca marker` devolvem.
     private static func markers(_ edits: Edits, _ marks: [RecordingMark]) -> [[String: Any]] {
         edits.markerPositions(marks).map { mark in
-            var item: [String: Any] = ["t": mark.t, "original": mark.original]
+            var item: [String: Any] = ["t": MarkerCommand.seconds(mark.t), "original": MarkerCommand.seconds(mark.original)]
             item["text"] = mark.text
             return item
         }

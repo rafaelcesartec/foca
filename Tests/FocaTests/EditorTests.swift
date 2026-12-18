@@ -2447,22 +2447,18 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     #expect(ClipsTrack.shown(starts: starts, total: 40, pps: 10, in: .zero).isEmpty)  // janela ainda não medida
 }
 
-@Test func trechosEntramEmGruposEOArrastadoContinuaVivo() {
-    #expect(ClipsTrack.chunks(shown: 30..<70, lifted: [], size: 16) == [1, 2, 3, 4])
-    #expect(ClipsTrack.chunks(shown: 0..<16, lifted: [], size: 16) == [0])    // o último do grupo não puxa o seguinte
-    #expect(ClipsTrack.chunks(shown: 0..<17, lifted: [], size: 16) == [0, 1])
-    #expect(ClipsTrack.chunks(shown: 30..<70, lifted: [200, 40], size: 16) == [1, 2, 3, 4, 12])  // arrastado para longe da janela
-    #expect(ClipsTrack.chunks(shown: 0..<0, lifted: [], size: 16).isEmpty)
+@Test func desenhoDasFaixasTemFolgaSemMontarTelasInteirasForaDaVista() {
+    let rect = CGRect(x: 1000, y: 0, width: 800, height: 50)
+    let window = EditorTimeline.drawingWindow(rect)
+    #expect(window.contains(rect.offsetBy(dx: -200, dy: 0)))
+    #expect(window.contains(rect.offsetBy(dx: 200, dy: 0)))
+    #expect(window.width == 1200)
 }
 
-@Test func janelaDosTrechosTemMeiaTelaDeFolgaETrocaACadaOitavo() {
-    func near(_ x: Double) -> CGRect { EditorTimeline.nearWindow(CGRect(x: x, y: 0, width: 800, height: 50)) }
-    #expect(near(1000) == CGRect(x: 600, y: 0, width: 1700, height: 50))
-    #expect(near(1099) == near(1000))  // dentro do mesmo oitavo (100 pt) não muda
-    #expect(near(1100) != near(1000))
-    for x in [0.0, 37, 999, 1099, 1100] {
-        #expect(near(x).minX <= x - 400 && near(x).maxX >= x + 800 + 400)
-    }
+@Test func controlesFicamNosTrechosAtivosMesmoAoRolarParaLonge() {
+    #expect(ClipsTrack.live(hovered: 5, chosen: 7, moving: 200, trimming: nil, count: 216) == [5, 7, 200])
+    #expect(ClipsTrack.live(hovered: 8, chosen: 8, moving: nil, trimming: 8, count: 9) == [8])
+    #expect(ClipsTrack.live(hovered: 8, chosen: nil, moving: nil, trimming: nil, count: 8).isEmpty)
 }
 
 @Test func itemEscolhidoEstreitoGanhaMarcaNaRegua() {
@@ -3512,11 +3508,19 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(ThinItem.at(3, in: []) == nil)
 }
 
-@Test func trechoEstreitoEhSoDesenho() {
+@Test func legendaEstreitaSobrepostaPegaSoNaMetadeDela() {
+    let mic = CaptionTrack.thinItem(id: 1, x: 10, width: 6, half: true, system: false, trackHeight: 36)
+    let system = CaptionTrack.thinItem(id: 2, x: 12, width: 6, half: true, system: true, trackHeight: 36)
+    let items = [mic, system, CaptionTrack.thinItem(id: 3, x: 30, width: 6, half: false, system: true, trackHeight: 36)]
+    #expect(ThinItem.at(13, y: 2, in: items) == 1)     // em cima, o microfone
+    #expect(ThinItem.at(13, y: 34, in: items) == 2)    // embaixo, o som da tela, mesmo com o microfone antes na lista
+    #expect(ThinItem.at(13, y: 18, in: items) == nil)  // o vão entre as metades
+    #expect(ThinItem.at(31, y: 18, in: items) == 3)    // a inteira pega em toda a altura
+}
+
+@Test func trechoEstreitoContinuaVisivel() {
     let clip = TimeRange(start: 0, end: 2)
     #expect(ClipsTrack.width(clip, pps: 10) == 18)  // 1 pt de vão de cada lado
-    #expect(ClipsTrack.wide(clip, pps: 26))
-    #expect(!ClipsTrack.wide(clip, pps: 25.9))      // 49,8 pt: nem o selo mais curto cabe
     #expect(ClipsTrack.width(clip, pps: 0.1) == 2)  // nunca some
 }
 
@@ -3547,6 +3551,10 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(EditorContent.timelineHeight(200, lanes: 2, to: 3) == 242)  // painel menor que as faixas cresce o mesmo tanto
     #expect(EditorContent.timelineHeight(900, lanes: 2, to: 3) == 279)  // altura salva acima do teto parte do teto
     #expect(EditorContent.timelineHeight(200, lanes: 2, to: 2) == 200)  // ao abrir, nada muda
+    let minimum = EditorContent.timelineHeight(160, lanes: 3, to: 2)
+    #expect(minimum == 160)
+    #expect(EditorContent.timelineHeight(minimum, lanes: 2, to: 3) == 202)
+    #expect(EditorContent.timelineHeight(118, lanes: 2, to: 3) == 202)  // altura antiga salva abaixo do mínimo
 }
 
 @Test func nomeDoMarcadorGanhaDaGravacaoESaiComEle() throws {
@@ -3578,4 +3586,27 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(e.editedMarker(from: 12, forward: true) == nil)
     #expect(e.editedMarker(from: 12, forward: false) == 5)
     #expect(e.editedMarker(from: 3, forward: false) == nil)
+}
+
+@MainActor @Test func marcadoresVizinhosNoTrechoAceleradoEscolhemOExato() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.edits = Edits(keep: [TimeRange(start: 0, end: 40, speed: 20)], zoom: [])
+    model.edits.markers = [20, 20.08]  // a 20×: 1 e 1,004 no vídeo editado, menos de um quadro um do outro
+    let second = model.edits.editedMarkers[1]
+    #expect(model.edits.editedMarker(from: 1, forward: true) == second)    // os saltos não pulam o vizinho
+    #expect(model.edits.editedMarker(from: second, forward: false) == 1)
+    model.seek(to: second)
+    model.nameMarkerAtPlayhead()                                           // ⇧M abre o da agulha, não o primeiro
+    #expect(model.namingMarker == second)
+    model.nameMarker(at: second, "Fim")
+    #expect(model.edits.markerNames.map(\.t) == [20.08])
+    model.toggleMarker()                                                   // M tira o da agulha
+    #expect(model.edits.markers == [20] && model.edits.markerNames.isEmpty)
+    var e = model.edits
+    e.toggleMarker(atEdited: -1, tolerance: 0.1)                           // fora do vídeo ou não finito: nada muda
+    e.toggleMarker(atEdited: 3, tolerance: 0.1)
+    e.toggleMarker(atEdited: .nan, tolerance: 0.1)
+    #expect(e.markers == [20] && e.editedMarker(near: .infinity, tolerance: .infinity) == nil)
+    e.toggleMarker(atEdited: 2, tolerance: 0)                              // no fim ainda põe, dentro do vídeo
+    #expect(e.markers.count == 2 && e.editedMarkers.last! <= 2)
 }

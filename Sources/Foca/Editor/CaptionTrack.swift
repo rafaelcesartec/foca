@@ -9,7 +9,7 @@ struct CaptionTrack: View {
     let visible: CGRect  // a janela que as faixas desenham: só as frases nela viram vista
     @Environment(\.timelineEdgeDrag) private var edgeDrag
     @State private var display = Display()
-    @State private var hovered: Int?  // a frase estreita sob o mouse (`Display.Item.id`): ganha a vista dela
+    @State private var hovered: Int?  // a frase sob o mouse (`Display.Item.id`): ganha a vista dela
 
     /// O que cada frase mostra, refeito só quando as frases ou os trechos mudam: arrastar outro item não refaz as contas das ~150 frases.
     private final class Display {
@@ -53,6 +53,10 @@ struct CaptionTrack: View {
         let lines = edits.captions.flatMap { $0.tracks[$0.language] } ?? []
         let selected = model.selected
         let _ = display.update(lines, edits)
+        // A escolhida continua viva fora da janela: sumir no meio do arrasto cancelaria o gesto.
+        let shown = display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.index)) }
+        let live = { (item: Display.Item) in selected.contains(.caption(item.index)) || hovered == item.id }
+        let items = thin(shown)
         ZStack(alignment: .leading) {
             Design.shape(Design.Radius.clip).fill(Design.Surface.well)
             // O vazio da faixa: um clique escreve uma frase ali (as frases ficam por cima e pegam o clique delas).
@@ -69,13 +73,9 @@ struct CaptionTrack: View {
             }
             // Uma pista só; a frase sobreposta a outra de outra fonte divide a altura: em cima o microfone, embaixo o som da tela.
             let hidden = edits.captions?.visible == false
-            // A escolhida continua viva fora da janela: sumir no meio do arrasto cancelaria o gesto.
-            let shown = display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.index)) }
-            let live = { (item: Display.Item) in selected.contains(.caption(item.index)) || hovered == item.id }
-            // As estreitas são só desenho (`ThinItem`), até o mouse chegar ou serem escolhidas.
             WindowCanvas(visible: visible) { context, size, place in
                 let shape = Design.shape(Design.Radius.clip), color = hidden ? Design.TrackColor.hidden : Design.TrackColor.caption
-                for item in shown where Self.width(item.piece, pps: pps) < Self.plainWidth && !live(item) {
+                for item in shown where !live(item) {
                     let (x, width) = place(item.piece.start * pps, Self.width(item.piece, pps: pps))
                     guard x < size.width, x + width > 0 else { continue }
                     let height = item.half ? Self.halfHeight : size.height
@@ -84,7 +84,19 @@ struct CaptionTrack: View {
                     context.stroke(shape.inset(by: 0.375).path(in: rect), with: .color(.white.opacity(0.18)), lineWidth: 0.75)
                 }
             }
-            ThinItemTouch(items: thin(shown),
+            // No salto do zoom, só o texto precisa acompanhar a rolagem. As alças e os gestos ficam na frase ativa.
+            ForEach(shown.filter { !live($0) && Self.width($0.piece, pps: pps) >= Self.plainWidth }) { item in
+                let width = Self.width(item.piece, pps: pps)
+                let x = item.piece.start * pps
+                LineLabel(text: item.text, system: item.system, x: x, width: width)
+                    .frame(width: width, height: item.half ? Self.halfHeight : nil, alignment: .leading)
+                    .clipped()
+                    .frame(maxHeight: .infinity, alignment: item.half ? (item.system ? .bottom : .top) : .center)
+                    .offset(x: x)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            ThinItemTouch(items: items,
                           label: { id in display.items.first { $0.id == id }.flatMap { live($0) ? nil : $0.label } },
                           click: { id, x in model.click(.caption(id >> 16), at: x / max(pps, 1e-6)) },
                           options: { model.openOptions(.caption($0 >> 16)) },
@@ -93,14 +105,14 @@ struct CaptionTrack: View {
                               Self.move(id >> 16, occurrence: id & 0xFFFF, by: value, model: model, pps: pps, sourceDuration: sourceDuration)
                           },
                           drop: { _, _ in model.endGesture(); edgeDrag(nil) })
-            ForEach(shown.filter { Self.width($0.piece, pps: pps) >= Self.plainWidth || live($0) }) { item in
+            ForEach(shown.filter(live)) { item in
                 Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.index, occurrence: item.occurrence, text: item.text, label: item.label, help: item.help, piece: item.piece,
                      selected: selected.contains(.caption(item.index)), system: item.system, hidden: hidden)
                     .frame(height: item.half ? Self.halfHeight : nil)
                     .frame(maxHeight: .infinity, alignment: item.half ? (item.system ? .bottom : .top) : .center)
             }
         }
-        .thinItemHover(thin(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) })) { id in
+        .thinItemHover(items) { id in
             guard hovered != id else { return }
             if let old = hovered, model.hovered == .caption(old >> 16) { model.hovered = nil }
             hovered = id
@@ -108,7 +120,7 @@ struct CaptionTrack: View {
         }
     }
 
-    private static let halfHeight = 13.5
+    nonisolated static let halfHeight = 13.5
     /// Abaixo disso sobram menos de 16 pt para o texto (duas ou três letras): a frase é só o bloco, desenhado.
     private static let plainWidth = 30.0
     fileprivate nonisolated static func width(_ piece: TimeRange, pps: Double) -> Double { max(piece.duration * pps - 1, 4) }
@@ -128,12 +140,18 @@ struct CaptionTrack: View {
         }
     }
 
-    /// As frases de `items` estreitas demais para o rótulo.
     private func thin(_ items: [Display.Item]) -> [ThinItem] {
-        items.compactMap { item in
+        items.map { item in
             let width = Self.width(item.piece, pps: pps)
-            return width < Self.plainWidth ? ThinItem(id: item.id, x: item.piece.start * pps, width: width) : nil
+            return Self.thinItem(id: item.id, x: item.piece.start * pps, width: width, half: item.half, system: item.system, trackHeight: EditorTimeline.laneHeight)
         }
+    }
+
+    /// A área de uma frase estreita, a mesma do desenho: sobreposta à outra fonte, meia altura, o microfone em cima.
+    nonisolated static func thinItem(id: Int, x: Double, width: Double, half: Bool, system: Bool, trackHeight: Double) -> ThinItem {
+        var item = ThinItem(id: id, x: x, width: width)
+        if half { item.height = halfHeight; item.top = system ? trackHeight - halfHeight : 0 }
+        return item
     }
 
     /// Quais frases (pedaço em tempo editado e se é do som da tela) se sobrepõem a uma da outra fonte: só essas dividem a
@@ -151,6 +169,24 @@ struct CaptionTrack: View {
         case (true, true): String(localized: "Frase vazia. Do som da tela")
         case (false, false): String(localized: "Frase: \(text)")
         case (false, true): String(localized: "Frase: \(text). Do som da tela")
+        }
+    }
+
+    private struct LineLabel: View {
+        let text: String
+        let system: Bool
+        let x: Double
+        let width: Double
+
+        var body: some View {
+            HStack(spacing: 3) {
+                if system { Image(systemName: "speaker.wave.2").imageScale(.small) }
+                Text(text).lineLimit(1)
+            }
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 7)
+            .stickyLeading(x: x, width: width)
         }
     }
 
@@ -183,14 +219,7 @@ struct CaptionTrack: View {
                 // Estreito demais para o texto aparecer: sem rótulo (e sem ler a rolagem). A dica e o VoiceOver seguem com o texto.
                 .overlay(alignment: .leading) {
                     if width >= detailWidth {
-                        HStack(spacing: 3) {
-                            if system { Image(systemName: "speaker.wave.2").imageScale(.small) }
-                            Text(text).lineLimit(1)
-                        }
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 7)
-                            .stickyLeading(x: piece.start * pps, width: width)
+                        LineLabel(text: text, system: system, x: piece.start * pps, width: width)
                     }
                 }
                 .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75))

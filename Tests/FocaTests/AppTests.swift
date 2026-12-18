@@ -223,6 +223,25 @@ private let secondary = CGRect(x: 1440, y: -180, width: 1920, height: 1080)
     #expect(Settings.config(for: .display(1), sources: CaptureSources(), defaults: defaults).target == .display(1))
 }
 
+@Test func atalhoComSoACameraSoGravaComACameraEscolhidaConectada() throws {
+    let name = "foca.tests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: name))
+    defer { defaults.removePersistentDomain(forName: name) }
+    let cam1 = CaptureSources(cameras: [.init(id: "cam1", name: "FaceTime")])
+    #expect(!Settings.recordsOnlyCamera(defaults: defaults))  // padrão: grava o Mac
+    defaults.set(false, forKey: SettingsKey.recordsMac)
+    #expect(Settings.recordsOnlyCamera(defaults: defaults))
+    #expect(!Settings.cameraReady(in: cam1, defaults: defaults))
+    defaults.set(true, forKey: SettingsKey.cameraOn)
+    #expect(Settings.cameraReady(in: cam1, defaults: defaults))  // sem escolha, a primeira serve
+    #expect(!Settings.cameraReady(in: nil, defaults: defaults))  // a lista falhou
+    #expect(!Settings.cameraReady(in: CaptureSources(), defaults: defaults))  // nenhuma câmera
+    defaults.set("cam2", forKey: SettingsKey.camera)
+    #expect(!Settings.cameraReady(in: cam1, defaults: defaults))  // a escolhida foi desconectada
+    defaults.set("cam1", forKey: SettingsKey.camera)
+    #expect(Settings.cameraReady(in: cam1, defaults: defaults))
+}
+
 @Test func preferenciasDeAntesLigamACameraEOMicrofoneJaEscolhidos() throws {
     let defaults = try #require(UserDefaults(suiteName: "foca.tests.\(UUID().uuidString)"))
     defaults.set("cam1", forKey: SettingsKey.camera)
@@ -1166,9 +1185,39 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(e.markerPositions(marks).map(\.text) == ["Abertura", "Instalar"])
     try MarkerCommand.change(&e, args: ["name", "5.03", "Começo"], marks: marks)  // o segundo veio arredondado
     #expect(e.markerPositions(marks).map(\.text) == ["Começo", "Instalar"])
-    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "12.02"], marks: marks) }  // já existe: não tira
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "12"], marks: marks) }  // já existe: não tira
     #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "25"], marks: marks) }     // fora do vídeo
     #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["remove", "8"], marks: marks) }   // nenhum ali
     try MarkerCommand.change(&e, args: ["remove", "12"], marks: marks)
     #expect(e.markers == [5] && e.markerNames.map(\.text) == ["Começo"])
+}
+
+@Test func comandoMarkerAchaOExatoERecusaAmbiguidade() throws {
+    var e = Edits(keep: [TimeRange(start: 0, end: 40, speed: 20)], zoom: [])
+    e.markers = [20, 20.08]  // a 20×: 1 e 1,004 no vídeo editado
+    #expect(MarkerCommand.seconds(e.editedMarkers[1]) == NSDecimalNumber(string: "1.004"))  // a saída separa os dois
+    try MarkerCommand.change(&e, args: ["name", "1.004", "Fim"], marks: [])
+    #expect(e.markerNames.map(\.t) == [20.08])
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["remove", "1.002"], marks: []) }  // dois na folga
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["name", "1.000001", "Outro"], marks: []) }
+    try MarkerCommand.change(&e, args: ["remove", "1.004"], marks: [])
+    #expect(e.markers == [20] && e.markerNames.isEmpty)
+    try MarkerCommand.change(&e, args: ["remove", "1.03"], marks: [])  // sozinho na folga, vale
+    #expect(e.markers.isEmpty)
+    for bad in ["-0.5", "2.5", "nan", "inf"] {
+        for op in [["add", bad], ["name", bad, "x"], ["remove", bad]] {
+            #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: op, marks: []) }
+        }
+    }
+    try MarkerCommand.change(&e, args: ["add", "2", "Fim"], marks: [])
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "2"], marks: []) }
+    #expect(e.markers.count == 1 && e.markerNames.map(\.text) == ["Fim"])
+}
+
+@Test func adicionarMarcadorNaoExigeDistanciaMinima() throws {
+    var e = Edits(keep: [TimeRange(start: 0, end: 30)], zoom: [])
+    try MarkerCommand.change(&e, args: ["add", "12"], marks: [])
+    try MarkerCommand.change(&e, args: ["add", "12.02", "Detalhe"], marks: [])
+    #expect(e.editedMarkers == [12, 12.02])
+    #expect(e.markerNames == [RecordingMark(t: 12.02, text: "Detalhe")])
 }

@@ -108,6 +108,18 @@ enum Settings {
                camera: defaults.bool(forKey: SettingsKey.cameraOn), hasCamera: hasCamera)
     }
 
+    /// “Só a câmera” salvo: o Mac desligado de propósito.
+    static func recordsOnlyCamera(defaults: UserDefaults) -> Bool {
+        !(defaults.object(forKey: SettingsKey.recordsMac) as? Bool ?? defaultRecordsMac)
+    }
+
+    /// Só vale o aparelho escolhido ou, sem escolha salva, o primeiro disponível.
+    static func cameraReady(in sources: CaptureSources?, defaults: UserDefaults) -> Bool {
+        guard defaults.bool(forKey: SettingsKey.cameraOn), let cameras = sources?.cameras, !cameras.isEmpty else { return false }
+        let saved = defaults.string(forKey: SettingsKey.camera) ?? ""
+        return saved.isEmpty || cameras.contains { $0.id == saved }
+    }
+
     /// As chaves depois de mudar uma: desligar o Mac liga a câmera e desligar a câmera liga o Mac.
     static func switching(_ input: Input, to on: Bool, mac: Bool, camera: Bool) -> (mac: Bool, camera: Bool) {
         switch input {

@@ -413,7 +413,8 @@ extension FocaCommand {
         switch value {
         // Booleano lido de um JSON é NSNumber e passaria como Double, virando 0 ou 1.
         case let flag as NSNumber where CFGetTypeID(flag) == CFBooleanGetTypeID(): flag
-        // Decimal, não Double: o JSONSerialization escreve Double com 17 dígitos (15.699999999999999).
+        // O tempo exato dos marcadores também passa como Double e perderia a precisão aqui.
+        case let decimal as NSDecimalNumber: decimal
         case let number as Double: NSDecimalNumber(string: String(format: "%.2f", number))
         case let array as [Any]: array.map(rounded)
         case let dictionary as [String: Any]: dictionary.mapValues(rounded)

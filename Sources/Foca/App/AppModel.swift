@@ -276,20 +276,29 @@ final class AppModel {
         if session.isPaused { session.resume(viaMouse: viaMouse) } else { session.pause(viaMouse: viaMouse) }
     }
 
-    func start(_ target: CaptureTarget?) {
+    /// Pelo painel vale o modo mostrado no clique. Pelo atalho ou ícone vale a última escolha salva.
+    func start(_ target: CaptureTarget?, confirmedMac: Bool? = nil) {
         guard session.state == .idle, !starting else { return }
         // A tela principal é só uma sugestão no painel. Nunca grave outra fonte sem confirmação.
         guard CGPreflightScreenCaptureAccess(), let target, target.bounds != nil else {
             statusItem?.showPanel()
             return
         }
+        let mac = confirmedMac ?? !Settings.recordsOnlyCamera(defaults: .standard)
         starting = true
         UserDefaults.standard.set(target.stored, forKey: SettingsKey.lastTarget)
         Task {
             defer { starting = false }
             do {
-                if !sourcesLoaded { await refreshSources() }
+                if confirmedMac == nil, !mac {
+                    // A lista guardada pode ser velha: sem a câmera, o atalho gravaria o Mac e o som sem a pessoa pedir.
+                    let fresh = await refreshSources() == nil ? nil : sources
+                    guard Settings.cameraReady(in: fresh, defaults: .standard) else { statusItem?.showPanel(); return }
+                } else if !sourcesLoaded {
+                    await refreshSources()
+                }
                 let config = Settings.config(for: target, sources: sources, excludedWindows: [cameraMirror.windowID])
+                guard config.target == (mac ? target : .camera) else { statusItem?.showPanel(); return }
                 try await begin(config, promptForAccessibility: true)
             } catch is CancellationError {
                 // Cancelar a contagem é escolha da pessoa, não erro: só volta ao estado parado.

@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// Um item de uma faixa que é só desenho, junto com os outros num Canvas (`WindowCanvas`): os estreitos demais para
-/// mostrar algo além do contorno e, na faixa de zoom, todos. Vira vista completa quando o mouse chega nele, é escolhido
-/// ou arrastado. Centenas de vistas custavam, a cada passo da pinça, mais que todo o resto do editor.
+/// A faixa desenha os blocos juntos e só monta os controles no item sob o mouse, escolhido ou arrastado.
 struct ThinItem: Identifiable {
     let id: Int
     let x: Double  // no conteúdo da linha do tempo
     let width: Double
+    var top = 0.0  // na faixa, de cima: a legenda sobreposta a outra fonte ocupa só meia altura
+    var height = Double.infinity
 
-    /// O item sob `x`. Uma passada: são algumas centenas, e nem toda faixa os tem em ordem.
-    static func at(_ x: Double, in items: [ThinItem]) -> Int? {
-        items.first { $0.x <= x && x < $0.x + $0.width }?.id
+    /// O item sob `x` e `y` (na faixa, de cima). Uma passada: são algumas centenas, e nem toda faixa os tem em ordem.
+    static func at(_ x: Double, y: Double = 0, in items: [ThinItem]) -> Int? {
+        items.first { $0.x <= x && x < $0.x + $0.width && $0.top <= y && y < $0.top + $0.height }?.id
     }
 }
 
@@ -18,10 +18,11 @@ extension View {
     /// Qual item estreito está sob o ponteiro, para a faixa montar a vista dele. Na faixa inteira (o pai dos itens), e
     /// não numa vista ao lado: assim o ponteiro sobre a vista recém-montada continua contando e ela não some.
     func thinItemHover(_ items: [ThinItem], _ action: @escaping (Int?) -> Void) -> some View {
-        onContinuousHover(coordinateSpace: .named(timelineSpace)) { phase in
+        // A faixa inteira começa no x zero do conteúdo. O y local já desconta as faixas acima.
+        onContinuousHover(coordinateSpace: .local) { phase in
             // Botão apertado é um arrasto em andamento: o item dele não pode perder a vista no meio.
             guard NSEvent.pressedMouseButtons == 0 else { return }
-            if case .active(let point) = phase { action(ThinItem.at(point.x, in: items)) } else { action(nil) }
+            if case .active(let point) = phase { action(ThinItem.at(point.x, y: point.y, in: items)) } else { action(nil) }
         }
     }
 }
@@ -41,13 +42,13 @@ struct ThinItemTouch: View {
     var body: some View {
         Color.clear
             .contentShape(Blocks(items: items))
-            .onTapGesture(coordinateSpace: .named(timelineSpace)) { point in
-                if let id = ThinItem.at(point.x, in: items) { click(id, point.x) }
+            .onTapGesture(coordinateSpace: .local) { point in
+                if let id = ThinItem.at(point.x, y: point.y, in: items) { click(id, point.x) }
             }
-            .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named(timelineSpace))
+            .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .local)
                 .onChanged { value in
                     // O item de onde o arrasto partiu: depois ele anda, e outro pode passar sob o mouse.
-                    guard let id = dragged ?? ThinItem.at(value.startLocation.x, in: items) else { return }
+                    guard let id = dragged ?? ThinItem.at(value.startLocation.x, y: value.startLocation.y, in: items) else { return }
                     dragged = id
                     drag(id, value)
                 }
@@ -58,7 +59,7 @@ struct ThinItemTouch: View {
             .accessibilityChildren {
                 // Cada botão no lugar e com a largura do item dele, na ordem do tempo: é onde o VoiceOver põe o cursor e
                 // o que o sistema responde sob um ponto.
-                ZStack(alignment: .leading) {
+                ZStack(alignment: .topLeading) {
                     ForEach(items.sorted { $0.x < $1.x }) { item in
                         if let text = label(item.id) {
                             Rectangle()
@@ -66,11 +67,12 @@ struct ThinItemTouch: View {
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityAction { click(item.id, item.x) }
                                 .accessibilityAction(named: "Opções") { options(item.id) }
-                                .frame(width: item.width)
-                                .offset(x: item.x)
+                                .frame(width: item.width, height: item.height.isFinite ? item.height : nil)
+                                .offset(x: item.x, y: item.top)
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
     }
 
@@ -79,7 +81,9 @@ struct ThinItemTouch: View {
 
         func path(in rect: CGRect) -> Path {
             var path = Path()
-            for item in items { path.addRect(CGRect(x: item.x, y: rect.minY, width: item.width, height: rect.height)) }
+            for item in items {
+                path.addRect(CGRect(x: item.x, y: rect.minY + item.top, width: item.width, height: min(item.height, rect.height - item.top)))
+            }
             return path
         }
     }

@@ -7,8 +7,7 @@ struct EditorTimeline: View {
     let info: RecordingInfo
     /// O que está à vista, exato a cada passo da rolagem; só a régua, a agulha e os rótulos leem isso enquanto rola.
     @State private var viewport = TimelineViewport()
-    /// O que as faixas desenham: a vista com uma largura de folga de cada lado. Só muda quando a rolagem sai dela: mudar
-    /// a cada passo redesenhava miniaturas, ondas e blocos de todas as faixas e travava o trackpad.
+    /// Uma margem evita redesenhar todas as faixas a cada passo do trackpad.
     @State private var window = CGRect.zero
     @State private var width = 0.0  // largura da vista; muda só ao redimensionar
     /// Zoom pela roda ou pela pinça: o tempo que fica parado sob o ponteiro, onde ele está na tela e quando foi o passo.
@@ -33,13 +32,6 @@ struct EditorTimeline: View {
 
     static let thumbnailsKey = "editor.showThumbnails"
 
-    /// O que a faixa de trechos monta com a vista em `rect`: ela e pelo menos meia largura de folga de cada lado, presa a
-    /// uma grade de um oitavo da largura. Muda a cada oitavo de tela rolado, e os grupos de trechos entram um por vez; todos
-    /// na troca da janela grande, de uma vez, travavam a rolagem.
-    nonisolated static func nearWindow(_ rect: CGRect) -> CGRect {
-        let grid = max(rect.width / 8, 1)
-        return CGRect(x: (rect.minX / grid).rounded(.down) * grid - rect.width / 2, y: rect.minY, width: rect.width * 2 + grid, height: rect.height)
-    }
     // Mais altas que as de antes (44 e 28): o dono achava as faixas estreitas para trabalhar; 66 e 42 ficaram altas demais.
     static let filmHeight = 56.0
     static let laneHeight = 36.0  // zoom, legenda e áudio
@@ -54,9 +46,10 @@ struct EditorTimeline: View {
     var body: some View {
         let duration = model.duration
         let pps = fitPPS * model.timelineZoom
+        markerCache.update(model.edits, marks: model.info?.marks ?? [])
         // Régua, cabeça e a rolagem para o lado ficam fixas; com mais faixas do que cabem, elas rolam na vertical.
         let labels = TrackLabels.width
-        VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 Color.clear.frame(width: labels + 1)  // a coluna dos nomes + 1 do divisor
                 ruler(duration: duration, pps: pps)
@@ -79,7 +72,7 @@ struct EditorTimeline: View {
             .softScrollEdge()
             // A rolagem para o lado fica embaixo e fixa, fora da rolagem das faixas: é onde os editores de vídeo a põem.
             if model.timelineZoom > 1 {
-                TimelineOverview(model: model, viewport: viewport, pps: pps) { x in
+                TimelineOverview(model: model, viewport: viewport, pps: pps, markers: markerCache.times) { x in
                     viewport.lastUserScroll = .now
                     position.scrollTo(x: x)
                 }
@@ -101,6 +94,11 @@ struct EditorTimeline: View {
         }
     }
 
+    /// Um quarto de tela de folga por lado evita montar rótulos a duas telas de distância a cada salto do zoom.
+    nonisolated static func drawingWindow(_ rect: CGRect) -> CGRect {
+        rect.insetBy(dx: -rect.width / 4, dy: 0)
+    }
+
     /// Quanto rolar por quadro (pt): até 15 colado na borda, linear nos 100 pt de dentro; `pointer` é x na área visível.
     static func edgeScrollStep(pointer: Double, width: Double) -> Double {
         if pointer < 100 { return -15 * (1 - max(0, pointer) / 100) }
@@ -110,7 +108,6 @@ struct EditorTimeline: View {
 
     private func ruler(duration: Double, pps: Double) -> some View {
         let cache = markerCache
-        cache.update(model.edits, marks: model.info?.marks ?? [])
         return RulerWithHead(clock: model.clock, pps: pps, viewport: viewport, duration: duration)
             .frame(height: 20)
             .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
@@ -276,15 +273,13 @@ struct EditorTimeline: View {
         .onScrollGeometryChange(for: CGRect.self) { $0.visibleRect } action: { _, rect in
             viewport.rect = rect
             model.timelineVisible = TimeRange(start: rect.minX / max(pps, 1e-6), end: rect.maxX / max(pps, 1e-6))
-            // Comparar com `window.width / 3` falhava pelo arredondamento e trocava a janela a cada passo.
+            // Comparar com a largura calculada da janela falhava pelo arredondamento.
             let resized = rect.width != width
             if resized { width = rect.width }
             if resized || rect.minX < window.minX || rect.maxX > window.maxX {
-                window = rect.insetBy(dx: -rect.width, dy: 0)
-                viewport.window = window
+                window = Self.drawingWindow(rect)
+                viewport.leading = window.minX...max(window.minX, window.maxX - rect.width)
             }
-            let near = Self.nearWindow(rect)
-            if viewport.near != near { viewport.near = near }
         }
         .environment(viewport)
         .simultaneousGesture(pinch)
@@ -620,25 +615,34 @@ private struct RulerMarkers: View {
 
     var body: some View {
         let visible = viewport.rect, hovered = viewport.marker
-        let shown = Ruler.markerRange(cache.times, pps: pps, visible: visible)
+        let times = cache.times, titles = cache.titles
+        let shown = Ruler.markerRange(times, pps: pps, visible: visible)
         ZStack(alignment: .topLeading) {
             Canvas { context, size in
                 var glyph = context.resolve(Image(systemName: "bookmark.fill"))
                 glyph.shading = .color(.orange)
-                for i in shown where cache.times[i] != hovered {
-                    context.draw(glyph, at: CGPoint(x: cache.times[i] * pps - visible.minX, y: size.height / 2))
+                for i in shown where times[i] != hovered {
+                    context.draw(glyph, at: CGPoint(x: times[i] * pps - visible.minX, y: size.height / 2))
                 }
             }
             .frame(width: visible.width, height: 20)
             .allowsHitTesting(false)
             .accessibilityChildren {
-                HStack(spacing: 0) {
-                    ForEach(shown.filter { cache.times[$0] != hovered }, id: \.self) { i in
-                        Button(cache.titles[i]) { model.seek(to: cache.times[i]) }
-                            .accessibilityAction(named: "Nome do marcador…") { model.namingMarker = cache.times[i] }
-                            .accessibilityAction(named: "Remover marcador") { model.removeMarker(at: cache.times[i]) }
+                ZStack(alignment: .topLeading) {
+                    ForEach(shown.filter { times[$0] != hovered }, id: \.self) { i in
+                        let hit = Ruler.markerSlot(times, i, pps: pps).hit
+                        let time = times[i]
+                        Rectangle()
+                            .accessibilityLabel(titles[i])
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { model.seek(to: time) }
+                            .accessibilityAction(named: "Nome do marcador…") { model.namingMarker = time }
+                            .accessibilityAction(named: "Remover marcador") { model.removeMarker(at: time) }
+                            .frame(width: hit.upperBound - hit.lowerBound, height: 20)
+                            .offset(x: hit.lowerBound - visible.minX)
                     }
                 }
+                .frame(width: visible.width, height: 20, alignment: .topLeading)
             }
             // O campo do nome tem âncora própria, sempre montada: o botão do marcador some quando o mouse sai de cima
             // dele, e um popover que já nasce aberto junto com a vista não aparece.
@@ -728,7 +732,7 @@ struct Ruler: View {
     let duration: Double
     var hidden: Int?  // o traço (em passos menores) cujo rótulo fica sob a cabeça da agulha
 
-    /// Os marcadores (tempos em ordem) com o x no conteúdo entre `visible.minX` e `visible.maxX`: dois buscas binárias.
+    /// Os marcadores (tempos em ordem) com o x no conteúdo entre `visible.minX` e `visible.maxX`: duas buscas binárias.
     nonisolated static func markerRange(_ times: [Double], pps: Double, visible: CGRect) -> Range<Int> {
         func first(where past: (Double) -> Bool) -> Int {
             var lo = 0, hi = times.count
@@ -916,8 +920,7 @@ struct EdgeHandle: View {
 @MainActor @Observable
 final class TimelineViewport {
     var rect = CGRect.zero
-    var window = CGRect.zero  // o que as faixas desenham (`EditorTimeline.window`)
-    var near = CGRect.zero  // o que a faixa de trechos monta (`EditorTimeline.nearWindow`)
+    var leading = 0.0...0.0  // por onde a borda esquerda pode passar até a próxima troca da janela
     var marker: Double?  // o marcador da régua sob o mouse: só ele tem botão (`RulerMarkers`)
     /// Ponteiro (x na área visível) de um arrasto que está a menos de 100 pt de uma borda; nil fora dessas faixas.
     var edgePointer: Double?
@@ -948,11 +951,8 @@ private struct StickyLeading: ViewModifier {
     @Environment(TimelineViewport.self) private var viewport: TimelineViewport?
 
     func body(content: Content) -> some View {
-        // Só o bloco que a borda esquerda da vista pode cortar (ela anda pelas duas primeiras larguras da janela) lê a
-        // rolagem; os outros leem só a janela, que muda uma vez por tela rolada. Ler a rolagem em todos refazia
-        // centenas de rótulos a cada passo do trackpad.
-        let window = viewport?.window ?? .null
-        let cut = !window.isNull && x < window.maxX - window.width / 3 && x + width > window.minX
+        // Só os blocos que a borda esquerda pode cortar precisam acompanhar cada passo da rolagem.
+        let cut = viewport?.leading.overlaps(x...(x + width)) == true
         let shift = cut ? viewport.map { visibleSpan(x: x, width: width, visible: $0.rect).lowerBound } ?? 0 : 0
         content.padding(.leading, max(base + shift, minimum))
     }

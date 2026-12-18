@@ -92,6 +92,7 @@ struct EditorContent: View {
     }
 
     static let standardTimeline = 285.0  // com a barra de controles e as faixas mais altas
+    private static let minimumTimeline = 160.0
     static let standardInspector = 348.0  // a coluna de ícones mais o conteúdo
     private static let gap = Double(Design.Space.md) / 2  // o mesmo vão fino entre os painéis e na borda da janela
     private static let minPreview = (width: 360.0, height: 200.0)  // o vídeo nunca some espremido
@@ -168,13 +169,15 @@ struct EditorContent: View {
     /// Os limites de altura da linha do tempo em `inner` pontos: o vídeo nunca fica abaixo do mínimo, e ela não passa do
     /// que a barra de controles (38 + 1 do divisor) e as faixas ocupam, que seria só vazio.
     static func timelineRange(inner: Double, lanes: Int) -> ClosedRange<Double> {
-        160...max(160, min(inner - minPreview.height - PanelDivider.thickness, 39 + EditorTimeline.contentHeight(lanes: lanes)))
+        minimumTimeline...max(minimumTimeline, min(inner - minPreview.height - PanelDivider.thickness, 39 + EditorTimeline.contentHeight(lanes: lanes)))
     }
 
     /// A altura do painel quando as faixas passam de `old` a `new`: a faixa que entra ou sai leva a altura dela junto,
     /// e o que estava à vista continua à vista. Parte do que as faixas ocupavam, nunca de um vazio salvo acima disso.
     static func timelineHeight(_ height: Double, lanes old: Int, to new: Int) -> Double {
-        min(height, 39 + EditorTimeline.contentHeight(lanes: old)) + EditorTimeline.contentHeight(lanes: new) - EditorTimeline.contentHeight(lanes: old)
+        let previous = EditorTimeline.contentHeight(lanes: old)
+        let visible = min(max(height, minimumTimeline), 39 + previous)
+        return max(minimumTimeline, visible + EditorTimeline.contentHeight(lanes: new) - previous)
     }
 
     private var panels: some View {

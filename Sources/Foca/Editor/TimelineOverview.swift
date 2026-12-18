@@ -4,6 +4,7 @@ struct TimelineOverview: View {
     let model: EditorModel
     let viewport: TimelineViewport
     let pps: Double
+    let markers: [Double]
     let scroll: (Double) -> Void
     @State private var dragging = false
 
@@ -17,8 +18,10 @@ struct TimelineOverview: View {
             let width = geometry.size.width, scale = width / total
             ZStack(alignment: .leading) {
                 Capsule().fill(Design.Surface.well)
-                ForEach(model.edits.editedMarkers, id: \.self) { t in
-                    Rectangle().fill(.orange).frame(width: 2).offset(x: t * pps * scale)
+                Canvas { context, size in
+                    var path = Path()
+                    for t in markers { path.addRect(CGRect(x: t * pps * scale, y: 0, width: 2, height: size.height)) }
+                    context.fill(path, with: .color(.orange))
                 }
                 Capsule().fill(Color.accentColor.opacity(0.35))
                     .overlay(Capsule().strokeBorder(Color.accentColor))

@@ -147,7 +147,7 @@ struct MenuContent: View {
 
             Button {
                 dismiss()
-                model.start(selected)
+                model.start(selected, confirmedMac: active.mac)
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "record.circle.fill").font(.title3)
@@ -158,7 +158,7 @@ struct MenuContent: View {
                 .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 30)
             }
             .controlSize(.large).prominentButtonStyle().clickable()
-            .disabled(!screenAccess)
+            .disabled(!screenAccess || (!recordsMac && !sourcesReady))
             .onHover { model.highlight($0 && active.mac ? selected : nil) }
         }
     }

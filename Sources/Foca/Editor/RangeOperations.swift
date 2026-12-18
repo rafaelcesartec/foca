@@ -125,35 +125,53 @@ extension Edits {
         }.sorted { $0.t < $1.t }
     }
 
-    mutating func toggleMarker(atEdited time: Double, tolerance: Double) {
+    /// O fim do trecho é exclusivo. Devolve o instante editado onde o marcador entrou.
+    @discardableResult
+    mutating func addMarker(atEdited time: Double) -> Double? {
         let timeline = Timeline(keep: keep)
-        let t = min(max(0, time), max(0, timeline.duration - 1e-6))
-        if let i = markers.firstIndex(where: { timeline.editedTimes($0).contains { abs($0 - t) <= tolerance } }) {
-            markerNames.removeAll { $0.t == markers[i] }
-            markers.remove(at: i)
+        let duration = timeline.duration
+        guard duration > 0, time.isFinite, time >= 0, time <= duration else { return nil }
+        let t = time == duration ? max(0, time - 1e-6) : time
+        let original = timeline.sourceTime(t)
+        guard !markers.contains(original) else { return nil }
+        markers.append(original)
+        return t
+    }
+
+    mutating func toggleMarker(atEdited time: Double, tolerance: Double) {
+        guard time >= 0, time <= Timeline(keep: keep).duration else { return }
+        if let original = markerPosition(near: time, tolerance: tolerance)?.original {
+            markerNames.removeAll { $0.t == original }
+            markers.removeAll { $0 == original }
         } else {
-            markers.append(timeline.sourceTime(t))
+            addMarker(atEdited: time)
         }
     }
 
     /// Dá nome ao marcador que está em `time` (vídeo editado). Vazio tira o nome; igual ao texto da gravação não guarda nada.
     mutating func nameMarker(atEdited time: Double, _ text: String, marks: [RecordingMark]) {
-        let timeline = Timeline(keep: keep)
-        guard let original = markers.first(where: { timeline.editedTimes($0).contains { abs($0 - time) <= 1e-5 } }) else { return }
+        guard let original = markerPosition(near: time, tolerance: 1e-5)?.original else { return }
         let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
         markerNames.removeAll { $0.t == original }
         if name != (marks.first { $0.t == original }?.text ?? "") { markerNames.append(RecordingMark(t: original, text: name)) }
     }
 
     /// O marcador mais perto de `time` (vídeo editado), a até `tolerance` segundos dele.
-    func editedMarker(near time: Double, tolerance: Double) -> Double? {
-        editedMarkers.min { abs($0 - time) < abs($1 - time) }.flatMap { abs($0 - time) <= tolerance ? $0 : nil }
+    /// Menu, M, ⇧M e a remoção passam por aqui: o exato ganha por ser o mais perto, nunca o primeiro da lista.
+    func editedMarker(near time: Double, tolerance: Double) -> Double? { markerPosition(near: time, tolerance: tolerance)?.t }
+
+    /// Como `editedMarker(near:)`, com o segundo da gravação do marcador achado.
+    private func markerPosition(near time: Double, tolerance: Double) -> (t: Double, original: Double)? {
+        guard time.isFinite else { return nil }
+        return markerPositions([]).min { abs($0.t - time) < abs($1.t - time) }
+            .flatMap { abs($0.t - time) <= tolerance ? (t: $0.t, original: $0.original) : nil }
     }
 
     /// O marcador seguinte (ou anterior) a `time` no vídeo editado.
     func editedMarker(from time: Double, forward: Bool) -> Double? {
         let times = editedMarkers
-        return forward ? times.first { $0 > time + 1e-3 } : times.last { $0 < time - 1e-3 }
+        // Folga de 1e-5, a mesma do "exato": marcadores a milésimos (trecho acelerado) não são pulados.
+        return forward ? times.first { $0 > time + 1e-5 } : times.last { $0 < time - 1e-5 }
     }
 
     /// Divide nas pontas do intervalo e põe `speed` nos trechos de dentro. Devolve onde eles ficaram no vídeo editado: a

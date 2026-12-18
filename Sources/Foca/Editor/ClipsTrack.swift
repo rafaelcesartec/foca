@@ -22,7 +22,7 @@ struct ClipsTrack: View {
     }
 
     /// Os sons da banda, na ordem: a voz (sem ruído, quando já existe) e o som da tela.
-    fileprivate static func waves(_ model: EditorModel) -> [Wave] {
+    private static func waves(_ model: EditorModel) -> [Wave] {
         guard let info = model.info else { return [] }
         let voice = info.hasMicrophone ? (model.cleanVoiceReady ? model.project.cleanMicrophoneURL : model.project.microphone(denoised: true)) : nil
         let screen = info.hasSystemAudio ? model.project.screenURL : nil
@@ -74,15 +74,9 @@ struct ClipsTrack: View {
     /// A largura do bloco de um trecho, com 1 pt de vão de cada lado.
     nonisolated static func width(_ clip: TimeRange, pps: Double) -> Double { max(clip.editedDuration * pps - 2, 2) }
 
-    /// O bloco tem o que mostrar além do contorno (o selo mais curto, "0:00.0", pede uns 52 pt): é uma vista. Mais
-    /// estreito, é só desenho (`ThinClips`), até o mouse chegar ou ele ser escolhido.
-    nonisolated static func wide(_ clip: TimeRange, pps: Double) -> Bool { width(clip, pps: pps) >= 50 }
-
-    /// Os trechos que têm vista mesmo estreitos: o escolhido, o que está sob o mouse e o arrastado ou aparado.
-    fileprivate static func live(model: EditorModel, hover: ClipHover) -> Set<Int> {
-        var live = Set([hover.index, hover.moving?.i, hover.trim?.i].compactMap { $0 })
-        if case .clip(let i) = model.selection { live.insert(i) }
-        return live
+    /// Os controles continuam montados fora da vista durante o arrasto e o aparo.
+    nonisolated static func live(hovered: Int?, chosen: Int?, moving: Int?, trimming: Int?, count: Int) -> [Int] {
+        Set([hovered, chosen, moving, trimming].compactMap { $0 }).filter { (0..<count).contains($0) }.sorted()
     }
 
     /// Arrastar um trecho, do bloco dele ou, quando ainda é só desenho, da faixa (`ThinItemTouch`): leva a outra junção, e o
@@ -116,16 +110,6 @@ struct ClipsTrack: View {
         }
     }
 
-    /// Quantos trechos vizinhos formam um grupo (`ClipChunk`).
-    nonisolated static let chunkSize = 16
-
-    /// Os grupos com algum trecho de `shown`, mais os dos trechos arrastados ou aparados (`lifted`), que continuam vivos
-    /// fora da janela: sumir cancelaria o gesto.
-    nonisolated static func chunks(shown: Range<Int>, lifted: [Int], size: Int = chunkSize) -> [Int] {
-        let inWindow = shown.isEmpty ? [] : Array(shown.lowerBound / size...(shown.upperBound - 1) / size)
-        return Set(inWindow + lifted.map { $0 / size }).sorted()
-    }
-
     /// O primeiro de `0..<count` em que `test` vale (`count` se nenhum), para um `test` falso e depois só verdadeiro.
     private nonisolated static func firstIndex(_ count: Int, where test: (Int) -> Bool) -> Int {
         var lo = 0, hi = count
@@ -142,11 +126,10 @@ struct ClipsTrack: View {
         let moving = hover.moving
         let waves = Self.waves(model), band = Self.waveBand(thumbnails: thumbnails)
         let shown = Self.shown(starts: starts, total: model.duration, pps: pps, in: visible)
-        // O grupo do trecho arrastado ou aparado sobe por cima dos vizinhos e da onda da faixa: os trechos dele desenham a sua.
-        let raised = Set([moving?.i, hover.trim?.i].compactMap { $0 }.map { $0 / Self.chunkSize })
-        let narrow = shown.filter { !Self.wide(keep[$0], pps: pps) }.map {
-            ThinItem(id: $0, x: starts[$0] * pps + 1, width: Self.width(keep[$0], pps: pps))
-        }
+        let lifted = [moving?.i, hover.trim?.i].compactMap { $0 }
+        let chosen: Int? = if case .clip(let i) = model.selection { i } else { nil }
+        let live = Self.live(hovered: hover.index, chosen: chosen, moving: moving?.i, trimming: hover.trim?.i, count: keep.count)
+        let items = shown.map { ThinItem(id: $0, x: starts[$0] * pps + 1, width: Self.width(keep[$0], pps: pps)) }
         ZStack(alignment: .leading) {
             Color.clear
             // Os trechos estreitos demais para ter ponteiro próprio usam o da faixa.
@@ -166,19 +149,28 @@ struct ClipsTrack: View {
                     .offset(x: x + 5, y: 4)
                     .zIndex(2)
             }
-            ThinClips(model: model, hover: hover, narrow: narrow, pps: pps, visible: visible, band: band)
-            ClipChunks(model: model, hover: hover, pps: pps, band: band)
+            DrawnClips(model: model, hover: hover, keep: keep, items: items, live: live, pps: pps, visible: visible, band: band)
+            ForEach(live, id: \.self) { i in
+                let clip = keep[i]
+                let span = visibleSpan(x: starts[i] * pps + 1, width: Self.width(clip, pps: pps), visible: visible)
+                ClipBlock(model: model, hover: hover, i: i, clip: clip, start: starts[i], pps: pps, band: band,
+                          wave: lifted.contains(i) ? (waves, span) : nil,
+                          selected: model.selected.contains(.clip(i)), chosen: chosen == i,
+                          auto: model.edits.autoCameraActs(on: clip, hasCamera: model.info?.hasCamera == true) && clip.sources.isEmpty,
+                          dx: moving?.i == i ? moving?.dx : nil)
+                    .zIndex(lifted.contains(i) ? 1 : 0)
+            }
             // A onda da voz de todos os trechos num desenho só, por cima dos blocos e por baixo das marcas de silêncio.
-            ClipWaves(keep: keep, starts: starts, shown: shown.filter { !raised.contains($0 / Self.chunkSize) }, pps: pps, visible: visible,
+            ClipWaves(keep: keep, starts: starts, shown: shown.filter { !lifted.contains($0) }, pps: pps, visible: visible,
                       waves: waves, selected: Array(shown).filter { model.selected.contains(.clip($0)) })
                 .frame(height: band)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             SilenceMarks(model: model, pps: pps, visible: visible, band: band)
-                .zIndex(1)  // um grupo que subiu não cobre as marcas dos vizinhos do trecho aparado
+                .zIndex(1)  // o aparo não cobre as marcas dos vizinhos
             // Um botão de transição em cada emenda, por cima dos trechos; some enquanto um trecho é arrastado.
             if moving == nil {
                 ClipSeams(model: model, hover: hover, shown: shown, pps: pps, band: band)
-                    .zIndex(1)  // um grupo que subiu não cobre as emendas dos vizinhos
+                    .zIndex(1)
             }
         }
         // O trecho sob o ponteiro, pela posição e na faixa inteira: vale também com o mouse sobre uma alça ou um botão de
@@ -228,12 +220,13 @@ private struct ClipSeams: View {
     }
 }
 
-/// Os trechos estreitos da janela: o desenho dos que não têm vista e o clique neles (`ThinItem`). À parte da faixa: só
-/// isto e os grupos leem o trecho sob o mouse.
-private struct ThinClips: View {
+/// Só o trecho ativo precisa de alças e gestos próprios. Os outros compartilham o desenho e o clique.
+private struct DrawnClips: View {
     let model: EditorModel
     let hover: ClipHover
-    let narrow: [ThinItem]
+    let keep: [TimeRange]
+    let items: [ThinItem]
+    let live: [Int]
     let pps: Double
     let visible: CGRect
     let band: Double
@@ -253,12 +246,11 @@ private struct ThinClips: View {
     }
 
     var body: some View {
-        let keep = model.edits.keep, selected = model.selected
-        let live = ClipsTrack.live(model: model, hover: hover)
+        let selected = model.selected
         let labels = labels
         WindowCanvas(visible: visible) { context, size, place in
             let shape = Design.shape(Design.Radius.track)
-            for item in narrow where !live.contains(item.id) {
+            for item in items where !live.contains(item.id) {
                 let (x, width) = place(item.x, item.width)
                 guard x < size.width, x + width > 0 else { continue }
                 let rect = CGRect(x: x, y: 0, width: width, height: size.height), on = selected.contains(.clip(item.id))
@@ -274,7 +266,16 @@ private struct ThinClips: View {
                 }
             }
         }
-        ThinItemTouch(items: narrow,
+        ForEach(items.filter { $0.width >= 50 && !live.contains($0.id) }) { item in
+            ClipBadge(clip: keep[item.id], x: item.x, width: item.width)
+                .frame(width: item.width, alignment: .leading)
+                .clipped()
+                .frame(maxHeight: .infinity, alignment: .top)
+                .offset(x: item.x)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        ThinItemTouch(items: items,
                       label: { i in live.contains(i) || !keep.indices.contains(i) ? nil : labels.text(i, keep[i]) },
                       click: { i, x in model.click(.clip(i), at: x / max(pps, 1e-6)) },
                       options: { model.openOptions(.clip($0)) },
@@ -289,57 +290,25 @@ private struct ThinClips: View {
     }
 }
 
-/// Os blocos dos trechos perto da vista, em grupos fixos de vizinhos que entram e saem inteiros. Com os blocos numa lista
-/// só, cada troca da janela refazia a lista e o layout de centenas deles, mesmo com quatro blocos novos; assim o SwiftUI
-/// pula os grupos que não mudaram. À parte da faixa: só isto lê `near`, que muda a cada oitavo de tela rolado.
-private struct ClipChunks: View {
-    let model: EditorModel
-    let hover: ClipHover
-    let pps: Double
-    let band: Double
-    @Environment(TimelineViewport.self) private var viewport: TimelineViewport?
+private struct ClipBadge: View {
+    let clip: TimeRange
+    let x: Double
+    let width: Double
 
     var body: some View {
-        let count = model.edits.keep.count, size = ClipsTrack.chunkSize
-        let lifted = [hover.moving?.i, hover.trim?.i].compactMap { $0 }.filter { $0 < count }
-        let shown = ClipsTrack.shown(starts: model.edits.clipEditedStarts, total: model.duration, pps: pps, in: viewport?.near ?? .zero)
-        ForEach(ClipsTrack.chunks(shown: shown, lifted: lifted), id: \.self) { c in
-            ClipChunk(model: model, hover: hover, range: c * size..<min((c + 1) * size, count), pps: pps, band: band)
-                .zIndex(lifted.contains { $0 / size == c } ? 1 : 0)  // o arrastado e a etiqueta do aparo passam por cima do grupo vizinho
-        }
-    }
-}
-
-/// Um grupo: os trechos de `range`, numa camada só dele, que isola o layout dos de fora.
-private struct ClipChunk: View {
-    let model: EditorModel
-    let hover: ClipHover
-    let range: Range<Int>
-    let pps: Double
-    let band: Double
-    @Environment(TimelineViewport.self) private var viewport: TimelineViewport?
-
-    var body: some View {
-        let keep = model.edits.keep
-        let starts = model.edits.clipEditedStarts
-        let moving = hover.moving, trim = hover.trim?.i
-        let hasCamera = model.info?.hasCamera == true
-        // Com um trecho arrastado ou aparado, o grupo sobe por cima da onda da faixa (`ClipChunks`): cada um desenha a sua.
-        let waves = [moving?.i, trim].contains { $0.map(range.contains) == true } ? ClipsTrack.waves(model) : nil
-        let live = ClipsTrack.live(model: model, hover: hover)
-        ZStack(alignment: .leading) {
-            // Cada trecho recebe só valores: num arrasto, o SwiftUI refaz o que mudou (o trecho arrastado, ou os que
-            // mudam de lugar ao aparar) e pula os outros, em vez de refazer todos a cada movimento do mouse.
-            // Os estreitos são só desenho (`ThinClips`), até o mouse chegar ou serem escolhidos.
-            ForEach(range.clamped(to: 0..<keep.count).filter { ClipsTrack.wide(keep[$0], pps: pps) || live.contains($0) }, id: \.self) { i in
-                let lifted = moving?.i == i || trim == i
-                ClipBlock(model: model, hover: hover, i: i, clip: keep[i], start: starts[i], pps: pps, band: band,
-                          wave: waves.map { ($0, visibleSpan(x: starts[i] * pps + 1, width: max(keep[i].editedDuration * pps - 2, 2), visible: viewport?.window ?? .zero)) },
-                          selected: model.selected.contains(.clip(i)), chosen: model.selection == .clip(i),
-                          auto: model.edits.autoCameraActs(on: keep[i], hasCamera: hasCamera) && keep[i].sources.isEmpty,
-                          dx: moving?.i == i ? moving?.dx : nil)
-                    .zIndex(lifted ? 1 : 0)  // a etiqueta do aparo passa por cima do vizinho
+        if let badge = ClipsTrack.badge(duration: clip.editedDuration, speed: clip.speed, icon: clip.hasOwnChoices, width: width) {
+            HStack(spacing: 3) {
+                if clip.hasOwnChoices { Image(systemName: "slider.horizontal.3").accessibilityHidden(true) }
+                Text(badge)
             }
+            .font(.system(size: 10, weight: .medium).monospacedDigit())
+            .foregroundStyle(.white)
+            .fixedSize()
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.62), in: Capsule())
+            .padding(5)
+            .stickyLeading(x: x, width: width)
         }
     }
 }
@@ -387,20 +356,7 @@ private struct ClipBlock: View {
             }
             .overlay(alignment: .topLeading) {
                 // Aparando, a etiqueta junto da borda já diz a duração.
-                if hover.trim?.i != i, let badge = ClipsTrack.badge(duration: clip.editedDuration, speed: clip.speed, icon: own, width: width) {
-                    HStack(spacing: 3) {
-                        if own { Image(systemName: "slider.horizontal.3").accessibilityHidden(true) }
-                        Text(badge)
-                    }
-                    .font(.system(size: 10, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .fixedSize()
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.black.opacity(0.62), in: Capsule())
-                    .padding(5)
-                    .stickyLeading(x: start * pps + 1, width: width)  // o rótulo fica no pedaço à vista
-                }
+                if hover.trim?.i != i { ClipBadge(clip: clip, x: start * pps + 1, width: width) }
             }
             .overlay(clipShape.strokeBorder(.white.opacity(0.2), lineWidth: 0.75))
             .selectionRing(selected, in: clipShape)
@@ -462,10 +418,10 @@ private struct ClipAccessibility: ViewModifier {
 }
 
 /// O que muda a cada movimento do mouse na faixa, fora do `@State` dela e dos valores de cada trecho: o trecho sob o mouse
-/// (só as alças e os botões de emenda leem) e o trecho sendo arrastado para outra posição.
+/// (para montar as alças e os botões de emenda) e o trecho sendo arrastado para outra posição.
 @MainActor @Observable
 private final class ClipHover {
-    var index: Int?  // o trecho sob o ponteiro, pela posição (`ClipsTrack`): estreito, ganha a vista dele enquanto o mouse está ali
+    var index: Int?  // o trecho sob o ponteiro, pela posição (`ClipsTrack`): ganha a vista dele enquanto o mouse está ali
     /// Trecho sendo arrastado: quanto andou e onde o ponteiro está (tempo editado).
     var moving: (i: Int, dx: Double, at: Double)?
     /// Trecho sendo aparado, por qual borda e a duração dele antes do arrasto.
