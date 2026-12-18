@@ -340,6 +340,7 @@
   "changelog.v0-5-7.new.2": "Qualidade máxima na exportação comprime menos o MP4 e deixa o texto mais nítido enquanto o zoom está parado. Ela já vem ligada nas gravações feitas com a opção.",
   "changelog.v0-5-7.new.3": "Mostrar janelas do Foca agora também fica no painel de gravação quando você grava a tela inteira.",
   "changelog.v0-5-7.new.4": "O comando foca liga ou desliga a qualidade máxima na gravação e na exportação em MP4.",
+  "changelog.v0-5-7.fixed.1": "Ao gravar a tela inteira, um clique com o botão direito perto de uma janela do Foca não fecha mais o app.",
   "changelog.v0-5-6.date": "18 de dezembro de 2026",
   "changelog.v0-5-6.title": "Mais controle em gravações longas",
   "changelog.v0-5-6.lead": "O zoom da linha do tempo ficou mais rápido e o Foca pede uma nova escolha se a câmera que você ia usar sumiu.",

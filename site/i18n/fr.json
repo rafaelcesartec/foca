@@ -340,6 +340,7 @@
   "changelog.v0-5-7.new.2": "Qualité maximale à l’export compresse moins le MP4 et rend le texte plus net quand le zoom est immobile. Elle est déjà activée pour les enregistrements faits avec l’option.",
   "changelog.v0-5-7.new.3": "Afficher les fenêtres de Foca se trouve maintenant aussi dans le panneau d’enregistrement quand vous enregistrez tout l’écran.",
   "changelog.v0-5-7.new.4": "La commande foca active ou désactive la qualité maximale à l’enregistrement et à l’export en MP4.",
+  "changelog.v0-5-7.fixed.1": "Pendant l’enregistrement de tout l’écran, un clic droit près d’une fenêtre de Foca ne ferme plus l’app.",
   "changelog.v0-5-6.date": "18 décembre 2026",
   "changelog.v0-5-6.title": "Plus de contrôle sur les longs enregistrements",
   "changelog.v0-5-6.lead": "Le zoom dans la chronologie est plus rapide et Foca vous invite à choisir une source si votre caméra est indisponible.",
