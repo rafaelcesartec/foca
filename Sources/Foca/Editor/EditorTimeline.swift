@@ -115,7 +115,7 @@ struct EditorTimeline: View {
             .frame(height: 20)
             .overlay(alignment: .topLeading) { SkimLine(clock: model.clock, pps: pps, viewport: viewport).padding(.top, 9) }
             .overlay(alignment: .bottomLeading) { NarrowSelectionMarks(model: model, pps: pps, viewport: viewport) }
-            .overlay(alignment: .topLeading) { RulerMarkers(model: model, cache: cache, pps: pps, viewport: viewport) }
+            .overlay(alignment: .topLeading) { RulerMarkers(model: model, cache: cache, revision: cache.revision, pps: pps, viewport: viewport) }
             .contentShape(Rectangle())
             // Clicar ou arrastar na régua leva a agulha junto (com o ímã).
             .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { value in
@@ -588,10 +588,12 @@ private struct FollowPlayhead: View {
     private(set) var times: [Double] = []
     private(set) var texts: [String?] = []
     private(set) var titles: [String] = []  // o que o VoiceOver lê de cada um
+    private(set) var revision = 0  // sobe a cada lista nova: é o que faz a régua se redesenhar (`RulerMarkers`)
 
     func update(_ edits: Edits, marks: [RecordingMark]) {
         guard keep != edits.keep || markers != edits.markers || self.marks != marks || names != edits.markerNames else { return }
         keep = edits.keep; markers = edits.markers; self.marks = marks; names = edits.markerNames
+        revision += 1
         let positions = edits.markerPositions(marks)
         times = positions.map(\.t)
         texts = positions.map(\.text)
@@ -610,6 +612,9 @@ private struct FollowPlayhead: View {
 private struct RulerMarkers: View {
     let model: EditorModel
     let cache: MarkerCache
+    /// A memória é a mesma referência antes e depois de um marcador entrar ou sair: sem um valor que muda, o SwiftUI
+    /// via a peça igual e a régua só mostrava o marcador novo na rolagem ou no zoom seguinte.
+    let revision: Int
     let pps: Double
     let viewport: TimelineViewport
 
@@ -635,15 +640,16 @@ private struct RulerMarkers: View {
                     }
                 }
             }
-            // O campo do nome tem âncora própria: o botão do marcador some quando o mouse sai de cima dele.
-            if let t = model.namingMarker, let i = cache.times.firstIndex(of: t) {
-                Color.clear.frame(width: 1, height: 20).allowsHitTesting(false)
-                    .popover(isPresented: Binding(get: { model.namingMarker == t }, set: { if !$0 { model.namingMarker = nil } }),
-                             arrowEdge: .bottom) {
-                        MarkerNameField(text: cache.texts[i] ?? "") { model.nameMarker(at: t, $0) }
+            // O campo do nome tem âncora própria, sempre montada: o botão do marcador some quando o mouse sai de cima
+            // dele, e um popover que já nasce aberto junto com a vista não aparece.
+            let naming = model.namingMarker.flatMap { t in cache.times.firstIndex(of: t).map { (time: t, index: $0) } }
+            Color.clear.frame(width: 1, height: 20).allowsHitTesting(false)
+                .popover(isPresented: Binding(get: { naming != nil }, set: { if !$0 { model.namingMarker = nil } }), arrowEdge: .bottom) {
+                    if let naming {
+                        MarkerNameField(text: cache.texts[naming.index] ?? "") { model.nameMarker(at: naming.time, $0) }
                     }
-                    .offset(x: t * pps - visible.minX)
-            }
+                }
+                .offset(x: (naming?.time ?? 0) * pps - visible.minX)
             if let i = shown.first(where: { cache.times[$0] == hovered }) {
                 let slot = Ruler.markerSlot(cache.times, i, pps: pps)
                 RulerMarker(model: model, time: cache.times[i], x: slot.x, hit: slot.hit, text: cache.texts[i])
@@ -705,11 +711,13 @@ private struct MarkerNameField: View {
             .background(Design.Surface.well, in: Design.shape(Design.Radius.track))
             .overlay(Design.shape(Design.Radius.track).strokeBorder(Design.Surface.rim, lineWidth: 0.5))
             .focused($focused)
+            .focusedValue(\.typing, true)  // senão as letras e o Esc vão para os atalhos do editor
             .onSubmit { dismiss() }
             .onExitCommand { cancelled = true; dismiss() }
             .frame(width: 220)
             .padding(Design.Space.md)
-            .onAppear { original = text; focused = true }
+            .onAppear { original = text }
+            .task { focused = true }  // no onAppear o campo ainda não está na janela e o foco não pega
             .onDisappear { if !cancelled, text != original { commit(text) } }
     }
 }

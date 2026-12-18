@@ -8,7 +8,7 @@ import Testing
 // Sondas de desempenho do editor com uma gravação longa: imprimem milissegundos, não cobram nada. A gravação só é lida
 // (a interface edita uma cópia temporária dos .json).
 //   FOCA_PERF=~/Movies/Foca\ Dev/x.foca swift test -c release --filter "sondaDesempenho|sondaInterface"
-// Com FOCA_PERF_LOOP=tick|select|zoom|pinch|scroll|scrollstep|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
+// Com FOCA_PERF_LOOP=tick|marker|select|zoom|pinch|scroll|scrollstep|seek, a interface repete só essa ação por 12 s e põe o pid em $TMPDIR/foca-perf-<ação>.pid,
 // para o `sample` mostrar onde o tempo vai. Rode uma sonda por vez: juntas, disputam o decodificador e a thread principal.
 
 private let perfProject = ProcessInfo.processInfo.environment["FOCA_PERF"].map { URL(filePath: $0) }
@@ -199,6 +199,7 @@ func sondaInterface() async throws {
                     timeline.reflectScrolledClipView(timeline.contentView)
                 }
             case "tick": model.clock.time += 1.0 / 30
+            case "marker": model.clock.time = d * Double(i / 2 % 10 + 1) / 12; model.toggleMarker()
             case "select": model.selection = .clip(i * 30 % model.edits.keep.count)
             case "zoom": model.setTimelineZoom(1 + Double(i % 10) * 3)
             case "pinch": model.setTimelineZoom(1 + Double(i % 20) * 0.025)
@@ -215,6 +216,8 @@ func sondaInterface() async throws {
     measure("skim (mouse sobre a linha)", times: 60) { i in model.clock.skim = d / 3 + Double(i) * 0.2 }
     measure("arrastar a agulha (scrub)", times: 60) { i in model.scrubSnapped(d / 2 + Double(i) * 0.2, pps: 2) }
     model.endScrub()
+    // Par a par no mesmo instante: a vez par põe o marcador e a ímpar o tira.
+    measure("pôr e tirar marcador (M)", times: 20) { i in model.clock.time = d * Double(i / 2 + 1) / 12; model.toggleMarker() }
     measure("selecionar trecho") { i in model.selection = .clip(i * 30 % model.edits.keep.count) }
     model.selection = nil
     measure("zoom da linha do tempo") { i in model.setTimelineZoom(1 + Double(i % 10) * 3) }
