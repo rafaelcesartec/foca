@@ -1157,3 +1157,18 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(sources.details(for: .display(8)).subtitle == "1536 × 960")
     #expect(sources.details(for: .window(6)).subtitle.isEmpty)
 }
+
+@Test func comandoMarkerPoeNomeiaETira() throws {
+    var e = Edits(keep: [TimeRange(start: 0, end: 20)], zoom: [])
+    let marks = [RecordingMark(t: 5, text: "Abertura")]
+    e.markers = [5]
+    try MarkerCommand.change(&e, args: ["add", "12", "Instalar"], marks: marks)
+    #expect(e.markerPositions(marks).map(\.text) == ["Abertura", "Instalar"])
+    try MarkerCommand.change(&e, args: ["name", "5.03", "Começo"], marks: marks)  // o segundo veio arredondado
+    #expect(e.markerPositions(marks).map(\.text) == ["Começo", "Instalar"])
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "12.02"], marks: marks) }  // já existe: não tira
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["add", "25"], marks: marks) }     // fora do vídeo
+    #expect(throws: FocaError.self) { try MarkerCommand.change(&e, args: ["remove", "8"], marks: marks) }   // nenhum ali
+    try MarkerCommand.change(&e, args: ["remove", "12"], marks: marks)
+    #expect(e.markers == [5] && e.markerNames.map(\.text) == ["Começo"])
+}

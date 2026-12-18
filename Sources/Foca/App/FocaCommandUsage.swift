@@ -106,6 +106,10 @@ extension FocaCommand {
                                                som que sobe no começo e desce no fim (audio: o som da gravação)
           delete <gravação> <caminho>…         apaga itens pelo caminho do edits.json: keep[1] zoom[3] sounds[0]
                                                captions.tracks["pt-BR"][5]
+          marker <gravação> add <segundo> [nome]
+          marker <gravação> name <segundo> <nome>
+          marker <gravação> remove <segundo>   põe, nomeia ou tira um marcador da régua, pelo segundo do vídeo editado
+                                               (os tempos e os nomes estão em timeline); nome "" tira o nome
 
         Formato e visual
           aspect <gravação> auto|16:9|1:1|4:5|9:16

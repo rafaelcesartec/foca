@@ -145,6 +145,11 @@ extension Edits {
         if name != (marks.first { $0.t == original }?.text ?? "") { markerNames.append(RecordingMark(t: original, text: name)) }
     }
 
+    /// O marcador mais perto de `time` (vídeo editado), a até `tolerance` segundos dele.
+    func editedMarker(near time: Double, tolerance: Double) -> Double? {
+        editedMarkers.min { abs($0 - time) < abs($1 - time) }.flatMap { abs($0 - time) <= tolerance ? $0 : nil }
+    }
+
     /// O marcador seguinte (ou anterior) a `time` no vídeo editado.
     func editedMarker(from time: Double, forward: Bool) -> Double? {
         let times = editedMarkers

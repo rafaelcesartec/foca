@@ -55,6 +55,15 @@ enum FocaCommand {
         }
     }
 
+    /// Os marcadores no tempo do vídeo editado, com o nome quando têm: o que o `foca timeline` e o `foca marker` devolvem.
+    private static func markers(_ edits: Edits, _ marks: [RecordingMark]) -> [[String: Any]] {
+        edits.markerPositions(marks).map { mark in
+            var item: [String: Any] = ["t": mark.t, "original": mark.original]
+            item["text"] = mark.text
+            return item
+        }
+    }
+
     @MainActor
     private static func dispatch(_ arguments: [String]) async throws {
         let command = arguments[0], rest = Array(arguments.dropFirst())
@@ -414,6 +423,13 @@ enum FocaCommand {
             after.setFade(kind, i, in: fadeIn, out: fadeOut)
             try project.save(after)
             output(["path": rest[1], "clip": json(after[keyPath: kind.clips][i])])
+        case "marker":
+            guard rest.count >= 3 else { throw MarkerCommand.usage }
+            let (project, info, _, edits) = try open(rest)
+            var after = edits
+            try MarkerCommand.change(&after, args: Array(rest.dropFirst()), marks: info.marks)
+            try project.save(after)
+            output(["markers": markers(after, info.marks)])
         case "delete":
             guard rest.count >= 2 else { throw FocaError.message("Use: foca delete <gravação> <caminho>…") }
             let (project, _, _, edits) = try open(rest)
@@ -484,11 +500,7 @@ enum FocaCommand {
             let (_, info, events, edits) = try open(rest)
             output(["duration": Timeline(keep: edits.keep).duration,
                     "clips": timelineClips(edits), "presenters": presenters(edits),
-                    "markers": edits.markerPositions(info.marks).map { mark in
-                        var item: [String: Any] = ["t": mark.t, "original": mark.original]
-                        item["text"] = mark.text
-                        return item
-                    },
+                    "markers": markers(edits, info.marks),
                     "words": edits.editedWords().map { ["text": $0.text, "start": $0.start, "end": $0.end] as [String: Any] },
                     "clicks": edits.editedClicks(events).map { ["t": $0.t, "x": $0.x, "y": $0.y] },
                     "zooms": edits.editedZooms().map { ["start": $0.start, "end": $0.end, "x": $0.x, "y": $0.y, "scale": $0.scale] }])
