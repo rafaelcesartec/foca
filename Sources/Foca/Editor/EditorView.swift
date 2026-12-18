@@ -165,11 +165,17 @@ struct EditorContent: View {
         return minInspector...max(minInspector, min(560 + strip, inner - minPreview.width - PanelDivider.thickness))
     }
 
+    /// Os limites de altura da linha do tempo em `inner` pontos: o vídeo nunca fica abaixo do mínimo, e ela não passa do
+    /// que a barra de controles (38 + 1 do divisor) e as faixas ocupam, que seria só vazio.
+    static func timelineRange(inner: Double, lanes: Int) -> ClosedRange<Double> {
+        160...max(160, min(inner - minPreview.height - PanelDivider.thickness, 39 + EditorTimeline.contentHeight(lanes: lanes)))
+    }
+
     private var panels: some View {
         GeometryReader { geometry in
             let inner = CGSize(width: geometry.size.width - 2 * Self.gap, height: geometry.size.height - 2 * Self.gap)
             // O máximo de cada painel é o que sobra deixando o vídeo no tamanho mínimo; numa janela pequena, o mínimo vale.
-            let timelineRange = 160...max(160, inner.height - Self.minPreview.height - PanelDivider.thickness)
+            let timelineRange = Self.timelineRange(inner: inner.height, lanes: model.timelineLanes)
             let inspectorRange = Self.inspectorRange(inner: inner.width)
             VStack(spacing: 0) {
                 HStack(spacing: 0) {

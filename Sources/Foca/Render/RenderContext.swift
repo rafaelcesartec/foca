@@ -1,11 +1,14 @@
 import CoreImage
 import CoreVideo
 import Metal
+import Synchronization
 
 /// O contexto Core Image do app, na GPU. Um só, reaproveitado por preview, exportação e amostras.
 enum RenderContext {
     static let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+    private static let made = Atomic(false)
     static let shared: CIContext = {
+        made.store(true, ordering: .relaxed)
         var options: [CIContextOption: Any] = [
             .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!,
             .cacheIntermediates: false,
@@ -21,7 +24,8 @@ enum RenderContext {
     static func releaseCaches() {
         BackgroundPresets.dropCache()
         EditedVideo.dropOpenedFiles()
-        shared.clearCaches()
+        // Só se já existe: fechar a biblioteca sem ter aberto um editor criava o contexto (e a GPU) só para esvaziá-lo.
+        if made.load(ordering: .relaxed) { shared.clearCaches() }
     }
 
     /// Desenha `image` num buffer novo na GPU (IOSurface), para reaproveitar sem recalcular a cada frame.

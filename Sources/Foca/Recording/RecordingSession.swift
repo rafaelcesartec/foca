@@ -41,7 +41,30 @@ struct CaptureSources: Sendable {
     var microphones: [Device] = []
     var cameras: [Device] = []
 
-    static func load() async throws -> CaptureSources {
+    /// O conteúdo de onde a lista saiu, para a prévia do painel reaproveitar na mesma abertura e não consultar de novo.
+    /// Quem o guarda o solta ao fechar o painel; nada fica em cache global.
+    // @unchecked: o `SCShareableContent` não muda depois de criado e aqui só é lido.
+    final class Snapshot: @unchecked Sendable {
+        fileprivate let content: SCShareableContent
+        fileprivate init(_ content: SCShareableContent) { self.content = content }
+
+        /// Todas as fontes pedidas ainda estão no conteúdo guardado.
+        fileprivate func covers(_ targets: Set<CaptureTarget>) -> Bool {
+            for target in targets {
+                switch target {
+                case .display(let id): if !content.displays.contains(where: { $0.displayID == id }) { return false }
+                case .window(let id): if !content.windows.contains(where: { $0.windowID == id }) { return false }
+                case .camera: break
+                }
+            }
+            return true
+        }
+    }
+
+    static func load() async throws -> CaptureSources { try await loadWithSnapshot().sources }
+
+    /// A lista e o conteúdo dela, numa consulta só.
+    static func loadWithSnapshot() async throws -> (sources: CaptureSources, snapshot: Snapshot) {
         let content = try await shareableContent(onScreenOnly: true)
         let names = await screenNames()
         var sources = CaptureSources()
@@ -58,7 +81,7 @@ struct CaptureSources: Sendable {
             deviceTypes: [.builtInWideAngleCamera, .external, .continuityCamera], mediaType: .video, position: .unspecified
         ).devices.map { Device(id: $0.uniqueID, name: $0.localizedName) },
                                        (AVCaptureDevice.systemPreferredCamera ?? .default(for: .video))?.uniqueID)
-        return sources
+        return (sources, Snapshot(content))
     }
 
     /// O padrão do sistema (a entrada de som dos Ajustes, a câmera preferida) vem primeiro: sem escolha salva, o
@@ -75,9 +98,18 @@ struct CaptureSources: Sendable {
     }
 
     /// Uma imagem atual de cada tela e janela da lista, com `width` pixels de largura, para a pessoa
-    /// reconhecer o que vai gravar. Entrega uma a uma, conforme ficam prontas.
-    static func thumbnails(for targets: Set<CaptureTarget>, width: Int, deliver: @MainActor (CaptureTarget, CGImage) -> Void) async {
-        guard let content = try? await shareableContent(onScreenOnly: true) else { return }
+    /// reconhecer o que vai gravar. Entrega uma a uma, conforme ficam prontas. Com `snapshot` que ainda tem todas as
+    /// fontes pedidas, não consulta o sistema de novo; senão (janela nova, por exemplo) consulta.
+    static func thumbnails(for targets: Set<CaptureTarget>, width: Int, snapshot: Snapshot? = nil,
+                           deliver: @MainActor (CaptureTarget, CGImage) -> Void) async {
+        let content: SCShareableContent
+        if let snapshot, snapshot.covers(targets) {
+            content = snapshot.content
+        } else if let fresh = try? await shareableContent(onScreenOnly: true) {
+            content = fresh
+        } else {
+            return
+        }
         let ownApp = content.applications.filter { $0.processID == getpid() }
         var shots: [(CaptureTarget, SCContentFilter)] = content.displays.filter { targets.contains(.display($0.displayID)) }.map {
             // Sem o Foca: o painel aberto por cima não deve aparecer na prévia.

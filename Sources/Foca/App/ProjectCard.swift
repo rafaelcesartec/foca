@@ -121,6 +121,8 @@ struct ProjectCard<Actions: View>: View {
         // Combinado, o "…" some para o VoiceOver: as mesmas ações entram como ações do cartão.
         .accessibilityActions { if !editing && marked == nil { menu } }
         .task { thumbnail = await Thumbnails.shared.image(for: item) }
+        // O SwiftUI segura o cartão um tempo depois de a janela fechar: sem isto, a imagem (cerca de 1 MB) ficava junto.
+        .onDisappear { thumbnail = nil }
     }
 
     @ViewBuilder

@@ -117,8 +117,9 @@ extension Edits {
 
     func markerPositions(_ marks: [RecordingMark]) -> [(t: Double, original: Double, text: String?)] {
         let timeline = Timeline(keep: keep)
+        let texts = Dictionary(marks.map { ($0.t, $0.text) }, uniquingKeysWith: { first, _ in first })
         return markers.flatMap { original in
-            let text = marks.first { $0.t == original }?.text
+            let text = texts[original]
             return timeline.editedTimes(original).map { (t: $0, original: original, text: text) }
         }.sorted { $0.t < $1.t }
     }

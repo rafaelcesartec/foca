@@ -384,13 +384,15 @@ final class AppModel {
         }
     }
 
-    func refreshSources() async {
+    /// Devolve o conteúdo de onde a lista saiu, para a prévia do painel não consultar o sistema de novo.
+    @discardableResult
+    func refreshSources() async -> CaptureSources.Snapshot? {
         // Sem a permissão, carregar as fontes dispararia o pedido do sistema fora de hora.
-        guard CGPreflightScreenCaptureAccess() else { return }
-        if let loaded = try? await CaptureSources.load() {
-            sources = loaded
-            sourcesLoaded = true
-        }
+        guard CGPreflightScreenCaptureAccess() else { return nil }
+        guard let loaded = try? await CaptureSources.loadWithSnapshot() else { return nil }
+        sources = loaded.sources
+        sourcesLoaded = true
+        return loaded.snapshot
     }
 
     // MARK: Pasta das gravações

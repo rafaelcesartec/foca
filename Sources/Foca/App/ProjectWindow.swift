@@ -29,7 +29,12 @@ struct ProjectWindow: View {
         }
         // Fechar a janela fecha o projeto (e o editor salva ao sair): não fica um editor vivo, com player, numa janela escondida.
         .background(MainWindow(found: { window = $0 }, closed: { model.openProject = nil }))
-        .onChange(of: model.openProject) { if $1 == nil { RenderContext.releaseCaches() } }
+        .onChange(of: model.openProject) {
+            if $1 == nil {
+                RenderContext.releaseCaches()
+                Waveforms.shared.clear()
+            }
+        }
         // Projeto movido para o Lixo (aqui, na página Início ou no Finder): a janela volta para o Início.
         .onChange(of: model.libraryRevision) {
             if let folder = model.openProject, !FileManager.default.fileExists(atPath: folder.path) { model.openProject = nil }

@@ -20,6 +20,9 @@ final class Waveforms {
         levels[url] = Self.normalized(rms, floor: speech ? SilenceCuts.speechThreshold(rms) : nil)
     }
 
+    /// Esquece as ondas lidas (o editor fechou): o próximo lê as dele.
+    func clear() { levels = [:] }
+
     /// Menor altura da fala: a mais baixa ainda é relevo, e não se confunde com a linha da pausa.
     nonisolated static let minimumBody: Float = 0.15
 

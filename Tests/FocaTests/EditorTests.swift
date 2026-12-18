@@ -3465,3 +3465,66 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     let moved = edits.moveMedia(.audio, 1, toLane: 0, start: 4, videoDuration: 10)
     #expect(!moved)
 }
+
+@Test func marcadoresVisiveisSaemDaBuscaBinariaIgualAoFiltro() {
+    let times = (0..<500).map { Double($0) * 0.37 }
+    for (minX, width) in [(0.0, 50.0), (13.7, 200), (400, 80), (-30, 40), (5000, 100)] {
+        let visible = CGRect(x: minX, y: 0, width: width, height: 20)
+        let expected = times.indices.filter { visible.minX...visible.maxX ~= times[$0] * 10 }
+        let range = Ruler.markerRange(times, pps: 10, visible: visible)
+        #expect(Array(range) == expected)
+    }
+    #expect(Ruler.markerRange([], pps: 10, visible: CGRect(x: 0, y: 0, width: 50, height: 20)).isEmpty)
+}
+
+@Test func areaDeCliqueDoMarcadorUsaOsVizinhosForaDaVista() {
+    // O de 3 s está na borda da vista, mas o vizinho de 3,1 s (fora) já aperta a área dele.
+    let visible = CGRect(x: 0, y: 0, width: 300, height: 20)
+    let targets = Ruler.markerTargets([2, 3, 3.1], pps: 100, visible: visible)
+    #expect(targets.map(\.time) == [2, 3])
+    #expect(targets[1].hit.upperBound < 305.1 && targets[1].hit.upperBound > 304.9)
+    let times = [0.0, 0.01, 0.02, 5]
+    #expect(Ruler.markerSlot(times, 1, pps: 100).hit == 0.5..<1.5)  // apertado: até o meio do caminho para cada vizinho
+    let alone = Ruler.markerSlot(times, 3, pps: 100)
+    #expect(alone.hit == 488..<512)
+}
+
+@Test func itemEstreitoSobOPonteiro() {
+    let items = [ThinItem(id: 7, x: 10, width: 4), ThinItem(id: 3, x: 0, width: 6), ThinItem(id: 9, x: 14, width: 2)]
+    #expect(ThinItem.at(0, in: items) == 3)
+    #expect(ThinItem.at(5.9, in: items) == 3)
+    #expect(ThinItem.at(6, in: items) == nil)  // o vão entre dois
+    #expect(ThinItem.at(13.9, in: items) == 7)
+    #expect(ThinItem.at(14, in: items) == 9)   // o fim de um é o começo do vizinho
+    #expect(ThinItem.at(16, in: items) == nil)
+    #expect(ThinItem.at(3, in: []) == nil)
+}
+
+@Test func trechoEstreitoEhSoDesenho() {
+    let clip = TimeRange(start: 0, end: 2)
+    #expect(ClipsTrack.width(clip, pps: 10) == 18)  // 1 pt de vão de cada lado
+    #expect(ClipsTrack.wide(clip, pps: 26))
+    #expect(!ClipsTrack.wide(clip, pps: 25.9))      // 49,8 pt: nem o selo mais curto cabe
+    #expect(ClipsTrack.width(clip, pps: 0.1) == 2)  // nunca some
+}
+
+@Test func trechoSobOPonteiroPelaPosicao() {
+    let starts = [0.0, 2, 2.5, 10]
+    #expect(ClipsTrack.clip(at: 0, starts: starts, total: 12) == 0)
+    #expect(ClipsTrack.clip(at: 1.99, starts: starts, total: 12) == 0)
+    #expect(ClipsTrack.clip(at: 2, starts: starts, total: 12) == 1)   // na emenda, o que começa ali
+    #expect(ClipsTrack.clip(at: 9.9, starts: starts, total: 12) == 2)
+    #expect(ClipsTrack.clip(at: 11.9, starts: starts, total: 12) == 3)
+    #expect(ClipsTrack.clip(at: 12, starts: starts, total: 12) == nil)  // depois do fim
+    #expect(ClipsTrack.clip(at: -0.1, starts: starts, total: 12) == nil)
+    #expect(ClipsTrack.clip(at: 1, starts: [], total: 0) == nil)
+}
+
+@MainActor @Test func linhaDoTempoNaoEsticaAlemDasFaixas() {
+    // Gravação, zoom e legendas: 8 + 20 da régua, 2 + 56 + 2 × 42 + 8 das faixas, 20 da rolagem para o lado.
+    #expect(EditorTimeline.contentHeight(lanes: 2) == 198)
+    #expect(EditorContent.timelineRange(inner: 1000, lanes: 2) == 160...237)   // janela alta: o teto são as faixas
+    #expect(EditorContent.timelineRange(inner: 1000, lanes: 4).upperBound == 321)  // mais faixas, mais altura
+    #expect(EditorContent.timelineRange(inner: 400, lanes: 4).upperBound < 237)    // janela baixa: o vídeo mantém o mínimo
+    #expect(EditorContent.timelineRange(inner: 100, lanes: 2) == 160...160)        // nunca abaixo do mínimo dela
+}

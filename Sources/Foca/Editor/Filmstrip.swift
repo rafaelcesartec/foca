@@ -69,6 +69,9 @@ final class Filmstrip {
         if !Task.isCancelled, !batch.isEmpty { publish(batch) }
     }
 
+    /// Solta as miniaturas (a linha do tempo saiu da tela): o SwiftUI ainda segura a tira um tempo depois de o editor fechar.
+    func release() { (images, cache, cachedURL) = ([:], [:], nil) }
+
     private static func key(_ time: Double) -> Int { Int((time * 4).rounded()) }
 
     /// Gera as miniaturas que faltam; devolve cada uma com o instante da gravação que ela mostra.

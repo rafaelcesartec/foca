@@ -16,6 +16,9 @@ struct MenuContent: View {
     private let screenAccess = CGPreflightScreenCaptureAccess()
     @State private var contentHeight: CGFloat = 0
     @State private var picking: SourcePickerView.Kind?
+    // A consulta do painel aberto, que a prévia da escolha reaproveita; solta ao fechar.
+    @State private var snapshot: CaptureSources.Snapshot?
+    @State private var sourcesReady = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,9 +54,19 @@ struct MenuContent: View {
         .overlay(Design.shape(Design.Radius.panel).strokeBorder(Design.Surface.rim, lineWidth: 0.75).allowsHitTesting(false))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .background(FitPanelHeight(height: contentHeight))
-        .onDisappear { model.highlight(nil) }
-        .task {
-            await model.refreshSources()
+        .onDisappear {
+            model.highlight(nil)
+            snapshot = nil
+            sourcesReady = false
+        }
+        // Gravando não há o que escolher: sem consultar telas e janelas nem fotografar a tela.
+        .task(id: model.session.state == .idle) {
+            guard model.session.state == .idle else { return }
+            sourcesReady = false
+            let loaded = await model.refreshSources()
+            guard !Task.isCancelled else { return }
+            snapshot = loaded
+            sourcesReady = true
         }
     }
 
@@ -106,7 +119,7 @@ struct MenuContent: View {
                     }
                     if active.mac {
                         Button { picking = kind } label: {
-                            CaptureSummary(target: selected, sources: model.sources)
+                            CaptureSummary(target: selected, sources: model.sources, snapshot: snapshot, ready: sourcesReady)
                         }
                         .buttonStyle(.plain).clickable()
                         .onHover { model.highlight($0 ? selected : nil) }

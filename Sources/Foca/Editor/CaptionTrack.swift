@@ -7,15 +7,19 @@ struct CaptionTrack: View {
     let pps: Double
     let sourceDuration: Double
     let visible: CGRect  // a janela que as faixas desenham: só as frases nela viram vista
+    @Environment(\.timelineEdgeDrag) private var edgeDrag
     @State private var display = Display()
+    @State private var hovered: Int?  // a frase estreita sob o mouse (`Display.Item.id`): ganha a vista dela
 
     /// O que cada frase mostra, refeito só quando as frases ou os trechos mudam: arrastar outro item não refaz as contas das ~150 frases.
     private final class Display {
         struct Item: Identifiable {
-            var id: String { "\(index)-\(occurrence)" }
+            var id: Int { index << 16 | occurrence }  // Int: um String novo por frase a cada comparação do ForEach pesava na pinça
             let index: Int
             let occurrence: Int
             let text: String
+            let label: String  // VoiceOver e dica prontos: a pinça só muda a largura, e refazer o texto localizado por frase pesava
+            let help: String
             let piece: TimeRange
             let system: Bool
             var half = false  // sobreposta a uma frase da outra fonte: meia altura
@@ -31,8 +35,10 @@ struct CaptionTrack: View {
             occupied = []
             for (i, line) in lines.enumerated() {
                 for (n, shown) in edits.editedCaptions(line).enumerated() {
-                    items.append(Item(index: i, occurrence: n, text: shown.text, piece: TimeRange(start: shown.start, end: shown.end),
-                                      system: edits.captionSource(i) == .system))
+                    let system = edits.captionSource(i) == .system
+                    items.append(Item(index: i, occurrence: n, text: shown.text, label: CaptionTrack.accessibilityText(shown.text, system: system),
+                                      help: system ? String(localized: "Do som da tela: \(shown.text)") : shown.text,
+                                      piece: TimeRange(start: shown.start, end: shown.end), system: system))
                 }
             }
             // Ocupado é só o que a faixa desenha: uma frase sem palavras que aparecem (cortadas pelo texto ou pelos
@@ -64,12 +70,69 @@ struct CaptionTrack: View {
             // Uma pista só; a frase sobreposta a outra de outra fonte divide a altura: em cima o microfone, embaixo o som da tela.
             let hidden = edits.captions?.visible == false
             // A escolhida continua viva fora da janela: sumir no meio do arrasto cancelaria o gesto.
-            ForEach(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.index)) }) { item in
-                Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.index, occurrence: item.occurrence, text: item.text, piece: item.piece,
+            let shown = display.items.filter { onScreen($0.piece, pps: pps, visible: visible) || selected.contains(.caption($0.index)) }
+            let live = { (item: Display.Item) in selected.contains(.caption(item.index)) || hovered == item.id }
+            // As estreitas são só desenho (`ThinItem`), até o mouse chegar ou serem escolhidas.
+            WindowCanvas(visible: visible) { context, size, place in
+                let shape = Design.shape(Design.Radius.clip), color = hidden ? Design.TrackColor.hidden : Design.TrackColor.caption
+                for item in shown where Self.width(item.piece, pps: pps) < Self.plainWidth && !live(item) {
+                    let (x, width) = place(item.piece.start * pps, Self.width(item.piece, pps: pps))
+                    guard x < size.width, x + width > 0 else { continue }
+                    let height = item.half ? Self.halfHeight : size.height
+                    let rect = CGRect(x: x, y: item.half && item.system ? size.height - height : 0, width: width, height: height)
+                    context.fill(shape.path(in: rect), with: .color(color))
+                    context.stroke(shape.inset(by: 0.375).path(in: rect), with: .color(.white.opacity(0.18)), lineWidth: 0.75)
+                }
+            }
+            ThinItemTouch(items: thin(shown),
+                          label: { id in display.items.first { $0.id == id }.flatMap { live($0) ? nil : $0.label } },
+                          click: { id, x in model.click(.caption(id >> 16), at: x / max(pps, 1e-6)) },
+                          options: { model.openOptions(.caption($0 >> 16)) },
+                          drag: { id, value in
+                              edgeDrag(value.location.x)
+                              Self.move(id >> 16, occurrence: id & 0xFFFF, by: value, model: model, pps: pps, sourceDuration: sourceDuration)
+                          },
+                          drop: { _, _ in model.endGesture(); edgeDrag(nil) })
+            ForEach(shown.filter { Self.width($0.piece, pps: pps) >= Self.plainWidth || live($0) }) { item in
+                Line(model: model, pps: pps, sourceDuration: sourceDuration, index: item.index, occurrence: item.occurrence, text: item.text, label: item.label, help: item.help, piece: item.piece,
                      selected: selected.contains(.caption(item.index)), system: item.system, hidden: hidden)
-                    .frame(height: item.half ? 13.5 : nil)
+                    .frame(height: item.half ? Self.halfHeight : nil)
                     .frame(maxHeight: .infinity, alignment: item.half ? (item.system ? .bottom : .top) : .center)
             }
+        }
+        .thinItemHover(thin(display.items.filter { onScreen($0.piece, pps: pps, visible: visible) })) { id in
+            guard hovered != id else { return }
+            if let old = hovered, model.hovered == .caption(old >> 16) { model.hovered = nil }
+            hovered = id
+            if let id { model.hovered = .caption(id >> 16) }
+        }
+    }
+
+    private static let halfHeight = 13.5
+    /// Abaixo disso sobram menos de 16 pt para o texto (duas ou três letras): a frase é só o bloco, desenhado.
+    private static let plainWidth = 30.0
+    fileprivate nonisolated static func width(_ piece: TimeRange, pps: Double) -> Double { max(piece.duration * pps - 1, 4) }
+
+    /// O corpo de uma frase arrastada, do bloco dela ou, quando ainda é só desenho, da faixa (`ThinItemTouch`).
+    private static func move(_ i: Int, occurrence: Int, by value: DragGesture.Value, model: EditorModel, pps: Double, sourceDuration: Double) {
+        model.selection = .caption(i)
+        model.drag { edits in
+            guard let line = edits.captions.flatMap({ $0.tracks[$0.language] })?[safe: i] else { return }
+            let range = TimeRange(start: line.start, end: line.end)
+            guard let shown = edits.editedCaptions(line)[safe: occurrence] else { return }
+            let dx = value.translation.width / pps
+            let shift = model.snapShift(start: shown.start + dx, end: shown.end + dx, pps: pps, excluding: .caption(i))
+            // O corpo anda em tempo editado, como as bordas.
+            // shortcut: com trechos fora de ordem, passar por uma junção pode saltar o item; tratar quando alguém reordenar e reclamar.
+            edits.moveCaption(i, toStart: edits.sourceStart(of: range, movedTo: shown.start + dx + shift), duration: sourceDuration)
+        }
+    }
+
+    /// As frases de `items` estreitas demais para o rótulo.
+    private func thin(_ items: [Display.Item]) -> [ThinItem] {
+        items.compactMap { item in
+            let width = Self.width(item.piece, pps: pps)
+            return width < Self.plainWidth ? ThinItem(id: item.id, x: item.piece.start * pps, width: width) : nil
         }
     }
 
@@ -82,6 +145,15 @@ struct CaptionTrack: View {
         }
     }
 
+    private nonisolated static func accessibilityText(_ text: String, system: Bool) -> String {
+        switch (text.isEmpty, system) {
+        case (true, false): String(localized: "Frase vazia")
+        case (true, true): String(localized: "Frase vazia. Do som da tela")
+        case (false, false): String(localized: "Frase: \(text)")
+        case (false, true): String(localized: "Frase: \(text). Do som da tela")
+        }
+    }
+
     private struct Line: View {
         let model: EditorModel
         let pps: Double
@@ -89,6 +161,8 @@ struct CaptionTrack: View {
         let index: Int
         let occurrence: Int
         let text: String
+        let label: String
+        let help: String
         let piece: TimeRange
         let selected: Bool  // vem do pai: ler `model.selected` aqui refaria as ~150 frases a cada seleção
         let system: Bool    // a frase é do som da tela, não do microfone
@@ -100,30 +174,24 @@ struct CaptionTrack: View {
         @State private var dragging = false
         @State private var hovering = false
 
-        private var accessibilityText: String {
-            switch (text.isEmpty, system) {
-            case (true, false): String(localized: "Frase vazia")
-            case (true, true): String(localized: "Frase vazia. Do som da tela")
-            case (false, false): String(localized: "Frase: \(text)")
-            case (false, true): String(localized: "Frase: \(text). Do som da tela")
-            }
-        }
-
         var body: some View {
             let i = index
-            let width = max(piece.duration * pps - 1, 4)
+            let width = CaptionTrack.width(piece, pps: pps)
             let shape = Design.shape(Design.Radius.clip)
             shape
                 .fill(hidden ? Design.TrackColor.hidden : Design.TrackColor.caption)
+                // Estreito demais para o texto aparecer: sem rótulo (e sem ler a rolagem). A dica e o VoiceOver seguem com o texto.
                 .overlay(alignment: .leading) {
-                    HStack(spacing: 3) {
-                        if system { Image(systemName: "speaker.wave.2").imageScale(.small) }
-                        Text(text).lineLimit(1)
+                    if width >= detailWidth {
+                        HStack(spacing: 3) {
+                            if system { Image(systemName: "speaker.wave.2").imageScale(.small) }
+                            Text(text).lineLimit(1)
+                        }
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .stickyLeading(x: piece.start * pps, width: width)
                     }
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7)
-                        .stickyLeading(x: piece.start * pps, width: width)
                 }
                 .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75))
                 .selectionRing(selected, in: shape)
@@ -166,11 +234,11 @@ struct CaptionTrack: View {
                     withAnimation(Design.snappy(reduceMotion)) { hovering = inside }
                 }
                 .accessibilityElement()
-                .accessibilityLabel(accessibilityText)
+                .accessibilityLabel(label)
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                 .accessibilityAction { model.click(.caption(i), at: piece.start, count: 1, shift: false, command: false) }
                 .itemOptions(.caption(i), model: model)
-                .help(system ? String(localized: "Do som da tela: \(text)") : text)
+                .help(help)
                 // Antes do `.offset`: depois dele a área de cursor do AppKit fica no começo da faixa e a mão pisca com a seta.
                 .grabbable(dragging: moving, when: width >= detailWidth || moving)
                 .offset(x: piece.start * pps)
@@ -183,17 +251,7 @@ struct CaptionTrack: View {
                     .onChanged { value in
                         dragging = true
                         edgeDrag(value.location.x)
-                        model.selection = .caption(i)
-                        model.drag { edits in
-                            guard let line = edits.captions.flatMap({ $0.tracks[$0.language] })?[safe: i] else { return }
-                            let range = TimeRange(start: line.start, end: line.end)
-                            guard let shown = edits.editedCaptions(line)[safe: occurrence] else { return }
-                            let dx = value.translation.width / pps
-                            let shift = model.snapShift(start: shown.start + dx, end: shown.end + dx, pps: pps, excluding: .caption(i))
-                            // O corpo anda em tempo editado, como as bordas.
-                            // shortcut: com trechos fora de ordem, passar por uma junção pode saltar o item; tratar quando alguém reordenar e reclamar.
-                            edits.moveCaption(i, toStart: edits.sourceStart(of: range, movedTo: shown.start + dx + shift), duration: sourceDuration)
-                        }
+                        CaptionTrack.move(i, occurrence: occurrence, by: value, model: model, pps: pps, sourceDuration: sourceDuration)
                     }
                     .onEnded { _ in dragging = false; model.endGesture(); edgeDrag(nil) })
                 // Vista removida no meio do arrasto: o SwiftUI cancela o gesto sem onEnded.

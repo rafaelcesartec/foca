@@ -186,6 +186,9 @@ extension CaptureSources {
 struct CaptureSummary: View {
     let target: CaptureTarget
     let sources: CaptureSources
+    let snapshot: CaptureSources.Snapshot?
+    /// A lista do painel já carregou: antes disso a prévia espera, para não fazer uma consulta à parte.
+    let ready: Bool
     @State private var image: CGImage?
     @State private var hovering = false
 
@@ -217,9 +220,10 @@ struct CaptureSummary: View {
         .contentShape(shape)
         .onHover { hovering = $0 }
         .help(info.subtitle.isEmpty ? info.name : info.subtitle)
-        .task(id: target) {
+        .task(id: ready ? target : nil) {
+            guard ready else { return }
             image = nil
-            await CaptureSources.thumbnails(for: [target], width: 200) { _, shot in
+            await CaptureSources.thumbnails(for: [target], width: 200, snapshot: snapshot) { _, shot in
                 if !Task.isCancelled { image = shot }
             }
         }
