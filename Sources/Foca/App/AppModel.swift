@@ -18,6 +18,7 @@ final class AppModel {
     let updater = Updater()
     private(set) var sources = CaptureSources()
     private(set) var hotKeyActive = false
+    private(set) var recordingTime = Format.elapsed(0)
     /// Muda quando a biblioteca em disco muda; a janela da biblioteca recarrega.
     private(set) var libraryRevision = 0
     /// O projeto aberto na janela; nil é a página Início. Um só de cada vez: o editor de um projeto não fica vivo atrás de outro.
@@ -249,14 +250,11 @@ final class AppModel {
 
     // MARK: Gravação
 
-    /// A última escolha de o que gravar, se ainda existe (a janela pode ter fechado, a tela desconectado).
-    var savedTarget: CaptureTarget? {
-        UserDefaults.standard.string(forKey: SettingsKey.lastTarget).flatMap(CaptureTarget.init(stored:)).flatMap {
-            isAvailable($0) ? $0 : nil
-        }
+    private var storedTarget: CaptureTarget? {
+        UserDefaults.standard.string(forKey: SettingsKey.lastTarget).flatMap(CaptureTarget.init(stored:))
     }
 
-    var lastTarget: CaptureTarget { savedTarget ?? .display(CGMainDisplayID()) }
+    var savedTarget: CaptureTarget? { storedTarget.flatMap { $0.bounds == nil ? nil : $0 } }
 
     /// "Nova gravação" da página Início: parado, abre o painel de escolher o que gravar (o do ícone da barra de menus);
     /// em outro estado, o mesmo que o atalho (parar ou cancelar).
@@ -266,7 +264,7 @@ final class AppModel {
 
     func toggle() {
         switch session.state {
-        case .idle: start(lastTarget)
+        case .idle: start(storedTarget)
         case .recording: stop()
         case .countingDown, .warmingUp: cancel()
         case .finishing: break
@@ -278,8 +276,13 @@ final class AppModel {
         if session.isPaused { session.resume(viaMouse: viaMouse) } else { session.pause(viaMouse: viaMouse) }
     }
 
-    func start(_ target: CaptureTarget) {
+    func start(_ target: CaptureTarget?) {
         guard session.state == .idle, !starting else { return }
+        // A tela principal é só uma sugestão no painel. Nunca grave outra fonte sem confirmação.
+        guard CGPreflightScreenCaptureAccess(), let target, target.bounds != nil else {
+            statusItem?.showPanel()
+            return
+        }
         starting = true
         UserDefaults.standard.set(target.stored, forKey: SettingsKey.lastTarget)
         Task {
@@ -546,7 +549,8 @@ final class AppModel {
             let paused = session.isPaused
             ticker = Task {
                 while !Task.isCancelled {
-                    statusItem?.show(elapsed: session.microphoneSilent ? String(localized: "Sem som") : Format.elapsed(session.elapsed(at: .now)))
+                    recordingTime = Format.elapsed(session.elapsed(at: .now))
+                    statusItem?.show(elapsed: session.microphoneSilent ? String(localized: "Sem som") : recordingTime)
                     if paused { return }  // pausado, o tempo para
                     try? await Task.sleep(for: .milliseconds(250))
                 }
@@ -574,30 +578,29 @@ final class AppModel {
 
     // MARK: Telas e janelas do sistema
 
-    private func isAvailable(_ target: CaptureTarget) -> Bool {
-        switch target {
-        case .display(let id): CGDisplayIsActive(id) != 0
-        case .window(let id): windowBounds(id) != nil
-        case .camera: !sources.cameras.isEmpty
-        }
-    }
-
     private func displayID(for target: CaptureTarget) -> CGDirectDisplayID {
         switch target {
         case .display(let id):
             return id
-        case .window(let id):
+        case .window:
             var count: UInt32 = 0
             var ids = [CGDirectDisplayID](repeating: 0, count: 16)
             CGGetActiveDisplayList(16, &ids, &count)
             let displays = ids.prefix(Int(count)).map { (id: $0, bounds: CGDisplayBounds($0)) }
-            return windowBounds(id).flatMap { Geometry.displayID(for: $0, in: displays) } ?? CGMainDisplayID()
+            return target.bounds.flatMap { Geometry.displayID(for: $0, in: displays) } ?? CGMainDisplayID()
         case .camera:
             return CGMainDisplayID()
         }
     }
 
     // MARK: Borda de luz
+
+    func highlightSavedTarget(_ inside: Bool) {
+        guard session.state == .idle, !starting else { return }
+        // Antes da primeira lista, respeita “Só a câmera” sem consultar dispositivos ao passar o mouse.
+        let mac = Settings.inputs(defaults: .standard, hasCamera: !sourcesLoaded || !sources.cameras.isEmpty).mac
+        showBorder(inside && mac ? savedTarget : nil)
+    }
 
     /// Contorna de luz o que vai ser gravado (nil apaga). Some sozinha depois de `seconds`, se dado.
     func highlight(_ target: CaptureTarget?, for seconds: Double? = nil) {
@@ -613,18 +616,8 @@ final class AppModel {
 
     /// Onde o alvo está na tela, em coordenadas do AppKit; nil se a tela ou a janela sumiu.
     private func screenRect(of target: CaptureTarget) -> CGRect? {
-        let global: CGRect? = switch target {
-        case .display(let id): CGDisplayIsActive(id) != 0 ? CGDisplayBounds(id) : nil
-        case .window(let id): windowBounds(id)
-        case .camera: nil  // não há o que contornar na tela
-        }
-        guard let global, let primary = NSScreen.screens.first else { return nil }
+        guard let global = target.bounds, let primary = NSScreen.screens.first else { return nil }
         return Geometry.appKitRect(fromGlobal: global, primaryHeight: primary.frame.height)
-    }
-
-    private func windowBounds(_ id: CGWindowID) -> CGRect? {
-        let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
-        return (info?.first?[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
     }
 }
 

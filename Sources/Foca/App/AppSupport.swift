@@ -103,6 +103,11 @@ enum Settings {
         return mac || camera ? (mac, camera) : (true, false)
     }
 
+    static func inputs(defaults: UserDefaults, hasCamera: Bool) -> (mac: Bool, camera: Bool) {
+        inputs(mac: defaults.object(forKey: SettingsKey.recordsMac) as? Bool ?? defaultRecordsMac,
+               camera: defaults.bool(forKey: SettingsKey.cameraOn), hasCamera: hasCamera)
+    }
+
     /// As chaves depois de mudar uma: desligar o Mac liga a câmera e desligar a câmera liga o Mac.
     static func switching(_ input: Input, to on: Bool, mac: Bool, camera: Bool) -> (mac: Bool, camera: Bool) {
         switch input {
@@ -129,8 +134,7 @@ enum Settings {
     /// vira o primeiro da lista (o padrão do sistema), e a gravação não falha.
     static func config(for target: CaptureTarget, sources: CaptureSources, excludedWindows: Set<CGWindowID> = [],
                        defaults: UserDefaults = .standard) -> RecordingConfig {
-        let on = inputs(mac: defaults.object(forKey: SettingsKey.recordsMac) as? Bool ?? defaultRecordsMac,
-                        camera: defaults.bool(forKey: SettingsKey.cameraOn), hasCamera: !sources.cameras.isEmpty)
+        let on = inputs(defaults: defaults, hasCamera: !sources.cameras.isEmpty)
         return RecordingConfig(
             target: on.mac ? target : .camera,
             systemAudio: on.mac && (defaults.object(forKey: SettingsKey.systemAudio) as? Bool ?? defaultSystemAudio),
@@ -145,6 +149,20 @@ enum Settings {
 }
 
 extension CaptureTarget {
+    /// A mesma área valida a fonte antes de gravar e posiciona o contorno.
+    var bounds: CGRect? {
+        switch self {
+        case .display(let id):
+            // Uma tela desconectada pode devolver -1 e o ID nulo representa a principal.
+            guard id != kCGNullDirectDisplay, CGDisplayIsActive(id) > 0 else { return nil }
+            return CGDisplayBounds(id)
+        case .window(let id):
+            let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
+            return (info?.first?[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
+        case .camera: return nil
+        }
+    }
+
     /// Forma textual para guardar a última fonte no UserDefaults.
     var stored: String {
         switch self {

@@ -69,6 +69,13 @@ private let secondary = CGRect(x: 1440, y: -180, width: 1920, height: 1080)
     #expect(Geometry.displayID(for: CGRect(x: 9000, y: 0, width: 10, height: 10), in: displays) == nil)
 }
 
+@Test func fonteIndisponivelNaoViraATelaPrincipal() {
+    #expect(CaptureTarget.display(kCGNullDirectDisplay).bounds == nil)
+    #expect(CaptureTarget.display(.max).bounds == nil)
+    #expect(CaptureTarget.window(.max).bounds == nil)
+    #expect(CaptureTarget.camera.bounds == nil)
+}
+
 @Test func ultimaFonteSobreviveAoTexto() {
     let targets: [CaptureTarget] = [.display(3), .window(42)]
     for target in targets { #expect(CaptureTarget(stored: target.stored) == target) }
@@ -1122,4 +1129,31 @@ private func failure(_ body: () throws -> Any) -> String {
     let result = FocaCommand.narration(edits, events: [], marks: [])
     let scenes = try #require(result["scenes"] as? [[String: Any]])
     #expect(scenes.compactMap { $0["text"] as? String } == ["", "Resultado"])
+}
+
+@Test func previaDaBarraRespeitaSoACameraEAusenciaDoAparelho() throws {
+    let name = "foca.tests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: name))
+    defer { defaults.removePersistentDomain(forName: name) }
+    #expect(Settings.inputs(defaults: defaults, hasCamera: true).mac)
+    defaults.set(false, forKey: SettingsKey.recordsMac)
+    defaults.set(true, forKey: SettingsKey.cameraOn)
+    #expect(!Settings.inputs(defaults: defaults, hasCamera: true).mac)
+    #expect(Settings.inputs(defaults: defaults, hasCamera: false).mac)
+}
+
+@Test func buscaDeJanelasEncontraAppOuTituloIgnorandoAcentos() {
+    for query in ["", "  ", "  T3 ", "GRAVACAO"] {
+        #expect(SourcePickerView.matches(query, app: "T3 Code", title: "Gravação no Mac"))
+    }
+    #expect(!SourcePickerView.matches("Outra", app: "T3 Code", title: "Gravação no Mac"))
+}
+
+@Test func painelIdentificaAJanelaPeloIdMesmoComTitulosIguais() {
+    let sources = CaptureSources(displays: [.init(id: 8, name: "Monitor", width: 1536, height: 960)],
+                                 windows: [.init(id: 5, app: "Editor", title: "Aula"),
+                                           .init(id: 7, app: "Navegador", title: "Aula")])
+    #expect(sources.details(for: .window(7)).name == "Navegador")
+    #expect(sources.details(for: .display(8)).subtitle == "1536 × 960")
+    #expect(sources.details(for: .window(6)).subtitle.isEmpty)
 }

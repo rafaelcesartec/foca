@@ -76,15 +76,16 @@ struct CaptureSources: Sendable {
 
     /// Uma imagem atual de cada tela e janela da lista, com `width` pixels de largura, para a pessoa
     /// reconhecer o que vai gravar. Entrega uma a uma, conforme ficam prontas.
-    static func thumbnails(width: Int, deliver: @MainActor (CaptureTarget, CGImage) -> Void) async {
+    static func thumbnails(for targets: Set<CaptureTarget>, width: Int, deliver: @MainActor (CaptureTarget, CGImage) -> Void) async {
         guard let content = try? await shareableContent(onScreenOnly: true) else { return }
         let ownApp = content.applications.filter { $0.processID == getpid() }
-        var shots: [(CaptureTarget, SCContentFilter)] = content.displays.map {
+        var shots: [(CaptureTarget, SCContentFilter)] = content.displays.filter { targets.contains(.display($0.displayID)) }.map {
             // Sem o Foca: o painel aberto por cima não deve aparecer na prévia.
             (.display($0.displayID), SCContentFilter(display: $0, excludingApplications: ownApp, exceptingWindows: []))
         }
         let overlays = StageManager.overlays(in: content)
-        for window in content.windows.filter(isListed) {
+        for window in content.windows where targets.contains(.window(window.windowID)) && isListed(window) {
+            guard !Task.isCancelled else { return }
             let target = CaptureTarget.window(window.windowID)
             // Fotografar a faixa do Organizador Visual devolveria a janela inclinada e ilegível.
             if StageManager.isThumbnail(window.frame, overlays: overlays), let pid = window.owningApplication?.processID,
@@ -95,6 +96,7 @@ struct CaptureSources: Sendable {
             }
         }
         for (target, filter) in shots {
+            guard !Task.isCancelled else { return }
             // A área que o filtro captura de fato: numa janela em tela cheia ela difere do `frame` listado.
             let size = filter.contentRect.size
             guard size.width > 0, size.height > 0 else { continue }

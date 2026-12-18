@@ -17,10 +17,10 @@ Antes de gravar, uma contagem regressiva dá tempo de se preparar. Enquanto grav
 
 ## Como funciona
 
-- Escolha a contagem: **Sem contagem**, **3 segundos** (o padrão) ou **5 segundos**.
+- Escolha a contagem no relógio do painel ou nos Ajustes: **Sem contagem**, **3 segundos** (o padrão) ou **5 segundos**.
 - A contagem aparece no centro da tela que vai ser gravada, também numa tela externa.
-- A prévia aparece quando a câmera está ligada. Mostre ou oculte a prévia durante a gravação pelo menu da foca.
+- A prévia aparece quando a câmera está ligada. Mostre ou oculte a prévia durante a gravação pelo painel da foca.
 
 ## Onde fica
 
-- **No app:** Ajustes › Gravação › **Contagem regressiva** e **Mostrar a prévia da câmera ao gravar**. Durante a gravação, botão direito na foca da barra de menus › **Ocultar prévia da câmera** (ou **Mostrar prévia da câmera**).
+- **No app:** Ajustes › Gravação › **Contagem regressiva** e **Mostrar a prévia da câmera ao gravar**. Durante a gravação, botão direito na foca da barra de menus › **Prévia da câmera**.

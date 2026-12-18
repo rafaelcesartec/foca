@@ -109,7 +109,7 @@ final class Updater {
 
     /// nil fora de um app montado para distribuir (testes, `swift run`, `make run`), onde não há o que atualizar.
     nonisolated private static let channel = UpdateChannel(info: Bundle.main.infoDictionary)
-    nonisolated private static let current = version(of: Bundle.main.infoDictionary)
+    nonisolated static let current = version(of: Bundle.main.infoDictionary)
     /// Os Ajustes só mostram as opções de atualização onde há atualização; no build local, com `fakeUpdate`, para conferir a tela.
     nonisolated static var isUpdatable: Bool {
         channel != nil || UserDefaults.standard.string(forKey: SettingsKey.fakeUpdate) != nil

@@ -18,7 +18,15 @@ struct LibrarySidebar: View {
                 SidebarRow(title: update.title, icon: "arrow.down.circle.fill", selected: false, compact: compact,
                            hint: update.detail, accent: true) { model.updater.update() }
             }
-            row("Ajustes", icon: "gearshape", selected: model.showsSettingsAtHome) { model.showsSettingsAtHome = true }
+            SidebarRow(title: "Ajustes", icon: "gearshape", selected: model.showsSettingsAtHome, compact: compact,
+                       hint: Updater.current) { model.showsSettingsAtHome = true }
+            if compact {
+                Text(verbatim: Updater.current)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
         }
         .padding(Design.Space.md)
         .frame(width: compact ? Self.compactWidth : Self.width)

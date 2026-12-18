@@ -21,9 +21,9 @@ O Foca grava a tela, a câmera, o microfone e o som do Mac ao mesmo tempo, cada 
 - A câmera grava em 1080p quando o aparelho permite.
 - Câmera e microfone começam junto com a tela, para ficarem sincronizados.
 - O aparelho escolhido fica guardado para a próxima gravação, mesmo com a chave desligada.
-- Sem câmera ou sem microfone conectado, o cartão dele some do painel.
+- Sem câmera ou sem microfone conectado, a linha dele some do painel.
 - O macOS pede permissão para a câmera e o microfone na primeira vez. Elas ficam em Permissões, e só a gravação de tela é obrigatória.
 
 ## Onde fica
 
-- **No app:** clique com o botão direito na foca da barra de menus. Os cartões **Câmera** e **Microfone** e a chave **Som do Mac** ficam no painel. As permissões ficam em **Permissões…**, no mesmo painel.
+- **No app:** clique com o botão direito na foca da barra de menus. As linhas **Câmera**, **Microfone** e **Som do Mac** ficam no painel. As permissões ficam em **Permissões…**, no mesmo painel.

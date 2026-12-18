@@ -1,10 +1,10 @@
 import AppKit
-import SwiftUI
 
 /// Borda de luz em volta da tela, janela ou área escolhida, para a pessoa ver o que vai ser gravado.
 /// Não captura cliques; na contagem dá a volta no alvo e some antes de a gravação começar.
 @MainActor
 final class TargetHighlight {
+    private static let outset: CGFloat = 8
     private var window: NSWindow?
     private var hideTask: Task<Void, Never>?
 
@@ -12,14 +12,14 @@ final class TargetHighlight {
     func show(_ rect: CGRect, cornerRadius: CGFloat, for seconds: Double? = nil) {
         hideTask?.cancel()
         // A linha fica sobre a borda do alvo: a janela sobra um pouco para fora, para o brilho caber.
-        let frame = rect.insetBy(dx: -GlowBorder.outset, dy: -GlowBorder.outset)
+        let frame = rect.insetBy(dx: -Self.outset, dy: -Self.outset)
         // Na contagem, só refaz a borda se o alvo mudou de lugar ou saiu da faixa do Organizador Visual.
         if seconds == nil, window?.isVisible == true, window?.frame == frame { return }
         // Janela nova a cada vez: mover a antiga para uma tela de outra escala (1x → 2x) faz o AppKit
         // encaixá-la de volta na tela anterior, e a borda aparece no lugar errado.
         self.window?.orderOut(nil)
         let window = makeWindow(frame)
-        window.contentView = NSHostingView(rootView: GlowBorder(cornerRadius: cornerRadius))
+        window.contentView = border(size: frame.size, cornerRadius: cornerRadius)
         window.orderFrontRegardless()
         self.window = window
         if let seconds {
@@ -33,7 +33,8 @@ final class TargetHighlight {
     func hide() {
         hideTask?.cancel()
         window?.orderOut(nil)
-        window?.contentView = nil  // a borda anima sem parar: escondida, sem vista para desenhar (`show` cria outra)
+        window?.contentView = nil
+        window = nil
     }
 
     private func makeWindow(_ frame: CGRect) -> NSWindow {
@@ -47,25 +48,38 @@ final class TargetHighlight {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         return window
     }
-}
 
-/// A linha de luz: um brilho que corre em volta da borda; parado com Reduzir Movimento.
-private struct GlowBorder: View {
-    static let outset: CGFloat = 8
-    let cornerRadius: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            let turn = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) / 2
-            let shape = RoundedRectangle(cornerRadius: cornerRadius + 2)
-            let light = AngularGradient(colors: [.accentColor, .white, .accentColor, .accentColor.opacity(0.35), .accentColor],
-                                        center: .center, angle: .degrees(turn * 360))
-            shape
-                .strokeBorder(light, lineWidth: 4)
-                .shadow(color: .accentColor.opacity(0.8), radius: 6)
-                .padding(Self.outset - 2)
+    // O compositor anima só a luz, sem redesenhar uma janela do tamanho da tela a cada quadro.
+    private func border(size: CGSize, cornerRadius: CGFloat) -> NSView {
+        let view = NSView(frame: CGRect(origin: .zero, size: size))
+        let light = CAGradientLayer()
+        light.type = .conic
+        light.startPoint = CGPoint(x: 0.5, y: 0.5)
+        light.endPoint = CGPoint(x: 1, y: 0.5)
+        let color = NSColor.controlAccentColor
+        light.colors = [color.cgColor, NSColor.white.cgColor, color.cgColor,
+                        color.withAlphaComponent(0.35).cgColor, color.cgColor]
+        let line = CAShapeLayer()
+        let rect = view.bounds.insetBy(dx: Self.outset, dy: Self.outset)
+        line.path = CGPath(roundedRect: rect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+        line.fillColor = nil
+        line.strokeColor = NSColor.white.cgColor
+        line.lineWidth = 4
+        line.shadowColor = NSColor.white.cgColor
+        line.shadowOpacity = 0.8
+        line.shadowOffset = .zero
+        line.shadowRadius = 6
+        light.mask = line
+        view.layer = light
+        view.wantsLayer = true
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            let turn = CAKeyframeAnimation(keyPath: "endPoint")
+            turn.path = CGPath(ellipseIn: CGRect(x: 0, y: 0, width: 1, height: 1), transform: nil)
+            turn.calculationMode = .paced
+            turn.duration = 2
+            turn.repeatCount = .infinity
+            light.add(turn, forKey: "turn")
         }
-        .allowsHitTesting(false)
+        return view
     }
 }

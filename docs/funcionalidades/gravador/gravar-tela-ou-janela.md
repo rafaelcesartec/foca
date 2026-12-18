@@ -17,13 +17,14 @@ Você escolhe o que gravar: uma tela inteira, uma janela de um app ou só a câm
 
 ## Como funciona
 
-- Na foca da barra de menus, escolha **Tela** ou **Janela**. Com mais de um monitor, ou para escolher a janela, abre uma grade com a prévia de cada opção.
-- Ao passar o mouse no botão **Gravar** ou numa prévia, a borda de luz acende em volta da tela ou da janela escolhida.
+- Na foca da barra de menus, escolha **Tela**, **Janela** ou **Só a câmera**. Com mais de um monitor, ou para escolher a janela, abre uma grade com a prévia de cada opção.
+- Em **Janela**, busque pelo nome do app ou pelo título. Se sobrar uma janela, pressione Return para selecioná-la.
+- Ao passar o mouse na foca, no resumo da fonte, no botão **Gravar** ou numa prévia, a borda de luz acende em volta da tela ou da janela escolhida.
 - Gravando uma janela, o Foca acompanha a janela se você a arrastar. No vídeo, ela aparece encaixada no tamanho do monitor, com o fundo em volta.
-- Desligue a chave **Mac** para gravar só a câmera. A chave só aparece com uma câmera conectada, e o Foca nunca deixa Mac e câmera desligados ao mesmo tempo.
+- Escolha **Só a câmera** para gravar sem a tela. O botão só aparece com uma câmera conectada, e o Foca nunca deixa Mac e câmera desligados ao mesmo tempo.
 - As janelas do próprio Foca ficam fora do vídeo, a menos que você ligue **Mostrar as janelas do Foca na gravação** nos Ajustes.
 - Limite: o Foca grava a tela inteira ou uma janela. Não grava uma área desenhada à mão.
 
 ## Onde fica
 
-- **No app:** clique com o botão direito na foca da barra de menus. Os botões **Tela** e **Janela** ficam no cartão **Mac**. A opção das janelas do Foca fica em Ajustes › Gravação.
+- **No app:** clique com o botão direito na foca da barra de menus. Os botões **Tela**, **Janela** e **Só a câmera** ficam no alto do painel. A opção das janelas do Foca fica em Ajustes › Gravação.
