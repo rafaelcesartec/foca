@@ -7,13 +7,14 @@ import SwiftUI
 final class TargetHighlight {
     private var window: NSWindow?
     private var hideTask: Task<Void, Never>?
-    var isShown: Bool { window?.isVisible == true }
 
     /// `rect` em coordenadas do AppKit. Com `seconds`, apaga sozinha depois desse tempo.
     func show(_ rect: CGRect, cornerRadius: CGFloat, for seconds: Double? = nil) {
         hideTask?.cancel()
         // A linha fica sobre a borda do alvo: a janela sobra um pouco para fora, para o brilho caber.
         let frame = rect.insetBy(dx: -GlowBorder.outset, dy: -GlowBorder.outset)
+        // Na contagem, só refaz a borda se o alvo mudou de lugar ou saiu da faixa do Organizador Visual.
+        if seconds == nil, window?.isVisible == true, window?.frame == frame { return }
         // Janela nova a cada vez: mover a antiga para uma tela de outra escala (1x → 2x) faz o AppKit
         // encaixá-la de volta na tela anterior, e a borda aparece no lugar errado.
         self.window?.orderOut(nil)

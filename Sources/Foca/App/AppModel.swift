@@ -291,6 +291,8 @@ final class AppModel {
                 // Cancelar a contagem é escolha da pessoa, não erro: só volta ao estado parado.
             } catch {
                 Usage.recordingFailed.post(error: error)
+                // O alerta modal bloqueia a tarefa que esconderia a contagem ao voltar para .idle.
+                stateChanged()
                 Dialogs.error(error, title: "Não foi possível gravar")
             }
         }
@@ -469,11 +471,13 @@ final class AppModel {
         case .countingDown(let n) where n > 0:
             cameraMirror.hide()
             countdownOverlay.show(n, on: displayID(for: currentTarget))
-            showCountdownBorder()
+            showBorder(currentTarget)
         case .warmingUp:
             cameraMirror.hide()
-            countdownOverlay.show(nil, on: displayID(for: currentTarget))
-            showCountdownBorder()
+            if session.config?.countdown == 0 {
+                countdownOverlay.show(nil, on: displayID(for: currentTarget))
+                if case .display = currentTarget { showBorder(currentTarget) }
+            }
         case .countingDown:
             cameraMirror.hide()
             countdownOverlay.hide()  // 0: a captura vai ligar e o número não pode entrar no vídeo
@@ -546,12 +550,6 @@ final class AppModel {
     func highlight(_ target: CaptureTarget?, for seconds: Double? = nil) {
         guard session.state == .idle, !starting else { return }  // começando, a borda é da contagem (`stateChanged`)
         showBorder(target, for: seconds)
-    }
-
-    /// Na contagem, a luz dá a volta no que vai ser gravado e some antes do primeiro quadro. Acende uma vez só:
-    /// uma janela nova a cada número faria a borda piscar.
-    private func showCountdownBorder() {
-        if !targetHighlight.isShown { showBorder(currentTarget) }
     }
 
     private func showBorder(_ target: CaptureTarget?, for seconds: Double? = nil) {

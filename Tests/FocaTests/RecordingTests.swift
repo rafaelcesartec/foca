@@ -709,3 +709,19 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     let plain = String(decoding: try JSONEncoder().encode(InputEvent(t: 3, x: 0.5, y: 0.5, kind: .key)), as: UTF8.self)
     #expect(!plain.contains("keyLabel") && !plain.contains("modifiers"))
 }
+
+@Test func contagemEsperaAJanelaMasComecaLogoNaTelaInteira() {
+    #expect(!RecordingConfig(target: .window(151)).startsCountdownDuringSetup)
+    #expect(RecordingConfig(target: .display(1)).startsCountdownDuringSetup)
+    #expect(RecordingConfig(target: .camera).startsCountdownDuringSetup)
+    #expect(!RecordingConfig(target: .display(1), countdown: 0).startsCountdownDuringSetup)
+}
+
+@Test func organizadorVisualDistingueAMiniaturaDeUmaJanelaPequena() {
+    let strip = CGRect(x: 16, y: 478, width: 148, height: 161)
+    #expect(StageManager.isThumbnail(strip, overlays: [strip]))
+    #expect(StageManager.isThumbnail(strip.insetBy(dx: 10, dy: 5), overlays: [strip]))
+    #expect(!StageManager.isThumbnail(strip, overlays: []))
+    #expect(!StageManager.isThumbnail(strip.offsetBy(dx: 80, dy: 0), overlays: [strip]))
+    #expect(!StageManager.isThumbnail(CGRect(x: 0, y: 32, width: 1275, height: 924), overlays: [strip]))
+}

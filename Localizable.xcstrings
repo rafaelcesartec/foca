@@ -23385,6 +23385,40 @@
         }
       }
     },
+    "Traga a janela escolhida para a frente no Organizador Visual e tente de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring the selected window to the front in Stage Manager and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trae la ventana seleccionada al frente en el Organizador Visual y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placez la fenêtre choisie au premier plan dans Stage Manager et réessayez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traga a janela escolhida para a frente no Organizador Visual e tente de novo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在台前调度中将所选窗口移到最前面，然后重试。"
+          }
+        }
+      }
+    },
     "Transcrevendo %lld%%…": {
       "localizations": {
         "en": {

@@ -38,7 +38,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         // Inclui janelas fora da tela para achar o próprio Foca mesmo se ele não tiver janela visível agora.
         // shortcut: só a câmera também pede a permissão de gravação de tela (o áudio do sistema e o microfone passam pelo
         // ScreenCaptureKit); a câmera sozinha, sem microfone, poderia gravar sem ela se isso incomodar.
-        let content = try await CaptureSources.shareableContent(onScreenOnly: false)
+        var content = try await CaptureSources.shareableContent(onScreenOnly: false)
         if config.target == .camera { return try cameraOnly(config, project: project, content: content, onInterrupted: onInterrupted) }
         let filter: SCContentFilter
         let rect: CGRect
@@ -54,9 +54,12 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
             rect = display.frame
         case .window(let id):
             guard !config.excludedWindows.contains(id),
-                  let window = content.windows.first(where: { $0.windowID == id }) else {
+                  let selected = content.windows.first(where: { $0.windowID == id }),
+                  selected.owningApplication?.bundleIdentifier != StageManager.bundleID else {
                 throw FocaError.message(String(localized: "A janela escolhida não está mais aberta."))
             }
+            let window: SCWindow
+            (window, content) = try await StageManager.restored(selected, in: content)
             filter = SCContentFilter(desktopIndependentWindow: window)
             rect = window.frame
             tracksWindow = true
