@@ -2,8 +2,8 @@
 id: apresentador
 title: Apresentador feito por IA
 summary: O agente escreve a narração por cena, e o vídeo do seu avatar entra no Foca já no tempo certo.
-status: próxima versão
-since:
+status: disponível
+since: 0.5.1
 order: 30
 ---
 

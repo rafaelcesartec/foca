@@ -119,18 +119,18 @@
 
   <section id="ia" class="secao">
     <div class="wrap">
-      <div><h2 data-i18n="home.ai.h2">Edit with Claude Code or Codex.</h2>
-      <p class="lead" data-i18n="home.ai.lead">Ask your agent for a vertical clip or a GIF. It runs Foca commands, and you can review the edits in the app.</p>
+      <div><h2 data-i18n="home.ai.h2">Ask for the tutorial. Your agent records and edits it.</h2>
+      <p class="lead" data-i18n="home.ai.lead">Claude Code or Codex picks the window, records the demo, checks what made it into the video and edits it with Foca commands. You watch it in the editor and change anything you want.</p>
       <div class="agentes">
         <span class="agente"><img src="/claude-code.svg" width="29" height="17" alt="">Claude Code</span>
         <span class="agente"><img src="/codex.svg" width="26" height="26" alt="">Codex</span>
       </div>
       </div>
       <div class="pares">
-        <div class="par"><q data-i18n="home.ai.q1">Cut the silences.</q><code>foca cut-silences last</code></div>
-        <div class="par"><q data-i18n="home.ai.q2">Make it vertical for Reels.</q><code>foca aspect last 9:16</code></div>
-        <div class="par"><q data-i18n="home.ai.q3">Make a GIF from 0:12 to 0:20.</q><code>foca export last demo.gif --start 12 --end 20</code></div>
-        <div class="par"><q data-i18n="home.ai.q4">Export it in 1080p.</q><code>foca export last ~/Desktop/video.mp4 --resolution 1080</code></div>
+        <div class="par"><q data-i18n="home.ai.q1">Record a tutorial of the report in the Chrome window.</q><code>foca record start --window 4821 --countdown 3</code></div>
+        <div class="par"><q data-i18n="home.ai.q2">Cut the silences.</q><code>foca cut-silences last</code></div>
+        <div class="par"><q data-i18n="home.ai.q3">Write the narration script.</q><code>foca narration last</code></div>
+        <div class="par"><q data-i18n="home.ai.q4">Put my avatar video at the start.</q><code>foca add-presenter last avatar.mp4 0</code></div>
       </div>
     </div>
   </section>

@@ -17,11 +17,8 @@ O Foca não tem IA própria. Ele entrega ao seu agente, o Claude Code ou o Codex
 
 ## Como funciona
 
-- Ao abrir, o Foca instala o comando `foca` no terminal e um guia (a skill) no Claude Code e no Codex, para o agente saber usar.
-<!-- próxima versão -->
-- Na primeira abertura, o Foca pergunta onde instalar a skill: no Claude Code ou na pasta que o Codex, o Antigravity e o Grok Build leem juntos.
+- Na primeira abertura, escolha onde instalar o guia do comando `foca` (a skill). As opções incluem o Claude Code e a pasta compartilhada por Codex, Antigravity e Grok Build.
 - O agente também cuida da biblioteca: busca, duplica, renomeia e manda projetos para o Lixo só com a sua confirmação. Ele muda os ajustes de gravação e salva estilos para os próximos vídeos.
-<!-- /próxima versão -->
 - Peça em linguagem comum: "corta os silêncios", "tira as gaguejadas", "deixa na vertical para o Reels", "faz um GIF de 0:12 a 0:20", "exporta em 1080p".
 - O agente corta, reordena, ajusta zooms, corrige a legenda, troca o fundo, cria um cursor ou um efeito de clique e muda qualquer ajuste do editor pelo nome.
 - Com a gravação aberta no editor, cada mudança aparece na hora e o **Desfazer** volta cada passo. O agente pode abrir a gravação, mover a agulha e selecionar o item de que está falando.

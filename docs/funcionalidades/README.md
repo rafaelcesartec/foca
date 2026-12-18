@@ -177,13 +177,13 @@ O vídeo abre já editado, com zoom e cursor suave, e você ajusta o resto numa 
 
 ### [Com a sua IA](ia/index.md)
 
-O Claude Code e o Codex <!-- próxima versão -->gravam, <!-- /próxima versão -->editam as suas gravações pelo comando foca, com as mesmas ferramentas do editor.
+O Claude Code e o Codex gravam e editam seus vídeos pelo comando foca, com as mesmas ferramentas do editor.
 
 | Funcionalidade | Em uma frase | Estado |
 |---|---|---|
 | [Edite com a sua IA](ia/agentes-de-ia.md) | O Claude Code e o Codex editam as suas gravações pelo comando foca, e você confere tudo no editor. | disponível |
-| [Sua IA grava a demonstração](ia/gravar-com-agente.md) | Peça o tutorial. O agente escolhe a janela, grava, confere o que entrou no vídeo e para quando termina. | próxima versão |
-| [Apresentador feito por IA](ia/apresentador.md) | O agente escreve a narração por cena, e o vídeo do seu avatar entra no Foca já no tempo certo. | próxima versão |
+| [Sua IA grava a demonstração](ia/gravar-com-agente.md) | Peça o tutorial. O agente escolhe a janela, grava, confere o que entrou no vídeo e para quando termina. | disponível |
+| [Apresentador feito por IA](ia/apresentador.md) | O agente escreve a narração por cena, e o vídeo do seu avatar entra no Foca já no tempo certo. | disponível |
 
 ### [O app](app/index.md)
 

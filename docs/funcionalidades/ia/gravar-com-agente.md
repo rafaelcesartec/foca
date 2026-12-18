@@ -2,8 +2,8 @@
 id: gravar-com-agente
 title: Sua IA grava a demonstração
 summary: Peça o tutorial. O agente escolhe a janela, grava, confere o que entrou no vídeo e para quando termina.
-status: próxima versão
-since:
+status: disponível
+since: 0.5.1
 order: 20
 ---
 
