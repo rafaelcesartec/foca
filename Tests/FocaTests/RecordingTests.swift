@@ -600,6 +600,19 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(!CaptureEngine.isNotificationCenter(bundleID: "com.apple.finder") && !CaptureEngine.isNotificationCenter(bundleID: nil))
 }
 
+@Test func qualidadeMaximaDaTelaPreservaSRGBEATransparencia() throws {
+    for alpha in [false, true] {
+        for maximum in [false, true] {
+            let settings = RecordingWriters.screenSettings(width: 1920, height: 1080, alpha: alpha, maximumQuality: maximum)
+            let compression = try #require(settings[AVVideoCompressionPropertiesKey] as? [String: Any])
+            let colors = try #require(settings[AVVideoColorPropertiesKey] as? [String: String])
+            #expect(settings[AVVideoCodecKey] as? AVVideoCodecType == (alpha ? .hevcWithAlpha : .hevc))
+            #expect(compression[AVVideoAverageBitRateKey] as? Int == (maximum ? 37_324_800 : 12_441_600))
+            #expect(colors[AVVideoTransferFunctionKey] == (maximum ? AVVideoTransferFunction_IEC_sRGB : AVVideoTransferFunction_ITU_R_709_2))
+        }
+    }
+}
+
 @Test func camera1080pGastaMaisBitrateQue720p() throws {
     func bitrate(_ w: Int, _ h: Int) throws -> Int {
         let compression = try #require(RecordingWriters.cameraSettings(width: w, height: h)[AVVideoCompressionPropertiesKey] as? [String: Any])
@@ -641,6 +654,7 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     _ = try await shortRecording(project, t0: t0)
     var manifest = PartialRecording(createdAt: Date(timeIntervalSince1970: 1_800_000_000), kind: .screen, pixelsPerPoint: 2,
                                     hasDesktop: true, displaySize: nil, start: t0)
+    manifest.maximumQuality = true
     manifest.marks = [RecordingMark(t: 0.1, text: "Abrir"), RecordingMark(t: 99, text: "Além do arquivo recuperado")]
     manifest.cursors = [CursorImage(id: "seta", width: 12, height: 16, hotspotX: 1, hotspotY: 1)]
     try project.save(manifest)
@@ -653,6 +667,7 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     let info = try project.loadInfo()
     #expect(info.duration > 0.2 && info.hasSystemAudio && info.hasMicrophone && info.hasCamera)
     #expect(info.createdAt == manifest.createdAt && info.cursors.map(\.id) == ["seta"])
+    #expect(info.maximumQuality)
     #expect(info.marks == [RecordingMark(t: 0.1, text: "Abrir")])
     #expect(Edits.initial(info: info, events: []).markers == [0.1])
     #expect(zip(try project.loadEvents().map(\.t), [0.5, 0.6]).allSatisfy { abs($0 - $1) < 1e-6 })

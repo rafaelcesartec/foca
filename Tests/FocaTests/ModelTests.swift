@@ -102,7 +102,7 @@ private func range(_ a: Double, _ b: Double) -> TimeRange { TimeRange(start: a, 
         {"createdAt":0,"duration":3,"pixelWidth":100,"pixelHeight":100,"pixelsPerPoint":2,
          "hasSystemAudio":false,"hasMicrophone":false,"hasCamera":false,"cursors":[]}
         """#.utf8))
-    #expect(old.hasDesktop && old.kind == nil && old.marks.isEmpty)
+    #expect(old.hasDesktop && old.kind == nil && old.marks.isEmpty && !old.maximumQuality)
     var screen = old
     screen.kind = .screen
     #expect(Edits.initial(info: screen, events: []).frame.spacing.isZero)  // a tela nasce inteira
@@ -177,6 +177,22 @@ private func range(_ a: Double, _ b: Double) -> TimeRange { TimeRange(start: a, 
     info.kind = .screen
     let edits = try project.loadEdits(info: info, events: [], style: nil, lastExport: nil, background: wallpaper)
     #expect(Style.foca(for: info, background: wallpaper).isApplied(to: edits, hasCamera: false))
+}
+
+@Test func qualidadeDaCapturaValeAteEscolherAQualidadeDoProjeto() throws {
+    let library = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: library) }
+    let project = try Project.create(in: library)
+    var recording = info(camera: false, microphone: false, kind: .screen)
+    var last = ExportSettings()
+    last.maximumQuality = true
+    #expect(try !project.loadEdits(info: recording, events: [], style: nil, lastExport: last).export.maximumQuality)
+    recording.maximumQuality = true
+    var edits = try project.loadEdits(info: recording, events: [], style: nil, lastExport: ExportSettings())
+    #expect(edits.export.maximumQuality)
+    edits.export.maximumQuality = false
+    try project.save(edits)
+    #expect(try !project.loadEdits(info: recording, events: [], style: nil, lastExport: last).export.maximumQuality)
 }
 
 @Test func gravacaoNovaAbreComAUltimaExportacaoEscolhida() throws {
@@ -1904,7 +1920,7 @@ func message(_ body: () throws -> Void) -> String {
     let empty = try JSONDecoder().decode(ExportSettings.self, from: Data("{}".utf8))
     #expect(empty == ExportSettings())
     #expect(empty.format == .mp4 && empty.resolution == .original && empty.fps == 60 && empty.codec == .hevc)  // o recomendado
-    #expect(empty.gif.loops)
+    #expect(empty.gif.loops && !empty.maximumQuality)
     // Um edits.json de antes do GIF e do Original só tinha estes três campos.
     let old = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"resolution":720,"fps":30,"codec":"hevc"}"#.utf8))
     #expect(old.resolution == .p720 && old.fps == 30 && old.codec == .hevc && old.format == .mp4 && old.gif == ExportSettings.GIFSettings())

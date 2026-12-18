@@ -520,15 +520,16 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
 
     /// Composição de vídeo para exportar: tamanho e fps próprios e uma cópia do estado atual, para
     /// mudanças no editor durante a exportação não entrarem no meio do arquivo.
-    func exportVideoComposition(size: CGSize, fps: Int) -> AVVideoComposition {
-        makeVideoComposition(size, fps: fps, state: RenderStateBox(state.current))
+    func exportVideoComposition(size: CGSize, fps: Int, maximumQuality: Bool = false) -> AVVideoComposition {
+        makeVideoComposition(size, fps: fps, state: RenderStateBox(state.current, maximumQuality: maximumQuality))
     }
 
     /// O quadro final no instante `t` do vídeo editado, no tamanho da exportação em `resolution`: o que o editor copia
     /// e o `foca frame` salva.
     func still(atEdited t: Double, resolution: Int) async throws -> CGImage {
         let generator = AVAssetImageGenerator(asset: composition)
-        generator.videoComposition = exportVideoComposition(size: outputSize(resolution: resolution), fps: 30)
+        generator.videoComposition = exportVideoComposition(size: outputSize(resolution: resolution), fps: 30,
+                                                            maximumQuality: state.current.maximumQuality)
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
         // No fim exato não há quadro: pega o último.
@@ -548,7 +549,8 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         video.renderSize = size
         video.frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(fps, 1)))
         video.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
-        video.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+        // A curva é a da captura, mesmo quando a pessoa escolhe outra qualidade para o MP4.
+        video.colorTransferFunction = info.maximumQuality ? AVVideoTransferFunction_IEC_sRGB : AVVideoTransferFunction_ITU_R_709_2
         video.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
         video.instructions = [RenderInstruction(timeRange: CMTimeRange(start: .zero, duration: composition.duration),
                                                 screenTrack: screenTrack, cameraTrack: cameraTrack, presenterTrack: presenterTrack, backgroundTrack: backgroundTrack,

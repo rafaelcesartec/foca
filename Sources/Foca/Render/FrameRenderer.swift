@@ -11,13 +11,13 @@ enum FrameRenderer {
     /// `edited`: o instante do vídeo editado, que move o orbe (ele não segue os cortes); sem ele, o da primeira vez
     /// que `time` aparece.
     static func image(screen: CIImage?, camera: CIImage?, at time: Double, size: CGSize, state: RenderState, shot: Shot? = nil,
-                      sampleKeys: Bool = false, background: CIImage? = nil, edited: Double? = nil) -> CIImage {
+                      sampleKeys: Bool = false, background: CIImage? = nil, edited: Double? = nil, maximumQuality: Bool? = nil) -> CIImage {
         var shot = shot ?? defaultShot(at: time, state: state)
         // Sem quadro da câmera, a tela no lugar dela, sem esticar.
         if shot == .camera, camera == nil { shot = .screen }
         let editedTime = edited ?? state.timeline.editedTime(time) ?? time
         var image = composed(screen: screen, camera: camera, at: time, size: size, state: state, shot: shot, background: background,
-                             orbTime: editedTime)
+                             orbTime: editedTime, maximumQuality: maximumQuality ?? state.maximumQuality)
         if let captions = state.captions, captions.visible {
             let lines = captions.lines(at: editedTime).filter { !$0.text.isEmpty }
             let layout = lines.isEmpty ? nil : state.scene(size, shot).layout
@@ -46,7 +46,7 @@ enum FrameRenderer {
 
     /// O quadro montado da gravação: fundo, tela, cursor e câmera, sem a legenda.
     private static func composed(screen: CIImage?, camera: CIImage?, at time: Double, size: CGSize, state: RenderState,
-                                 shot: Shot, background: CIImage?, orbTime: Double) -> CIImage {
+                                 shot: Shot, background: CIImage?, orbTime: Double, maximumQuality: Bool) -> CIImage {
         // O recorte da câmera vale em tudo: daqui em diante, ela é só a parte escolhida, e o rosto é procurado dentro dela.
         let crop = state.cameraStyle.crop
         let camera = camera.map { cropped($0, crop) }
@@ -100,8 +100,6 @@ enum FrameRenderer {
             return image
         }
         if let screen, screen.extent.width > 0 {
-            // A tela vai direto da gravação para a saída numa só transformação: o texto ampliado é
-            // reamostrado uma vez só.
             // O recorte tira os lados da tela gravada antes de ela entrar no quadro (a origem é embaixo).
             let crop = layout.crop, whole = screen.extent
             let shown = CGRect(x: whole.minX + crop.left * whole.width, y: whole.minY + crop.bottom * whole.height,
@@ -115,7 +113,8 @@ enum FrameRenderer {
             } ?? scene.mask.transformed(by: frameView)
             // Borda estendida antes de escalar: senão o último pixel se mistura com o transparente de fora e o fundo vaza.
             var content = MotionBlur.camera(Self.solid(screen).cropped(to: shown).clampedToExtent(), fit: fit, view: view,
-                                            from: shutter.0, to: shutter.1, size: size, unit: layout.unit)
+                                            from: shutter.0, to: shutter.1, size: size, unit: layout.unit,
+                                            maximumQuality: maximumQuality && state.info.kind != .camera)
             // Recortada: o cursor vai junto com a tela, para o recorte da área também cortá-lo.
             if cropped {
                 content = cursor(over: content, at: time, layout: layout, view: view, shutter: shutter, scale: pose.scale, state: state)

@@ -126,6 +126,8 @@ struct ExportPanel: View {
                 ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc,
                            recommended: ExportSettings.recommendedCodec == .hevc) { choose { $0.codec = .hevc } }
             }
+            InspectorSwitch(title: "Qualidade máxima", isOn: model.binding(\.export.maximumQuality))
+                .help("Reduz a compressão e aumenta o tamanho do MP4. Para preservar a nitidez, use a resolução Original.")
         }
     }
 

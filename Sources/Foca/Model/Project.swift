@@ -116,6 +116,8 @@ struct Project: Hashable, Identifiable, Sendable {
         if let background { edits.frame.background = background }
         if let style { edits.apply(style, hasCamera: info.hasCamera) }
         if let lastExport { edits.export = lastExport.fitting(originalShortSide: min(info.originalSize.width, info.originalSize.height)) }
+        // A qualidade inicial acompanha a captura, mesmo se o último MP4 foi de outro projeto.
+        edits.export.maximumQuality = info.maximumQuality
         if let still = loadStill() { edits.markStill(still) }
         return edits
     }
@@ -287,6 +289,7 @@ struct RecordingInfo: Codable, Equatable, Sendable {
     var displayPixelWidth: Int? = nil
     var displayPixelHeight: Int? = nil
     var marks: [RecordingMark] = []
+    var maximumQuality = false
 
     /// O tamanho do vídeo na proporção Original.
     var originalSize: CGSize {
@@ -322,6 +325,7 @@ extension RecordingInfo {
         kind = try c.decodeIfPresent(Kind.self, forKey: .kind)
         displayPixelWidth = try c.decodeIfPresent(Int.self, forKey: .displayPixelWidth)
         displayPixelHeight = try c.decodeIfPresent(Int.self, forKey: .displayPixelHeight)
+        maximumQuality = try c.decodeIfPresent(Bool.self, forKey: .maximumQuality) ?? false
         marks = try c.decodeIfPresent([RecordingMark].self, forKey: .marks) ?? []
     }
 }

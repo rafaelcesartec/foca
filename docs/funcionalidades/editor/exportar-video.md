@@ -23,6 +23,9 @@ O Foca exporta o vídeo com tudo o que você editou, em poucas escolhas claras. 
 - **Resolução**: **Original** (o tamanho da gravação, na proporção escolhida; o recomendado, com o texto nítido como na tela), **HD**, **Full HD**, **Quad HD** ou **4K**.
 - **Quadros por segundo**: 24, 30 ou 60 (padrão 60).
 - **Codificação**: **H.264**, que abre em qualquer lugar, ou **HEVC**, com arquivo menor.
+<!-- próxima versão -->
+- **Qualidade máxima** reduz a compressão e aumenta o arquivo. Quando a imagem da tela ou janela ultrapassa o tamanho original, o texto ganha nitidez aos poucos conforme o zoom se estabiliza. A opção começa ligada quando você gravou com ela. Para preservar detalhes, use a resolução **Original**.
+<!-- /próxima versão -->
 - Com legenda, escolha em **Arquivos**: **Vídeo**, **Vídeo + .srt** ou **Só o .srt**. A legenda ligada no editor sai desenhada no vídeo.
 - O cartão de exportação mostra o andamento e tem **Cancelar exportação**. No fim, oferece **Abrir**, **Finder** e **Copiar** o caminho.
 - A gravação aparece como **Exportado** no Início.

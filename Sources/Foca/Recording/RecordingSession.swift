@@ -183,6 +183,7 @@ struct RecordingConfig: Hashable, Sendable {
     var countdown = 3              // segundos antes de começar; 0 = direto
     var showsOwnApp = false        // as janelas do Foca aparecem no vídeo; muda no meio com `setShowsOwnApp`
     var showsMirror: Bool?
+    var maximumQuality = false
     var excludedWindows: Set<CGWindowID> = []  // fora do vídeo mesmo com `showsOwnApp` (ex.: espelho da câmera)
 
     var startsCountdownDuringSetup: Bool {
@@ -292,7 +293,7 @@ final class RecordingSession {
             let createdAt = Date.now
             partial = (created, PartialRecording(createdAt: createdAt, kind: made.kind, pixelsPerPoint: made.pixelsPerPoint,
                                                  hasDesktop: true, displaySize: made.displaySize,
-                                                 start: Self.hostNow().seconds))
+                                                 start: Self.hostNow().seconds, maximumQuality: config.maximumQuality))
             persistPartial()
             events.onNewCursor = { [weak self] cursors in
                 guard self?.id == mine else { return }
@@ -524,7 +525,7 @@ final class RecordingSession {
                            createdAt: active.createdAt, pixelsPerPoint: active.engine.pixelsPerPoint,
                            hasDesktop: true, kind: active.engine.kind,
                            displaySize: active.engine.displaySize, pausedViaMouse: manifest.pausedViaMouse,
-                           resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [])
+                           resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [], maximumQuality: manifest.maximumQuality ?? false)
             return active.project
         } catch {
             // Sem nenhum quadro não há o que guardar; com quadros a pasta fica, e `recoverInterrupted` tenta de novo ao abrir.
@@ -550,7 +551,7 @@ final class RecordingSession {
                 try await save(project, summary: summary, events: project.loadPartialEvents(), cursors: manifest.cursors,
                                createdAt: manifest.createdAt, pixelsPerPoint: manifest.pixelsPerPoint, hasDesktop: manifest.hasDesktop,
                                kind: manifest.kind, displaySize: manifest.displaySize, pausedViaMouse: manifest.pausedViaMouse,
-                               resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [])
+                               resumedViaMouse: manifest.resumedViaMouse, marks: manifest.marks ?? [], maximumQuality: manifest.maximumQuality ?? false)
                 recovered += 1
             } catch {
                 log.error("recuperar \(project.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -564,7 +565,8 @@ final class RecordingSession {
     nonisolated static func save(_ project: Project, summary: RecordingWriters.Summary, events: [InputEvent],
                                  cursors: [CursorImage], createdAt: Date, pixelsPerPoint: Double, hasDesktop: Bool,
                                  kind: RecordingInfo.Kind? = nil, displaySize: CGSize? = nil,
-                                 pausedViaMouse: [Bool] = [], resumedViaMouse: [Bool] = [], marks: [RecordingMark] = []) async throws {
+                                 pausedViaMouse: [Bool] = [], resumedViaMouse: [Bool] = [], marks: [RecordingMark] = [],
+                                 maximumQuality: Bool = false) async throws {
         guard let start = summary.start else {
             throw FocaError.message(String(localized: "Não foi possível salvar a gravação: \(summary.error ?? String(localized: "nenhum quadro da tela foi capturado"))."))
         }
@@ -586,7 +588,7 @@ final class RecordingSession {
             pixelsPerPoint: pixelsPerPoint, hasSystemAudio: summary.systemAudio, hasMicrophone: hasMicrophone,
             hasCamera: hasCamera, cursors: cursors, hasDesktop: hasDesktop, kind: kind,
             displayPixelWidth: displaySize.map { Int($0.width) }, displayPixelHeight: displaySize.map { Int($0.height) },
-            marks: marks.filter { $0.t >= 0 && $0.t < duration }))
+            marks: marks.filter { $0.t >= 0 && $0.t < duration }, maximumQuality: maximumQuality))
         try? FileManager.default.removeItem(at: project.partialEventsURL)
         try? FileManager.default.removeItem(at: project.partialInfoURL)
     }

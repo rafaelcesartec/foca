@@ -9,7 +9,7 @@ extension FocaCommand {
         Gravar pelo app
           record sources                       fontes disponíveis para o app
           record status                        estado, permissões do app, sessão, alvo, tempo e avisos
-          record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5]
+          record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5] [--maximum-quality on|off]
                        [--microphone ID] [--camera ID] [--system-audio on|off] [--show-foca on|off] [--mirror on|off]
                                                aguarda o primeiro quadro; por padrão só imagem e contagem zero
           record preview <sessão> <saída.png>  último quadro bruto aceito e seu tempo, sem substituir arquivo
@@ -24,7 +24,7 @@ extension FocaCommand {
           settings set <chave> <valor> [<chave> <valor>…]
                                                muda os padrões do painel e do atalho, sem alterar a tomada em curso
                                                countdown 0|3|5, lastTarget display:ID|window:ID, camera e microphone ID|default
-                                               recordsMac, cameraOn, microphoneOn, systemAudio, showsFoca, showsMirror e showsInDock on|off
+                                               recordsMac, cameraOn, microphoneOn, systemAudio, maximumQuality, showsFoca, showsMirror e showsInDock on|off
                                                appearance light|dark|system
 
         Narração e apresentador
@@ -165,7 +165,7 @@ extension FocaCommand {
         Título e exportação
           rename <gravação> <título>           dá um título no Início (vazio volta à data; a pasta não muda)
           export <gravação> <saída.mp4|saída.gif|saída.jxl> [--resolution original|720|1080|1440|2160] [--fps 24|30|60]
-                 [--codec h264|hevc] [--aspect auto|16:9|1:1|4:5|9:16]
+                 [--codec h264|hevc] [--maximum-quality on|off] [--aspect auto|16:9|1:1|4:5|9:16]
                  [--loop on|off]               GIF e JPEG XL animado: repete sem parar ou toca uma vez. Só o GIF mira em 10 MB.
                  [--start <s> --end <s>]       só o pedaço de <s> a <s>, no tempo do vídeo editado (foca timeline)
                                                a extensão da saída decide o formato; as opções valem só para esta

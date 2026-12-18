@@ -6,7 +6,12 @@ import Synchronization
 final class RenderStateBox: Sendable {
     private let value: Mutex<RenderState>
     private let sample = Mutex(false)
-    init(_ state: RenderState) { value = Mutex(state) }
+    // O MP4 pode ter uma escolha própria na CLI. A prévia segue as edições ao vivo.
+    let maximumQualityOverride: Bool?
+    init(_ state: RenderState, maximumQuality: Bool? = nil) {
+        value = Mutex(state)
+        maximumQualityOverride = maximumQuality
+    }
     /// Só o preview do editor: mostra a amostra das teclas no lugar das da gravação. A exportação monta outra caixa, sempre sem.
     var sampleKeys: Bool {
         get { sample.withLock { $0 } }
@@ -126,17 +131,19 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
             }
             let screen = protection?.sources[.screen] == false ? nil : frame(instruction.screenTrack)
             let background = frame(instruction.backgroundTrack), sourceTime = instruction.timeline.sourceTime(t)
-            var image = FrameRenderer.image(screen: screen, camera: camera, at: sourceTime, size: size, state: state,
-                                            shot: state.shot(atEdited: t), sampleKeys: sampleKeys, background: background, edited: t)
+            func render(_ screen: CIImage?, at time: Double, shot: Shot) -> CIImage {
+                FrameRenderer.image(screen: screen, camera: camera, at: time, size: size, state: state, shot: shot,
+                                    sampleKeys: sampleKeys, background: background, edited: t,
+                                    maximumQuality: instruction.state.maximumQualityOverride)
+            }
+            var image = render(screen, at: sourceTime, shot: state.shot(atEdited: t))
             // Transição: só a menos de meia duração da emenda mais próxima, com a transição dela.
             let seam = state.timeline.seam(near: t)
             let half = min(max(seam?.duration ?? 0, 0), TimeRange.longestTransition) / 2
             let inSeam = seam.map { $0.transition != .none && half > 0 && abs($0.offset) < half } == true
             // Troca de plano (só eu, só a tela, os dois): dissolver curto, a não ser que a emenda já esteja misturando.
             if protection == nil, !inSeam, let change = state.shotChange(near: t), abs(change.at - t) < Self.shotBlend {
-                let other = FrameRenderer.image(screen: screen, camera: camera, at: sourceTime, size: size,
-                                                state: state, shot: t < change.at ? change.after : change.before, sampleKeys: sampleKeys,
-                                                background: background, edited: t)
+                let other = render(screen, at: sourceTime, shot: t < change.at ? change.after : change.before)
                 let (from, to) = t < change.at ? (image, other) : (other, image)
                 image = from.applyingFilter("CIDissolveTransition", parameters: [
                     kCIInputTargetImageKey: to, kCIInputTimeKey: (t - change.at + Self.shotBlend) / (2 * Self.shotBlend),
@@ -151,8 +158,7 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                     let otherTime = seam.offset < 0 ? seam.start + seam.offset * seam.speedAfter : seam.end + seam.offset * seam.speedBefore
                     // O plano também é o do outro trecho, rente à emenda.
                     let otherShot = state.shot(atEdited: t - seam.offset + (seam.offset < 0 ? 1e-6 : -1e-6))
-                    other = FrameRenderer.image(screen: source, camera: camera, at: otherTime, size: size, state: state,
-                                                shot: otherShot, sampleKeys: sampleKeys, background: background, edited: t)
+                    other = render(source, at: otherTime, shot: otherShot)
                 }
                 image = SeamEffect.image(seam.transition, current: image, other: other, offset: seam.offset, half: half, size: size)
             }

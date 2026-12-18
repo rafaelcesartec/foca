@@ -146,6 +146,49 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
     #expect(MotionBlur.streak(image, by: CGVector(dx: 18, dy: 0), unit: layout.unit) !== image)
 }
 
+@Test func lanczosEntraComAAmpliacaoESaiQuandoComecaORastro() {
+    let unit = sampleLayout.unit, top = ZoomTuning.scales.lowerBound
+    #expect(MotionBlur.lanczosWeight(scale: 1, moved: 0, unit: unit) == 0)
+    #expect(MotionBlur.lanczosWeight(scale: 0.6, moved: 0, unit: unit) == 0)  // captura reduzida
+    #expect(abs(MotionBlur.lanczosWeight(scale: (1 + top) / 2, moved: 0, unit: unit) - 0.5) < 1e-9)
+    #expect(MotionBlur.lanczosWeight(scale: top, moved: 0, unit: unit) == 1)
+    #expect(MotionBlur.lanczosWeight(scale: 3, moved: 0, unit: unit) == 1)
+    #expect(abs(MotionBlur.lanczosWeight(scale: 3, moved: MotionBlur.threshold * unit / 2, unit: unit) - 0.5) < 1e-9)
+    #expect(MotionBlur.lanczosWeight(scale: 3, moved: MotionBlur.threshold * unit, unit: unit) == 0)
+}
+
+@Test func lanczosSoMudaABordaAmpliadaNaQualidadeMaxima() {
+    let white = CIImage(color: .white).cropped(to: CGRect(x: 100, y: 0, width: 100, height: 100))
+    let edge = white.composited(over: CIImage(color: .black).cropped(to: CGRect(x: 0, y: 0, width: 200, height: 100))).clampedToExtent()
+    let zoom = CGAffineTransform(a: 2, b: 0, c: 0, d: 2, tx: 30, ty: 20)
+    func row(_ image: CIImage) -> [Float] {
+        var rgba = [Float](repeating: 0, count: 4 * 40)
+        RenderContext.shared.render(image, toBitmap: &rgba, rowBytes: 16 * 40,
+                                    bounds: CGRect(x: 210, y: 120, width: 40, height: 1), format: .RGBAf, colorSpace: nil)
+        return rgba
+    }
+    func sample(_ image: CIImage, fit: CGAffineTransform = .identity, movement: Double = 0, maximum: Bool = true) -> [Float] {
+        let to = zoom.concatenating(CGAffineTransform(translationX: movement, y: 0))
+        return row(MotionBlur.camera(image, fit: fit, view: zoom, from: zoom, to: to, size: sampleLayout.output,
+                                     unit: sampleLayout.unit, maximumQuality: maximum))
+    }
+    let normal = row(edge.transformed(by: zoom))
+    let sharp = sample(edge)
+    #expect(sample(edge, maximum: false) == normal)
+    #expect(sample(edge, movement: MotionBlur.threshold) == normal)
+    #expect(sharp[19 * 4] < 0.5 && sharp[20 * 4] > 0.5)  // a borda continua em x = 230
+    #expect(zip(sharp, normal).contains { abs($0 - $1) > 0.01 })
+    let middle = sample(edge, movement: MotionBlur.threshold / 2)
+    #expect(middle.indices.allSatisfy { abs(middle[$0] - (sharp[$0] + normal[$0]) / 2) < 0.003 })
+    for scale in [0.4, 0.5] {  // mesmo a 2×, a tela ainda está reduzida ou em tamanho original
+        let fit = CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: 100 * (1 - scale), ty: 0)
+        #expect(sample(edge, fit: fit) == row(edge.transformed(by: fit.concatenating(zoom))))
+    }
+    let window = sample(white.composited(over: CIImage(color: .clear)))
+    #expect(window[3] == 0 && window.last == 1)
+    #expect(stride(from: 0, to: window.count, by: 4).allSatisfy { window[$0] >= 0 && window[$0] <= window[$0 + 3] + 0.001 })
+}
+
 @Test func cameraChegaAoAlvoDoZoom() {
     let camera = path([ZoomSegment(start: 1, end: 6, x: 0.5, y: 0.45, scale: 2)])
     let pose = camera.pose(at: 3)
@@ -2958,6 +3001,33 @@ private func framesFolder(_ name: String, _ frames: [String: Int], json: String?
     #expect(GIFFit.candidates(recordingShortSide: 1600) == GIFFit.options)
     #expect(GIFFit.candidates(recordingShortSide: 600).map(\.shortSide) == [600, 600, 480])  // "até": uma gravação de 600 não vira 720
     #expect(GIFFit.candidates(recordingShortSide: 400) == [GIFFit.Option(shortSide: 400, fps: 15), GIFFit.Option(shortSide: 400, fps: 10)])
+}
+
+@Test func qualidadeMaximaAumentaATaxaDoMP4SemMudarResolucaoOuFPS() {
+    let size = CGSize(width: 1920, height: 1080)
+    for codec in ExportSettings.Codec.allCases {
+        var settings = ExportSettings()
+        settings.codec = codec
+        let standard = Exporter.estimatedBytes(settings, size: size, duration: 10)
+        settings.maximumQuality = true
+        #expect(Exporter.estimatedBytes(settings, size: size, duration: 10) == 3 * standard)
+        #expect(settings.resolution == .original && settings.fps == 60)
+    }
+}
+
+@Test func curvaDaComposicaoSegueACapturaMesmoComOutraQualidadeDeSaida() async throws {
+    let (project, original) = try await syntheticProject(seconds: 0.5)
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    for maximum in [false, true] {
+        var info = original
+        info.maximumQuality = maximum
+        var edits = Edits.initial(info: info, events: [])
+        edits.export.maximumQuality = !maximum
+        let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+        let transfer = maximum ? AVVideoTransferFunction_IEC_sRGB : AVVideoTransferFunction_ITU_R_709_2
+        #expect(video.videoComposition.colorTransferFunction == transfer)
+        #expect(video.exportVideoComposition(size: info.originalSize, fps: 60).colorTransferFunction == transfer)
+    }
 }
 
 @Test func estimativaDoMP4SegueOBitrate() {

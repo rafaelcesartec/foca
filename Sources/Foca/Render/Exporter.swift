@@ -78,7 +78,7 @@ enum Exporter {
             videoTracks: try await composition.loadTracks(withMediaType: .video),
             videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
                             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()])
-        videoOutput.videoComposition = video.exportVideoComposition(size: size, fps: fps)
+        videoOutput.videoComposition = video.exportVideoComposition(size: size, fps: fps, maximumQuality: settings.maximumQuality)
         videoOutput.alwaysCopiesSampleData = false
         reader.add(videoOutput)
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings(settings, size: size, fps: fps))
@@ -246,7 +246,7 @@ enum Exporter {
     /// 1080p60 com H.264); HEVC chega na mesma qualidade com menos.
     static func bitrate(_ settings: ExportSettings, size: CGSize, fps: Int) -> Int {
         let bpp = settings.codec == .hevc ? 0.07 : 0.1
-        return Int(size.width * size.height * Double(fps) * bpp)
+        return Int(size.width * size.height * Double(fps) * bpp) * (settings.maximumQuality ? 3 : 1)
     }
 
     private static func videoSettings(_ settings: ExportSettings, size: CGSize, fps: Int) -> [String: Any] {

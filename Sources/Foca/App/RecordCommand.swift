@@ -8,22 +8,22 @@ enum RecordCommand {
         if args == ["status"] { self = .status; return }
         if args == ["sources"] { self = .sources; return }
         if args.first == "start" {
-            let usage = FocaError.message("Use: foca record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5] [--microphone ID] [--camera ID] [--system-audio on|off] [--show-foca on|off] [--mirror on|off]")
+            let usage = FocaError.message("Use: foca record start (--window ID | --display ID | --camera-only ID) [--countdown 0|3|5] [--maximum-quality on|off] [--microphone ID] [--camera ID] [--system-audio on|off] [--show-foca on|off] [--mirror on|off]")
             var options = [String: String]()
             var rest = args.dropFirst()
             while let key = rest.popFirst() {
-                guard ["--window", "--display", "--camera-only", "--countdown", "--microphone", "--camera", "--system-audio", "--show-foca", "--mirror"].contains(key),
+                guard ["--window", "--display", "--camera-only", "--countdown", "--microphone", "--camera", "--system-audio", "--show-foca", "--mirror", "--maximum-quality"].contains(key),
                       options[key] == nil, let value = rest.popFirst(), !value.isEmpty, !value.hasPrefix("--") else { throw usage }
                 options[key] = value
             }
             let targets = ["--window", "--display", "--camera-only"].filter { options[$0] != nil }
             guard targets.count == 1, let option = targets.first, let value = options[option],
                   let countdown = Int(options["--countdown"] ?? "0"), Settings.countdownOptions.contains(countdown),
-                  ["--system-audio", "--show-foca", "--mirror"].allSatisfy({ ["on", "off"].contains(options[$0] ?? "off") })
+                  ["--system-audio", "--show-foca", "--mirror", "--maximum-quality"].allSatisfy({ ["on", "off"].contains(options[$0] ?? "off") })
             else { throw usage }
             let target: CaptureTarget
             if option == "--camera-only" {
-                guard options["--camera"] == nil, options["--system-audio"] != "on" else { throw usage }
+                guard options["--camera"] == nil, options["--system-audio"] != "on", options["--maximum-quality"] != "on" else { throw usage }
                 target = .camera
             } else {
                 guard let id = UInt32(value), id > 0 else { throw usage }
@@ -33,7 +33,8 @@ enum RecordCommand {
             guard options["--mirror"] == nil || camera != nil, options["--show-foca"] == nil || option == "--display" else { throw usage }
             self = .start(RecordingConfig(target: target, systemAudio: options["--system-audio"] == "on",
                                           microphone: options["--microphone"], camera: camera, countdown: countdown,
-                                          showsOwnApp: options["--show-foca"] == "on", showsMirror: options["--mirror"].map { $0 == "on" }))
+                                          showsOwnApp: options["--show-foca"] == "on", showsMirror: options["--mirror"].map { $0 == "on" },
+                                          maximumQuality: options["--maximum-quality"] == "on"))
             return
         }
         let usage = FocaError.message("Use: foca record status | sources | start | preview <sessão> <saída.png> | mark <sessão> <texto> | pause, resume, stop ou cancel <sessão> [--discard]")
@@ -159,6 +160,7 @@ enum RecordCommand {
         report["elapsed"] = session.elapsed(at: .now)
         if let config = session.config {
             report["target"] = config.target.stored
+            report["maximumQuality"] = config.maximumQuality
             report["camera"] = config.camera
             report["microphone"] = config.microphone
             report["systemAudio"] = config.systemAudio

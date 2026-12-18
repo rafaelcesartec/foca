@@ -14509,6 +14509,40 @@
         }
       }
     },
+    "Mostrar janelas do Foca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Foca windows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar ventanas de Foca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les fenêtres de Foca"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar janelas do Foca"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Foca 窗口"
+          }
+        }
+      }
+    },
     "Mostrar o Foca no Dock": {
       "localizations": {
         "en": {
@@ -21229,6 +21263,74 @@
         }
       }
     },
+    "Qualidade máxima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum quality"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad máxima"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualité maximale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualidade máxima"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高画质"
+          }
+        }
+      }
+    },
+    "Preserva mais detalhes da tela ou janela. A gravação e o MP4 ocupam mais espaço.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preserves more detail on the screen or in the window. The recording and MP4 take up more space."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva más detalles de la pantalla o ventana. La grabación y el MP4 ocupan más espacio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préserve davantage de détails à l’écran ou dans la fenêtre. L’enregistrement et le MP4 prennent plus de place."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preserva mais detalhes da tela ou janela. A gravação e o MP4 ocupam mais espaço."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留更多屏幕或窗口细节。录制文件和 MP4 会占用更多空间。"
+          }
+        }
+      }
+    },
     "Quadros por segundo": {
       "localizations": {
         "en": {
@@ -21449,6 +21551,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "重置"
+          }
+        }
+      }
+    },
+    "Reduz a compressão e aumenta o tamanho do MP4. Para preservar a nitidez, use a resolução Original.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses less compression and creates a larger MP4. For sharp text, use the original resolution."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce la compresión y aumenta el tamaño del MP4. Para conservar la nitidez, usa la resolución Original."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduit la compression et augmente la taille du MP4. Pour préserver la netteté, utilisez la résolution d’origine."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduz a compressão e aumenta o tamanho do MP4. Para preservar a nitidez, use a resolução Original."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降低压缩率，生成更大的 MP4 文件。使用原始分辨率可保持画面清晰。"
           }
         }
       }

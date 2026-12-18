@@ -106,7 +106,7 @@ enum FocaCommand {
             let size = RenderLayout.outputSize(edits.export, aspect: edits.frame.aspect, original: info.originalSize)
             // O tamanho e o fps do vídeo exportado: uma animação feita assim encaixa 1:1. O GIF não tem: o `GIFFit` escolhe ao exportar.
             var exported: [String: Any] = ["format": edits.export.format.rawValue]
-            if edits.export.format == .mp4 { exported.merge(["width": Int(size.width), "height": Int(size.height), "fps": edits.export.fps]) { $1 } }
+            if edits.export.format == .mp4 { exported.merge(["width": Int(size.width), "height": Int(size.height), "fps": edits.export.fps, "maximumQuality": edits.export.maximumQuality]) { $1 } }
             let edited: [String: Any] = ["duration": Timeline(keep: edits.keep).duration, "clips": edits.keep.count,
                                          "zooms": edits.zoom.count, "aspect": edits.frame.aspect.rawValue, "denoise": edits.audio.denoise,
                                          "normalize": edits.audio.normalize,
@@ -114,7 +114,7 @@ enum FocaCommand {
                                          "zoomScale": edits.zoomScale]
             output(entryFields(project.loadEntry()).merging(["name": project.name, "folder": project.folder.path, "duration": info.duration,
                     "size": [info.pixelWidth, info.pixelHeight], "camera": info.hasCamera, "microphone": info.hasMicrophone,
-                    "systemAudio": info.hasSystemAudio, "events": events.count,
+                    "systemAudio": info.hasSystemAudio, "maximumQuality": info.maximumQuality, "events": events.count,
                     "edited": edited.merging(sources(edits)) { $1 },
                     "output": exported,
                     "editsFile": project.editsURL.path]) { $1 })
@@ -724,6 +724,12 @@ enum FocaCommand {
                 guard let value = Int(raw), ExportSettings.fpsChoices.contains(value) else { throw FocaError.message("--fps é 24, 30 ou 60.") }
                 settings.fps = value
             }
+            if let raw = try option("--maximum-quality", in: rest) {
+                guard format == .mp4, ["on", "off"].contains(raw) else {
+                    throw FocaError.message("Use --maximum-quality on ou off na exportação em MP4.")
+                }
+                settings.maximumQuality = raw == "on"
+            }
             if let raw = try option("--codec", in: rest) {
                 guard let value = ExportSettings.Codec(rawValue: raw) else { throw FocaError.message("--codec é h264 ou hevc.") }
                 settings.codec = value
@@ -747,6 +753,7 @@ enum FocaCommand {
             var result: [String: Any] = ["captions": shown ?? NSNull(), "aspect": edits.frame.aspect.rawValue, "format": format.rawValue,
                                          "file": url.path, "duration": Timeline(keep: edits.keep).duration]
             if let from, let to { (result["start"], result["end"]) = (Double(from), Double(to)) }
+            if format == .mp4 { result["maximumQuality"] = settings.maximumQuality }
             if format == .jxl {
                 let option = JXLWriter.option(for: video)
                 result["jxl"] = ["shortSide": option.shortSide, "fps": option.fps,

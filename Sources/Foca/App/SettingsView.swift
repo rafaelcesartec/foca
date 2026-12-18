@@ -3,6 +3,7 @@ import SwiftUI
 /// Janela de Ajustes (⌘,): preferências que valem para todas as gravações.
 struct SettingsView: View {
     let model: AppModel
+    @AppStorage(SettingsKey.maximumQuality) private var maximumQuality = false
     @AppStorage(SettingsKey.showsFoca) private var showsFoca = false
     @AppStorage(SettingsKey.showsInDock) private var showsInDock = true
     @AppStorage(SettingsKey.countdown) private var countdown = Settings.defaultCountdown
@@ -63,6 +64,11 @@ struct SettingsView: View {
             Section("Gravação") {
                 Picker("Contagem regressiva", selection: $countdown) {
                     ForEach(Settings.countdownOptions, id: \.self) { Text($0 == 0 ? "Sem contagem" : "\($0) segundos").tag($0) }
+                }
+                .clickable()
+                Toggle(isOn: $maximumQuality) {
+                    Text("Qualidade máxima")
+                    Text("Preserva mais detalhes da tela ou janela. A gravação e o MP4 ocupam mais espaço.")
                 }
                 .clickable()
                 Toggle("Mostrar a prévia da câmera ao gravar",

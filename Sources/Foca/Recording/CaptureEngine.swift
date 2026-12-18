@@ -160,7 +160,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         self.onInterrupted = onInterrupted
         self.displayFilter = displayFilter
         writers = try RecordingWriters(project: project, width: width, height: height, alpha: tracksWindow,
-                                       systemAudio: config.systemAudio, queue: queue)
+                                       maximumQuality: config.maximumQuality, systemAudio: config.systemAudio, queue: queue)
         super.init()
         // O escritor da tela caiu no meio: segue o mesmo caminho do stream que cai, que salva o que existe.
         writers.onFailure = { message in Task { @MainActor in onInterrupted(message) } }

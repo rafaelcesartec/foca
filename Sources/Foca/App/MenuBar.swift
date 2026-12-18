@@ -13,6 +13,8 @@ struct MenuContent: View {
     @AppStorage(SettingsKey.microphoneOn) private var microphoneOn = false
     @AppStorage(SettingsKey.lastTarget) private var lastTarget = ""
     @AppStorage(SettingsKey.countdown) private var countdown = Settings.defaultCountdown
+    @AppStorage(SettingsKey.maximumQuality) private var maximumQuality = false
+    @AppStorage(SettingsKey.showsFoca) private var showsFoca = false
     private let screenAccess = CGPreflightScreenCaptureAccess()
     @State private var contentHeight: CGFloat = 0
     @State private var picking: SourcePickerView.Kind?
@@ -128,22 +130,36 @@ struct MenuContent: View {
             }
             VStack(spacing: 0) {
                 if hasCamera {
-                    DeviceRow(title: "Câmera", symbol: "video.fill", color: .blue, devices: model.sources.cameras,
+                    OptionRow(title: "Câmera", symbol: "video.fill", color: .blue, devices: model.sources.cameras,
                               selection: $camera, isOn: Binding(get: { active.camera }, set: { set(.camera, $0) }))
                 }
                 if !model.sources.microphones.isEmpty {
                     if hasCamera { divider }
-                    DeviceRow(title: "Microfone", symbol: "mic.fill", color: .purple, devices: model.sources.microphones,
+                    OptionRow(title: "Microfone", symbol: "mic.fill", color: .purple, devices: model.sources.microphones,
                               selection: $microphone, isOn: $microphoneOn)
                 }
                 if active.mac {
                     if hasCamera || !model.sources.microphones.isEmpty { divider }
-                    DeviceRow(title: "Som do Mac", symbol: "speaker.wave.2.fill", color: .teal,
-                              devices: [], selection: .constant(""), isOn: $systemAudio)
+                    OptionRow(title: "Som do Mac", symbol: "speaker.wave.2.fill", color: .teal, isOn: $systemAudio)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 2)
             .background(Design.Surface.card, in: Design.shape(Design.Radius.card))
+
+            if screenAccess && active.mac {
+                VStack(spacing: 0) {
+                    OptionRow(title: "Qualidade máxima", symbol: "sparkles", color: .orange, isOn: $maximumQuality)
+                        .help("Preserva mais detalhes da tela ou janela. A gravação e o MP4 ocupam mais espaço.")
+                    if selected.isDisplay {
+                        divider
+                        OptionRow(title: "Mostrar janelas do Foca", symbol: "macwindow.on.rectangle", color: .indigo,
+                                  isOn: $showsFoca)
+                            .help("Mostrar as janelas do Foca na gravação")
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 2)
+                .background(Design.Surface.card, in: Design.shape(Design.Radius.card))
+            }
 
             Button {
                 dismiss()
@@ -254,12 +270,12 @@ struct MenuContent: View {
     }
 }
 
-private struct DeviceRow: View {
+private struct OptionRow: View {
     let title: LocalizedStringResource
     let symbol: String
     let color: Color
-    let devices: [CaptureSources.Device]
-    @Binding var selection: String
+    var devices: [CaptureSources.Device] = []
+    var selection: Binding<String> = .constant("")
     @Binding var isOn: Bool
 
     var body: some View {
@@ -270,9 +286,9 @@ private struct DeviceRow: View {
                 .frame(width: 29, height: 29)
                 .background(isOn ? color.gradient : Color.secondary.gradient, in: Design.shape(8))
                 .accessibilityHidden(true)
-            if isOn, let current = Settings.device(selection, in: devices) {
+            if isOn, let current = Settings.device(selection.wrappedValue, in: devices) {
                 Menu {
-                    Picker(title, selection: Binding(get: { current }, set: { selection = $0 })) {
+                    Picker(title, selection: Binding(get: { current }, set: { selection.wrappedValue = $0 })) {
                         ForEach(devices) { Text(verbatim: $0.name).tag($0.id) }
                     }
                     .pickerStyle(.inline).labelsHidden()

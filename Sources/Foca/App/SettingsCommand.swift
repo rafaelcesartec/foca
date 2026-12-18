@@ -8,6 +8,7 @@ enum SettingsCommand {
         }
         return [
             SettingsKey.countdown: defaults.object(forKey: SettingsKey.countdown) as? Int ?? Settings.defaultCountdown,
+            SettingsKey.maximumQuality: defaults.bool(forKey: SettingsKey.maximumQuality),
             SettingsKey.showsFoca: defaults.bool(forKey: SettingsKey.showsFoca),
             SettingsKey.showsMirror: flag(SettingsKey.showsMirror, Settings.defaultShowsMirror),
             SettingsKey.systemAudio: flag(SettingsKey.systemAudio, Settings.defaultSystemAudio),
@@ -48,7 +49,7 @@ enum SettingsCommand {
                 guard let target = CaptureTarget(stored: value) else { throw FocaError.message("Use display:ID ou window:ID.") }
                 try RecordCommand.validate(RecordingConfig(target: target), sources: sources)
                 values[key] = target.stored
-            case SettingsKey.systemAudio, SettingsKey.showsMirror, SettingsKey.showsFoca, SettingsKey.showsInDock,
+            case SettingsKey.maximumQuality, SettingsKey.systemAudio, SettingsKey.showsMirror, SettingsKey.showsFoca, SettingsKey.showsInDock,
                  SettingsKey.recordsMac, SettingsKey.cameraOn, SettingsKey.microphoneOn:
                 guard ["on", "off"].contains(value) else { throw FocaError.message("Use on ou off para \(key).") }
                 values[key] = value == "on"

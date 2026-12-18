@@ -17,17 +17,40 @@ enum MotionBlur {
         min(max(moved - threshold * unit, 0), cap * unit)
     }
 
+    // De 1× a 1,25× entra aos poucos e, quando começa o rastro, já saiu por completo.
+    static func lanczosWeight(scale: Double, moved: Double, unit: Double) -> Double {
+        let enlargement = min(1, max(0, (scale - 1) / (ZoomTuning.scales.lowerBound - 1)))
+        return enlargement * max(0, 1 - moved / (threshold * unit))
+    }
+
     /// A tela gravada (`screen`, já com a borda estendida) posta por `fit` e ampliada por `view`, borrada pelo caminho da
     /// câmera: `from` e `to` são a cena no começo e no fim do obturador. É a média de cópias em posições da câmera entre
     /// os dois: exata no zoom e no deslize juntos, e mais leve que o `CIZoomBlur` (em 4K, até ~3 ms contra ~13 ms por quadro).
     static func camera(_ screen: CIImage, fit: CGAffineTransform, view: CGAffineTransform, from: CGAffineTransform,
-                       to: CGAffineTransform, size: CGSize, unit: Double) -> CIImage {
+                       to: CGAffineTransform, size: CGSize, unit: Double, maximumQuality: Bool = false) -> CIImage {
         // Com escala e deslize, o ponto que mais anda é um canto do quadro.
         let move = from.inverted().concatenating(to)
         let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
         let moved = corners.map { hypot($0.applying(move).x - $0.x, $0.applying(move).y - $0.y) }.max() ?? 0
         let drawn = length(moved, unit: unit)
-        guard drawn > 0 else { return screen.transformed(by: fit.concatenating(view)) }
+        guard drawn > 0 else {
+            let transform = fit.concatenating(view)
+            let scale = min(transform.a, transform.d)
+            let weight = maximumQuality ? lanczosWeight(scale: scale, moved: moved, unit: unit) : 0
+            guard weight > 0 else { return screen.transformed(by: transform) }
+            // Em luz linear, o Lanczos deixa um contorno escuro nas letras claras.
+            let enlarged = screen.applyingFilter("CILinearToSRGBToneCurve")
+                .applyingFilter("CILanczosScaleTransform", parameters: [
+                    kCIInputScaleKey: transform.d, kCIInputAspectRatioKey: transform.a / transform.d,
+                ])
+                .transformed(by: CGAffineTransform(translationX: transform.tx, y: transform.ty))
+                .applyingFilter("CIColorClamp")
+                .applyingFilter("CISRGBToneCurveToLinear")
+            if weight >= 1 { return enlarged }
+            return screen.transformed(by: transform).applyingFilter("CIDissolveTransition", parameters: [
+                kCIInputTargetImageKey: enlarged, kCIInputTimeKey: weight,
+            ])
+        }
         // Uma cópia a cada 2 pixels (a cada 1080) do rastro: com o peso em triângulo, mais juntas não muda o que se vê.
         let count = Int((drawn / (2 * unit)).rounded(.up)) + 1
         let spread = drawn / moved  // o pedaço do obturador que o rastro cobre, em volta do instante do quadro

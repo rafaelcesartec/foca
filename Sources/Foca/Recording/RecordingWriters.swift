@@ -43,15 +43,15 @@ final class RecordingWriters: @unchecked Sendable {
     private var heldFrame: CMSampleBuffer?  // o quadro mais novo da tela que caiu numa pausa
 
     /// Sem `width` e `height`, o vídeo da tela só é criado no primeiro quadro (gravação só da câmera).
-    init(project: Project, width: Int?, height: Int?, alpha: Bool = false, systemAudio: Bool, queue: DispatchQueue) throws {
+    init(project: Project, width: Int?, height: Int?, alpha: Bool = false, maximumQuality: Bool = false, systemAudio: Bool, queue: DispatchQueue) throws {
         self.project = project
         self.queue = queue
         hasAudioTrack = systemAudio
-        if let width, let height { try openScreen(width: width, height: height, alpha: alpha) }
+        if let width, let height { try openScreen(width: width, height: height, alpha: alpha, maximumQuality: maximumQuality) }
     }
 
-    private func openScreen(width: Int, height: Int, alpha: Bool) throws {
-        var inputs = [AVAssetWriterInput(mediaType: .video, outputSettings: Self.screenSettings(width: width, height: height, alpha: alpha))]
+    private func openScreen(width: Int, height: Int, alpha: Bool, maximumQuality: Bool = false) throws {
+        var inputs = [AVAssetWriterInput(mediaType: .video, outputSettings: Self.screenSettings(width: width, height: height, alpha: alpha, maximumQuality: maximumQuality))]
         if hasAudioTrack {
             inputs.append(AVAssetWriterInput(mediaType: .audio, outputSettings: Self.aacSettings(sampleRate: 48_000, channels: 2)))
         }
@@ -308,9 +308,12 @@ final class RecordingWriters: @unchecked Sendable {
 
     /// HEVC no codificador de hardware. ~0,1 bit por pixel a 60 fps deixa texto nítido; tela parada gasta bem menos.
     /// Com `alpha`, HEVC com transparência (o lugar do papel de parede), também por hardware.
-    static func screenSettings(width: Int, height: Int, alpha: Bool = false) -> [String: Any] {
+    static func screenSettings(width: Int, height: Int, alpha: Bool = false, maximumQuality: Bool = false) -> [String: Any] {
+        var colors = colorProperties
+        // O ScreenCaptureKit entrega a tela em sRGB. Conservar a curva evita alterar os tons nas bordas das letras.
+        if maximumQuality { colors[AVVideoTransferFunctionKey] = AVVideoTransferFunction_IEC_sRGB }
         var compression: [String: Any] = [
-            AVVideoAverageBitRateKey: max(width * height * 6, 2_000_000),
+            AVVideoAverageBitRateKey: max(width * height * 6, 2_000_000) * (maximumQuality ? 3 : 1),
             AVVideoExpectedSourceFrameRateKey: 60,
             AVVideoMaxKeyFrameIntervalDurationKey: 2,
             AVVideoAllowFrameReorderingKey: false,  // menos latência no codificador em tempo real
@@ -322,7 +325,7 @@ final class RecordingWriters: @unchecked Sendable {
             AVVideoHeightKey: height,
             AVVideoEncoderSpecificationKey: [kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder as String: true],
             AVVideoCompressionPropertiesKey: compression,
-            AVVideoColorPropertiesKey: colorProperties,
+            AVVideoColorPropertiesKey: colors,
         ]
     }
 

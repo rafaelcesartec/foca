@@ -11,6 +11,7 @@ enum Shot: Sendable { case screen, bubble, split, camera, orb }
 final class RenderState: Sendable {
     let info: RecordingInfo
     let source: CGSize
+    let maximumQuality: Bool
     let frame: FrameStyle
     let cursorStyle: CursorStyle
     let cameraStyle: CameraStyle
@@ -59,6 +60,7 @@ final class RenderState: Sendable {
         self.face = face
         self.voice = voice
         source = CGSize(width: info.pixelWidth, height: info.pixelHeight)
+        maximumQuality = edits.export.format == .mp4 && edits.export.maximumQuality
         let frame = edits.frame
         self.frame = frame
         cursorStyle = edits.cursor

@@ -103,6 +103,7 @@ private let secondary = CGRect(x: 1440, y: -180, width: 1920, height: 1080)
     // Sem nada salvo: os padrões.
     let fresh = Settings.config(for: .display(1), sources: sources, defaults: defaults)
     #expect(fresh.systemAudio && fresh.countdown == 3 && fresh.microphone == nil && fresh.camera == nil)
+    #expect(!fresh.maximumQuality)
     #expect(!fresh.showsOwnApp)  // o Foca fica fora do vídeo até a pessoa pedir
 
     defaults.set(false, forKey: SettingsKey.systemAudio)
@@ -110,14 +111,22 @@ private let secondary = CGRect(x: 1440, y: -180, width: 1920, height: 1080)
     defaults.set(true, forKey: SettingsKey.microphoneOn)
     defaults.set("cam-que-sumiu", forKey: SettingsKey.camera)
     defaults.set(true, forKey: SettingsKey.cameraOn)
+    defaults.set(true, forKey: SettingsKey.maximumQuality)
     defaults.set(5, forKey: SettingsKey.countdown)
     defaults.set(true, forKey: SettingsKey.showsFoca)
     let config = Settings.config(for: .display(1), sources: sources, defaults: defaults)
     #expect(!config.systemAudio)
     #expect(config.microphone == "mic1")
     #expect(config.camera == "cam1")  // dispositivo desconectado: o primeiro da lista
+    #expect(config.maximumQuality)
     #expect(config.countdown == 5)
     #expect(config.showsOwnApp)
+    let window = Settings.config(for: .window(42), sources: sources, defaults: defaults)
+    #expect(window.maximumQuality && !window.showsOwnApp)
+    defaults.set(false, forKey: SettingsKey.recordsMac)
+    let camera = Settings.config(for: .display(1), sources: sources, defaults: defaults)
+    #expect(camera.target == .camera && !camera.maximumQuality && !camera.showsOwnApp)
+    #expect(defaults.bool(forKey: SettingsKey.maximumQuality) && defaults.bool(forKey: SettingsKey.showsFoca))
 }
 
 @Test func setasAndamNaGradeDaBiblioteca() {
@@ -978,6 +987,20 @@ private func failure(_ body: () throws -> Any) -> String {
     let screens = CaptureSources(displays: [.init(id: 42, name: "Monitor", width: 800, height: 600)])
     #expect(throws: FocaError.self) { try RecordCommand.validate(config, sources: screens) }
     try RecordCommand.validate(config, sources: .init(windows: [.init(id: 42, app: "Code", title: "Demo")]))
+}
+
+@Test func qualidadeMaximaDoAgenteValeParaTelaEJanela() throws {
+    for target in ["--display", "--window"] {
+        guard case .start(let config) = try RecordCommand(["start", target, "42", "--maximum-quality", "on"]) else {
+            Issue.record("Esperava uma gravação")
+            return
+        }
+        #expect(config.maximumQuality)
+    }
+    #expect(throws: FocaError.self) { try RecordCommand(["start", "--window", "42", "--maximum-quality", "talvez"]) }
+    #expect(throws: FocaError.self) { try RecordCommand(["start", "--camera-only", "cam", "--maximum-quality", "on"]) }
+    let values = try SettingsCommand.changes(["set", "maximumQuality", "on"], sources: .init())
+    #expect(values[SettingsKey.maximumQuality] as? Bool == true)
 }
 
 @Test func gravacaoPeloComandoExigeOsDispositivosExatos() throws {

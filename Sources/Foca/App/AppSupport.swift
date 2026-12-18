@@ -15,6 +15,7 @@ enum SettingsKey {
     static let microphoneOn = "microphoneOn"      // idem, para `microphone`
     static let recordingsFolder = "recordingsFolder"  // caminho da pasta das gravações; sem ele, Filmes/Foca
     static let countdown = "countdown"
+    static let maximumQuality = "maximumQuality"
     static let lastTarget = "lastTarget"
     static let confirmTrash = "confirmTrash"  // perguntar antes de mover uma gravação para o Lixo
     static let showsFoca = "showsFoca"        // as janelas do Foca aparecem no vídeo
@@ -154,13 +155,19 @@ enum Settings {
                 ? device(defaults.string(forKey: SettingsKey.microphone) ?? "", in: sources.microphones) : nil,
             camera: on.camera ? device(defaults.string(forKey: SettingsKey.camera) ?? "", in: sources.cameras) : nil,
             countdown: defaults.object(forKey: SettingsKey.countdown) as? Int ?? defaultCountdown,
-            showsOwnApp: defaults.bool(forKey: SettingsKey.showsFoca),
+            showsOwnApp: on.mac && target.isDisplay && defaults.bool(forKey: SettingsKey.showsFoca),
+            maximumQuality: on.mac && defaults.bool(forKey: SettingsKey.maximumQuality),
             excludedWindows: excludedWindows
         )
     }
 }
 
 extension CaptureTarget {
+    var isDisplay: Bool {
+        if case .display = self { return true }
+        return false
+    }
+
     /// A mesma área valida a fonte antes de gravar e posiciona o contorno.
     var bounds: CGRect? {
         switch self {
