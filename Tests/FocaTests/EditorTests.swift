@@ -2323,6 +2323,16 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
 }
 
 @MainActor
+@Test func menuDoTrechoDizSePoeOuTiraOMarcadorDaAgulha() {
+    let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
+    model.edits = Edits(keep: [range(0, 10)], zoom: [])
+    func titles() -> [String] { model.contextMenu(for: .clip(0))?.items.map(\.title) ?? [] }
+    #expect(titles().contains("Adicionar marcador na agulha"))
+    model.toggleMarker()
+    #expect(titles().contains("Remover marcador da agulha") && !titles().contains("Adicionar marcador na agulha"))
+}
+
+@MainActor
 @Test func botaoDireitoForaDaSelecaoTrocaEDentroMantem() {
     let model = EditorModel(project: Project(folder: URL(filePath: "/nao/existe.foca")))
     model.edits = Edits(keep: [range(0, 4), range(4, 10)], zoom: [])

@@ -108,7 +108,10 @@ extension EditorModel {
             // O ⌘D vale para trecho, zoom, frase e áudio: o botão direito oferece o mesmo, no clicado ou nos escolhidos.
             return MenuAction(String(localized: "Duplicar"), shortcut: shortcut) { self.contextClick(item); self.duplicateSelection() }
         case .marker:
-            return MenuAction(String(localized: EditorShortcut.marker.title), shortcut: shortcut) { self.toggleMarker() }
+            // O rótulo diz onde: o clique foi num ponto da faixa, mas o marcador vai na agulha, que é onde se vê o quadro.
+            let exists = edits.editedMarker(near: clock.time, tolerance: frameDuration / 2) != nil
+            return MenuAction(exists ? String(localized: "Remover marcador da agulha") : String(localized: "Adicionar marcador na agulha"),
+                              shortcut: shortcut) { self.toggleMarker() }
         case .speed(let current):
             return submenu(String(localized: "Velocidade"), TimeRange.speeds.map { speed in
                 MenuAction(formatSpeed(speed), checked: speed == current) { self.setSpeed(speed, clips: self.clipTargets(clip)) }
