@@ -33,8 +33,14 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     init(area: CaptureArea) {
         self.area = area
-        target = area.window.map { AXUIElementCreateApplication($0.pid) } ?? AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(target, 0.1)  // um app travado não segura a gravação
+        target = area.window.map { Self.application($0.pid) } ?? AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(target, 0.1)
+    }
+
+    private static func application(_ pid: pid_t) -> AXUIElement {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.1)  // um app travado não segura a gravação
+        return app
     }
 
     @MainActor
@@ -69,7 +75,10 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
     /// thread principal, para um app lento não atrasar a gravação; `own` (clique numa janela do Foca), na principal.
     /// Com `menu` (botão direito, ⌃-clique), também o menu de contexto que o clique abriu, lido quando ele já está na tela.
     @MainActor
-    func identify(at point: CGPoint, t: Double, own: Bool, menu: Bool = false) {
+    func identify(at point: CGPoint, t: Double, pid: pid_t, menu: Bool = false) {
+        let own = pid == getpid()
+        // Fora da principal, pergunta só ao app do clique: no sistema todo, um ponto sobre uma janela do Foca roda o
+        // hitTest dela nesta fila e derruba o app (FOCA-6).
         if menu {
             for delay in [0.25, 0.6] {  // o menu leva um instante para aparecer; um app lento, mais
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -77,7 +86,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
                         let rect = self.menu(near: point)
                         self.queue.async { self.storeMenu(rect, t: t) }
                     } else {
-                        self.queue.async { self.storeMenu(self.menu(near: point), t: t) }
+                        self.queue.async { self.storeMenu(self.menu(near: point, in: Self.application(pid)), t: t) }
                     }
                 }
             }
@@ -89,7 +98,7 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
             }
         } else {
             queue.async {
-                guard self.active, let control = self.control(at: point) else { return }
+                guard self.active, let control = self.control(at: point, in: Self.application(pid)) else { return }
                 self.roles[t] = control
             }
         }
@@ -174,9 +183,9 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     /// O controle sob o ponto. O que está sob o mouse costuma ser o texto dentro do botão: sobe alguns níveis
     /// procurando um controle (e mede o controle achado) e, sem achar, fica com o papel de onde clicou. Nil sem Acessibilidade.
-    private func control(at point: CGPoint) -> Control? {
+    private func control(at point: CGPoint, in root: AXUIElement? = nil) -> Control? {
         var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(target, Float(point.x), Float(point.y), &hit) == .success, var element = hit
+        guard AXUIElementCopyElementAtPosition(root ?? target, Float(point.x), Float(point.y), &hit) == .success, var element = hit
         else { return nil }
         let leaf = value(element, "AXRole") as? String
         for _ in 0..<4 {
@@ -191,10 +200,10 @@ final class CaretTracker: @unchecked Sendable {  // o estado só é tocado na fi
 
     /// O menu aberto junto do ponto do clique: o macOS abre o menu de contexto com um canto no cursor, virado para o lado
     /// que cabe na tela, então um dos quatro pontos em volta cai num item dele. Nil sem menu (ou sem Acessibilidade).
-    private func menu(near point: CGPoint) -> CGRect? {
+    private func menu(near point: CGPoint, in root: AXUIElement? = nil) -> CGRect? {
         for (dx, dy) in [(20.0, 16.0), (-20, 16), (20, -16), (-20, -16)] {  // dentro do primeiro item, longe do canto arredondado
             var hit: AXUIElement?
-            guard AXUIElementCopyElementAtPosition(target, Float(point.x + dx), Float(point.y + dy), &hit) == .success,
+            guard AXUIElementCopyElementAtPosition(root ?? target, Float(point.x + dx), Float(point.y + dy), &hit) == .success,
                   var element = hit
             else { continue }
             for _ in 0..<4 {

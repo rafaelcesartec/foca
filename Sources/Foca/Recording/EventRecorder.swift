@@ -128,7 +128,7 @@ final class EventRecorder {
             kind = .down
             clickModifiers = Self.modifiers(of: event.modifierFlags)
             caret.nudge(after: [0.15, 0.4])
-            caret.identify(at: point, t: event.timestamp, own: pid == getpid(),
+            caret.identify(at: point, t: event.timestamp, pid: pid,
                            menu: event.type == .rightMouseDown || event.modifierFlags.contains(.control))
         case .leftMouseUp, .rightMouseUp:
             kind = .up
