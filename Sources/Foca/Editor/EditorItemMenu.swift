@@ -12,6 +12,7 @@ enum ItemMenuEntry: Equatable {
     case splitCaption
     case joinCaption
     case duplicate
+    case marker  // na agulha, como o M
     case speed(Double)  // a do trecho clicado, com a marca
     case sources([Edits.Source: Bool])  // as fontes desta gravação: ligada só se vale em todos os trechos
     case transition(before: TimeRange.Transition?, after: TimeRange.Transition?)  // nil: aquele lado não é emenda
@@ -23,7 +24,7 @@ enum ItemMenuEntry: Equatable {
     static let scales = [1.25, 1.5, 2, 3, 4]
 
     /// O que o botão direito em `item` oferece agora. Com o item numa seleção de vários, velocidade, fontes, seguir o
-    /// vídeo e apagar valem para todos, e dividir, apagar até a agulha, juntar e duplicar saem (como no painel). Só aparece o que dá para fazer.
+    /// vídeo e apagar valem para todos, o marcador segue na agulha, e dividir, apagar até a agulha, juntar e duplicar saem (como no painel). Só aparece o que dá para fazer.
     static func entries(for item: EditorSelection, edits: Edits, selected: Set<EditorSelection>, playhead: Double,
                         sources: [Edits.Source], hasCamera: Bool) -> [ItemMenuEntry] {
         let many = selected.count > 1 && selected.contains(item)
@@ -39,6 +40,7 @@ enum ItemMenuEntry: Equatable {
                 }
                 list.append(.duplicate)
             }
+            list.append(.marker)
             list.append(.speed(edits.keep[i].speed))
             let on = Dictionary(uniqueKeysWithValues: sources.map { source in
                 (source, targets.allSatisfy { edits.sourceOn(source, clip: $0, hasCamera: hasCamera) })
@@ -105,6 +107,8 @@ extension EditorModel {
         case .duplicate:
             // O ⌘D vale para trecho, zoom, frase e áudio: o botão direito oferece o mesmo, no clicado ou nos escolhidos.
             return MenuAction(String(localized: "Duplicar"), shortcut: shortcut) { self.contextClick(item); self.duplicateSelection() }
+        case .marker:
+            return MenuAction(String(localized: EditorShortcut.marker.title), shortcut: shortcut) { self.toggleMarker() }
         case .speed(let current):
             return submenu(String(localized: "Velocidade"), TimeRange.speeds.map { speed in
                 MenuAction(formatSpeed(speed), checked: speed == current) { self.setSpeed(speed, clips: self.clipTargets(clip)) }
@@ -155,7 +159,7 @@ private extension ItemMenuEntry {
     var group: Int {
         switch self {
         case .options, .editText: 0
-        case .split, .trimStart, .trimEnd, .splitCaption, .joinCaption, .duplicate: 1
+        case .split, .trimStart, .trimEnd, .splitCaption, .joinCaption, .duplicate, .marker: 1
         case .speed, .sources, .transition, .followTrack, .scale, .focus: 2
         case .delete: 3
         }
@@ -200,6 +204,7 @@ extension ItemMenuEntry {
         case .trimStart: .trimStart
         case .trimEnd: .trimEnd
         case .duplicate: .duplicateClip
+        case .marker: .marker
         case .delete: .delete
         default: nil
         }

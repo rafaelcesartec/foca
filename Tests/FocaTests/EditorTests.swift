@@ -2341,7 +2341,7 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
         ItemMenuEntry.entries(for: .clip(i), edits: edits, selected: selected ?? [.clip(i)], playhead: playhead, sources: all, hasCamera: true)
     }
     let sources = ItemMenuEntry.sources([.screen: true, .camera: true])
-    #expect(menu(1, at: 7) == [.options, .split, .trimStart, .trimEnd, .duplicate, .speed(1), sources,
+    #expect(menu(1, at: 7) == [.options, .split, .trimStart, .trimEnd, .duplicate, .marker, .speed(1), sources,
                                .transition(before: .dissolve, after: nil), .delete(count: 1)])
     // Agulha fora do trecho, ou rente à ponta dele: sem Dividir.
     #expect(!menu(1, at: 2).contains(.split) && !menu(1, at: 4.01).contains(.split) && !menu(1, at: 4.01).contains(.trimStart))
@@ -2350,12 +2350,13 @@ private func screenPhoto(of wallpaper: CGImage, aspect: Double) -> CGImage {
     // Numa seleção de vários: sem dividir e duplicar, e o Apagar leva todos.
     let many = menu(1, at: 7, selected: [.clip(1), .clip(2), .zoom(0)])
     #expect(!many.contains(.split) && !many.contains(.trimEnd) && !many.contains(.duplicate) && many.last == .delete(count: 3))
+    #expect(many.contains(.marker) && menu(1, at: 2).contains(.marker))  // o marcador vai na agulha, esteja ela onde estiver
     // Seguir a faixa só com escolha própria; Apagar some com um trecho só; sem câmera, sem fontes.
     edits.keep[1].sources[.screen] = false
     #expect(menu(1, at: 7).contains(.followTrack) && menu(1, at: 7).contains(.sources([.screen: false, .camera: true])))
     let single = ItemMenuEntry.entries(for: .clip(0), edits: Edits(keep: [range(0, 4)], zoom: []), selected: [.clip(0)],
                                        playhead: 2, sources: [], hasCamera: false)
-    #expect(single == [.options, .split, .trimStart, .trimEnd, .duplicate, .speed(1)])
+    #expect(single == [.options, .split, .trimStart, .trimEnd, .duplicate, .marker, .speed(1)])
 }
 
 @Test func menuDoZoomDaFraseEDoAudio() {
@@ -3139,6 +3140,7 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(ItemMenuEntry.duplicate.shortcut?.menuKey.modifiers == .command)
     #expect(ItemMenuEntry.delete(count: 2).shortcut?.menuKey.key == "\u{8}")  // ⌫, e não ⌦
     #expect(ItemMenuEntry.options.shortcut?.menuKey.key == "\r")
+    #expect(ItemMenuEntry.marker.shortcut?.menuKey.key == "m" && ItemMenuEntry.marker.shortcut?.menuKey.modifiers == [])
     #expect(ItemMenuEntry.focus.shortcut == nil)
 }
 
