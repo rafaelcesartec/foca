@@ -26,6 +26,8 @@ struct Edits: Codable, Equatable, Sendable {
     /// não muda.
     var autoCamera = false
     var markers: [Double] = []  // instantes da gravação, para acompanharem cortes e mudanças de velocidade
+    /// Os nomes dados no editor, pelo instante do marcador: ganham do texto que veio da gravação (`RecordingInfo.marks`).
+    var markerNames: [RecordingMark] = []
     var removedSilences: [TimeRange] = []
 
     /// A aparência do apresentador que vale nesta gravação (`CameraStyle.look`). Gravada só a câmera, ela é o vídeo: o
@@ -62,7 +64,7 @@ struct Edits: Codable, Equatable, Sendable {
 
 extension Edits {
     private enum CodingKeys: String, CodingKey {
-        case keep, speed, zoom, zoomScale, frame, cursor, keystrokes, camera, audio, export, captions, sounds, shown, autoCamera, markers, removedSilences
+        case keep, speed, zoom, zoomScale, frame, cursor, keystrokes, camera, audio, export, captions, sounds, shown, autoCamera, markers, markerNames, removedSilences
     }
 
     // O `Set` codifica em ordem que muda de um objeto para outro: `shown` vai ordenado, para o edits.json não mudar à toa.
@@ -83,6 +85,7 @@ extension Edits {
         try c.encode(shown.map(\.rawValue).sorted(), forKey: .shown)
         try c.encode(autoCamera, forKey: .autoCamera)
         try c.encode(markers, forKey: .markers)
+        try c.encode(markerNames, forKey: .markerNames)
         try c.encode(removedSilences, forKey: .removedSilences)
     }
 
@@ -108,6 +111,7 @@ extension Edits {
         sounds = try c.decodeIfPresent([MediaClip].self, forKey: .sounds) ?? []
         autoCamera = try c.decodeIfPresent(Bool.self, forKey: .autoCamera) ?? false  // antes, a câmera automática era um botão de uma vez
         markers = try c.decodeIfPresent([Double].self, forKey: .markers) ?? []
+        markerNames = try c.decodeIfPresent([RecordingMark].self, forKey: .markerNames) ?? []
         removedSilences = try c.decodeIfPresent([TimeRange].self, forKey: .removedSilences) ?? []
         // Lido por nome: uma fonte que esta versão não conhece (escrita à mão) é ignorada, sem derrubar o arquivo.
         if let names = try c.decodeIfPresent([String].self, forKey: .shown) {

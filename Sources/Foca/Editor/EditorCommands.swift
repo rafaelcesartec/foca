@@ -33,6 +33,10 @@ struct EditorCommands: Commands {
                     .shortcut(.previousEdit, typing: typing)
                 Button(EditorShortcut.nextEdit.title) { editor?.seekToEdit(forward: true) }
                     .shortcut(.nextEdit, typing: typing)
+                Button(EditorShortcut.previousMarker.title) { editor?.seekToMarker(forward: false) }
+                    .shortcut(.previousMarker, typing: typing)
+                Button(EditorShortcut.nextMarker.title) { editor?.seekToMarker(forward: true) }
+                    .shortcut(.nextMarker, typing: typing)
                 Divider()
                 // J, K e L como nos editores profissionais: apertar de novo acelera.
                 Button(EditorShortcut.reverse.title) { if !heldKey { editor?.shuttle(-1) } }
@@ -198,6 +202,7 @@ private struct RangeCommands: View {
             Button(EditorShortcut.pointer.title) { model?.chooseTool(range: false) }.shortcut(.pointer, typing: typing)
             Button(EditorShortcut.rangeTool.title) { model?.chooseTool(range: true) }.shortcut(.rangeTool, typing: typing)
             Button(EditorShortcut.marker.title) { model?.toggleMarker() }.shortcut(.marker, typing: typing)
+            Button(EditorShortcut.markerName.title) { model?.nameMarkerAtPlayhead() }.shortcut(.markerName, typing: typing)
             if let model, model.info?.hasCamera == true, model.info?.kind != .camera {
                 Toggle("Miniaturas da câmera", isOn: Binding(get: { model.showsCameraStrip }, set: { model.showsCameraStrip = $0 }))
             }

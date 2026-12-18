@@ -63,6 +63,14 @@ extension EditorModel {
         seek(to: target ?? (forward ? duration : 0))
     }
 
+    /// Vai ao marcador seguinte (ou anterior); sem nenhum daquele lado, a agulha fica onde está.
+    func seekToMarker(forward: Bool) {
+        guard let target = edits.editedMarker(from: clock.time, forward: forward) else { return }
+        endScrub()
+        if player.rate != 0 { togglePlay() }
+        seek(to: target)
+    }
+
     func setTimelineZoom(_ zoom: Double) {
         timelineZoom = min(max(zoom, 1), max(timelineMaxZoom, 1))
     }

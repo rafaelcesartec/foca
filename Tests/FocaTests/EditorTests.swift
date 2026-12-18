@@ -3536,3 +3536,34 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(EditorContent.timelineHeight(900, lanes: 2, to: 3) == 279)  // altura salva acima do teto parte do teto
     #expect(EditorContent.timelineHeight(200, lanes: 2, to: 2) == 200)  // ao abrir, nada muda
 }
+
+@Test func nomeDoMarcadorGanhaDaGravacaoESaiComEle() throws {
+    var e = Edits(keep: [range(0, 20)], zoom: [])
+    e.markers = [5, 12]
+    let marks = [RecordingMark(t: 5, text: "Abertura")]
+    #expect(e.markerPositions(marks).map(\.text) == ["Abertura", nil])
+    e.nameMarker(atEdited: 12, "  Instalar  ", marks: marks)
+    e.nameMarker(atEdited: 5, "Começo", marks: marks)
+    #expect(e.markerPositions(marks).map(\.text) == ["Começo", "Instalar"])
+    // Arquivo salvo e lido de volta guarda os nomes; um edits.json antigo, sem a chave, continua abrindo.
+    let saved = try JSONDecoder().decode(Edits.self, from: JSONEncoder().encode(e))
+    #expect(saved.markerNames == e.markerNames)
+    e.nameMarker(atEdited: 5, "", marks: marks)          // vazio tira até o texto da gravação
+    #expect(e.markerPositions(marks).map(\.text) == [nil, "Instalar"])
+    e.nameMarker(atEdited: 5, "Abertura", marks: marks)  // igual ao da gravação: nada a guardar
+    #expect(e.markerNames.map(\.t) == [12])
+    e.nameMarker(atEdited: 8, "Sem marcador aqui", marks: marks)
+    #expect(e.markerNames.map(\.t) == [12])
+    e.toggleMarker(atEdited: 12, tolerance: 0.01)        // o marcador sai e leva o nome
+    #expect(e.markerNames.isEmpty && e.markers == [5])
+}
+
+@Test func pularEntreMarcadoresNoVideoEditado() {
+    var e = Edits(keep: [range(10, 20), range(0, 10)], zoom: [])
+    e.markers = [2, 15]  // editado: 15 vira 5 e 2 vira 12
+    #expect(e.editedMarker(from: 0, forward: true) == 5)
+    #expect(e.editedMarker(from: 5, forward: true) == 12)   // parado num marcador, vai ao seguinte
+    #expect(e.editedMarker(from: 12, forward: true) == nil)
+    #expect(e.editedMarker(from: 12, forward: false) == 5)
+    #expect(e.editedMarker(from: 3, forward: false) == nil)
+}

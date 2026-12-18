@@ -117,9 +117,10 @@ extension Edits {
 
     func markerPositions(_ marks: [RecordingMark]) -> [(t: Double, original: Double, text: String?)] {
         let timeline = Timeline(keep: keep)
-        let texts = Dictionary(marks.map { ($0.t, $0.text) }, uniquingKeysWith: { first, _ in first })
+        // O nome dado no editor ganha do texto da gravação; vazio é "sem nome".
+        let texts = Dictionary((markerNames + marks).map { ($0.t, $0.text) }, uniquingKeysWith: { first, _ in first })
         return markers.flatMap { original in
-            let text = texts[original]
+            let text = texts[original].flatMap { $0.isEmpty ? nil : $0 }
             return timeline.editedTimes(original).map { (t: $0, original: original, text: text) }
         }.sorted { $0.t < $1.t }
     }
@@ -128,10 +129,26 @@ extension Edits {
         let timeline = Timeline(keep: keep)
         let t = min(max(0, time), max(0, timeline.duration - 1e-6))
         if let i = markers.firstIndex(where: { timeline.editedTimes($0).contains { abs($0 - t) <= tolerance } }) {
+            markerNames.removeAll { $0.t == markers[i] }
             markers.remove(at: i)
         } else {
             markers.append(timeline.sourceTime(t))
         }
+    }
+
+    /// Dá nome ao marcador que está em `time` (vídeo editado). Vazio tira o nome; igual ao texto da gravação não guarda nada.
+    mutating func nameMarker(atEdited time: Double, _ text: String, marks: [RecordingMark]) {
+        let timeline = Timeline(keep: keep)
+        guard let original = markers.first(where: { timeline.editedTimes($0).contains { abs($0 - time) <= 1e-5 } }) else { return }
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        markerNames.removeAll { $0.t == original }
+        if name != (marks.first { $0.t == original }?.text ?? "") { markerNames.append(RecordingMark(t: original, text: name)) }
+    }
+
+    /// O marcador seguinte (ou anterior) a `time` no vídeo editado.
+    func editedMarker(from time: Double, forward: Bool) -> Double? {
+        let times = editedMarkers
+        return forward ? times.first { $0 > time + 1e-3 } : times.last { $0 < time - 1e-3 }
     }
 
     /// Divide nas pontas do intervalo e põe `speed` nos trechos de dentro. Devolve onde eles ficaram no vídeo editado: a

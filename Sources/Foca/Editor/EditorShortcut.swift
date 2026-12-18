@@ -3,13 +3,13 @@ import SwiftUI
 
 /// Os atalhos do editor num lugar só: o menu Vídeo, as dicas dos botões e a folha de atalhos (⌘/) leem daqui.
 enum EditorShortcut: CaseIterable {
-    case playPause, previousFrame, nextFrame, back, forward, start, homeKey, end, endKey, previousEdit, nextEdit
+    case playPause, previousFrame, nextFrame, back, forward, start, homeKey, end, endKey, previousEdit, nextEdit, previousMarker, nextMarker
     case reverse, stop, play, loop
     case zoomIn, zoomOut, fitTimeline, zoomToSelection, snapping, skimming
     case undo, redo, itemOptions, split, trimStart, trimEnd, duplicateClip, toggleSource, addZoom, copyFrame, importAudio, delete, deleteCommand, deleteForward
     case deselect, selectAll
     case copy, cut, paste, nudgeBack, nudgeForward, nudgeBackMore, nudgeForwardMore, playRange
-    case markIn, markOut, markClip, pointer, rangeTool, marker, previewCut
+    case markIn, markOut, markClip, pointer, rangeTool, marker, markerName, previewCut
     case export, fullScreen, inspector, shortcuts
 
     enum Group: CaseIterable {
@@ -36,6 +36,8 @@ enum EditorShortcut: CaseIterable {
         case .end, .endKey: "Ir para o fim"
         case .previousEdit: "Ponto de edição anterior"
         case .nextEdit: "Próximo ponto de edição"
+        case .previousMarker: "Marcador anterior"
+        case .nextMarker: "Próximo marcador"
         case .reverse: "Tocar para trás"
         case .stop: "Parar"
         case .play: "Tocar para frente"
@@ -71,6 +73,7 @@ enum EditorShortcut: CaseIterable {
         case .pointer: "Ponteiro"
         case .rangeTool: "Selecionar intervalo"
         case .marker: "Adicionar ou remover marcador"
+        case .markerName: "Nome do marcador…"
         case .previewCut: "Prévia do corte"
         case .markIn: "Marcar começo do intervalo"
         case .markOut: "Marcar fim do intervalo"
@@ -87,11 +90,11 @@ enum EditorShortcut: CaseIterable {
     var group: Group {
         switch self {
         case .playPause, .previousFrame, .nextFrame, .back, .forward, .start, .homeKey, .end, .endKey, .previousEdit, .nextEdit,
-             .reverse, .stop, .play, .loop, .playRange: .playback
+             .previousMarker, .nextMarker, .reverse, .stop, .play, .loop, .playRange: .playback
         case .zoomIn, .zoomOut, .fitTimeline, .zoomToSelection, .snapping, .skimming: .timeline
         case .undo, .redo, .itemOptions, .split, .trimStart, .trimEnd, .duplicateClip, .toggleSource, .addZoom, .copyFrame, .importAudio, .delete, .deleteCommand,
              .deleteForward, .deselect, .selectAll: .editing
-        case .pointer, .rangeTool, .marker, .previewCut, .markIn, .markOut, .markClip, .copy, .cut, .paste, .nudgeBack, .nudgeForward, .nudgeBackMore, .nudgeForwardMore: .editing
+        case .pointer, .rangeTool, .marker, .markerName, .previewCut, .markIn, .markOut, .markClip, .copy, .cut, .paste, .nudgeBack, .nudgeForward, .nudgeBackMore, .nudgeForwardMore: .editing
         case .export, .fullScreen, .inspector, .shortcuts: .window
         }
     }
@@ -109,6 +112,8 @@ enum EditorShortcut: CaseIterable {
         case .endKey: KeyboardShortcut(.end, modifiers: [])
         case .previousEdit: KeyboardShortcut(.upArrow, modifiers: [])
         case .nextEdit: KeyboardShortcut(.downArrow, modifiers: [])
+        case .previousMarker: KeyboardShortcut(.upArrow, modifiers: .shift)  // ⇧↑ e ⇧↓, como no DaVinci Resolve
+        case .nextMarker: KeyboardShortcut(.downArrow, modifiers: .shift)
         case .reverse: KeyboardShortcut("j", modifiers: [])
         case .stop: KeyboardShortcut("k", modifiers: [])
         case .play: KeyboardShortcut("l", modifiers: [])
@@ -146,6 +151,7 @@ enum EditorShortcut: CaseIterable {
         case .pointer: KeyboardShortcut("a", modifiers: [])
         case .rangeTool: KeyboardShortcut("r", modifiers: [])
         case .marker: KeyboardShortcut("m", modifiers: [])
+        case .markerName: KeyboardShortcut("m", modifiers: .shift)
         case .previewCut: KeyboardShortcut("k", modifiers: .shift)
         case .markIn: KeyboardShortcut("i", modifiers: [])
         case .markOut: KeyboardShortcut("o", modifiers: [])

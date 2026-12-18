@@ -26,8 +26,9 @@ struct TimelineMenu: View {
             Button(EditorShortcut.marker.title, systemImage: "bookmark") { model.toggleMarker() }
             if !model.edits.markers.isEmpty {
                 Menu("Marcadores") {
-                    ForEach(model.edits.editedMarkers, id: \.self) { t in
-                        Button(formatTime(t)) { model.seek(to: t) }
+                    // Com nome, ele vem na frente; o tempo fica: dois marcadores podem ter o mesmo nome.
+                    ForEach(model.edits.markerPositions(model.info?.marks ?? []), id: \.t) { mark in
+                        Button(mark.text.map { "\($0) · \(formatTime(mark.t))" } ?? formatTime(mark.t)) { model.seek(to: mark.t) }
                     }
                 }
             }

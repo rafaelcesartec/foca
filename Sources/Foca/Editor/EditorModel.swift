@@ -82,6 +82,7 @@ final class EditorModel {
     var timelineZoom = 1.0      // 1 = o vídeo inteiro na largura da linha do tempo
     var timelineMaxZoom = 1.0   // a linha do tempo informa: até 400 pontos por segundo
     var timelineLanes = 1       // a linha do tempo informa: as faixas que ela mostra além da de Gravação
+    var namingMarker: Double?   // o marcador (tempo editado) com o campo do nome aberto na régua
     var timelineFocus: TimeRange?  // "Ampliar até a seleção": a linha do tempo, que sabe a largura dela, amplia e zera
     @ObservationIgnored var timelineVisible: TimeRange?  // a linha do tempo informa o trecho à vista (tempo editado); ninguém redesenha por isso
     var loops = false           // no fim, volta ao começo e continua tocando

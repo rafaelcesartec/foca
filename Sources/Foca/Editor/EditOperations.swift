@@ -670,7 +670,7 @@ extension Edits {
             (autoCamera != old.autoCamera, "Câmera automática"),
             (zoomScale != old.zoomScale, "Ampliação do zoom"),
             (speed != old.speed, "Velocidade"),
-            (markers != old.markers, "Marcadores"),
+            (markers != old.markers || markerNames != old.markerNames, "Marcadores"),
             (export != old.export, "Exportação"),
         ]
         let names = parts.filter(\.changed).map { String(localized: $0.name) }

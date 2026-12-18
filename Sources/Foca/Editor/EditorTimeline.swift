@@ -584,13 +584,14 @@ private struct FollowPlayhead: View {
     private var keep: [TimeRange]?
     private var markers: [Double] = []
     private var marks: [RecordingMark] = []
+    private var names: [RecordingMark] = []
     private(set) var times: [Double] = []
     private(set) var texts: [String?] = []
     private(set) var titles: [String] = []  // o que o VoiceOver lê de cada um
 
     func update(_ edits: Edits, marks: [RecordingMark]) {
-        guard keep != edits.keep || markers != edits.markers || self.marks != marks else { return }
-        keep = edits.keep; markers = edits.markers; self.marks = marks
+        guard keep != edits.keep || markers != edits.markers || self.marks != marks || names != edits.markerNames else { return }
+        keep = edits.keep; markers = edits.markers; self.marks = marks; names = edits.markerNames
         let positions = edits.markerPositions(marks)
         times = positions.map(\.t)
         texts = positions.map(\.text)
@@ -629,9 +630,19 @@ private struct RulerMarkers: View {
                 HStack(spacing: 0) {
                     ForEach(shown.filter { cache.times[$0] != hovered }, id: \.self) { i in
                         Button(cache.titles[i]) { model.seek(to: cache.times[i]) }
+                            .accessibilityAction(named: "Nome do marcador…") { model.namingMarker = cache.times[i] }
                             .accessibilityAction(named: "Remover marcador") { model.removeMarker(at: cache.times[i]) }
                     }
                 }
+            }
+            // O campo do nome tem âncora própria: o botão do marcador some quando o mouse sai de cima dele.
+            if let t = model.namingMarker, let i = cache.times.firstIndex(of: t) {
+                Color.clear.frame(width: 1, height: 20).allowsHitTesting(false)
+                    .popover(isPresented: Binding(get: { model.namingMarker == t }, set: { if !$0 { model.namingMarker = nil } }),
+                             arrowEdge: .bottom) {
+                        MarkerNameField(text: cache.texts[i] ?? "") { model.nameMarker(at: t, $0) }
+                    }
+                    .offset(x: t * pps - visible.minX)
             }
             if let i = shown.first(where: { cache.times[$0] == hovered }) {
                 let slot = Ruler.markerSlot(cache.times, i, pps: pps)
@@ -670,7 +681,36 @@ private struct RulerMarker: View {
         .buttonStyle(.plain).clickable()
         .accessibilityLabel(title)
         .tooltip(title)
-        .contextMenu { Button("Remover marcador") { model.removeMarker(at: time) } }
+        .contextMenu {
+            Button(EditorShortcut.markerName.title) { model.namingMarker = time }
+            Button("Remover marcador") { model.removeMarker(at: time) }
+        }
+    }
+}
+
+/// O campo do nome de um marcador, no popover: Return ou um clique fora guardam; Esc desiste.
+private struct MarkerNameField: View {
+    @State var text: String
+    let commit: (String) -> Void
+    @State private var original: String?
+    @State private var cancelled = false
+    @FocusState private var focused: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        TextField("Nome do marcador", text: $text)
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Design.Surface.well, in: Design.shape(Design.Radius.track))
+            .overlay(Design.shape(Design.Radius.track).strokeBorder(Design.Surface.rim, lineWidth: 0.5))
+            .focused($focused)
+            .onSubmit { dismiss() }
+            .onExitCommand { cancelled = true; dismiss() }
+            .frame(width: 220)
+            .padding(Design.Space.md)
+            .onAppear { original = text; focused = true }
+            .onDisappear { if !cancelled, text != original { commit(text) } }
     }
 }
 

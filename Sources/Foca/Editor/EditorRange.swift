@@ -147,6 +147,17 @@ extension EditorModel {
         change(named: "Marcadores") { $0.toggleMarker(atEdited: clock.time, tolerance: frameDuration / 2) }
     }
 
+    func nameMarker(at t: Double, _ text: String) {
+        change(named: "Nome do marcador") { $0.nameMarker(atEdited: t, text, marks: info?.marks ?? []) }
+    }
+
+    /// Abre o campo do nome do marcador que está na agulha; sem marcador ali, cria um antes, como o M.
+    func nameMarkerAtPlayhead() {
+        let here = { self.edits.editedMarkers.first { abs($0 - self.clock.time) <= self.frameDuration / 2 } }
+        if here() == nil { toggleMarker() }
+        namingMarker = here()
+    }
+
     func removeMarker(at t: Double) {
         change(named: "Remover marcador") { $0.toggleMarker(atEdited: t, tolerance: 1e-5) }
     }

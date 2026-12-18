@@ -671,9 +671,6 @@
         }
       }
     },
-    "%@×": {
-      "shouldTranslate": false
-    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -1001,6 +998,7 @@
       }
     },
     "%lld trechos com velocidade própria": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1029,6 +1027,7 @@
       }
     },
     "%lld trechos com volume próprio": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1057,6 +1056,7 @@
       }
     },
     "%lld trechos diferentes": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1085,6 +1085,7 @@
       }
     },
     "%lld trechos selecionados": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1141,6 +1142,7 @@
       }
     },
     "%lld zooms com ampliação própria": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1405,6 +1407,7 @@
       }
     },
     "1 trecho com velocidade própria": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1433,6 +1436,7 @@
       }
     },
     "1 trecho com volume próprio": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1461,6 +1465,7 @@
       }
     },
     "1 trecho diferente": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1517,6 +1522,7 @@
       }
     },
     "1 zoom com ampliação própria": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2284,6 +2290,7 @@
       }
     },
     "Acelera ou desacelera este trecho; o som mantém o tom": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2340,6 +2347,7 @@
       }
     },
     "Acelera ou desacelera o vídeo todo; o trecho que tem velocidade própria fica com a dele": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2368,6 +2376,7 @@
       }
     },
     "Acelera ou desacelera os trechos selecionados; o som mantém o tom": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3068,6 +3077,7 @@
       }
     },
     "Ampliação de todos os zooms": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3832,6 +3842,7 @@
       }
     },
     "Arraste para marcar um intervalo": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5606,6 +5617,7 @@
       }
     },
     "Conta": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5970,6 +5982,7 @@
       }
     },
     "Corrigir legendas": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6446,6 +6459,7 @@
       }
     },
     "Duração: %@": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7046,6 +7060,7 @@
       }
     },
     "Frase %lld": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7260,6 +7275,7 @@
       }
     },
     "Manter só isto": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7288,6 +7304,7 @@
       }
     },
     "Manter só o intervalo": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8960,6 +8977,7 @@
       }
     },
     "Duplicar trecho": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10572,6 +10590,7 @@
       }
     },
     "Mostrar prévia da câmera": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10938,6 +10957,7 @@
       }
     },
     "Este trecho volta a seguir a faixa Gravação: fontes, volume, câmera automática e velocidade": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13873,6 +13893,7 @@
       }
     },
     "Mac": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13980,6 +14001,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "大海"
+          }
+        }
+      }
+    },
+    "Marcador anterior": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Marker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marqueur précédent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个标记"
           }
         }
       }
@@ -14853,6 +14902,7 @@
       }
     },
     "Na bolha e no vertical só com a câmera, o corte vai atrás do seu rosto": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -14881,6 +14931,7 @@
       }
     },
     "Nenhum microfone encontrado": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -15201,6 +15252,7 @@
       }
     },
     "Nenhuma câmera conectada": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -15672,6 +15724,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "名称"
+          }
+        }
+      }
+    },
+    "Nome do marcador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marker Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del marcador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du marqueur"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记名称"
+          }
+        }
+      }
+    },
+    "Nome do marcador…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marker Name…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del marcador…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du marqueur…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记名称…"
           }
         }
       }
@@ -18875,6 +18983,7 @@
       }
     },
     "O tempo da frase se ajusta pelas bordas do bloco.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19324,6 +19433,7 @@
       }
     },
     "Os trechos com velocidade própria passam a seguir a faixa": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19352,6 +19462,7 @@
       }
     },
     "Os trechos com volume próprio passam a seguir a faixa": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19380,6 +19491,7 @@
       }
     },
     "Os trechos que escolheram %@ diferente passam a seguir a faixa": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19408,6 +19520,7 @@
       }
     },
     "Os trechos selecionados voltam a seguir a faixa Gravação: fontes, volume, câmera automática e velocidade": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19464,6 +19577,7 @@
       }
     },
     "Os zooms com ampliação própria passam a seguir a faixa": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -20919,6 +21033,34 @@
         }
       }
     },
+    "Próximo marcador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Marker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente marcador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marqueur suivant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个标记"
+          }
+        }
+      }
+    },
     "Próximo ponto de edição": {
       "localizations": {
         "en": {
@@ -21985,6 +22127,7 @@
       }
     },
     "Sair": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -22322,6 +22465,7 @@
       }
     },
     "Seguir a faixa": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -24631,6 +24775,7 @@
       }
     },
     "Trecho": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -24811,6 +24956,7 @@
       }
     },
     "Trecho %lld · %@ · da gravação %@ a %@": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -25093,6 +25239,7 @@
       }
     },
     "Usar em todos": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -25289,6 +25436,7 @@
       }
     },
     "Velocidade deste trecho": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -25373,6 +25521,7 @@
       }
     },
     "Velocidade e fontes mudam em todos": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26045,6 +26194,7 @@
       }
     },
     "Zoom aqui": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26297,6 +26447,7 @@
       }
     },
     "câmera": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26325,6 +26476,7 @@
       }
     },
     "desligado": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26493,6 +26645,7 @@
       }
     },
     "ligado": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26521,6 +26674,7 @@
       }
     },
     "microfone": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -26633,6 +26787,7 @@
       }
     },
     "ou": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -30063,6 +30218,7 @@
       }
     },
     "Prévia": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -30094,8 +30250,7 @@
             "value": "预览"
           }
         }
-      },
-      "extractionState": "stale"
+      }
     },
     "Voltar ao automático": {
       "localizations": {
