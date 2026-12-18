@@ -752,6 +752,22 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(!EventRecorder.activityOutside([first, second, inside], since: 1))
 }
 
+@Test func contagemEsperaAJanelaMasComecaLogoNaTelaInteira() {
+    #expect(!RecordingConfig(target: .window(151)).startsCountdownDuringSetup)
+    #expect(RecordingConfig(target: .display(1)).startsCountdownDuringSetup)
+    #expect(RecordingConfig(target: .camera).startsCountdownDuringSetup)
+    #expect(!RecordingConfig(target: .display(1), countdown: 0).startsCountdownDuringSetup)
+}
+
+@Test func organizadorVisualDistingueAMiniaturaDeUmaJanelaPequena() {
+    let strip = CGRect(x: 16, y: 478, width: 148, height: 161)
+    #expect(StageManager.isThumbnail(strip, overlays: [strip]))
+    #expect(StageManager.isThumbnail(strip.insetBy(dx: 10, dy: 5), overlays: [strip]))
+    #expect(!StageManager.isThumbnail(strip, overlays: []))
+    #expect(!StageManager.isThumbnail(strip.offsetBy(dx: 80, dy: 0), overlays: [strip]))
+    #expect(!StageManager.isThumbnail(CGRect(x: 0, y: 32, width: 1275, height: 924), overlays: [strip]))
+}
+
 @Test func janelaGravadaFiltraEventosDeOutraJanelaOuProcesso() {
     let area = CaptureArea(CGRect(x: -1280, y: 608, width: 1280, height: 800), window: (42, 71))
     #expect(area.accepts(pid: 71, windowID: 42))

@@ -70,6 +70,7 @@ struct CaptureSources: Sendable {
     /// Janelas que dá para escolher: visíveis, de app (camada 0), com título, e não do próprio Foca.
     private static func isListed(_ window: SCWindow) -> Bool {
         window.isOnScreen && window.windowLayer == 0 && window.owningApplication?.processID != getpid()
+            && window.owningApplication?.bundleIdentifier != StageManager.bundleID
             && window.frame.width >= 40 && window.frame.height >= 40 && !(window.title ?? "").isEmpty
     }
 
@@ -82,7 +83,17 @@ struct CaptureSources: Sendable {
             // Sem o Foca: o painel aberto por cima não deve aparecer na prévia.
             (.display($0.displayID), SCContentFilter(display: $0, excludingApplications: ownApp, exceptingWindows: []))
         }
-        shots += content.windows.filter(isListed).map { (.window($0.windowID), SCContentFilter(desktopIndependentWindow: $0)) }
+        let overlays = StageManager.overlays(in: content)
+        for window in content.windows.filter(isListed) {
+            let target = CaptureTarget.window(window.windowID)
+            // Fotografar a faixa do Organizador Visual devolveria a janela inclinada e ilegível.
+            if StageManager.isThumbnail(window.frame, overlays: overlays), let pid = window.owningApplication?.processID,
+               let icon = await appIcon(pid) {
+                await deliver(target, icon)
+            } else {
+                shots.append((target, SCContentFilter(desktopIndependentWindow: window)))
+            }
+        }
         for (target, filter) in shots {
             // A área que o filtro captura de fato: numa janela em tela cheia ela difere do `frame` listado.
             let size = filter.contentRect.size
@@ -98,6 +109,11 @@ struct CaptureSources: Sendable {
                 await deliver(target, image)
             }
         }
+    }
+
+    @MainActor
+    private static func appIcon(_ pid: pid_t) -> CGImage? {
+        NSRunningApplication(processIdentifier: pid)?.icon?.cgImage(forProposedRect: nil, context: nil, hints: nil)
     }
 
     static func shareableContent(onScreenOnly: Bool) async throws -> SCShareableContent {
@@ -134,6 +150,11 @@ struct RecordingConfig: Hashable, Sendable {
     var showsOwnApp = false        // as janelas do Foca aparecem no vídeo; muda no meio com `setShowsOwnApp`
     var showsMirror: Bool?
     var excludedWindows: Set<CGWindowID> = []  // fora do vídeo mesmo com `showsOwnApp` (ex.: espelho da câmera)
+
+    var startsCountdownDuringSetup: Bool {
+        if case .window = target { return false }
+        return countdown > 0
+    }
 }
 
 /// Uma gravação de cada vez. Ao parar, devolve o projeto completo no disco
@@ -143,7 +164,7 @@ final class RecordingSession {
     enum State: Equatable {
         case idle
         case countingDown(Int)
-        case warmingUp  // sem contagem: um círculo animado enquanto a câmera liga, no lugar dos números
+        case warmingUp  // preparando a janela ou ligando a câmera sem contagem
         case recording(since: Date)
         case finishing
     }
@@ -202,15 +223,12 @@ final class RecordingSession {
         self.config = config
         hasFrame = false
         let mine = id
-        // A preparação (permissões, lista de telas) acontece durante o primeiro número da contagem.
-        state = config.countdown > 0 ? .countingDown(config.countdown) : .warmingUp
+        // A janela precisa sair do Organizador Visual antes de mostrar a contagem e a borda.
+        state = config.startsCountdownDuringSetup ? .countingDown(config.countdown) : .warmingUp
         var project: Project?
         var warming: Task<Void, Never>?
         var engine: CaptureEngine?
-        // O primeiro número (ou o meio segundo sem contagem) já corre enquanto a captura é preparada: antes, a preparação
-        // (100 a 500 ms) vinha antes e o primeiro número ficava na tela mais que 1 s.
-        let first = Task { try await Task.sleep(for: config.countdown > 0 ? .seconds(1) : .milliseconds(500)) }
-        tick = first
+        let first = ContinuousClock.now + (config.countdown > 0 ? .seconds(1) : .milliseconds(500))
         do {
             let created = try Project.create()
             project = created
@@ -218,19 +236,18 @@ final class RecordingSession {
                 if self?.id == mine { self?.interrupted(message) }
             }
             engine = made
+            try checkNotCancelled(mine)
             if let camera = made.camera { willStartCamera?(camera) }
             // A câmera liga junto com a contagem, para estar pronta (e o editor abrir com ela) no primeiro quadro.
             warming = Task { await made.warmUpCamera() }
-            try checkNotCancelled(mine)
             for n in stride(from: config.countdown, to: 0, by: -1) {
                 state = .countingDown(n)
-                let tick = n == config.countdown ? first : Task { try await Task.sleep(for: .seconds(1)) }
-                self.tick = tick
-                try await tick.value
+                let started = n == config.countdown && config.startsCountdownDuringSetup
+                try await wait(until: started ? first : .now + .seconds(1))
                 try checkNotCancelled(mine)
             }
             // Sem contagem: meio segundo de animação, para o começo parecer instantâneo enquanto a câmera liga.
-            if config.countdown <= 0 { try await first.value }
+            if config.countdown <= 0 { try await wait(until: first) }
             tick = nil
             await warming?.value  // a tela só começa com a câmera mandando imagem
             try checkNotCancelled(mine)
@@ -285,10 +302,9 @@ final class RecordingSession {
                 if partial?.project == project { partial = nil }
                 try? FileManager.default.removeItem(at: project.folder)
             }
-            if id == mine {
-                tick = nil
-                state = .idle
-            }
+            try checkNotCancelled(mine)
+            tick = nil
+            state = .idle
             throw error
         }
     }
@@ -437,6 +453,12 @@ final class RecordingSession {
         case .idle, .finishing:
             break
         }
+    }
+
+    private func wait(until deadline: ContinuousClock.Instant) async throws {
+        let task = Task { try await Task.sleep(until: deadline, clock: .continuous) }
+        tick = task
+        try await task.value
     }
 
     private func checkNotCancelled(_ mine: UUID) throws {
