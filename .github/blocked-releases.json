@@ -1,3 +1,4 @@
 {
-  "v0.4.11": "O app foi distribuído sem o ícone do Dock e do Finder."
+  "v0.4.11": "O app foi distribuído sem o ícone do Dock e do Finder.",
+  "v0.5.0": "A gravação de janelas no Organizador Visual usa o tamanho da miniatura. Promover esta versão reintroduziria o problema corrigido na 0.4.14."
 }
