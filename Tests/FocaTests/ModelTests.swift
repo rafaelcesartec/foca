@@ -2084,11 +2084,11 @@ func message(_ body: () throws -> Void) -> String {
     try Data("praia".utf8).write(to: picture)
     var edits = Edits(keep: [TimeRange(start: 0, end: 5)], zoom: [])
     edits.frame.background = .image(try source.adopt(picture))
-    let book = try StyleBook.update(at: url) { try $0.add("Praia", from: edits, in: library) }
+    let book = try StyleBook.update(at: url) { $0.styles.append(Style(name: "Praia", from: edits)) }
     #expect(book.styles[0].isApplied(to: edits, hasCamera: false))  // continua marcado como em uso
     try files.removeItem(at: source.folder)
 
-    let own = try target.adopt(book.styles[0])
+    let own = try target.adopt(book.styles[0], over: FrameStyle().background)
     let file = try #require(own.frame.background.file)
     #expect(try file.path.hasPrefix(target.mediaFolder.path) && Data(contentsOf: file) == Data("praia".utf8))
     var other = Edits(keep: [TimeRange(start: 0, end: 5)], zoom: [])
@@ -2102,14 +2102,14 @@ func message(_ body: () throws -> Void) -> String {
     #expect(first.frame.background.file?.path.hasPrefix(new.mediaFolder.path) == true)
     // Atualizar o estilo troca a cópia, e ela acompanha uma troca da pasta das gravações.
     try Data("montanha".utf8).write(to: file)
-    try StyleBook.update(at: url) { try $0.replace(book.styles[0].id, from: other, in: library) }
+    try StyleBook.update(at: url) { $0.replace(book.styles[0].id, from: other) }
     try Library.move(from: library, to: moved)
     let after = try #require(try StyleBook.read(from: moved.appending(path: "styles.json")).styles[0].frame.background.file)
     #expect(try after.path.hasPrefix(moved.path) && Data(contentsOf: after) == Data("montanha".utf8))
     // Um vídeo do macOS (~300 MB) não é copiado.
     var mac = Style(name: "Mac", from: edits)
     mac.frame.background = .video(URL(filePath: "/System/Library/Desktop Pictures/x.mov"))
-    #expect(try target.adopt(mac) == mac)
+    #expect(try target.adopt(mac, over: FrameStyle().background).frame.background.file?.path.hasPrefix(target.mediaFolder.path) != true)
 }
 
 @Test func h264SoAteOndeOChipCodifica() {
@@ -2124,4 +2124,40 @@ func message(_ body: () throws -> Void) -> String {
     hevc.codec = .hevc
     let size = CGSize(width: 5120, height: 2880)
     #expect(Exporter.bitrate(settings, size: size, fps: 60) == Exporter.bitrate(hevc, size: size, fps: 60))
+}
+
+@Test func estiloAntigoGanhaCopiaEEstiloApagadoLevaASua() throws {
+    let files = FileManager.default
+    let library = files.temporaryDirectory.appending(path: UUID().uuidString), url = library.appending(path: "styles.json")
+    defer { try? files.removeItem(at: library) }
+    let source = try Project.create(in: library), target = try Project.create(in: library, date: .now + 60)
+    func style(_ name: String) throws -> Style {
+        let picture = library.appending(path: "\(name).png")
+        try Data(name.utf8).write(to: picture)
+        var edits = Edits(keep: [], zoom: [])
+        edits.frame.background = .image(try source.adopt(picture))
+        return Style(name: name, from: edits)
+    }
+    // Como a versão anterior salvava: o estilo aponta para dentro da gravação de origem.
+    let kept = try style("praia"), lost = try style("montanha"), gallery = try style("lago")
+    try StyleBook(styles: [kept]).save(to: url)
+    try StyleBook.keepBackgrounds(at: url)
+    let copy = try #require(try StyleBook.read(from: url).styles[0].frame.background.file)
+    try StyleBook(styles: [kept, lost, gallery]).save(to: url)  // dois que só vão ser vistos depois de a origem sumir
+    _ = try BackgroundGallery.add(file: library.appending(path: "lago.png"), in: library)
+    try files.removeItem(at: source.folder)
+    let after = try StyleBook.read(from: url).styles
+    #expect(after[0].frame.background.file == copy && files.fileExists(atPath: copy.path))
+    // Sem cópia, vale a mesma peça na galeria; sem ela também, o vídeo fica com o fundo que já tem.
+    let own = try target.adopt(after[2], over: .color("#112233"))
+    #expect(try Data(contentsOf: #require(own.frame.background.file)) == Data("lago".utf8))
+    #expect(try target.adopt(after[1], over: .color("#112233")).frame.background == .color("#112233"))
+    // Trocar o fundo por uma cor ou apagar o estilo tira só a cópia dele do disco.
+    try StyleBook.keepBackgrounds(at: url)
+    let other = try #require(try StyleBook.read(from: url).styles[2].frame.background.file)
+    try StyleBook.update(at: url) { $0.remove(kept.id) }
+    #expect(!files.fileExists(atPath: copy.path) && files.fileExists(atPath: other.path))
+    try StyleBook.update(at: url) { $0.replace(gallery.id, from: Edits(keep: [], zoom: [])) }
+    #expect(!files.fileExists(atPath: other.path))
+    #expect(BackgroundGallery.images(in: library).count == 1)  // a galeria da pessoa não é mexida
 }

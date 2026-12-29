@@ -30,7 +30,7 @@ enum StyleCommand {
         }
         if args[0] == "save", args.count == 3 {
             let name = try styleName(args[2])
-            try book.add(name, from: try edits(args[1]))
+            book.styles.append(Style(name: name, from: try edits(args[1])))
             return
         }
         if args == ["default", "foca"] { book.forNewVideos = nil; return }
@@ -38,7 +38,7 @@ enum StyleCommand {
         switch (args[0], args.count) {
         case ("default", 2): book.forNewVideos = id
         case ("rename", 3): book.styles[i].name = try styleName(args[2])
-        case ("replace", 4) where args[3] == "--confirm": try book.replace(id, from: try edits(args[2]))
+        case ("replace", 4) where args[3] == "--confirm": book.replace(id, from: try edits(args[2]))
         case ("remove", 3) where args[2] == "--confirm": book.remove(id)
         default: throw usage
         }

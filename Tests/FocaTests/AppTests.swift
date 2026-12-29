@@ -1296,3 +1296,28 @@ private func failure(_ body: () throws -> Any) -> String {
         #expect(throws: Never.self) { try FocaCommand.checkOptions(command, words.filter { $0.hasPrefix("--") }) }
     }
 }
+
+@MainActor @Test func fecharAJanelaPerguntaERepassaORestoAoDelegadoDela() {
+    final class Original: NSObject, NSWindowDelegate {
+        var resized = 0, allows = true
+        func windowDidResize(_ notification: Notification) { resized += 1 }
+        func windowShouldClose(_ sender: NSWindow) -> Bool { allows }
+    }
+    _ = NSApplication.shared
+    let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled, .closable, .resizable],
+                          backing: .buffered, defer: true)
+    window.isReleasedWhenClosed = false
+    let original = Original(), guarding = CloseGuard()
+    window.delegate = original
+    var asked = 0, allows = false
+    guarding.mayClose = { asked += 1; return allows }
+    guarding.watch(window)
+    guarding.watch(window)  // de novo na mesma janela: não vira delegado de si mesmo
+    #expect(window.delegate?.windowShouldClose?(window) == false && asked == 1)
+    allows = true
+    #expect(window.delegate?.windowShouldClose?(window) == true)
+    original.allows = false
+    #expect(window.delegate?.windowShouldClose?(window) == false)  // o dono da janela ainda pode recusar
+    window.setContentSize(CGSize(width: 300, height: 300))
+    #expect(original.resized > 0)
+}

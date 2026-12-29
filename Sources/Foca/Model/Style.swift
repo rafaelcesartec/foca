@@ -28,7 +28,8 @@ struct Style: Codable, Equatable, Identifiable, Sendable {
         var applied = edits
         applied.apply(self, hasCamera: hasCamera)
         // Cada um guarda a sua cópia do fundo: vale o arquivo, não o caminho.
-        if let mine = applied.frame.background.file, let theirs = edits.frame.background.file, BackgroundGallery.isSameFile(mine, theirs) {
+        if let mine = applied.frame.background.file,
+           edits.frame.background.file.map({ BackgroundGallery.isSameFile(mine, $0) }) == true || !FileManager.default.fileExists(atPath: mine.path) {
             applied.frame.background = edits.frame.background
         }
         return applied == edits
@@ -46,14 +47,17 @@ struct Style: Codable, Equatable, Identifiable, Sendable {
 
 extension Style {
     /// A pasta com a cópia do fundo deste estilo, ao lado do `styles.json`.
-    // shortcut: apagar o estilo deixa a cópia no disco (no APFS ela divide os dados com o original); limpar se a pasta pesar.
     private func backgroundFolder(in library: URL) -> URL {
         BackgroundGallery.folder(in: library).appending(path: "styles/\(id.uuidString)", directoryHint: .isDirectory)
     }
 
-    /// Guarda uma cópia do fundo que mora numa gravação: ela pode ir para o Lixo, e o estilo continua.
-    mutating func keepBackground(in library: URL) throws {
-        guard let file = frame.background.file, Self.isInRecording(file), FileManager.default.fileExists(atPath: file.path) else { return }
+    /// O estilo ainda não tem a sua cópia do fundo, que mora numa gravação ou na galeria e pode sair de lá.
+    fileprivate func needsCopy(in library: URL) -> Bool {
+        copiesBackground && frame.background.file?.deletingLastPathComponent().standardizedFileURL != backgroundFolder(in: library).standardizedFileURL
+    }
+
+    fileprivate mutating func keepBackground(in library: URL) throws {
+        guard needsCopy(in: library), let file = frame.background.file else { return }
         let folder = backgroundFolder(in: library), copy = folder.appending(path: file.lastPathComponent)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         if FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
@@ -61,28 +65,46 @@ extension Style {
         frame.background = frame.background.replacingFile(copy)
     }
 
-    /// Se a pasta das gravações mudou de lugar, a cópia do fundo foi junto e o caminho salvo ficou velho.
+    /// Tira do disco a cópia que `now`, este estilo depois da mudança (nil: apagado), não usa mais.
+    fileprivate func removeOldCopies(now: Style?, in library: URL) {
+        let files = FileManager.default, folder = backgroundFolder(in: library)
+        let used = now?.frame.background.file
+        guard used?.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL else {
+            try? files.removeItem(at: folder)
+            return
+        }
+        for file in (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.lastPathComponent != used?.lastPathComponent {
+            try? files.removeItem(at: file)
+        }
+    }
+
+    /// Onde o fundo está agora: a cópia do estilo (a pasta das gravações pode ter mudado de lugar) ou, se a gravação de onde ele
+    /// saiu foi apagada antes de haver cópia, a mesma peça na galeria.
     fileprivate mutating func findBackground(in library: URL) {
         guard let file = frame.background.file else { return }
+        let exists = { (url: URL) in FileManager.default.fileExists(atPath: url.path) }
         let copy = backgroundFolder(in: library).appending(path: file.lastPathComponent)
-        if FileManager.default.fileExists(atPath: copy.path) { frame.background = frame.background.replacingFile(copy) }
+        if exists(copy) { return frame.background = frame.background.replacingFile(copy) }
+        guard !exists(file) else { return }
+        let gallery = ["images", "videos"].map { BackgroundGallery.folder(in: library).appending(path: "\($0)/\(file.lastPathComponent)") }
+        if let piece = gallery.first(where: exists) { frame.background = frame.background.replacingFile(piece) }
     }
 
-    /// O fundo que cada vídeo copia para si: a cópia do estilo ou, num estilo antigo, o arquivo da gravação de onde ele saiu.
-    /// Um vídeo do macOS (~300 MB) continua valendo de onde está.
+    /// O fundo que se copia: o que mora numa gravação ou na pasta `backgrounds` (galeria e estilos). Um vídeo do macOS (~300 MB)
+    /// continua valendo de onde está.
     fileprivate var copiesBackground: Bool {
         guard let file = frame.background.file, FileManager.default.fileExists(atPath: file.path) else { return false }
-        return file.deletingLastPathComponent().lastPathComponent == id.uuidString || Self.isInRecording(file)
+        return file.pathComponents.contains { $0.hasSuffix(".foca") || $0 == "backgrounds" }
     }
-
-    private static func isInRecording(_ file: URL) -> Bool { file.pathComponents.contains { $0.hasSuffix(".foca") } }
 }
 
 extension Project {
-    /// `style` com o fundo já copiado para esta gravação, pronto para `Edits.apply`.
-    func adopt(_ style: Style) throws -> Style {
-        guard style.copiesBackground else { return style }
+    /// `style` com o fundo já copiado para esta gravação, pronto para `Edits.apply`. O arquivo que não existe mais em lugar
+    /// nenhum não apaga o fundo que o vídeo tem (`current`).
+    func adopt(_ style: Style, over current: Background) throws -> Style {
         var style = style
+        if let file = style.frame.background.file, !FileManager.default.fileExists(atPath: file.path) { style.frame.background = current }
+        guard style.copiesBackground else { return style }
         style.frame.background = try adopt(style.frame.background)
         return style
     }
@@ -151,18 +173,10 @@ struct StyleBook: Codable, Equatable, Sendable {
         try JSONEncoder.foca.encode(self).write(to: url, options: .atomic)
     }
 
-    /// Guarda o visual de `edits` num estilo novo.
-    mutating func add(_ name: String, from edits: Edits, in library: URL = Library.folder) throws {
-        var style = Style(name: name, from: edits)
-        try style.keepBackground(in: library)
-        styles.append(style)
-    }
-
-    mutating func replace(_ id: UUID, from edits: Edits, in library: URL = Library.folder) throws {
+    mutating func replace(_ id: UUID, from edits: Edits) {
         guard let i = styles.firstIndex(where: { $0.id == id }) else { return }
         var style = Style(name: styles[i].name, from: edits)
         style.id = id
-        try style.keepBackground(in: library)
         styles[i] = style
     }
 
@@ -174,9 +188,19 @@ struct StyleBook: Codable, Equatable, Sendable {
     /// Lê, muda e grava de novo: duas janelas abertas não apagam o que a outra salvou.
     @discardableResult
     static func update(at url: URL = url, _ change: (inout StyleBook) throws -> Void) throws -> StyleBook {
-        var book = try read(from: url)
+        let before = try read(from: url), library = url.deletingLastPathComponent()
+        var book = before
         try change(&book)
+        for i in book.styles.indices { try book.styles[i].keepBackground(in: library) }
         try book.save(to: url)
+        for style in before.styles { style.removeOldCopies(now: book.styles.first { $0.id == style.id }, in: library) }
         return book
+    }
+
+    /// Os estilos de antes de cada um ter a sua cópia do fundo ganham a deles enquanto a gravação de origem ainda existe.
+    static func keepBackgrounds(at url: URL = url) throws {
+        let library = url.deletingLastPathComponent()
+        guard try read(from: url).styles.contains(where: { $0.needsCopy(in: library) }) else { return }
+        try update(at: url) { _ in }
     }
 }

@@ -616,7 +616,7 @@ enum FocaCommand {
                     : try StyleBook.read().styles.first(where: { $0.name == name || $0.id.uuidString == name }) else {
                 throw FocaError.message("Estilo não encontrado: \(name). Veja: foca styles")
             }
-            let own = try project.adopt(style)
+            let own = try project.adopt(style, over: edits.frame.background)
             let after = try save(project, edits, events: events, info: info) { $0.apply(own, hasCamera: info.hasCamera) }
             output(["style": style.name, "aspect": after.frame.aspect.rawValue])
         case "set":

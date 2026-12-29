@@ -933,7 +933,7 @@ final class EditorModel {
 
     func reloadStyles() { styleBook = StyleBook.load() }
 
-    func updateStyles(_ change: (inout StyleBook) throws -> Void) {
+    func updateStyles(_ change: (inout StyleBook) -> Void) {
         do {
             styleBook = try StyleBook.update(change)
         } catch {

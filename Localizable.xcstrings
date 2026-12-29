@@ -5051,30 +5051,30 @@
         }
       }
     },
-    "Clique, digitação, mouse ou a tela mudando.": {
+    "Clique, digitação, mouse, som da tela ou a tela mudando.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clicks, typing, the mouse or the screen changing."
+            "value": "Clicks, typing, the mouse, screen audio or the screen changing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clics, escritura, el ratón o la pantalla cambiando."
+            "value": "Clics, escritura, el ratón, el sonido de la pantalla o la pantalla cambiando."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clics, saisie, souris ou écran qui change."
+            "value": "Clics, saisie, souris, son de l’écran ou écran qui change."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点击、输入、鼠标或屏幕变化。"
+            "value": "点击、输入、鼠标、屏幕声音或屏幕变化。"
           }
         }
       }

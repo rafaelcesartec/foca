@@ -1,7 +1,7 @@
 import AVFoundation
 
 /// Corte de silêncios: o vídeo é medido em janelas de `step` segundos e uma janela só é cortada se nela não há
-/// fala, nem ação (clique, tecla, digitação, mouse andando), nem a tela mudando (vídeo tocando, rolagem). Assim
+/// fala, nem ação (clique, tecla, digitação, mouse andando), nem som da tela, nem a tela mudando (vídeo tocando, rolagem). Assim
 /// um silêncio em que a pessoa está mostrando algo fica.
 enum SilenceCuts {
     static let step = 0.1
@@ -100,7 +100,7 @@ enum SilenceCuts {
     /// mexo na tela": mede-se uma vez, e o painel conta os silêncios na hora enquanto a pessoa ajusta.
     struct Measure: Equatable, Sendable {
         var speech: [Bool]
-        var activity: [Bool]  // ação ou tela mudando; vazio quando não se olhou a tela (gravação só da câmera)
+        var activity: [Bool]  // ação, som da tela ou tela mudando; vazio quando não se olhou a tela (gravação só da câmera)
 
         /// Os trechos a cortar com esta pausa mínima.
         func cuts(minimum: Double, keepActivity: Bool) -> [TimeRange] {
@@ -109,7 +109,7 @@ enum SilenceCuts {
         }
     }
 
-    /// Mede fala, ação e mudanças na tela (a tela só com `watchingScreen`, a parte demorada). `progress` recebe de 0 a 1,
+    /// Mede fala, ação, som da tela e mudanças na tela (a tela e o som dela só com `watchingScreen`, a parte demorada). `progress` recebe de 0 a 1,
     /// de qualquer thread; cancelar a Task para a medição.
     @concurrent
     static func measure(_ project: Project, info: RecordingInfo, events: [InputEvent], watchingScreen: Bool = true,
@@ -122,11 +122,14 @@ enum SilenceCuts {
         var talking = try await speech(volume(project, info: info, windows: windows))
         progress(watchScreen ? 0.2 : 1)
         talking = Array((talking + [Bool](repeating: false, count: max(0, windows - talking.count))).prefix(windows))
-        guard watchScreen else { return Measure(speech: talking, activity: []) }
+        // A mesma régua da câmera automática: um vídeo ou uma música tocando com a imagem parada é a pessoa mostrando algo.
+        let sound = watchingScreen && info.hasSystemAudio ? StillScreen.sound(try await AudioLevels.rms(of: project.screenURL, window: step)) : []
+        let heard = (0..<windows).map { sound.indices.contains($0) && sound[$0] }
+        guard watchScreen else { return Measure(speech: talking, activity: sound.isEmpty ? [] : heard) }
         let actions = activity(events, windows: windows)
         let screen = changes(try await screenDifferences(project, duration: info.duration, interval: 0.25) { progress(0.2 + 0.8 * $0) },
                              interval: 0.25, windows: windows)
-        return Measure(speech: talking, activity: (0..<windows).map { actions[$0] || screen[$0] })
+        return Measure(speech: talking, activity: (0..<windows).map { actions[$0] || screen[$0] || heard[$0] })
     }
 
     /// Mede e devolve os trechos a cortar de uma vez: o caminho do comando `foca`.

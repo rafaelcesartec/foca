@@ -224,7 +224,10 @@ private struct MainWindow: NSViewRepresentable {
             window.collectionBehavior.subtract([.fullScreenNone, .fullScreenAuxiliary])
             window.collectionBehavior.insert(.fullScreenPrimary)
             let found = found
-            DispatchQueue.main.async { found?(window) }  // fora da atualização da tela em andamento
+            DispatchQueue.main.async {  // fora da atualização da tela em andamento
+                found?(window)
+                CloseGuard.main.watch(window)
+            }
             NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
             NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose), name: NSWindow.willCloseNotification,
                                                    object: window)
@@ -232,4 +235,29 @@ private struct MainWindow: NSViewRepresentable {
 
         @objc private func windowWillClose(_ note: Notification) { closed?() }
     }
+}
+
+/// Com uma exportação em curso, pergunta antes de fechar a janela pelo botão vermelho ou por ⌘W. O SwiftUI só avisa depois que ela fechou, e o delegado da
+/// janela é dele: este entra na frente, responde só a esta pergunta e repassa todo o resto.
+@MainActor final class CloseGuard: NSObject, NSWindowDelegate {
+    static let main = CloseGuard()  // a janela guarda o delegado sem segurá-lo, e o conteúdo dela é desfeito ao fechar
+    var mayClose: () -> Bool = { ExportJob.running == 0 || Dialogs.confirmInterruptExport() }
+    // `nonisolated(unsafe)`: a janela só fala com o delegado na thread principal.
+    nonisolated(unsafe) private weak var original: (any NSWindowDelegate)?
+
+    func watch(_ window: NSWindow) {
+        guard !(window.delegate is CloseGuard) else { return }
+        original = window.delegate
+        window.delegate = self
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        mayClose() && original?.windowShouldClose?(sender) ?? true
+    }
+
+    override func responds(to selector: Selector!) -> Bool {
+        super.responds(to: selector) || original?.responds(to: selector) == true
+    }
+
+    override func forwardingTarget(for selector: Selector!) -> Any? { original }
 }

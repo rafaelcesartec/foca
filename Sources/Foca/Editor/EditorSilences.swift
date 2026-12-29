@@ -19,7 +19,7 @@ struct EditorSilences: View {
                 .help("Silêncios mais curtos que isso ficam")
             VStack(alignment: .leading, spacing: Design.Space.sm) {
                 InspectorSwitch(title: "Manter silêncios com movimento na tela", isOn: $keepActivity)
-                Text("Clique, digitação, mouse ou a tela mudando.")
+                Text("Clique, digitação, mouse, som da tela ou a tela mudando.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ extension EditorSilences {
 extension EditorModel {
     var cuttingSilences: Bool { silenceProgress != nil }
 
-    /// Mede a gravação uma vez (fala, ação e tela mudando): com a medição guardada, o painel conta os silêncios na hora.
+    /// Mede a gravação uma vez (fala, ação, som da tela e tela mudando): com a medição guardada, o painel conta os silêncios na hora.
     /// Com `cut`, corta ao terminar.
     func measureSilences(cut: (minimum: Double, keepActivity: Bool)? = nil) {
         guard let info, !cuttingSilences, silenceMeasure == nil else { return }

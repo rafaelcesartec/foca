@@ -115,7 +115,7 @@ struct Project: Hashable, Identifiable, Sendable {
         var edits = Edits.initial(info: info, events: events)
         if let background { edits.frame.background = background }
         // Sem conseguir copiar o fundo (disco cheio), a gravação ainda abre, com o arquivo do estilo.
-        if let style { edits.apply((try? adopt(style)) ?? style, hasCamera: info.hasCamera) }
+        if let style { edits.apply((try? adopt(style, over: edits.frame.background)) ?? style, hasCamera: info.hasCamera) }
         if let lastExport { edits.export = lastExport.fitting(originalShortSide: min(info.originalSize.width, info.originalSize.height)) }
         // A qualidade inicial acompanha a captura, mesmo se o último MP4 foi de outro projeto.
         edits.export.maximumQuality = info.maximumQuality

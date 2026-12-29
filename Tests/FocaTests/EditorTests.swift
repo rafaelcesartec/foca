@@ -3739,3 +3739,38 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     #expect(edits.keep == slow && cutting * 2 < passing, "\(cutting) contra \(passing)")
     #expect(edits.keep.count == 2000 && abs(Timeline(keep: edits.keep).duration - 6000) < 1e-6)
 }
+
+@Test func silencioComSomDaTelaFica() async throws {
+    let project = Project(folder: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).foca"))
+    try FileManager.default.createDirectory(at: project.folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    /// Um tom nos segundos `heard` e silêncio no resto.
+    func write(_ url: URL, heard: [ClosedRange<Double>]) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!
+        let file = try AVAudioFile(forWriting: url, settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 1])
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 480_000)!
+        buffer.frameLength = 480_000
+        for i in 0..<480_000 {
+            let t = Double(i) / 48_000
+            buffer.floatChannelData![0][i] = heard.contains { $0.contains(t) } ? 0.2 * sin(Float(t) * 2 * .pi * 440) : 0
+        }
+        try file.write(from: buffer)
+    }
+    // A pessoa fala no começo e no fim; no meio, um áudio toca na tela com a imagem parada. O `screen.mov` só com som basta.
+    try write(project.microphoneURL, heard: [0...1, 9...10])
+    let sound = project.folder.appending(path: "som.m4a")
+    try write(sound, heard: [4...6])
+    try FileManager.default.moveItem(at: sound, to: project.screenURL)
+    var info = RecordingInfo(createdAt: .now, duration: 10, pixelWidth: 320, pixelHeight: 200, pixelsPerPoint: 2,
+                             hasSystemAudio: true, hasMicrophone: true, hasCamera: false, cursors: [])
+    // Com e sem eventos de mouse: sem eles a tela não é olhada, mas o som dela conta.
+    for events in [[InputEvent(t: 0.5, x: 0.5, y: 0.5, kind: .move)], []] {
+        let measure = try await SilenceCuts.measure(project, info: info, events: events)
+        let kept = measure.cuts(minimum: 0.8, keepActivity: true)
+        #expect(kept.count == 2 && !kept.contains { $0.start < 6 && 4 < $0.end }, "\(kept)")
+        #expect(measure.cuts(minimum: 0.8, keepActivity: false).count == 1)  // a chave desligada corta a pausa inteira
+    }
+    info.hasSystemAudio = false
+    let silent = try await SilenceCuts.measure(project, info: info, events: [])
+    #expect(silent.activity.isEmpty && silent.cuts(minimum: 0.8, keepActivity: true).count == 1)
+}

@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 
@@ -40,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // evento de abertura só chega depois do `willFinishLaunching`: é aqui que ele pode ser lido.
         let quiet = LoginItem.launchedAtLogin || CommandLine.arguments.contains(Relaunch.argument)
         Telemetry.launch(quiet: quiet)
+        Task.detached(priority: .utility) {
+            do { try StyleBook.keepBackgrounds() }
+            catch { Logger(subsystem: "app.foca.Foca", category: "app").error("Fundos dos estilos: \(error.localizedDescription, privacy: .public)") }
+        }
         guard quiet else { return }
         Task { @MainActor in
             for window in NSApp.windows where window.isVisible && window.canBecomeMain { window.close() }
