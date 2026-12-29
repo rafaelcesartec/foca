@@ -37,6 +37,7 @@ extension EditorModel {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let (file, length) = try await MediaImport.copy(url, into: project)
+                dropGesture()
                 let video = duration
                 let i = change {
                     $0.addMedia(kind, file: file, fileLength: length, at: placement.time, videoDuration: video, lane: placement.lane)

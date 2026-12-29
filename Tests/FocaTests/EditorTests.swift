@@ -3610,3 +3610,53 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     e.toggleMarker(atEdited: 2, tolerance: 0)                              // no fim ainda põe, dentro do vídeo
     #expect(e.markers.count == 2 && e.editedMarkers.last! <= 2)
 }
+
+/// Espera a condição por até 10 s, sem depender de quanto a máquina demora.
+@MainActor private func eventually(_ condition: () -> Bool) async throws -> Bool {
+    for _ in 0..<500 {
+        if condition() { return true }
+        try await Task.sleep(for: .milliseconds(20))
+    }
+    return condition()
+}
+
+@MainActor @Test func arquivoDeEdicoesIlegivelAvisaEApagadoVoltaASalvar() async throws {
+    let (project, _) = try await syntheticProject(seconds: 1)
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    let model = EditorModel(project: project)
+    await model.load()
+    model.change { $0.cursor.visible = false }
+    model.saveNow()
+    #expect(try await eventually { project.editsDate() != nil })
+
+    try Data("{ quebrado".utf8).write(to: project.editsURL)
+    model.change { $0.frame.shadowStrength = 0.123 }
+    model.saveNow()
+    #expect(try await eventually { model.problem != nil })
+    #expect(try Data(contentsOf: project.editsURL) == Data("{ quebrado".utf8))  // o que a pessoa ou o agente escreveu fica
+    #expect(model.edits.frame.shadowStrength == 0.123)
+
+    try FileManager.default.removeItem(at: project.editsURL)
+    model.change { $0.frame.shadowStrength = 0.456 }
+    model.saveNow()
+    #expect(try await eventually {
+        (try? JSONDecoder().decode(Edits.self, from: Data(contentsOf: project.editsURL)))?.frame.shadowStrength == 0.456
+    })
+}
+
+@MainActor @Test func audioQueChegaNoMeioDoArrastoContinuaNoVideo() async throws {
+    let (project, _) = try await syntheticProject(seconds: 1, microphone: true)
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    let model = EditorModel(project: project)
+    await model.load()
+    model.drag { $0.frame.shadowStrength = 0.2 }
+    model.importMedia(project.microphoneURL, at: 0)
+    #expect(try await eventually { !model.edits.sounds.isEmpty })
+    model.drag { $0.frame.shadowStrength = 0.3 }  // o mouse ainda não soltou
+    #expect(model.edits.sounds.count == 1)
+    #expect(model.edits.frame.shadowStrength == 0.2)
+    model.endGesture()
+    model.drag { $0.frame.shadowStrength = 0.4 }  // o próximo arrasto vale
+    model.endGesture()
+    #expect(model.edits.frame.shadowStrength == 0.4 && model.edits.sounds.count == 1)
+}

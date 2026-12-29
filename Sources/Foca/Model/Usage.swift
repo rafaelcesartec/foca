@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// O que o Foca conta, com o aceite da pessoa (lista fixa). Qualquer camada avisa com `Usage.x.post(…)`, sem conhecer quem
 /// envia: o App escuta `Usage.notification` e só manda adiante se a pessoa aceitou.
@@ -32,21 +33,53 @@ enum Usage: String, CaseIterable, Sendable {
     struct Report: Sendable {
         let event: Usage
         let properties: [String: Value]
-        let error: (domain: String, code: Int)?
+        let error: Failure?
+    }
+
+    /// De onde o erro veio, sem o texto dele. `expected`: quem resolve é a pessoa; conta no uso, mas não é falha do Foca.
+    struct Failure: Sendable {
+        let domain: String
+        let code: Int
+        let expected: Bool
+
+        init(_ error: Error) {
+            if case FocaError.message(_, let expected, let cause, let file, let line) = error {
+                let cause = cause.map(Failure.init)
+                (domain, code) = cause.map { ($0.domain, $0.code) } ?? (file, line)
+                self.expected = expected || cause?.expected == true
+            } else {
+                let error = error as NSError
+                (domain, code) = (error.domain, error.code)
+                expected = Self.expectedCodes[error.domain]?.contains(error.code) == true
+            }
+        }
+
+        private static let expectedCodes: [String: Set<Int>] = [
+            "AVFoundationErrorDomain": [-11807],  // disco cheio
+            NSPOSIXErrorDomain: [Int(ENOSPC)],
+            NSCocoaErrorDomain: [NSFileWriteOutOfSpaceError, NSFileWriteNoPermissionError, NSFileWriteVolumeReadOnlyError],
+            "com.apple.ScreenCaptureKit.SCStreamErrorDomain": [-3801],  // a pessoa negou a gravação de tela
+        ]
     }
 
     func report(_ properties: [String: Value] = [:], error: Error? = nil) -> Report {
-        let ns = error.map { $0 as NSError }
-        return Report(event: self, properties: properties, error: ns.map { ($0.domain, $0.code) })
+        Report(event: self, properties: properties, error: error.map(Failure.init))
     }
 
     static let modalNotification = Notification.Name("app.foca.modal")
+    private static let openModals = Mutex(0)
+    /// Um modal aberto antes de o detector de travamento ligar: o aviso dele já passou.
+    static var isModalOpen: Bool { openModals.withLock { $0 > 0 } }
 
     /// Roda um alerta ou painel modal avisando o App ao abrir (`true`) e ao fechar (`false`), para ele pausar o detector de
     /// travamento: aberto de dentro de uma Task, o modal segura a fila principal até a resposta, e ler o alerta viraria travamento.
     static func modal<T>(_ run: () -> T) -> T {
+        openModals.withLock { $0 += 1 }
         NotificationCenter.default.post(name: modalNotification, object: true)
-        defer { NotificationCenter.default.post(name: modalNotification, object: false) }
+        defer {
+            openModals.withLock { $0 -= 1 }
+            NotificationCenter.default.post(name: modalNotification, object: false)
+        }
         return run()
     }
 

@@ -135,11 +135,12 @@ final class EditorModel {
     @ObservationIgnored weak var undoManager: UndoManager? { didSet { watchUndo() } }
     @ObservationIgnored private var undoWatch: [NSObjectProtocol] = []
     @ObservationIgnored private var gestureOrigin: Edits?
-    /// O agente gravou no meio de um arrasto: o resto dele é ignorado até soltar o mouse.
+    /// As edições mudaram por fora no meio de um arrasto (`dropGesture`): o resto dele é ignorado até soltar o mouse.
     @ObservationIgnored private var gestureDropped = false
     @ObservationIgnored private var lastCoalesce: (key: AnyKeyPath, at: Date)?
     @ObservationIgnored private var rebuildTask: Task<Void, Never>?
     @ObservationIgnored private var faceTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var findingFace = false
     private var voiceTask: Task<Void, Never>?
     var isPreparingVoice: Bool { voiceTask != nil }
     @ObservationIgnored private var voiceFailed = false  // o Remover ruído falhou: não tenta de novo a cada corte
@@ -534,6 +535,14 @@ final class EditorModel {
         }
     }
 
+    /// Antes de aplicar o que não é do arrasto (o agente, uma legenda ou um áudio que ficou pronto): ele para onde está. O arrasto
+    /// recalcula a partir do começo do gesto e, seguindo, apagaria a mudança; e é por índice, que pode já ser de outro item.
+    func dropGesture() {
+        guard gestureOrigin != nil else { return }
+        endGesture()
+        gestureDropped = true
+    }
+
     /// Duração do vídeo no começo do gesto: a escala da linha do tempo fica parada enquanto se arrasta, senão a borda
     /// foge de baixo do ponteiro.
     private(set) var gestureDuration: Double?
@@ -724,7 +733,9 @@ final class EditorModel {
     /// Acha o rosto na câmera em segundo plano (na primeira abertura analisa; depois lê o `faces.json`) e passa para o
     /// vídeo: no Só eu vertical, o corte vai atrás dele.
     private func findFace(_ info: RecordingInfo) {
+        findingFace = true
         faceTask = Task(priority: .utility) { [project] in  // abaixo do vídeo, que a pessoa já pode estar tocando
+            defer { findingFace = false }
             guard let track = await FaceDetector.load(project), !Task.isCancelled else { return }
             face = FacePath(track, duration: info.duration)
             video?.setFace(face, edits: edits)
@@ -887,7 +898,12 @@ final class EditorModel {
         Self.writes.async { [weak self] in
             let saved = project.lockingEdits { () -> Bool? in
                 // O agente gravou depois da nossa última leitura: gravar agora apagaria o que ele fez.
-                guard project.editsDate() == disk.date.withLock({ $0 }) else { return false }
+                // Sem o arquivo (alguém o apagou) não há o que perder: grava de novo.
+                let date = project.editsDate()
+                guard date == nil || date == disk.date.withLock({ $0 }) else {
+                    disk.error.withLock { $0 = String(localized: "o edits.json foi mudado fora do editor. Corrija ou apague o arquivo") }
+                    return false
+                }
                 do {
                     try project.save(snapshot)
                     disk.date.withLock { $0 = project.editsDate() }
@@ -900,7 +916,10 @@ final class EditorModel {
             guard saved != true else { return }
             Task { @MainActor in
                 guard let self else { return }
-                if saved == false { return self.reloadIfChangedOutside() }  // fica a versão dele; a nossa, no Desfazer
+                if saved == false, self.reloadIfChangedOutside() {  // fica a versão dele; a nossa, no Desfazer
+                    disk.error.withLock { $0 = nil }
+                    return
+                }
                 self.unsaved = true
                 self.report(String(localized: "Não foi possível salvar as edições: \(disk.error.withLock { $0 } ?? "")"), sticky: true)
             }
@@ -936,25 +955,28 @@ final class EditorModel {
         watcher = source
     }
 
-    private func reloadIfChangedOutside() {
+    /// Falso só quando o arquivo mudou e não dá para ler: o que está aberto aqui não está salvo em lugar nenhum.
+    @discardableResult
+    private func reloadIfChangedOutside() -> Bool {
         title = project.displayTitle(info: info)  // renomeado na biblioteca ou pelo `foca rename`
         // A mesma data: é a nossa gravação (ou outro arquivo da pasta); nada de ler e decodificar o edits.json de novo.
         let date = project.editsDate()
-        guard info != nil, date != disk.date.withLock({ $0 }) else { return }
+        guard info != nil, date != disk.date.withLock({ $0 }) else { return true }
+        if date == nil, unsaved { scheduleSave() }  // apagado para destravar o salvar (ver `saveNow`)
         // JSON quebrado no meio da escrita de alguém: espera a próxima, sem perder o que está aberto.
         guard let data = try? Data(contentsOf: project.editsURL),
-              let disk = try? JSONDecoder().decode(Edits.self, from: data) else { return }
+              let disk = try? JSONDecoder().decode(Edits.self, from: data) else { return false }
         self.disk.date.withLock { $0 = date }
-        guard disk != lastWritten else { return }
+        guard disk != lastWritten else { return true }
         lastWritten = disk
-        if gestureOrigin != nil {  // o arrasto é por índice: se o agente mexeu na lista, ele acabaria em outro item; para aqui
+        if gestureOrigin != nil {
             edits = disk
-            endGesture()
-            gestureDropped = true
+            dropGesture()
         }
         change(named: "Agente: \(disk.actionName(from: edits))") { $0 = disk }
         saveTask?.cancel()  // já está no disco
         unsaved = false
+        return true
     }
 
     // MARK: Comandos

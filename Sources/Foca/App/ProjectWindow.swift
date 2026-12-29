@@ -27,6 +27,15 @@ struct ProjectWindow: View {
                     .toolbar { navigationItem(homeLabel) }
             }
         }
+        // Uma gravação aberta, apagada ou renomeada no meio da mudança se perderia entre as duas pastas.
+        .disabled(model.movingFolder)
+        .overlay {
+            if model.movingFolder {
+                ProgressView("Movendo as gravações…")
+                    .padding(Design.Space.lg)
+                    .glassBackground(in: Design.shape(Design.Radius.panel))
+            }
+        }
         // Fechar a janela fecha o projeto (e o editor salva ao sair): não fica um editor vivo, com player, numa janela escondida.
         .background(MainWindow(found: { window = $0 }, closed: { model.openProject = nil }))
         .onChange(of: model.openProject) {

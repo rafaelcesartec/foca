@@ -87,6 +87,7 @@ enum Telemetry {
         guard isConfigured, state.withLock({ s in defer { s.on = true }; return !s.on }) else { return }
         if !sentryDSN.isEmpty {
             startSentry()
+            if Usage.isModalOpen { SentrySDK.pauseAppHangTracking() }  // o alerta de gravação recuperada abre antes do Sentry
             startSampler()
         }
         if !postHogToken.isEmpty { startPostHog() }
@@ -111,7 +112,7 @@ enum Telemetry {
     }
 
     /// A pasta do Foca no Application Support, onde o PostHog guarda a fila (numa subpasta com o token).
-    private static var support: URL {
+    static var support: URL {
         URL.applicationSupportDirectory.appending(path: Bundle.main.bundleIdentifier ?? "app.foca.Foca", directoryHint: .isDirectory)
     }
 
@@ -125,7 +126,7 @@ enum Telemetry {
             crumb.message = report.event.rawValue
             for (key, value) in properties { crumb.setData(value: value, key: key) }
             SentrySDK.addBreadcrumb(crumb)
-            if let error = report.error {
+            if let error = report.error, !error.expected {
                 // Montado à mão: o `capture(error:)` levaria a descrição, que pode ter caminho.
                 let event = Event(level: .error)
                 event.exceptions = [Exception(value: "code \(error.code)", type: error.domain)]

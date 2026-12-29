@@ -894,7 +894,7 @@ private func path(_ zoom: [ZoomSegment], cursor: CursorTrack? = nil, duration: D
 
 /// Projeto sintético: cada frame da tela é um cinza que cresce com o tempo (nível = frame × 2,5),
 /// para saber pela cor qual instante da gravação apareceu.
-private func syntheticProject(seconds: Double = 3, fps: Int32 = 30, microphone: Bool = false) async throws -> (Project, RecordingInfo) {
+func syntheticProject(seconds: Double = 3, fps: Int32 = 30, microphone: Bool = false) async throws -> (Project, RecordingInfo) {
     let folder = FileManager.default.temporaryDirectory.appending(path: "foca-render-\(UUID().uuidString).foca")
     let project = Project(folder: folder)
     try FileManager.default.createDirectory(at: project.cursorsFolder, withIntermediateDirectories: true)
@@ -1029,6 +1029,40 @@ private func centerLevel(_ image: CGImage) -> Double {
     }
     #expect(video.edits == edits)
     #expect(job.finishedBytes == (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init))
+}
+
+@Test @MainActor func exportarLogoAoAbrirEsperaORostoEGuardaAsEdicoesDoClique() async throws {
+    let (project, plain) = try await syntheticProject(seconds: 1)
+    let (camera, _) = try await syntheticProject(seconds: 1, fps: 10)
+    defer {
+        try? FileManager.default.removeItem(at: project.folder)
+        try? FileManager.default.removeItem(at: camera.folder)
+    }
+    try FileManager.default.copyItem(at: camera.screenURL, to: project.cameraURL)
+    var info = plain
+    info.hasCamera = true
+    try project.save(info)
+    var edits = Edits(keep: [TimeRange(start: 0, end: 1)], zoom: [])
+    edits.autoCamera = false
+    let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+    var asked = 0
+    _ = NSApplication.shared
+    let job = ExportJob(), url = project.folder.appending(path: "rosto.mp4")
+    job.start(video, settings: ExportSettings(), to: url, project: project, findingFace: {
+        asked += 1
+        // O editor termina de achar o rosto na terceira pergunta.
+        if asked == 3 { try? JSONEncoder().encode(FaceTrack(points: [.init(t: 0, x: 0.2, y: 0.5)])).write(to: project.facesURL) }
+        return asked < 3
+    })
+    await job.task?.value
+    #expect(asked == 3 && job.error == nil && job.finished == url)
+
+    var later = edits
+    later.keep = [TimeRange(start: 0, end: 0.5)]  // cortado enquanto a exportação esperava
+    video.update(later)
+    let ready = try await ExportJob.prepared(video, edits: edits, project: project)
+    #expect(ready.state.current.face != nil && ready.edits == edits)
+    #expect(video.state.current.face == nil)  // o vídeo do editor não é mexido
 }
 
 @Test func exportaArquivoComDuracaoTamanhoEFps() async throws {
@@ -2118,6 +2152,30 @@ private func caminhosBase() -> (info: RecordingInfo, events: [InputEvent], edits
     let edits = Edits(keep: [TimeRange(start: 0, end: info.duration)], zoom: [])
     let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
     #expect(try await video.composition.loadTracks(withMediaType: .audio).count == 1)
+}
+
+@Test(arguments: [8_000.0, 16_000, 24_000, 48_000])
+func vozDeFoneBluetoothPassaPeloVolumePadraoEPeloIsolamento(rate: Double) async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "foca-voz-\(UUID().uuidString).foca")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let project = Project(folder: folder)
+    let frames = AVAudioFrameCount(rate * 2)
+    try {  // o arquivo só fecha quando o AVAudioFile sai de cena
+        let file = try AVAudioFile(forWriting: project.microphoneURL, settings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1,
+        ])
+        let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: frames)!
+        buffer.frameLength = frames
+        for i in 0..<Int(frames) { buffer.floatChannelData![0][i] = 0.2 * sin(Float(i) * 2 * .pi * 440 / Float(rate)) }
+        try file.write(from: buffer)
+    }()
+    try await AudioNormalizer.prepare(project.microphoneURL, in: project)
+    try await VoiceCleaner.prepare(project)
+    for url in [project.normalizedURL(of: project.microphoneURL), project.cleanMicrophoneURL] {
+        let length = try AVAudioFile(forReading: url).length
+        #expect(abs(Double(length) / rate - 2) < 0.1, "\(url.lastPathComponent)")
+    }
 }
 
 @Test func quadroCopiadoSaiNoTamanhoDaExportacaoAteNoFim() async throws {
@@ -3460,6 +3518,37 @@ func animacaoCanceladaNaoDeixaArquivoNemApagaOAnterior(format: ExportSettings.Fo
         #expect(abs(actual - expected) < 9, "Em \(t) s, o quadro tem nível \(actual) em vez de \(expected)")
     }
     #expect(try await centerLevel(video, at: 0.4) < 20)
+}
+
+@Test func dissolucaoDesfocaOTrechoVizinhoAntesEDepoisDaEmenda() async throws {
+    let (project, info) = try await syntheticProject()
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    let size = CGSize(width: 640, height: 400)
+    // Um ponto do fundo preto a 4 px do vídeo: só fica claro se o desfoque espalhar a borda dele.
+    func besideVideo(_ blurred: Int, at t: Double) async throws -> UInt8 {
+        var edits = Edits(keep: [TimeRange(start: 1, end: 1.9), TimeRange(start: 2, end: 3)], zoom: [])
+        edits.setTransition(1, .dissolve)
+        edits.keep[blurred].blurAreas = [Sides()]
+        edits.frame.background = .color("#000000")
+        edits.frame.shadowStrength = 0
+        edits.frame.radius = 0
+        edits.cursor.visible = false
+        let video = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+        let rect = video.state.current.scene(size, .screen).layout.screen
+        try #require(rect.minX > 8)
+        let generator = AVAssetImageGenerator(asset: video.composition)
+        generator.videoComposition = video.videoComposition
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
+        let (frame, _) = try await generator.image(at: CMTime(seconds: t, preferredTimescale: 600))
+        let image = CIImage(cgImage: frame)
+        let scale = image.extent.width / size.width
+        return pixel(image, (rect.minX - 4) * scale, image.extent.midY)[1]
+    }
+    // A emenda fica em 0,9 s: o vizinho entra na mistura dos dois lados dela, cada um com o desfoque dele.
+    #expect(try await besideVideo(1, at: 0.4) < 3)
+    #expect(try await besideVideo(1, at: 0.86) > 8)
+    #expect(try await besideVideo(0, at: 0.94) > 8)
 }
 
 @Test func desfoqueSoAlteraOInteriorDoRetangulo() {

@@ -21,9 +21,10 @@ final class ExportJob {
 
     var isRunning: Bool { progress != nil }
 
-    /// `gif`: o tamanho e o fps que o `GIFFit` já escolheu para o pedaço. `onFinish` roda só quando o vídeo terminou de exportar.
+    /// `gif`: o tamanho e o fps que o `GIFFit` já escolheu para o pedaço. `findingFace`: o editor ainda procura o rosto na câmera,
+    /// e a exportação espera por ele. `onFinish` roda só quando o vídeo terminou de exportar.
     func start(_ video: EditedVideo, range: TimeRange? = nil, settings: ExportSettings, gif: GIFFit.Option? = nil, to url: URL, project: Project,
-               onFinish: (() -> Void)? = nil) {
+               findingFace: @escaping @MainActor () -> Bool = { false }, onFinish: (() -> Void)? = nil) {
         progress = 0
         destination = url
         startedAt = .now
@@ -31,9 +32,12 @@ final class ExportJob {
         finishedBytes = nil
         error = nil
         Usage.exportStarted.post(["format": .name(settings.format)])
+        let edits = video.edits  // agora: a pessoa segue editando enquanto a exportação espera
         task = Task {
             do {
-                let video = try await Self.markingStill(video, project: project)
+                // Perguntando, e não esperando a tarefa do editor: assim cancelar a exportação vale na hora.
+                while findingFace() { try await Task.sleep(for: .milliseconds(200)) }
+                let video = try await Self.prepared(video, edits: edits, project: project)
                 try await Exporter.export(video, range: range, settings: settings, gif: gif, to: url) { value in
                     Task { @MainActor in
                         // Os avisos chegam de qualquer thread e podem chegar fora de ordem.
@@ -77,19 +81,25 @@ final class ExportJob {
         return elapsed * (1 - progress) / progress
     }
 
-    /// Com a câmera automática ligada e nenhum trecho marcado ainda (o editor não terminou de medir a tela parada), mede
-    /// agora (ou lê o `still.json`) e devolve o vídeo com os trechos dela. Sem dar para medir (sem eventos de mouse),
-    /// exporta como está. Fora da thread principal: lê e decodifica o events.json (pode passar de 1 MB).
-    @concurrent private nonisolated static func markingStill(_ video: EditedVideo, project: Project) async throws -> EditedVideo {
-        var edits = video.edits
-        guard edits.autoCamera, !edits.keep.contains(where: \.still), let info = try? project.loadInfo(), info.hasCamera else { return video }
-        do {
-            edits.markStill(try await StillScreen.load(project, info: info, events: (try? project.loadEvents()) ?? []))
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {}
-        // Os trechos mudaram: a composição montada vale para os de antes, e só um vídeo novo os pega.
-        return edits == video.edits ? video : try await video.making(edits, project: project)
+    /// O vídeo a exportar, com `edits` (as de quando a pessoa mandou), o rosto da câmera e a câmera automática nos trechos: logo
+    /// depois de abrir, o editor pode não ter terminado de medir. Mede agora (ou lê o `faces.json` e o `still.json`); sem dar
+    /// para medir, exporta como está. Fora da thread principal: lê e decodifica o events.json (pode passar de 1 MB).
+    @concurrent nonisolated static func prepared(_ video: EditedVideo, edits: Edits, project: Project) async throws -> EditedVideo {
+        var edits = edits, face: FacePath?
+        if let info = try? project.loadInfo(), info.hasCamera {
+            if edits.camera.followFace, video.state.current.face == nil, let track = await FaceDetector.load(project) {
+                face = FacePath(track, duration: info.duration)
+            }
+            if edits.autoCamera, !edits.keep.contains(where: \.still) {
+                do {
+                    edits.markStill(try await StillScreen.load(project, info: info, events: (try? project.loadEvents()) ?? []))
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {}
+            }
+        }
+        // Um vídeo novo, e não o do editor: os trechos podem ter mudado, e a composição montada vale para os de antes.
+        return face == nil && edits == video.edits ? video : try await video.making(edits, project: project, face: face)
     }
 
     /// Com o Foca em segundo plano, o ícone do Dock pula uma vez e fica com ✓ (ou !) até a pessoa voltar.

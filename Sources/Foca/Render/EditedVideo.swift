@@ -235,9 +235,9 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         }
     }
 
-    /// O vídeo de um trecho (`edits` com outros cortes), com o rosto que este já tem.
-    func making(_ edits: Edits, project: Project) async throws -> EditedVideo {
-        try await Self.make(project: project, info: info, events: events, edits: edits, face: face.withLock { $0 }, previous: state.current)
+    /// O vídeo com outras edições, com `face` ou o rosto que este já tem.
+    func making(_ edits: Edits, project: Project, face new: FacePath? = nil) async throws -> EditedVideo {
+        try await Self.make(project: project, info: info, events: events, edits: edits, face: new ?? face.withLock { $0 }, previous: state.current)
     }
 
     static func make(project: Project, info: RecordingInfo, events: [InputEvent], edits: Edits,

@@ -105,9 +105,10 @@ banner:
 
 # Fecha o Foca Dev aberto antes de abrir: o `open` num app já aberto só traz a janela do build antigo para a frente.
 # Pelo caminho do binário, para fechar só o Dev e nunca o Foca instalado, que pode estar gravando.
-RUNNING = pgrep -f "$(CURDIR)/$(APP)/Contents/MacOS/Foca" >/dev/null
+# De qualquer cópia de trabalho: com um Foca Dev já aberto, o novo só o traria para a frente.
+RUNNING = pgrep -f "/$(APP)/Contents/MacOS/Foca" >/dev/null
 run: app
-	@if $(RUNNING); then pkill -f "$(CURDIR)/$(APP)/Contents/MacOS/Foca"; while $(RUNNING); do sleep 0.1; done; fi
+	@if $(RUNNING); then pkill -f "/$(APP)/Contents/MacOS/Foca"; while $(RUNNING); do sleep 0.1; done; fi
 	open $(APP)
 
 # Instala o comando `foca-dev` no terminal: um link para o binário do Foca Dev. O `foca` é o do Foca instalado.

@@ -46,10 +46,7 @@ enum VoiceCleaner {
         player.scheduleFile(input, at: nil)
         player.play()
 
-        let output = try AVAudioFile(forWriting: destination, settings: [
-            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: format.sampleRate,
-            AVNumberOfChannelsKey: format.channelCount, AVEncoderBitRateKey: 192_000,
-        ])
+        let output = try AVAudioFile(forWriting: destination, settings: AudioNormalizer.voiceSettings(format))
         defer { output.close() }
         guard let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat,
                                             frameCapacity: engine.manualRenderingMaximumFrameCount) else {

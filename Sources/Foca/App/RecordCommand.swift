@@ -139,6 +139,7 @@ enum RecordCommand {
         var warnings: [String] = []
         if session.activityOutside { warnings.append("activity_outside_capture") }
         if session.microphoneSilent { warnings.append("microphone_silent") }
+        if session.cameraStalled { warnings.append("camera_stalled") }
         if let reason = session.interruption {
             warnings.append("interrupted")
             report["interruption"] = reason

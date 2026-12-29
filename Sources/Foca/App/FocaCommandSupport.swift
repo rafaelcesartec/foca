@@ -303,7 +303,12 @@ extension FocaCommand {
     @MainActor
     static func showInEditor(_ project: Project) async throws -> [String: Any] {
         let request = ["folder": project.folder.path]
-        var answered = await !EditorContext.ask(EditorContext.open, request).isEmpty
+        func ask() async throws -> Bool {
+            let replies = await EditorContext.ask(EditorContext.open, request)
+            if let error = replies.lazy.compactMap({ $0["error"] as? String }).first { throw FocaError.message(error) }
+            return !replies.isEmpty
+        }
+        var answered = try await ask()
         if !answered {
             guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "app.foca.Foca") else {
                 throw FocaError.message("Não achei o Foca para abrir. Abra o app e tente de novo.")
@@ -311,7 +316,7 @@ extension FocaCommand {
             _ = try await NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
         }
         // Cada pergunta espera meio segundo: uns 20 s para o app abrir e outros 20 para o editor carregar.
-        for _ in 0..<40 where !answered { answered = await !EditorContext.ask(EditorContext.open, request).isEmpty }
+        for _ in 0..<40 where !answered { answered = try await ask() }
         guard answered else {
             throw FocaError.message("O Foca não respondeu. Se ele estava aberto numa versão antiga, feche e abra de novo.")
         }

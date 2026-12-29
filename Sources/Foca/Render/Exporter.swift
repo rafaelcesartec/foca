@@ -13,7 +13,7 @@ enum Exporter {
                        progress: @escaping @Sendable (Double) -> Void) async throws {
         try video.validatePresenters()
         if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
-            throw FocaError.message(String(localized: "\(url.path) é uma pasta; diga o arquivo .\(settings.format.rawValue)."))
+            throw FocaError.message(String(localized: "\(url.path) é uma pasta; diga o arquivo .\(settings.format.rawValue)."), expected: true)
         }
         // Sair no meio ou falhar não deixa arquivo quebrado nem apaga o anterior: só o fim troca o destino.
         let files = FileManager.default
@@ -21,7 +21,7 @@ enum Exporter {
         do {
             folder = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true)
         } catch {
-            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"), cause: error)
         }
         defer { try? files.removeItem(at: folder) }
         await video.prepareVoice()  // o orbe pulsa com a voz desde o primeiro quadro
@@ -32,7 +32,7 @@ enum Exporter {
                                            end: min(total, CMTime(seconds: $0.end, preferredTimescale: 60000))) }
             ?? CMTimeRange(start: .zero, duration: total)
         guard span.start >= .zero, span.duration > .zero else {
-            throw FocaError.message(String(localized: "O intervalo é curto demais."))
+            throw FocaError.message(String(localized: "O intervalo é curto demais."), expected: true)
         }
         let option: GIFFit.Option?
         switch settings.format {
@@ -53,7 +53,7 @@ enum Exporter {
         do {
             if files.fileExists(atPath: url.path) { _ = try files.replaceItemAt(url, withItemAt: temp) } else { try files.moveItem(at: temp, to: url) }
         } catch {
-            throw FocaError.message(String(localized: "Não foi possível salvar o arquivo exportado: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível salvar o arquivo exportado: \(error.localizedDescription)"), cause: error)
         }
         progress(1)
     }
@@ -70,7 +70,7 @@ enum Exporter {
             reader.timeRange = span
             writer = try AVAssetWriter(outputURL: temp, fileType: .mp4)
         } catch {
-            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"), cause: error)
         }
         writer.shouldOptimizeForNetworkUse = true
 
@@ -109,7 +109,7 @@ enum Exporter {
             let error = writer.error ?? reader.error
             reader.cancelReading()
             writer.cancelWriting()
-            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error?.localizedDescription ?? String(localized: "erro desconhecido"))."), cause: error)
         }
         writer.startSession(atSourceTime: span.start)
         progress(0)
@@ -133,12 +133,12 @@ enum Exporter {
             reader.cancelReading()
             writer.cancelWriting()
             if Task.isCancelled { throw CancellationError() }
-            throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+            throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "erro desconhecido"))."), cause: failure)
         }
         writer.endSession(atSourceTime: span.end)
         await writer.finishWriting()
         guard writer.status == .completed else {
-            throw FocaError.message(String(localized: "Não foi possível terminar o arquivo: \(writer.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+            throw FocaError.message(String(localized: "Não foi possível terminar o arquivo: \(writer.error?.localizedDescription ?? String(localized: "erro desconhecido"))."), cause: writer.error)
         }
     }
 
@@ -179,7 +179,7 @@ enum Exporter {
         } catch let error as FocaError {
             throw error
         } catch {
-            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(error.localizedDescription)"), cause: error)
         }
         let output = AVAssetReaderVideoCompositionOutput(
             videoTracks: try await composition.loadTracks(withMediaType: .video),
@@ -189,7 +189,7 @@ enum Exporter {
         reader.add(output)
         guard reader.startReading() else {
             gif?.cancel()
-            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(reader.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+            throw FocaError.message(String(localized: "Não foi possível começar a exportação: \(reader.error?.localizedDescription ?? String(localized: "erro desconhecido"))."), cause: reader.error)
         }
         progress(0)
         // Os pixels do compositor já são sRGB: sem conversão de cor, o GIF sai como o vídeo.
@@ -217,7 +217,7 @@ enum Exporter {
                 reader.cancelReading()
                 gif?.cancel()
                 if error is CancellationError { throw CancellationError() }
-                throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)"))
+                throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)"), cause: error)
             }
             frames += 1
             progress(min(max((sample.presentationTimeStamp - span.start).seconds / span.duration.seconds, 0), 0.999))
@@ -227,13 +227,13 @@ enum Exporter {
             reader.cancelReading()
             gif?.cancel()
             if Task.isCancelled { throw CancellationError() }
-            throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "nenhum quadro foi gerado"))."))
+            throw FocaError.message(String(localized: "A exportação falhou: \(failure?.localizedDescription ?? String(localized: "nenhum quadro foi gerado"))."), cause: failure)
         }
         if let jxl {
             do { try jxl.finish() } catch is CancellationError { throw CancellationError() }
-            catch { throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)")) }
+            catch { throw FocaError.message(String(localized: "A exportação falhou: \(error.localizedDescription)"), cause: error) }
         }
-        do { try gif?.finish() } catch { throw FocaError.message(String(localized: "Não foi possível terminar o GIF: \(error.localizedDescription)")) }
+        do { try gif?.finish() } catch { throw FocaError.message(String(localized: "Não foi possível terminar o GIF: \(error.localizedDescription)"), cause: error) }
     }
 
     /// O teto do peso do MP4, para a interface mostrar: o bitrate pedido é um limite, e tela parada sai com um terço dele ou

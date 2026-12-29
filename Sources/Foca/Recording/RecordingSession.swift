@@ -153,12 +153,12 @@ struct CaptureSources: Sendable {
     static func shareableContent(onScreenOnly: Bool) async throws -> SCShareableContent {
         guard CGPreflightScreenCaptureAccess() else {
             CGRequestScreenCaptureAccess()
-            throw FocaError.message(String(localized: "O Foca precisa de permissão para gravar a tela. Libere em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema e abra o Foca de novo."))
+            throw FocaError.message(String(localized: "O Foca precisa de permissão para gravar a tela. Libere em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema e abra o Foca de novo."), expected: true)
         }
         do {
             return try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: onScreenOnly)
         } catch {
-            throw FocaError.message(String(localized: "Não foi possível listar as telas e janelas: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível listar as telas e janelas: \(error.localizedDescription)"), cause: error)
         }
     }
 
@@ -225,6 +225,8 @@ final class RecordingSession {
     private(set) var interruption: String?
     /// Passaram 3 s sem som no microfone escolhido (mudo, aparelho errado): a barra de menus avisa. Pausado, volta a false.
     private(set) var microphoneSilent = false
+    /// Passaram 3 s sem imagem da câmera escolhida (desconectada, o iPhone recebeu uma ligação): a barra de menus avisa.
+    private(set) var cameraStalled = false
     /// Sessão da câmera ativa enquanto grava, para o espelho mostrar o mesmo fluxo sem abrir outra captura.
     var cameraSession: AVCaptureSession? { active?.engine.camera }
     /// Recebe a câmera antes de ela ligar: quem for mostrar a imagem dela (o espelho) se liga nela aqui. Ligar depois,
@@ -244,14 +246,14 @@ final class RecordingSession {
     /// na ordem, se começou/terminou pelo menu da foca (uma pausa que acaba no parar não tem entrada em `resumedViaMouse`).
     @ObservationIgnored private var partial: (project: Project, manifest: PartialRecording)?
     @ObservationIgnored private var activity: NSObjectProtocol?  // o Mac não dorme nem apaga a tela gravando
-    @ObservationIgnored private var microphoneWatch: Task<Void, Never>?
-    @ObservationIgnored private var microphoneSince = 0.0  // relógio do host: o começo da gravação ou da última volta de uma pausa
+    @ObservationIgnored private var inputsWatch: Task<Void, Never>?
+    @ObservationIgnored private var inputsSince = 0.0  // relógio do host: o começo da gravação ou da última volta de uma pausa
     @ObservationIgnored private var tick: Task<Void, Error>?
     @ObservationIgnored private var pausedBefore: TimeInterval = 0  // soma das pausas já terminadas
     @ObservationIgnored private var pausedSince: Date?
 
     func start(_ config: RecordingConfig, promptForAccessibility: Bool = true) async throws {
-        guard state == .idle else { throw FocaError.message(String(localized: "Já existe uma gravação em andamento.")) }
+        guard state == .idle else { throw FocaError.message(String(localized: "Já existe uma gravação em andamento."), expected: true) }
         try Self.checkFreeSpace(in: Library.folder)
         interruption = nil
         id = UUID()
@@ -328,7 +330,7 @@ final class RecordingSession {
             pausedBefore = 0
             activity = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .userInitiated],
                                                              reason: "Gravando a tela")
-            if config.microphone != nil { watchMicrophone(made) }
+            watchInputs(made, microphone: config.microphone != nil, camera: config.camera != nil)
             state = .recording(since: .now)
         } catch {
             await warming?.value
@@ -388,7 +390,7 @@ final class RecordingSession {
         }
         partial?.manifest.resumedViaMouse.append(viaMouse)
         persistPartial()
-        microphoneSince = now.seconds
+        inputsSince = now.seconds
         if let pausedSince { pausedBefore += Date.now.timeIntervalSince(pausedSince) }
         clearPause()
     }
@@ -404,14 +406,15 @@ final class RecordingSession {
         pausedSince = nil
     }
 
-    /// Tudo que a gravação em andamento mantinha: pausa, manifesto de recuperação, vigia do microfone e a atividade que
+    /// Tudo que a gravação em andamento mantinha: pausa, manifesto de recuperação, vigia do microfone e da câmera e a atividade que
     /// segura o Mac acordado. Em todo caminho que termina.
     private func clearRecording() {
         clearPause()
         partial = nil
-        microphoneWatch?.cancel()
-        microphoneWatch = nil
+        inputsWatch?.cancel()
+        inputsWatch = nil
         microphoneSilent = false
+        cameraStalled = false
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
     }
@@ -421,25 +424,26 @@ final class RecordingSession {
         do { try partial.project.save(partial.manifest) } catch { log.error("manifesto parcial: \(error.localizedDescription, privacy: .public)") }
     }
 
-    /// Uma vez por segundo vê há quanto tempo o microfone não ouve nada.
-    private func watchMicrophone(_ engine: CaptureEngine) {
-        microphoneSince = Self.hostNow().seconds
-        microphoneWatch = Task {
+    /// Uma vez por segundo vê há quanto tempo o microfone não ouve nada e a câmera não manda imagem.
+    private func watchInputs(_ engine: CaptureEngine, microphone: Bool, camera: Bool) {
+        guard microphone || camera else { return }
+        inputsSince = Self.hostNow().seconds
+        inputsWatch = Task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
-                let sound = await engine.lastMicrophoneSound()
+                let last = await engine.lastInputs()
                 guard !Task.isCancelled else { return }
-                microphoneSilent = Self.isMicrophoneSilent(lastSound: sound, since: microphoneSince, now: Self.hostNow().seconds,
-                                                           paused: isPaused)
+                let now = Self.hostNow().seconds
+                microphoneSilent = microphone && Self.isQuiet(last: last.sound, since: inputsSince, now: now, paused: isPaused)
+                cameraStalled = camera && Self.isQuiet(last: last.image, since: inputsSince, now: now, paused: isPaused)
             }
         }
     }
 
-    /// Mudo: sem som há `limit` s, contando do último som ou do começo (da gravação ou da volta de uma pausa), o que for
-    /// mais tarde. Pausado não é mudo.
-    nonisolated static func isMicrophoneSilent(lastSound: Double?, since: Double, now: Double, paused: Bool,
-                                               limit: Double = 3) -> Bool {
-        !paused && now - max(lastSound ?? since, since) >= limit
+    /// Sem som (ou sem imagem) há `limit` s, contando do último ou do começo (da gravação ou da volta de uma pausa), o que
+    /// for mais tarde. Pausado não conta.
+    nonisolated static func isQuiet(last: Double?, since: Double, now: Double, paused: Bool, limit: Double = 3) -> Bool {
+        !paused && now - max(last ?? since, since) >= limit
     }
 
     /// Abaixo disto a gravação nem começa: uma tela 4K enche 1,2 GB a cada 10 min, e disco cheio no meio perde tempo.
@@ -448,16 +452,22 @@ final class RecordingSession {
     nonisolated static func spaceError(available: Int64) -> FocaError? {
         guard available < minimumFreeSpace else { return nil }
         let free = ByteCountFormatter.string(fromByteCount: available, countStyle: .file)
-        return .message(String(localized: "Só há \(free) livres no disco das gravações; o Foca pede pelo menos 2 GB. Uma tela 4K grava cerca de 1,2 GB a cada 10 minutos. Libere espaço e grave de novo."))
+        return .message(String(localized: "Só há \(free) livres no disco das gravações; o Foca pede pelo menos 2 GB. Uma tela 4K grava cerca de 1,2 GB a cada 10 minutos. Libere espaço e grave de novo."), expected: true)
     }
 
     /// O espaço livre do volume de `folder` (que pode ainda não existir). Se o sistema não responde, não bloqueia.
     private static func checkFreeSpace(in folder: URL) throws {
         var url = folder
         while !FileManager.default.fileExists(atPath: url.path), url.pathComponents.count > 1 { url.deleteLastPathComponent() }
-        guard let free = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage else { return }
+        guard let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]),
+              let free = freeSpace(important: values.volumeAvailableCapacityForImportantUsage, plain: values.volumeAvailableCapacity) else { return }
         if let error = spaceError(available: free) { throw error }
+    }
+
+    /// `important` conta também o que o macOS pode apagar para abrir espaço, mas vem 0 fora do APFS (HD externo em exFAT): aí vale `plain`.
+    nonisolated static func freeSpace(important: Int64?, plain: Int?) -> Int64? {
+        if let important, important > 0 { return important }
+        return plain.map(Int64.init) ?? important
     }
 
     /// Mostra ou esconde as janelas do Foca no vídeo, sem parar a gravação.
@@ -533,7 +543,7 @@ final class RecordingSession {
                 try? FileManager.default.removeItem(at: active.project.folder)
                 throw error
             }
-            throw FocaError.message(String(localized: "\(error.localizedDescription) Os arquivos ficaram em \(active.project.folder.path); o Foca tenta recuperar a gravação quando abrir de novo."))
+            throw FocaError.message(String(localized: "\(error.localizedDescription) Os arquivos ficaram em \(active.project.folder.path); o Foca tenta recuperar a gravação quando abrir de novo."), cause: error)
         }
     }
 

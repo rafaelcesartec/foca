@@ -82,6 +82,7 @@ extension EditorModel {
                         if let now = self.transcribing { self.transcribing = max(now, progress) }
                     }
                 }
+                dropGesture()
                 change { $0.startCaptions(spoken: spoken, lines: lines, visible: visible) }
                 Usage.captionsGenerated.post()
             } catch is CancellationError {

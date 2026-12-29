@@ -1244,3 +1244,34 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(e.editedMarkers == [12, 12.02])
     #expect(e.markerNames == [RecordingMark(t: 12.02, text: "Detalhe")])
 }
+
+@Test func trocarDeProjetoFechaOAberto() {
+    let open = URL(filePath: "/tmp/a.foca", directoryHint: .isDirectory), other = URL(filePath: "/tmp/b.foca")
+    #expect(AppModel.closesProject(open, showing: .editor(other)))  // parar uma gravação abre o editor dela
+    #expect(AppModel.closesProject(open, showing: .home) && AppModel.closesProject(open, showing: .settings))
+    #expect(!AppModel.closesProject(open, showing: .editor(URL(filePath: "/tmp/./a.foca"))))  // o mesmo projeto só vem para a frente
+    #expect(!AppModel.closesProject(open, showing: .permissions))
+    #expect(!AppModel.closesProject(nil, showing: .editor(other)))
+}
+
+@Test func sairPerguntaSeExportaEEsperaGravacaoEMudancaDePasta() {
+    #expect(AppModel.quit(recording: false, exporting: false, movingFolder: false) == (false, false))
+    #expect(AppModel.quit(recording: false, exporting: true, movingFolder: false) == (true, false))
+    #expect(AppModel.quit(recording: true, exporting: false, movingFolder: false) == (false, true))
+    #expect(AppModel.quit(recording: false, exporting: false, movingFolder: true) == (false, true))
+}
+
+@Test func umFocaDeCadaVez() {
+    let lock = FileManager.default.temporaryDirectory.appending(path: "foca-trava-\(UUID().uuidString)/foca.lock")
+    defer { try? FileManager.default.removeItem(at: lock.deletingLastPathComponent()) }
+    #expect(SingleInstance.claim(lock))
+    #expect(!SingleInstance.claim(lock))
+}
+
+@Test func aMesmaInterrupcaoAvisaDeNovoNaGravacaoSeguinte() {
+    var shown: String?
+    #expect(AppModel.newInterruption("caiu", shown: &shown) == "caiu")
+    #expect(AppModel.newInterruption("caiu", shown: &shown) == nil)  // o estado mudou de novo, mas é a mesma queda
+    #expect(AppModel.newInterruption(nil, shown: &shown) == nil)     // começou outra gravação
+    #expect(AppModel.newInterruption("caiu", shown: &shown) == "caiu")
+}

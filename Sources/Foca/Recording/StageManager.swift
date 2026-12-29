@@ -47,6 +47,6 @@ enum StageManager {
             if previous == current.frame { return (current, fresh) }
             previous = current.frame
         }
-        throw FocaError.message(String(localized: "Traga a janela escolhida para a frente no Organizador Visual e tente de novo."))
+        throw FocaError.message(String(localized: "Traga a janela escolhida para a frente no Organizador Visual e tente de novo."), expected: true)
     }
 }

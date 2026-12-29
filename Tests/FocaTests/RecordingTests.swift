@@ -378,6 +378,34 @@ private func pausedRecording(_ project: Project, t0: Double, pauseAt: Double, re
     #expect(abs(try await AVURLAsset(url: project.screenURL).load(.duration).seconds - 1) < 0.02)
 }
 
+/// O fone Bluetooth em chamada entrega a voz a 8, 16 ou 24 kHz.
+@Test(arguments: [8_000.0, 16_000, 24_000, 48_000])
+func vozGravaNaTaxaDoMicrofone(rate: Double) async throws {
+    let project = try temporaryProject()
+    defer { try? FileManager.default.removeItem(at: project.folder.deletingLastPathComponent()) }
+    let writers = try RecordingWriters(project: project, width: 320, height: 240, systemAudio: false, queue: DispatchQueue(label: "teste"))
+    for i in 0..<30 {
+        let t = 10 + Double(i) / 30
+        writers.appendScreen(try screenFrame(at: t))
+        writers.appendMicrophone(try audioBuffer(at: t, frames: Int(rate / 30), rate: rate, channels: 1, level: 0.1))
+        try await Task.sleep(for: .milliseconds(3))
+    }
+    #expect(writers.lastMicrophoneSound != nil)
+    let summary = await finish(writers, at: 11)
+    #expect(summary.microphone)
+    #expect(try await AVURLAsset(url: project.microphoneURL).load(.duration).seconds > 0.8)
+}
+
+@Test func vozQueNaoVaiParaOArquivoContaComoMuda() throws {
+    let project = try temporaryProject()
+    defer { try? FileManager.default.removeItem(at: project.folder.deletingLastPathComponent()) }
+    let writers = try RecordingWriters(project: project, width: 320, height: 240, systemAudio: false, queue: DispatchQueue(label: "teste"))
+    try Data().write(to: project.microphoneURL)  // o escritor não abre por cima de um arquivo que já existe
+    writers.appendScreen(try screenFrame(at: 10))
+    for i in 0..<3 { writers.appendMicrophone(try audioBuffer(at: 10 + Double(i) / 30, frames: 1600, channels: 1, level: 0.1)) }
+    #expect(writers.lastMicrophoneSound == nil)
+}
+
 @Test func eventosEInfoSalvosAoParar() async throws {
     let project = try temporaryProject()
     defer { try? FileManager.default.removeItem(at: project.folder.deletingLastPathComponent()) }
@@ -570,7 +598,7 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
 
 @Test func microfoneMudoSoDepoisDeTresSegundosSemSomForaDePausa() {
     let silent = { (last: Double?, since: Double, now: Double, paused: Bool) in
-        RecordingSession.isMicrophoneSilent(lastSound: last, since: since, now: now, paused: paused)
+        RecordingSession.isQuiet(last: last, since: since, now: now, paused: paused)
     }
     #expect(!silent(nil, 100, 102.9, false))   // ainda dentro dos 3 s do começo
     #expect(silent(nil, 100, 103, false))       // nunca houve som
@@ -593,6 +621,26 @@ private func shortRecording(_ project: Project, t0: Double) async throws -> Reco
     #expect(RecordingSession.spaceError(available: 1_200_000_000) != nil)
     #expect(RecordingSession.spaceError(available: 1_999_999_999) != nil)
     #expect(RecordingSession.spaceError(available: 2_000_000_000) == nil)
+}
+
+@Test func espacoEmExFATUsaAMedidaSimples() {
+    #expect(RecordingSession.freeSpace(important: 0, plain: 3_200_000_000) == 3_200_000_000)  // HD externo: o macOS responde 0
+    #expect(RecordingSession.freeSpace(important: 9_000_000_000, plain: 1_000_000_000) == 9_000_000_000)  // APFS: conta o que dá para liberar
+    #expect(RecordingSession.freeSpace(important: 0, plain: 0) == 0)  // cheio de verdade continua cheio
+    #expect(RecordingSession.freeSpace(important: nil, plain: nil) == nil)
+}
+
+@Test func cameraContaSoOQuadroQueFoiParaOArquivo() throws {
+    for works in [true, false] {
+        let project = try temporaryProject()
+        defer { try? FileManager.default.removeItem(at: project.folder.deletingLastPathComponent()) }
+        let writers = try RecordingWriters(project: project, width: 320, height: 240, systemAudio: false, queue: DispatchQueue(label: "teste"))
+        if !works { try Data().write(to: project.cameraURL) }  // o escritor não abre por cima de um arquivo que já existe
+        writers.appendScreen(try screenFrame(at: 10))
+        #expect(writers.lastCameraImage == nil)
+        writers.appendCamera(try screenFrame(at: 10.1, width: 640, height: 360))
+        #expect((writers.lastCameraImage != nil) == works)
+    }
 }
 
 @Test func notificacoesSaoDoCentroDeNotificacoes() {

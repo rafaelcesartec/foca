@@ -130,7 +130,10 @@ extension EditorModel {
                 }
                 try Task.checkCancellation()
                 silenceMeasure = measure
-                if let cut { cutSilences(minimum: cut.minimum, keepActivity: cut.keepActivity) }
+                if let cut {
+                    dropGesture()
+                    cutSilences(minimum: cut.minimum, keepActivity: cut.keepActivity)
+                }
             } catch is CancellationError {
             } catch {
                 problem = error.localizedDescription

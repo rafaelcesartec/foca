@@ -248,7 +248,7 @@ struct ExportPanel: View {
         guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
         model.updateStyles { $0.lastExport = settings }  // a usada para exportar, mesmo vinda de um estilo aplicado
         // A legenda é gravada depois que o vídeo termina (uma exportação cancelada não deixa .srt solto).
-        job.start(video, range: range, settings: settings, to: url, project: model.project) {
+        job.start(video, range: range, settings: settings, to: url, project: model.project, findingFace: { model.findingFace }) {
             guard !cues.isEmpty else { return }
             let file = url.deletingPathExtension().appendingPathExtension(language).appendingPathExtension("srt")
             do { try SRT.format(cues).write(to: file, atomically: true, encoding: .utf8) } catch {

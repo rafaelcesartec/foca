@@ -5729,6 +5729,34 @@
         }
       }
     },
+    "Continuar exportando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Exporting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir exportando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poursuivre l’exportation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续导出"
+          }
+        }
+      }
+    },
     "Copia o tipo e a duração desta emenda para todas as outras do vídeo": {
       "localizations": {
         "en": {
@@ -6835,6 +6863,34 @@
         }
       }
     },
+    "Espere a mudança da pasta das gravações terminar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait for the recordings folder change to finish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera a que termine el cambio de la carpeta de grabaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez la fin du changement du dossier des enregistrements."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请等待录制文件夹更改完成。"
+          }
+        }
+      }
+    },
     "Esta frase e a seguinte viram uma só": {
       "localizations": {
         "en": {
@@ -7152,6 +7208,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "安装 foca-dev 命令"
+          }
+        }
+      }
+    },
+    "Interromper a exportação?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the export?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Interrumpir la exportación?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompre l’exportation ?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要中断导出吗？"
+          }
+        }
+      }
+    },
+    "Interromper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrumpir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompre"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中断"
           }
         }
       }
@@ -7584,6 +7696,34 @@
         }
       }
     },
+    "Movendo as gravações…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving recordings…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moviendo las grabaciones…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement des enregistrements…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在移动录制内容…"
+          }
+        }
+      }
+    },
     "No começo e no fim do vídeo, na voz e no som da tela.": {
       "localizations": {
         "en": {
@@ -7984,6 +8124,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动块的边缘可调整这句的时间。按 Tab 转到下一句。"
+          }
+        }
+      }
+    },
+    "O vídeo ainda está sendo exportado. Se você continuar, ele não será salvo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video is still being exported. If you continue, it won't be saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El video todavía se está exportando. Si continúas, no se guardará."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vidéo est encore en cours d’exportation. Si vous continuez, elle ne sera pas enregistrée."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频仍在导出。如果继续，视频将不会保存。"
           }
         }
       }
@@ -22797,6 +22965,34 @@
         }
       }
     },
+    "Sem câmera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de caméra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无摄像头画面"
+          }
+        }
+      }
+    },
     "Sem informações": {
       "localizations": {
         "en": {
@@ -26918,6 +27114,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件未正确关闭"
+          }
+        }
+      }
+    },
+    "o edits.json foi mudado fora do editor. Corrija ou apague o arquivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edits.json was changed outside the editor. Fix or delete the file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edits.json se modificó fuera del editor. Corrige o elimina el archivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edits.json a été modifié en dehors de l’éditeur. Corrigez ou supprimez le fichier"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edits.json 已在编辑器外被更改。请修复或删除该文件"
           }
         }
       }

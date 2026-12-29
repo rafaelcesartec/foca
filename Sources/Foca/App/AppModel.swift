@@ -23,6 +23,9 @@ final class AppModel {
     private(set) var libraryRevision = 0
     /// O projeto aberto na janela; nil é a página Início. Um só de cada vez: o editor de um projeto não fica vivo atrás de outro.
     var openProject: URL? { didSet { reportActivity() } }
+    /// As gravações estão indo para a pasta nova (entre discos é uma cópia, de minutos): nada grava, abre ou sai até acabar.
+    private(set) var movingFolder = false
+    static let movingError = FocaError.message(String(localized: "Espere a mudança da pasta das gravações terminar."), expected: true)
     /// A página Início mostra os Ajustes no lugar dos projetos (o item Ajustes da barra lateral).
     var showsSettingsAtHome = false
 
@@ -59,8 +62,8 @@ final class AppModel {
         pauseKey = HotKey(keyCode: HotKey.pause.keyCode, modifiers: HotKey.pause.modifiers) { [weak self] in
             self?.togglePause(viaMouse: false)
         }
-        // Gravando (ou salvando) ou exportando, o app não pode ser trocado: o atualizador espera.
-        updater.isBusy = { [weak self] in self?.session.state != .idle || ExportJob.running > 0 }
+        // Gravando (ou salvando), exportando ou mudando a pasta, o app não pode ser trocado: o atualizador espera.
+        updater.isBusy = { [weak self] in self?.session.state != .idle || ExportJob.running > 0 || self?.movingFolder == true }
         updater.found = { [weak self] in self?.askUpdate(manual: $0) }
         updater.start()
         session.willStartCamera = { [cameraMirror] in cameraMirror.prepare($0) }
@@ -151,6 +154,8 @@ final class AppModel {
 
     func show(_ window: AppWindow) {
         NSApp.activate()
+        let closes = Self.closesProject(openProject, showing: window)
+        if closes, ExportJob.running > 0, !Dialogs.confirmInterruptExport() { return }
         switch window {
         case .home, .settings:
             // Os Ajustes moram no Início, na mesma janela: o projeto aberto fecha (o editor salva ao sair).
@@ -160,11 +165,34 @@ final class AppModel {
         case .permissions: openWindow?(id: "permissions")
         case .editor(let folder):
             // O projeto já aberto (mesmo por link simbólico) só traz a janela; outro troca o aberto, que salva ao sair.
-            if !(openProject.map { EditorContext.same($0, folder.path) } ?? false) {
+            guard !movingFolder else { return }
+            if openProject == nil || closes {
                 openProject = URL(filePath: folder.path, directoryHint: .isDirectory)
             }
             openWindow?(id: "main")
         }
+    }
+
+    /// Mostrar `window` fecha o projeto aberto, e com ele a exportação em curso.
+    nonisolated static func closesProject(_ open: URL?, showing window: AppWindow) -> Bool {
+        guard let open else { return false }
+        return switch window {
+        case .home, .settings: true
+        case .permissions: false
+        case .editor(let folder): !EditorContext.same(open, folder.path)
+        }
+    }
+
+    /// Sair pergunta antes de interromper uma exportação, e espera a gravação ser salva e a pasta acabar de mudar.
+    nonisolated static func quit(recording: Bool, exporting: Bool, movingFolder: Bool) -> (asks: Bool, waits: Bool) {
+        (exporting, recording || movingFolder)
+    }
+
+    /// Por que o `foca open` não pode abrir `window` agora: o agente recebe o motivo, em vez de um alerta na tela da pessoa.
+    private func openBlocker(_ window: AppWindow) -> String? {
+        if movingFolder { return Self.movingError.localizedDescription }
+        guard ExportJob.running > 0, Self.closesProject(openProject, showing: window) else { return nil }
+        return "O Foca está exportando o projeto aberto. Espere a exportação terminar para abrir outro."
     }
 
     /// O `foca open` pede para abrir uma gravação no editor. Só responde quando já dá para abrir janela: antes disso
@@ -175,8 +203,11 @@ final class AppModel {
             guard let token = note.object as? String, let folder = (note.userInfo as? [String: String])?["folder"] else { return }
             MainActor.assumeIsolated {
                 guard let self, self.openWindow != nil else { return }
-                self.show(.editor(URL(filePath: folder)))
-                center.postNotificationName(EditorContext.reply, object: token, userInfo: ["context": "{}"], deliverImmediately: true)
+                let window = AppWindow.editor(URL(filePath: folder)), error = self.openBlocker(window)
+                if error == nil { self.show(window) }
+                let reply = (try? JSONEncoder().encode(error.map { ["error": $0] } ?? [:])) ?? Data("{}".utf8)
+                center.postNotificationName(EditorContext.reply, object: token,
+                                            userInfo: ["context": String(decoding: reply, as: UTF8.self)], deliverImmediately: true)
             }
         }
     }
@@ -279,6 +310,7 @@ final class AppModel {
     /// Pelo painel vale o modo mostrado no clique. Pelo atalho ou ícone vale a última escolha salva.
     func start(_ target: CaptureTarget?, confirmedMac: Bool? = nil) {
         guard session.state == .idle, !starting else { return }
+        guard !movingFolder else { return Dialogs.error(Self.movingError, title: "Não foi possível gravar") }
         // A tela principal é só uma sugestão no painel. Nunca grave outra fonte sem confirmação.
         guard CGPreflightScreenCaptureAccess(), let target, target.bounds != nil else {
             statusItem?.showPanel()
@@ -313,6 +345,7 @@ final class AppModel {
 
     func startRecording(_ request: RecordingConfig) async throws {
         guard session.state == .idle, !starting else { throw FocaError.message("Já existe uma gravação em andamento.") }
+        guard !movingFolder else { throw Self.movingError }
         starting = true
         defer { starting = false }
         _ = await recovery?.value
@@ -391,6 +424,7 @@ final class AppModel {
         case .finishing: while session.state == .finishing { try? await Task.sleep(for: .milliseconds(100)) }
         case .idle: break
         }
+        while movingFolder { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
     /// Devolve o conteúdo de onde a lista saiu, para a prévia do painel não consultar o sistema de novo.
@@ -433,10 +467,13 @@ final class AppModel {
         guard Usage.modal(panel.runModal) == .OK, let new = panel.url, new.standardizedFileURL.path != old.standardizedFileURL.path, !blocked() else { return }
         let count = Library.movables(in: old).filter { $0.pathExtension == "foca" }.count
         if count > 0, !Dialogs.confirmMove(count: count, to: new) { return }
+        movingFolder = true
+        defer { movingFolder = false }
         do {
             // Entre volumes diferentes, mover é copiar: sai do main para a janela não travar.
             try await Task.detached { try Library.move(from: old, to: new) }.value
         } catch {
+            movingFolder = false  // antes do alerta, que segura esta tarefa até a resposta
             Dialogs.error(error, title: "Não foi possível trocar a pasta")
             return
         }
@@ -534,6 +571,7 @@ final class AppModel {
     private func stateChanged() {
         ticker?.cancel()
         statusItem?.show(state: session.state, paused: session.isPaused)
+        let interruption = Self.newInterruption(session.interruption, shown: &shownInterruption)
         switch session.state {
         case .countingDown(let n) where n > 0:
             cameraMirror.hide()
@@ -561,7 +599,8 @@ final class AppModel {
             ticker = Task {
                 while !Task.isCancelled {
                     recordingTime = Format.elapsed(session.elapsed(at: .now))
-                    statusItem?.show(elapsed: session.microphoneSilent ? String(localized: "Sem som") : recordingTime)
+                    statusItem?.show(elapsed: session.microphoneSilent ? String(localized: "Sem som")
+                        : session.cameraStalled ? String(localized: "Sem câmera") : recordingTime)
                     if paused { return }  // pausado, o tempo para
                     try? await Task.sleep(for: .milliseconds(250))
                 }
@@ -572,13 +611,18 @@ final class AppModel {
             cameraMirror.hide()
             if session.state == .idle { cameraMirror.release() }  // parando, a câmera ainda grava os últimos quadros
             // A gravação parou sozinha (o stream caiu): sem o aviso, só pareceria que voltou ao normal.
-            if session.state == .idle, let message = session.interruption, message != shownInterruption {
-                shownInterruption = message
+            if session.state == .idle, let message = interruption {
                 libraryRevision += 1
                 Dialogs.error(FocaError.message(message), title: "A gravação foi interrompida")
             }
         }
         reportActivity()
+    }
+
+    /// A interrupção que ainda não foi avisada. Uma gravação nova limpa `interruption`, então cair de novo pelo mesmo motivo avisa de novo.
+    nonisolated static func newInterruption(_ message: String?, shown: inout String?) -> String? {
+        defer { shown = message }
+        return message == shown ? nil : message
     }
 
     /// O que o Foca está fazendo, para o contexto de uma falha (`Telemetry`).
@@ -653,6 +697,18 @@ enum Dialogs {
         alert.informativeText = String(localized: message)
         NSApp.activate()
         _ = Usage.modal(alert.runModal)
+    }
+
+    /// Fechar o projeto ou sair interrompe a exportação: devolve se a pessoa quer mesmo assim. Esperar é o padrão.
+    static func confirmInterruptExport() -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Interromper a exportação?")
+        alert.informativeText = String(localized: "O vídeo ainda está sendo exportado. Se você continuar, ele não será salvo.")
+        alert.addButton(withTitle: String(localized: "Continuar exportando")).keyEquivalent = "\r"
+        alert.addButton(withTitle: String(localized: "Interromper")).hasDestructiveAction = true
+        NSApp.activate()
+        return Usage.modal(alert.runModal) == .alertSecondButtonReturn
     }
 
     /// "Foca 1.2.0 disponível": devolve se a pessoa quer atualizar agora.

@@ -156,9 +156,10 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                 if seam.transition.blends, let track = instruction.transitionTrack,
                    track.ranges.contains(where: { $0.contains(t) }), let source = frame(track.id) {
                     let otherTime = seam.offset < 0 ? seam.start + seam.offset * seam.speedAfter : seam.end + seam.offset * seam.speedBefore
-                    // O plano também é o do outro trecho, rente à emenda.
-                    let otherShot = state.shot(atEdited: t - seam.offset + (seam.offset < 0 ? 1e-6 : -1e-6))
-                    other = render(source, at: otherTime, shot: otherShot)
+                    // O plano e as áreas desfocadas também são os do outro trecho, rente à emenda.
+                    let beside = t - seam.offset + (seam.offset < 0 ? 1e-6 : -1e-6)
+                    other = FrameRenderer.blurred(render(source, at: otherTime, shot: state.shot(atEdited: beside)),
+                                                  areas: state.protection(atEdited: beside)?.blurAreas ?? [], size: size)
                 }
                 image = SeamEffect.image(seam.transition, current: image, other: other, offset: seam.offset, half: half, size: size)
             }

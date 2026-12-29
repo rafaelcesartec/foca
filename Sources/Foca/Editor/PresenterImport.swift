@@ -63,6 +63,7 @@ extension EditorModel {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let media = try await PresenterImport.copy(url, into: project, at: start, edits: edits)
+                dropGesture()
                 var next = edits
                 let i = try next.addPresenter(media, at: start, audio: nil, hasCamera: info.hasCamera)
                 change(named: "Apresentador") { $0 = next }

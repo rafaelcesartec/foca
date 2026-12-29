@@ -88,7 +88,8 @@ as instruções e os dados de login. Prepare uma conta de exemplo antes da tomad
    o mouse e em `foca timeline`. Uma anotação descreve a intenção do agente. Confirme o resultado na prévia.
 5. Entre etapas, `foca record status` informa o tempo útil (`elapsed`), as fontes e os avisos.
    `activity_outside_capture` indica dois cliques consecutivos fora da área nos últimos 5 s,
-   `microphone_silent` indica microfone silencioso e `interrupted` indica interrupção.
+   `microphone_silent` indica microfone silencioso, `camera_stalled` indica câmera sem imagem há 3 s
+   (desconectada, por exemplo) e `interrupted` indica interrupção.
    Confira o conteúdo antes de prosseguir. Em caso de alvo errado, pause e preserve a tomada.
    Não amplie o escopo por conta própria.
 6. `foca record pause SESSÃO` pausa e `foca record resume SESSÃO` retoma. Repetir a mesma ordem

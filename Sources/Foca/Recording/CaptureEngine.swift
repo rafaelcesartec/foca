@@ -31,10 +31,10 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
     static func make(_ config: RecordingConfig, project: Project,
                      onInterrupted: @escaping @MainActor @Sendable (String) -> Void) async throws -> CaptureEngine {
         if config.camera != nil, !(await AVCaptureDevice.requestAccess(for: .video)) {
-            throw FocaError.message(String(localized: "O Foca não tem permissão para usar a câmera. Libere em Ajustes do Sistema › Privacidade e Segurança › Câmera."))
+            throw FocaError.message(String(localized: "O Foca não tem permissão para usar a câmera. Libere em Ajustes do Sistema › Privacidade e Segurança › Câmera."), expected: true)
         }
         if config.microphone != nil, !(await AVCaptureDevice.requestAccess(for: .audio)) {
-            throw FocaError.message(String(localized: "O Foca não tem permissão para usar o microfone. Libere em Ajustes do Sistema › Privacidade e Segurança › Microfone."))
+            throw FocaError.message(String(localized: "O Foca não tem permissão para usar o microfone. Libere em Ajustes do Sistema › Privacidade e Segurança › Microfone."), expected: true)
         }
         // Inclui janelas fora da tela para achar o próprio Foca mesmo se ele não tiver janela visível agora.
         // shortcut: só a câmera também pede a permissão de gravação de tela (o áudio do sistema e o microfone passam pelo
@@ -57,7 +57,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
             guard !config.excludedWindows.contains(id),
                   let selected = content.windows.first(where: { $0.windowID == id }),
                   selected.owningApplication?.bundleIdentifier != StageManager.bundleID else {
-                throw FocaError.message(String(localized: "A janela escolhida não está mais aberta."))
+                throw FocaError.message(String(localized: "A janela escolhida não está mais aberta."), expected: true)
             }
             let window: SCWindow
             (window, content) = try await StageManager.restored(selected, in: content)
@@ -115,7 +115,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
     private static func cameraOnly(_ config: RecordingConfig, project: Project, content: SCShareableContent,
                                    onInterrupted: @escaping @MainActor @Sendable (String) -> Void) throws -> CaptureEngine {
         guard config.camera != nil else {
-            throw FocaError.message(String(localized: "Nenhuma câmera encontrada. Conecte uma câmera para gravar só a câmera."))
+            throw FocaError.message(String(localized: "Nenhuma câmera encontrada. Conecte uma câmera para gravar só a câmera."), expected: true)
         }
         var filter: SCContentFilter?
         var stream: SCStreamConfiguration?
@@ -178,7 +178,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
 
     private func makeCamera(_ id: String) throws -> AVCaptureSession {
         guard let device = AVCaptureDevice(uniqueID: id) else {
-            throw FocaError.message(String(localized: "A câmera escolhida não está mais conectada."))
+            throw FocaError.message(String(localized: "A câmera escolhida não está mais conectada."), expected: true)
         }
         let session = AVCaptureSession()
         session.beginConfiguration()
@@ -227,7 +227,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
             try await stream?.startCapture()
         } catch {
             await stopCamera()
-            throw FocaError.message(String(localized: "Não foi possível começar a gravação da tela: \(error.localizedDescription)"))
+            throw FocaError.message(String(localized: "Não foi possível começar a gravação da tela: \(error.localizedDescription)"), cause: error)
         }
         if cameraIsVideo { queue.async { self.framesOpen = true } }  // o áudio já está ligado: o vídeo começa agora
     }
@@ -260,9 +260,11 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
         return (png, frame.time)
     }
 
-    /// O último instante com som no microfone (relógio do host); nil se ainda não houve.
-    func lastMicrophoneSound() async -> Double? {
-        await withCheckedContinuation { continuation in queue.async { continuation.resume(returning: self.writers.lastMicrophoneSound) } }
+    /// Os últimos instantes com som no microfone e com imagem da câmera (relógio do host); nil se ainda não houve.
+    func lastInputs() async -> (sound: Double?, image: Double?) {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: (self.writers.lastMicrophoneSound, self.writers.lastCameraImage)) }
+        }
     }
 
     /// Para tudo e fecha os arquivos terminando em `end` (relógio do host).
@@ -332,7 +334,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, AVCapture
 
     private static func display(_ id: CGDirectDisplayID, in content: SCShareableContent) throws -> SCDisplay {
         guard let display = content.displays.first(where: { $0.displayID == id }) else {
-            throw FocaError.message(String(localized: "A tela escolhida não está mais conectada."))
+            throw FocaError.message(String(localized: "A tela escolhida não está mais conectada."), expected: true)
         }
         return display
     }

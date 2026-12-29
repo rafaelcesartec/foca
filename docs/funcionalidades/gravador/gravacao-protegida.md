@@ -18,6 +18,7 @@ O Foca cuida da gravação enquanto você fala. Ele avisa na hora se o microfone
 ## Como funciona
 
 - Depois de 3 segundos sem som no microfone escolhido, a barra de menus mostra **Sem som** no lugar do tempo. Pausado não conta.
+- Depois de 3 segundos sem imagem da câmera escolhida (o cabo soltou, o iPhone recebeu uma ligação), ela mostra **Sem câmera**.
 - Se o Foca fechar no meio de uma gravação, ela é recuperada na próxima vez que você abrir o app e aparece no Início.
 - Se a gravação parar sozinha, o que foi gravado até ali é salvo, e o Foca diz o motivo.
 - Com menos de 2 GB livres no disco das gravações, o Foca não começa e explica quanto falta.

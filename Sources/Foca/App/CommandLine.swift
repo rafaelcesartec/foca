@@ -15,7 +15,13 @@ enum Main {
         // O app e o comando `foca` são este executável: os dois leem a pasta das gravações das mesmas preferências.
         Library.use(UserDefaults.standard.string(forKey: SettingsKey.recordingsFolder).map { URL(filePath: $0, directoryHint: .isDirectory) })
         // O macOS passa "-psn_…" e opções "-Chave valor" ao abrir o app pelo Finder: isso não é comando.
-        guard FocaCommand.isCommand(arguments.first) else { return FocaApp.main() }
+        guard FocaCommand.isCommand(arguments.first) else {
+            guard SingleInstance.claim() else {
+                if !arguments.contains(Relaunch.argument) { SingleInstance.showOther() }
+                return
+            }
+            return FocaApp.main()
+        }
         Task { @MainActor in
             let code = await FocaCommand.run(arguments)
             exit(code)

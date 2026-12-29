@@ -48,7 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard model.session.state != .idle else { return .terminateNow }
+        let quit = AppModel.quit(recording: model.session.state != .idle, exporting: ExportJob.running > 0, movingFolder: model.movingFolder)
+        if quit.asks, !Dialogs.confirmInterruptExport() { return .terminateCancel }
+        guard quit.waits else { return .terminateNow }
         Task {
             await model.finishBeforeQuit()
             sender.reply(toApplicationShouldTerminate: true)

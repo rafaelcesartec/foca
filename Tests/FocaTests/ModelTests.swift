@@ -2052,12 +2052,24 @@ func message(_ body: () throws -> Void) -> String {
     #expect(Usage.editorOpened.report().error == nil)
 }
 
+@Test func erroDizDeOndeVeioESeEFalhaDoFoca() {
+    func failure(_ error: Error) -> Usage.Failure? { Usage.recordingFailed.report(error: error).error }
+    let own = failure(FocaError.message("segredo.foca não abre")), line = #line
+    #expect(own?.domain.hasSuffix("ModelTests.swift") == true && own?.code == line && own?.expected == false)
+    #expect(failure(FocaError.message("Sem permissão.", expected: true))?.expected == true)
+    // A mensagem embrulha o erro do sistema: vale o domínio e o código dele, e disco cheio não é falha do Foca.
+    let full = failure(FocaError.message("A exportação falhou", cause: NSError(domain: "AVFoundationErrorDomain", code: -11807)))
+    #expect(full?.domain == "AVFoundationErrorDomain" && full?.code == -11807 && full?.expected == true)
+    #expect(failure(FocaError.message("fora", cause: FocaError.message("dentro", expected: true)))?.expected == true)
+    #expect(failure(NSError(domain: "AVFoundationErrorDomain", code: -11800))?.expected == false)
+}
+
 @Test func modalAvisaAoAbrirEAoFecharEDevolveAResposta() {
     let seen = OSAllocatedUnfairLock(initialState: [Bool]())
     let token = NotificationCenter.default.addObserver(forName: Usage.modalNotification, object: nil, queue: nil) { note in
         seen.withLock { $0.append(note.object as? Bool ?? false) }
     }
     defer { NotificationCenter.default.removeObserver(token) }
-    #expect(Usage.modal { seen.withLock { $0 } == [true] ? 7 : 0 } == 7)  // aberto: só o primeiro aviso chegou
+    #expect(Usage.modal { seen.withLock { $0 } == [true] && Usage.isModalOpen ? 7 : 0 } == 7)  // aberto: só o primeiro aviso chegou
     #expect(seen.withLock { $0 } == [true, false])
 }

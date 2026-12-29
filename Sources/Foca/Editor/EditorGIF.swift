@@ -70,7 +70,8 @@ extension EditorModel {
         panel.allowedContentTypes = [type]
         panel.nameFieldStringValue = String(localized: "\(exportTitle) (trecho)") + "." + ext
         guard Usage.modal(panel.runModal) == .OK, let url = panel.url else { return }
-        exportJob.start(video, range: TimeRange(start: window.lowerBound, end: window.upperBound), settings: settings, gif: option, to: url, project: project)
+        exportJob.start(video, range: TimeRange(start: window.lowerBound, end: window.upperBound), settings: settings, gif: option, to: url, project: project,
+                        findingFace: { [weak self] in self?.findingFace == true })
         gifExported = window
         gifWindow = nil
         exporting = false

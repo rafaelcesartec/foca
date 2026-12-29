@@ -32,6 +32,15 @@ enum AudioNormalizer {
         }
     }
 
+    /// O AAC das vozes tratadas (esta e a do `VoiceCleaner`).
+    static func voiceSettings(_ format: AVAudioFormat) -> [String: Any] {
+        var settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: format.sampleRate,
+                                       AVNumberOfChannelsKey: format.channelCount]
+        // Abaixo disto o AAC recusa 192 kbps em mono e o arquivo não abre para escrita: vale a taxa do codificador.
+        if format.sampleRate >= 44_100 { settings[AVEncoderBitRateKey] = 192_000 }
+        return settings
+    }
+
     static func normalize(_ source: URL, to destination: URL) throws {
         let input = try AVAudioFile(forReading: source)
         let format = input.processingFormat
@@ -65,10 +74,7 @@ enum AudioNormalizer {
 
         // 2ª passada: o ganho de cada bloco, em rampa do meio de um bloco ao do outro, para não estalar.
         input.framePosition = 0
-        let output = try AVAudioFile(forWriting: destination, settings: [
-            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: format.sampleRate,
-            AVNumberOfChannelsKey: format.channelCount, AVEncoderBitRateKey: 192_000,
-        ])
+        let output = try AVAudioFile(forWriting: destination, settings: voiceSettings(format))
         defer { output.close() }
         for k in gains.indices {
             try Task.checkCancellation()

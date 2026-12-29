@@ -44,11 +44,14 @@ struct ProjectCommand {
 
     @MainActor
     func run(on model: AppModel) async throws -> [String: Any] {
+        guard !model.movingFolder else { throw AppModel.movingError }
         var project = try resolve(in: Library.folder, open: model.openProject)
         switch action {
         case .duplicate: project = try await model.copyProject(project)
         case .reveal: NSWorkspace.shared.activateFileViewerSelecting([project.folder])
-        case .close: model.show(.home)
+        case .close:
+            guard ExportJob.running == 0 else { throw FocaError.message("Espere a exportação terminar antes de fechar o projeto.") }
+            model.show(.home)
         case .rename(let title): try model.setTitle(project, to: title)
         case .trash:
             guard ExportJob.running == 0 else { throw FocaError.message("Espere a exportação terminar antes de mover para o Lixo.") }

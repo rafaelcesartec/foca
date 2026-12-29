@@ -55,6 +55,31 @@ enum LoginItem {
         return event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     }
 }
+
+/// Um Foca de cada vez: o segundo trataria a gravação em andamento do primeiro como interrompida e apagaria os arquivos de
+/// recuperação dela. Digitar `foca` sem comando ou abrir o app do `.dmg` criava esse segundo.
+enum SingleInstance {
+    static var lock: URL { Telemetry.support.appending(path: "foca.lock") }
+
+    /// Segura a trava até o processo acabar (o sistema a solta mesmo se ele cair). Falso: já há um Foca aberto.
+    static func claim(_ lock: URL = lock) -> Bool {
+        try? FileManager.default.createDirectory(at: lock.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let file = open(lock.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+        guard file >= 0 else { return true }  // sem como travar, abre como sempre abriu
+        if flock(file, LOCK_EX | LOCK_NB) == 0 { return true }
+        let taken = errno == EWOULDBLOCK
+        close(file)
+        return !taken
+    }
+
+    /// Traz para a frente o Foca que já está aberto, com a janela dele, como um clique no ícone.
+    static func showOther() {
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+        guard let app = others.first(where: { $0.processIdentifier != getpid() })?.bundleURL else { return }
+        _ = try? Process.run(URL(filePath: "/usr/bin/open"), arguments: ["-a", app.path])
+    }
+}
+
 /// O Foca fica o dia todo na barra de menus. Fechado o editor, o macOS não pega de volta tudo o que ele usou (memória
 /// salpicada, quadros que os frameworks guardam): parado e pesado, ele abre de novo, limpo, e sai.
 enum Relaunch {

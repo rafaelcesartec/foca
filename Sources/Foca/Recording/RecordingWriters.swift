@@ -39,6 +39,7 @@ final class RecordingWriters: @unchecked Sendable {
     private var failureReported = false
     /// O último instante (relógio do host) com som acima de `silenceFloor` no microfone; nil se ainda não houve.
     private(set) var lastMicrophoneSound: Double?
+    private(set) var lastCameraImage: Double?  // o mesmo, para o último quadro da câmera que foi para o arquivo
     private var spans = PausedSpans()
     private var heldFrame: CMSampleBuffer?  // o quadro mais novo da tela que caiu numa pausa
 
@@ -150,7 +151,6 @@ final class RecordingWriters: @unchecked Sendable {
     /// O formato do microfone é o nativo do dispositivo, por isso o arquivo nasce com a primeira amostra.
     func appendMicrophone(_ buffer: CMSampleBuffer) {
         guard !ended, let start, !microphoneFailed, let buffer = shift(buffer, audio: true) else { return }
-        if Self.peak(buffer) > Self.silenceFloor { lastMicrophoneSound = RecordingSession.hostNow().seconds }
         if microphone == nil {
             do {
                 let format = buffer.formatDescription.flatMap { CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }
@@ -166,7 +166,9 @@ final class RecordingWriters: @unchecked Sendable {
                 return
             }
         }
-        microphone?.append(buffer)
+        // Só o som que foi para o arquivo conta: se o escritor cair, o microfone passa a mudo e a barra de menus avisa.
+        guard microphone?.append(buffer) == true, Self.peak(buffer) > Self.silenceFloor else { return }
+        lastMicrophoneSound = RecordingSession.hostNow().seconds
     }
 
     /// `buffer` já com o PTS no relógio do host. Dos frames de antes do início da tela fica só o último, que vira o
@@ -194,7 +196,7 @@ final class RecordingWriters: @unchecked Sendable {
                 return
             }
         }
-        camera?.append(buffer)
+        if camera?.append(buffer) == true { lastCameraImage = RecordingSession.hostNow().seconds }
     }
 
     /// Fecha os arquivos terminando em `hostEnd` (relógio do host) e chama `completion` na fila de gravação.
@@ -341,12 +343,14 @@ final class RecordingWriters: @unchecked Sendable {
     }
 
     static func aacSettings(sampleRate: Double, channels: Int) -> [String: Any] {
-        [
+        var settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatMPEG4AAC,
             AVSampleRateKey: sampleRate,
             AVNumberOfChannelsKey: channels,
-            AVEncoderBitRateKey: channels == 1 ? 96_000 : 192_000,
         ]
+        // Abaixo disto (fone Bluetooth em chamada) o AAC recusa esta taxa e a voz toda se perderia: vale a do codificador.
+        if sampleRate >= 32_000 { settings[AVEncoderBitRateKey] = channels == 1 ? 96_000 : 192_000 }
+        return settings
     }
 
     private static let colorProperties: [String: String] = [
@@ -406,7 +410,7 @@ final class MovieWriter {
             writer.add(input)
         }
         guard writer.startWriting() else {
-            throw FocaError.message(String(localized: "Não foi possível criar \(url.lastPathComponent): \(writer.error?.localizedDescription ?? String(localized: "erro desconhecido"))."))
+            throw FocaError.message(String(localized: "Não foi possível criar \(url.lastPathComponent): \(writer.error?.localizedDescription ?? String(localized: "erro desconhecido"))."), cause: writer.error)
         }
     }
 
