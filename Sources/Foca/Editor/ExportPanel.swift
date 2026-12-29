@@ -121,9 +121,12 @@ struct ExportPanel: View {
         }
         InspectorBlock(title: "Codificação") {
             columns(2) {
-                ExportTile(title: "H.264", detail: String(localized: "abre em qualquer lugar"), selected: settings.codec == .h264,
-                           recommended: ExportSettings.recommendedCodec == .h264) { choose { $0.codec = .h264 } }
-                ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc,
+                let h264Fits = model.video.map { ExportSettings.h264Fits($0.outputSize(settings)) } ?? true
+                if h264Fits {
+                    ExportTile(title: "H.264", detail: String(localized: "abre em qualquer lugar"), selected: settings.codec == .h264,
+                               recommended: ExportSettings.recommendedCodec == .h264) { choose { $0.codec = .h264 } }
+                }
+                ExportTile(title: "HEVC", detail: String(localized: "arquivo menor"), selected: settings.codec == .hevc || !h264Fits,
                            recommended: ExportSettings.recommendedCodec == .hevc) { choose { $0.codec = .hevc } }
             }
             InspectorSwitch(title: "Qualidade máxima", isOn: model.binding(\.export.maximumQuality))

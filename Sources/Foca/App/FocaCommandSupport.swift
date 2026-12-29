@@ -400,6 +400,28 @@ extension FocaCommand {
         URL(filePath: path, relativeTo: .currentDirectory()).absoluteURL
     }
 
+    /// As opções `--` de cada comando. De fora: os que conferem as suas (`record`, `list`, `add-presenter`…) e os que recebem
+    /// texto livre, como um título (`rename`, `marker`, `set`, `style`).
+    private static let knownOptions: [String: Set<String>] = [
+        "export": ["--resolution", "--fps", "--codec", "--maximum-quality", "--aspect", "--loop", "--start", "--end"],
+        "zoom": ["--start", "--end", "--x", "--y", "--scale", "--all"],
+        "caption": ["--text", "--start", "--end"],
+        "media": ["--start", "--from", "--to", "--volume", "--file", "--audio", "--sync"],
+        "background": ["--angle"], "cut-silences": ["--ignore-activity"], "frame": ["--raw"], "seek": ["--play"],
+        "info": [], "transcript": [], "auto-camera": [], "keep": [], "cut": [], "move": [], "split": [], "duplicate": [], "trim": [],
+        "speed": [], "fade": [], "delete": [], "aspect": [], "source": [], "events": [], "timeline": [], "context": [], "open": [],
+        "select": [], "edits": [], "captions": [], "srt": [], "denoise": [], "backgrounds": [], "cursor": [], "click": [], "add-audio": [],
+    ]
+
+    /// Uma opção que o comando não conhece é erro: ignorada, `--start=5` exportava o vídeo inteiro e respondia que deu certo.
+    static func checkOptions(_ command: String, _ rest: [String]) throws {
+        guard let known = knownOptions[command], let wrong = rest.first(where: { $0.hasPrefix("--") && !known.contains($0) }) else { return }
+        let parts = wrong.split(separator: "=", maxSplits: 1).map(String.init)
+        if parts.count == 2, known.contains(parts[0]) { throw FocaError.message("Separe o valor com um espaço: \(parts[0]) \(parts[1])") }
+        throw FocaError.message("foca \(command) não tem a opção \(wrong). "
+                                + (known.isEmpty ? "Ele não tem opções. Veja: foca help" : "As que ele tem: \(known.sorted().joined(separator: ", "))"))
+    }
+
     /// O valor depois de `name`; nil sem a opção. Só o "--" conta como outra opção: um negativo (`--start -1`) é valor.
     static func option(_ name: String, in arguments: [String]) throws -> String? {
         guard let i = arguments.firstIndex(of: name) else { return nil }

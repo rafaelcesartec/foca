@@ -114,7 +114,8 @@ struct Project: Hashable, Identifiable, Sendable {
         }
         var edits = Edits.initial(info: info, events: events)
         if let background { edits.frame.background = background }
-        if let style { edits.apply(style, hasCamera: info.hasCamera) }
+        // Sem conseguir copiar o fundo (disco cheio), a gravação ainda abre, com o arquivo do estilo.
+        if let style { edits.apply((try? adopt(style)) ?? style, hasCamera: info.hasCamera) }
         if let lastExport { edits.export = lastExport.fitting(originalShortSide: min(info.originalSize.width, info.originalSize.height)) }
         // A qualidade inicial acompanha a captura, mesmo se o último MP4 foi de outro projeto.
         edits.export.maximumQuality = info.maximumQuality
@@ -182,6 +183,11 @@ struct Project: Hashable, Identifiable, Sendable {
         let same = mediaFolder.appending(path: file.lastPathComponent)
         if let have = size(same), have == size(file) { return same }
         return mediaFolder.appending(path: try addMedia(file))
+    }
+
+    /// O mesmo para o arquivo de um fundo; uma cor ou um degradê volta igual.
+    func adopt(_ background: Background) throws -> Background {
+        try background.file.map { background.replacingFile(try adopt($0)) } ?? background
     }
 
     /// Copia a pasta de um pacote de cursor para `cursorPacksFolder` (trocando a cópia de antes) e devolve o valor de

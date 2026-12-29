@@ -110,6 +110,14 @@ enum BackgroundGallery {
         }
     }
 
+    /// O mesmo arquivo ou uma cópia dele: vale pelo nome e pelo tamanho.
+    static func isSameFile(_ a: URL, _ b: URL) -> Bool {
+        if a.standardizedFileURL == b.standardizedFileURL { return true }
+        guard a.lastPathComponent == b.lastPathComponent else { return false }
+        func size(_ url: URL) -> Int? { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize }
+        return size(a) == size(b)
+    }
+
     /// Se a peça está na galeria da pessoa (e tem o "×").
     static func contains(_ background: Background, in library: URL = Library.folder) -> Bool {
         switch background {

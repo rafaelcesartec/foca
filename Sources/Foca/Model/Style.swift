@@ -27,6 +27,10 @@ struct Style: Codable, Equatable, Identifiable, Sendable {
     func isApplied(to edits: Edits, hasCamera: Bool) -> Bool {
         var applied = edits
         applied.apply(self, hasCamera: hasCamera)
+        // Cada um guarda a sua cópia do fundo: vale o arquivo, não o caminho.
+        if let mine = applied.frame.background.file, let theirs = edits.frame.background.file, BackgroundGallery.isSameFile(mine, theirs) {
+            applied.frame.background = edits.frame.background
+        }
         return applied == edits
     }
 
@@ -37,6 +41,50 @@ struct Style: Codable, Equatable, Identifiable, Sendable {
         var edits = Edits.initial(info: info, events: [])
         if let background { edits.frame.background = background }
         return Style(name: String(localized: "Padrão do Foca"), from: edits)
+    }
+}
+
+extension Style {
+    /// A pasta com a cópia do fundo deste estilo, ao lado do `styles.json`.
+    // shortcut: apagar o estilo deixa a cópia no disco (no APFS ela divide os dados com o original); limpar se a pasta pesar.
+    private func backgroundFolder(in library: URL) -> URL {
+        BackgroundGallery.folder(in: library).appending(path: "styles/\(id.uuidString)", directoryHint: .isDirectory)
+    }
+
+    /// Guarda uma cópia do fundo que mora numa gravação: ela pode ir para o Lixo, e o estilo continua.
+    mutating func keepBackground(in library: URL) throws {
+        guard let file = frame.background.file, Self.isInRecording(file), FileManager.default.fileExists(atPath: file.path) else { return }
+        let folder = backgroundFolder(in: library), copy = folder.appending(path: file.lastPathComponent)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
+        try FileManager.default.copyItem(at: file, to: copy)
+        frame.background = frame.background.replacingFile(copy)
+    }
+
+    /// Se a pasta das gravações mudou de lugar, a cópia do fundo foi junto e o caminho salvo ficou velho.
+    fileprivate mutating func findBackground(in library: URL) {
+        guard let file = frame.background.file else { return }
+        let copy = backgroundFolder(in: library).appending(path: file.lastPathComponent)
+        if FileManager.default.fileExists(atPath: copy.path) { frame.background = frame.background.replacingFile(copy) }
+    }
+
+    /// O fundo que cada vídeo copia para si: a cópia do estilo ou, num estilo antigo, o arquivo da gravação de onde ele saiu.
+    /// Um vídeo do macOS (~300 MB) continua valendo de onde está.
+    fileprivate var copiesBackground: Bool {
+        guard let file = frame.background.file, FileManager.default.fileExists(atPath: file.path) else { return false }
+        return file.deletingLastPathComponent().lastPathComponent == id.uuidString || Self.isInRecording(file)
+    }
+
+    private static func isInRecording(_ file: URL) -> Bool { file.pathComponents.contains { $0.hasSuffix(".foca") } }
+}
+
+extension Project {
+    /// `style` com o fundo já copiado para esta gravação, pronto para `Edits.apply`.
+    func adopt(_ style: Style) throws -> Style {
+        guard style.copiesBackground else { return style }
+        var style = style
+        style.frame.background = try adopt(style.frame.background)
+        return style
     }
 }
 
@@ -90,7 +138,9 @@ struct StyleBook: Codable, Equatable, Sendable {
     static func read(from url: URL = url) throws -> StyleBook {
         guard FileManager.default.fileExists(atPath: url.path) else { return StyleBook() }
         do {
-            return try JSONDecoder().decode(StyleBook.self, from: Data(contentsOf: url))
+            var book = try JSONDecoder().decode(StyleBook.self, from: Data(contentsOf: url))
+            for i in book.styles.indices { book.styles[i].findBackground(in: url.deletingLastPathComponent()) }
+            return book
         } catch {
             throw FocaError.message(String(localized: "Não foi possível ler styles.json (\(error.localizedDescription)). Corrija o arquivo ou apague-o para começar uma lista nova: \(url.path)"))
         }
@@ -101,10 +151,18 @@ struct StyleBook: Codable, Equatable, Sendable {
         try JSONEncoder.foca.encode(self).write(to: url, options: .atomic)
     }
 
-    mutating func replace(_ id: UUID, from edits: Edits) {
+    /// Guarda o visual de `edits` num estilo novo.
+    mutating func add(_ name: String, from edits: Edits, in library: URL = Library.folder) throws {
+        var style = Style(name: name, from: edits)
+        try style.keepBackground(in: library)
+        styles.append(style)
+    }
+
+    mutating func replace(_ id: UUID, from edits: Edits, in library: URL = Library.folder) throws {
         guard let i = styles.firstIndex(where: { $0.id == id }) else { return }
         var style = Style(name: styles[i].name, from: edits)
         style.id = id
+        try style.keepBackground(in: library)
         styles[i] = style
     }
 

@@ -105,7 +105,11 @@ extension Edits {
     /// Empurra os itens escolhidos `delta` segundos (zoom e frase na gravação, áudio no vídeo editado), cada um parando
     /// no vizinho. Anda primeiro o da frente, para um escolhido não travar no outro.
     mutating func nudge(_ items: Set<EditorSelection>, by delta: Double, recording: Double, video: Double) {
-        let ordered = items.sorted { ($0.index ?? 0) < ($1.index ?? 0) }
+        // Zooms e frases ficam guardados em ordem de tempo; os áudios, na ordem em que entraram.
+        func start(_ item: EditorSelection) -> Double {
+            if case .media(let kind, let i) = item { self[keyPath: kind.clips][safe: i]?.start ?? 0 } else { 0 }
+        }
+        let ordered = items.sorted { (start($0), $0.index ?? 0) < (start($1), $1.index ?? 0) }
         for item in delta > 0 ? ordered.reversed() : ordered {
             switch item {
             case .clip: continue

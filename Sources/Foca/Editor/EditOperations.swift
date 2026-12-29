@@ -505,7 +505,10 @@ extension Edits {
     }
 
     /// Liga ou desliga a fonte em `range` (tempos da gravação), dividindo os trechos nas bordas: é o trecho que guarda.
+    /// Uma ponta a até 1 centésimo da borda de um trecho vale a borda: o comando `foca` informa os tempos com 2 casas.
     mutating func setSource(_ source: Source, _ on: Bool, in range: TimeRange, hasCamera: Bool) {
+        let edges = keep.flatMap { [$0.start, $0.end] }
+        let range = TimeRange(start: Self.snap(range.start, to: edges, within: 0.01 + 1e-9), end: Self.snap(range.end, to: edges, within: 0.01 + 1e-9))
         keep = keep.splitting(at: [range.start, range.end])
         for i in keep.indices where range.start <= keep[i].start + 1e-9 && keep[i].end <= range.end + 1e-9 {
             setSource(source, on, clip: i, hasCamera: hasCamera)

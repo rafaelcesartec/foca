@@ -3601,3 +3601,63 @@ func animacaoCanceladaNaoDeixaArquivoNemApagaOAnterior(format: ExportSettings.Fo
     #expect(voice.getVolumeRamp(for: CMTime(seconds: 4.01, preferredTimescale: 60000), startVolume: &start, endVolume: &end, timeRange: &span))
     #expect(start == 0 && end == 1)
 }
+
+@Test func videoDeFundoGiradoEComAudioMaisLongoFicaEmPeESemBuraco() async throws {
+    let (project, info) = try await syntheticProject(microphone: true)
+    defer { try? FileManager.default.removeItem(at: project.folder) }
+    // Como o celular grava em pé: a imagem deitada (vermelho à esquerda, azul à direita) e a ordem de girar 90°.
+    let file = project.folder.appending(path: "fundo.mov")
+    let writer = try AVAssetWriter(outputURL: file, fileType: .mov)
+    let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+        AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 200,
+    ])
+    input.transform = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 200, ty: 0)
+    let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferWidthKey as String: 320, kCVPixelBufferHeightKey as String: 200,
+    ])
+    writer.add(input)
+    // Um segundo de imagem com três de som.
+    let sound = AVURLAsset(url: project.microphoneURL), reader = try AVAssetReader(asset: sound)
+    let track = try #require(try await sound.loadTracks(withMediaType: .audio).first)
+    let samples = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
+    let voice = AVAssetWriterInput(mediaType: .audio, outputSettings: nil, sourceFormatHint: try await track.load(.formatDescriptions).first)
+    reader.add(samples)
+    writer.add(voice)
+    try #require(reader.startReading())
+    try #require(writer.startWriting())
+    writer.startSession(atSourceTime: .zero)
+    let red = CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 160, height: 200))
+    let image = red.composited(over: CIImage(color: .blue).cropped(to: CGRect(x: 0, y: 0, width: 320, height: 200)))
+    for i in 0..<10 {
+        while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(2)) }
+        var buffer: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(nil, try #require(adaptor.pixelBufferPool), &buffer)
+        RenderContext.shared.render(image, to: try #require(buffer))
+        adaptor.append(try #require(buffer), withPresentationTime: CMTime(value: CMTimeValue(i), timescale: 10))
+    }
+    input.markAsFinished()
+    while let sample = samples.copyNextSampleBuffer() {
+        while !voice.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(2)) }
+        voice.append(sample)
+    }
+    voice.markAsFinished()
+    await writer.finishWriting()
+    try #require(writer.status == .completed, "\(String(describing: writer.error))")
+    #expect(try await AVURLAsset(url: file).load(.duration).seconds > 2.9)
+    var edits = Edits(keep: [TimeRange(start: 0, end: 3)], zoom: [])
+    edits.frame.background = .video(file)
+    edits.frame.spacing = Sides(all: 0.5)
+    edits.frame.blur = 0
+    edits.cursor.visible = false
+    let edited = try await EditedVideo.make(project: project, info: info, events: [], edits: edits)
+    let generator = AVAssetImageGenerator(asset: edited.composition)
+    generator.videoComposition = edited.videoComposition
+    (generator.requestedTimeToleranceBefore, generator.requestedTimeToleranceAfter) = (.zero, .zero)
+    for t in [0.5, 1.5, 2.5] {
+        let frame = CIImage(cgImage: try await generator.image(at: CMTime(seconds: t, preferredTimescale: 600)).image)
+        let top = rgba(frame, 4, frame.extent.height - 4), bottom = rgba(frame, 4, 4)
+        #expect(top[0] > 150 && top[2] < 90, "em \(t) s o alto devia ser vermelho: \(top)")
+        #expect(bottom[2] > 150 && bottom[0] < 90, "em \(t) s embaixo devia ser azul: \(bottom)")
+    }
+}

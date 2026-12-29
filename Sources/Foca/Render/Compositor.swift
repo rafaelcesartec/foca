@@ -34,15 +34,15 @@ final class RenderInstruction: NSObject, AVVideoCompositionInstructionProtocol, 
     let screenTrack: CMPersistentTrackID
     let cameraTrack: CMPersistentTrackID?
     let presenterTrack: PresenterTrack?
-    /// O vídeo de fundo (`Background.video`), em loop na composição; nil com outro fundo.
-    let backgroundTrack: CMPersistentTrackID?
+    /// O vídeo de fundo (`Background.video`), em loop na composição, com a orientação dele; nil com outro fundo.
+    let backgroundTrack: (id: CMPersistentTrackID, transform: CGAffineTransform)?
     /// Para dissolver: a 2ª trilha da tela, com as sobras de cada emenda, e os trechos (tempo editado) em que ela tem quadro.
     let transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?
     let timeline: Timeline
     let state: RenderStateBox
 
     init(timeRange: CMTimeRange, screenTrack: CMPersistentTrackID, cameraTrack: CMPersistentTrackID?,
-         presenterTrack: PresenterTrack? = nil, backgroundTrack: CMPersistentTrackID? = nil,
+         presenterTrack: PresenterTrack? = nil, backgroundTrack: (id: CMPersistentTrackID, transform: CGAffineTransform)? = nil,
          transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?, timeline: Timeline, state: RenderStateBox) {
         self.timeRange = timeRange
         self.screenTrack = screenTrack
@@ -52,7 +52,7 @@ final class RenderInstruction: NSObject, AVVideoCompositionInstructionProtocol, 
         self.transitionTrack = transitionTrack
         self.timeline = timeline
         self.state = state
-        requiredSourceTrackIDs = [screenTrack, cameraTrack, presenterTrack?.id, backgroundTrack, transitionTrack?.id]
+        requiredSourceTrackIDs = [screenTrack, cameraTrack, presenterTrack?.id, backgroundTrack?.id, transitionTrack?.id]
             .compactMap { $0 }.map { NSNumber(value: $0) }
     }
 }
@@ -130,7 +130,10 @@ class FocaCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {  // se
                 camera = frame(instruction.cameraTrack)
             }
             let screen = protection?.sources[.screen] == false ? nil : frame(instruction.screenTrack)
-            let background = frame(instruction.backgroundTrack), sourceTime = instruction.timeline.sourceTime(t)
+            let background = instruction.backgroundTrack.flatMap { track in
+                frame(track.id).map { PresenterTrack.oriented($0, transform: track.transform) }
+            }
+            let sourceTime = instruction.timeline.sourceTime(t)
             func render(_ screen: CIImage?, at time: Double, shot: Shot) -> CIImage {
                 FrameRenderer.image(screen: screen, camera: camera, at: time, size: size, state: state, shot: shot,
                                     sampleKeys: sampleKeys, background: background, edited: t,

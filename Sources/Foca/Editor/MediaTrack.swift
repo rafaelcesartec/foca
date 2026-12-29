@@ -13,8 +13,8 @@ struct MediaTrack: View {
     @State private var lifted = false  // um bloco desta faixa sendo arrastado para outra: fica por cima das vizinhas
     @State private var dropping: Double?  // x de um arquivo sendo arrastado por cima
 
-    /// Distância entre uma faixa de áudio e a seguinte: a altura dela (28) mais o espaço da pilha (6), no EditorTimeline.
-    static let rowPitch = 34.0
+    /// Distância entre uma faixa de áudio e a seguinte: a altura dela mais o espaço da pilha (6), no EditorTimeline.
+    static let rowPitch = EditorTimeline.laneHeight + 6
 
     var body: some View {
         let sounds = model.edits[keyPath: kind.clips]

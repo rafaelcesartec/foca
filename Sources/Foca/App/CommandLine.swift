@@ -73,6 +73,7 @@ enum FocaCommand {
     @MainActor
     private static func dispatch(_ arguments: [String]) async throws {
         let command = arguments[0], rest = Array(arguments.dropFirst())
+        try checkOptions(command, rest)
         switch command {
         case "help", "--help", "-h":
             print(usage)
@@ -615,7 +616,8 @@ enum FocaCommand {
                     : try StyleBook.read().styles.first(where: { $0.name == name || $0.id.uuidString == name }) else {
                 throw FocaError.message("Estilo não encontrado: \(name). Veja: foca styles")
             }
-            let after = try save(project, edits, events: events, info: info) { $0.apply(style, hasCamera: info.hasCamera) }
+            let own = try project.adopt(style)
+            let after = try save(project, edits, events: events, info: info) { $0.apply(own, hasCamera: info.hasCamera) }
             output(["style": style.name, "aspect": after.frame.aspect.rawValue])
         case "set":
             guard rest.count >= 3, !rest.count.isMultiple(of: 2) else {
@@ -634,12 +636,7 @@ enum FocaCommand {
             var background = rest[1] == "default" && rest.count == 2
                 ? MacWallpapers.current(for: project).map(Background.image) ?? FrameStyle().background  // o das gravações novas
                 : try await Self.background(Array(rest.dropFirst()))
-            // como o editor ao escolher uma peça da galeria: a gravação guarda a cópia dela
-            switch background {
-            case .image(let url): background = .image(try project.adopt(url))
-            case .video(let url): background = .video(try project.adopt(url))
-            default: break
-            }
+            background = try project.adopt(background)  // como o editor ao escolher uma peça da galeria: a gravação guarda a cópia dela
             let chosen = background
             try save(project, edits, events: events, info: info) { $0.frame.background = chosen }
             output(["background": json(chosen), "recording": project.name] as [String: Any])
@@ -739,6 +736,16 @@ enum FocaCommand {
             if let raw = try option("--codec", in: rest) {
                 guard let value = ExportSettings.Codec(rawValue: raw) else { throw FocaError.message("--codec é h264 ou hevc.") }
                 settings.codec = value
+            }
+            if format == .mp4 {
+                let size = RenderLayout.outputSize(settings, aspect: edits.frame.aspect, original: info.originalSize)
+                if settings.codec != settings.codec(at: size) {
+                    // Pedido agora é erro; salvo no projeto, sai em HEVC, como no editor.
+                    guard try option("--codec", in: rest) == nil else {
+                        throw FocaError.message("O H.264 vai até 4096 × 2304 e este vídeo sai em \(Int(size.width)) × \(Int(size.height)). Use --codec hevc ou uma --resolution menor.")
+                    }
+                    note("O H.264 vai até 4096 × 2304; este vídeo sai em HEVC.")
+                }
             }
             if let raw = try option("--loop", in: rest) {
                 guard ["on", "off"].contains(raw) else { throw FocaError.message("--loop é on ou off.") }

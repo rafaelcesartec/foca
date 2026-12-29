@@ -2073,3 +2073,55 @@ func message(_ body: () throws -> Void) -> String {
     #expect(Usage.modal { seen.withLock { $0 } == [true] && Usage.isModalOpen ? 7 : 0 } == 7)  // aberto: só o primeiro aviso chegou
     #expect(seen.withLock { $0 } == [true, false])
 }
+
+@Test func estiloGuardaOFundoMesmoSemAGravacaoDeOndeSaiu() throws {
+    let files = FileManager.default
+    let library = files.temporaryDirectory.appending(path: UUID().uuidString), url = library.appending(path: "styles.json")
+    let moved = files.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { for folder in [library, moved] { try? files.removeItem(at: folder) } }
+    let source = try Project.create(in: library), target = try Project.create(in: library, date: .now + 60)
+    let picture = library.appending(path: "praia.png")
+    try Data("praia".utf8).write(to: picture)
+    var edits = Edits(keep: [TimeRange(start: 0, end: 5)], zoom: [])
+    edits.frame.background = .image(try source.adopt(picture))
+    let book = try StyleBook.update(at: url) { try $0.add("Praia", from: edits, in: library) }
+    #expect(book.styles[0].isApplied(to: edits, hasCamera: false))  // continua marcado como em uso
+    try files.removeItem(at: source.folder)
+
+    let own = try target.adopt(book.styles[0])
+    let file = try #require(own.frame.background.file)
+    #expect(try file.path.hasPrefix(target.mediaFolder.path) && Data(contentsOf: file) == Data("praia".utf8))
+    var other = Edits(keep: [TimeRange(start: 0, end: 5)], zoom: [])
+    other.apply(own, hasCamera: false)
+    #expect(book.styles[0].isApplied(to: other, hasCamera: false))
+    // A gravação nova que usa o estilo também ganha a sua cópia.
+    let new = try Project.create(in: library, date: .now + 120)
+    let info = RecordingInfo(createdAt: .now, duration: 5, pixelWidth: 1920, pixelHeight: 1080, pixelsPerPoint: 2,
+                             hasSystemAudio: false, hasMicrophone: false, hasCamera: false, cursors: [])
+    let first = try new.loadEdits(info: info, events: [], style: book.styles[0], lastExport: nil)
+    #expect(first.frame.background.file?.path.hasPrefix(new.mediaFolder.path) == true)
+    // Atualizar o estilo troca a cópia, e ela acompanha uma troca da pasta das gravações.
+    try Data("montanha".utf8).write(to: file)
+    try StyleBook.update(at: url) { try $0.replace(book.styles[0].id, from: other, in: library) }
+    try Library.move(from: library, to: moved)
+    let after = try #require(try StyleBook.read(from: moved.appending(path: "styles.json")).styles[0].frame.background.file)
+    #expect(try after.path.hasPrefix(moved.path) && Data(contentsOf: after) == Data("montanha".utf8))
+    // Um vídeo do macOS (~300 MB) não é copiado.
+    var mac = Style(name: "Mac", from: edits)
+    mac.frame.background = .video(URL(filePath: "/System/Library/Desktop Pictures/x.mov"))
+    #expect(try target.adopt(mac) == mac)
+}
+
+@Test func h264SoAteOndeOChipCodifica() {
+    var settings = ExportSettings()
+    settings.codec = .h264
+    #expect(settings.codec(at: CGSize(width: 3840, height: 2160)) == .h264)
+    #expect(settings.codec(at: CGSize(width: 2160, height: 3840)) == .h264)  // em pé também cabe
+    #expect(settings.codec(at: CGSize(width: 5120, height: 2880)) == .hevc)
+    #expect(settings.codec(at: CGSize(width: 5120, height: 2160)) == .hevc)
+    // A taxa segue a codificação que sai de verdade, não a escolhida.
+    var hevc = settings
+    hevc.codec = .hevc
+    let size = CGSize(width: 5120, height: 2880)
+    #expect(Exporter.bitrate(settings, size: size, fps: 60) == Exporter.bitrate(hevc, size: size, fps: 60))
+}

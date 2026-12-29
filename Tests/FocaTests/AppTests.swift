@@ -1275,3 +1275,24 @@ private func failure(_ body: () throws -> Any) -> String {
     #expect(AppModel.newInterruption(nil, shown: &shown) == nil)     // começou outra gravação
     #expect(AppModel.newInterruption("caiu", shown: &shown) == "caiu")
 }
+
+@Test func opcaoDesconhecidaDoComandoEErroEmVezDeSucesso() throws {
+    func check(_ line: String...) throws { try FocaCommand.checkOptions(line[0], Array(line.dropFirst())) }
+    // Ignorada, exportava o vídeo inteiro e respondia que deu certo; a mensagem ensina a forma certa.
+    let error = #expect(throws: FocaError.self) { try check("export", "last", "v.mp4", "--start=5", "--end=10") }
+    #expect(error?.localizedDescription.contains("--start 5") == true)
+    #expect(throws: FocaError.self) { try check("zoom", "last", "add", "3", "--inicio", "2") }
+    #expect(throws: FocaError.self) { try check("cut", "last", "3", "5", "--dry-run") }
+    // As certas passam, com número negativo no valor, e o texto livre de quem dá um nome também.
+    try check("export", "last", "v.mp4", "--start", "5", "--end", "10", "--codec", "hevc", "--maximum-quality", "on")
+    try check("zoom", "last", "0", "--start", "-1", "--x", "0.5", "--scale", "2")
+    try check("media", "last", "sounds[0]", "--from", "1", "--volume", "0.5", "--sync")
+    try check("caption", "last", "0", "--text", "- oi")
+    try check("rename", "last", "--", "Título")
+    // Toda opção que a ajuda mostra num comando conferido é aceita por ele.
+    for line in FocaCommand.usage.split(separator: "\n") {
+        let words = line.split(whereSeparator: { " []|()".contains($0) }).map(String.init)
+        guard let command = words.first, words.contains("<gravação>") else { continue }
+        #expect(throws: Never.self) { try FocaCommand.checkOptions(command, words.filter { $0.hasPrefix("--") }) }
+    }
+}

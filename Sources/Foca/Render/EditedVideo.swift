@@ -26,7 +26,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
     private let screenTrack: CMPersistentTrackID
     private let cameraTrack: CMPersistentTrackID?
     private let presenterTrack: PresenterTrack?
-    private let backgroundTrack: CMPersistentTrackID?
+    private let backgroundTrack: (id: CMPersistentTrackID, transform: CGAffineTransform)?
     private let transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?
     private let inputs: [AudioInput]
     private let made: Edits  // as edições com que a composição foi montada: os índices de `inputs` valem para elas
@@ -56,7 +56,7 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
 
     private init(composition: AVComposition, inputs: [AudioInput], info: RecordingInfo, events: [InputEvent],
                  edits: Edits, sprites: [String: CursorSprite], packs: [URL], clickPacks: [URL], screenTrack: CMPersistentTrackID,
-                 cameraTrack: CMPersistentTrackID?, presenterTrack: PresenterTrack?, backgroundTrack: CMPersistentTrackID?,
+                 cameraTrack: CMPersistentTrackID?, presenterTrack: PresenterTrack?, backgroundTrack: (id: CMPersistentTrackID, transform: CGAffineTransform)?,
                  transitionTrack: (id: CMPersistentTrackID, ranges: [TimeRange])?,
                  face: FacePath?, voiceURL: URL?, previous: RenderState?) {
         self.composition = composition
@@ -318,18 +318,19 @@ final class EditedVideo: @unchecked Sendable {  // lets nunca mexidos depois do 
         }
         // O vídeo de fundo: uma trilha só de vídeo (mudo: o áudio dele nunca entra), repetida até o fim do vídeo editado. Que
         // não abre, ou sem vídeo dentro, fica o fundo de reserva.
-        var backgroundTrack: CMPersistentTrackID?
+        var backgroundTrack: (id: CMPersistentTrackID, transform: CGAffineTransform)?
         if let url = edits.backgroundVideo, FileManager.default.fileExists(atPath: url.path) {
             let asset = opened(url)
             if let track = try? await asset.loadTracks(withMediaType: .video).first,
-               let length = try? await asset.load(.duration).seconds, length > 0.1,
+               // O tempo da imagem, não o do arquivo: um áudio mais longo deixaria um buraco a cada volta.
+               let (range, transform) = try? await track.load(.timeRange, .preferredTransform), range.duration.seconds > 0.1,
                let target = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
                 do {
-                    for piece in Self.loopPieces(length: length, total: timeline.duration) {
-                        try target.insertTimeRange(CMTimeRange(start: .zero, duration: CMTime(seconds: piece.duration, preferredTimescale: 60000)),
+                    for piece in Self.loopPieces(length: range.duration.seconds, total: timeline.duration) {
+                        try target.insertTimeRange(CMTimeRange(start: range.start, duration: CMTime(seconds: piece.duration, preferredTimescale: 60000)),
                                                    of: track, at: CMTime(seconds: piece.at, preferredTimescale: 60000))
                     }
-                    backgroundTrack = target.trackID
+                    backgroundTrack = (target.trackID, transform)
                 } catch {
                     composition.removeTrack(target)
                 }

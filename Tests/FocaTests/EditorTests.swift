@@ -3660,3 +3660,82 @@ private func withCaptions(_ lines: [Caption]) -> Edits {
     model.endGesture()
     #expect(model.edits.frame.shadowStrength == 0.4 && model.edits.sounds.count == 1)
 }
+
+@Test func fonteLigadaPelosTemposDoComandoPegaOTrechoInteiro() {
+    // O `foca timeline` responde 1.24 e 5.67 para um trecho de 1.234 a 5.678.
+    var edits = Edits(keep: [range(0, 1), range(1.234, 5.678), range(7, 9)], zoom: [])
+    edits.setSource(.microphone, false, in: range(1.24, 5.67), hasCamera: true)
+    #expect(edits.keep.count == 3 && edits.keep.map { $0.sources[.microphone] } == [nil, false, nil])
+    // Longe das bordas, continua dividindo onde a pessoa pediu.
+    edits.setSource(.microphone, false, in: range(7.5, 8), hasCamera: true)
+    #expect(edits.keep.map(\.start) == [0, 1.234, 7, 7.5, 8] && edits.keep[3].sources[.microphone] == false)
+}
+
+@MainActor @Test func passoEntreFaixasDeAudioEODaLinhaDoTempo() {
+    // Uma faixa a mais aumenta a linha do tempo nesse tanto: é o que o bloco arrastado anda para cair na de baixo.
+    #expect(MediaTrack.rowPitch == EditorTimeline.contentHeight(lanes: 2) - EditorTimeline.contentHeight(lanes: 1))
+}
+
+@Test func pausaRestauradaVoltaNaVelocidadeDosVizinhos() {
+    var edits = Edits(keep: [range(0, 10)], zoom: [])
+    let cut = edits.cutSilences([range(3, 5)])
+    #expect(cut)
+    edits.setSpeed(2)  // a faixa inteira, depois do corte
+    let at = edits.restoreSilence(range(3, 5))
+    #expect(at == 1.5 && edits.keep.map(\.speed) == [2, 2, 2])
+    #expect(Timeline(keep: edits.keep).duration == 5)
+    // Com um vizinho ainda na velocidade dela, a pausa fica como era.
+    var mixed = Edits(keep: [range(0, 10)], zoom: [])
+    mixed.cutSilences([range(3, 5)])
+    mixed.setSpeed(0, 4)
+    _ = mixed.restoreSilence(range(3, 5))
+    #expect(mixed.keep.map(\.speed) == [4, 1, 1])
+}
+
+@Test func empurrarAudiosEncostadosNaoOsSepara() {
+    // Guardados fora de ordem: o que toca depois entrou primeiro.
+    var edits = Edits(keep: [range(0, 20)], zoom: [])
+    edits.sounds = [MediaClip(file: "b.mp3", start: 3, length: 2), MediaClip(file: "a.mp3", start: 1, length: 2)]
+    let both: Set<EditorSelection> = [.media(.audio, 0), .media(.audio, 1)]
+    edits.nudge(both, by: 0.5, recording: 20, video: 20)
+    #expect(edits.sounds.map(\.start) == [3.5, 1.5])
+    edits.nudge(both, by: -0.5, recording: 20, video: 20)
+    #expect(edits.sounds.map(\.start) == [3, 1])
+}
+
+@Test func textoESilenciosDeDuasHorasRespondemNaHora() {
+    // 2 h em 1.000 trechos, uma frase de 8 palavras a cada 2 s e 1.000 pausas.
+    let keep = (0..<1000).map { range(Double($0) * 7.2, Double($0) * 7.2 + 7) }
+    let lines = (0..<3600).map { n -> Caption in
+        let words = (0..<8).map { Word(text: "palavra\($0)", start: Double(n * 2) + Double($0) * 0.2, end: Double(n * 2) + Double($0) * 0.2 + 0.15) }
+        return Caption(start: words[0].start, end: words[7].end, text: words.map(\.text).joined(separator: " "), words: words)
+    }
+    var edits = Edits(keep: keep, zoom: [])
+    edits.captions = Captions(spoken: "pt-BR", lines: lines)
+    let clock = ContinuousClock()
+    var pieces: [TranscriptPiece] = []
+    let reading = clock.measure { pieces = edits.transcript() }
+    // Refazia o texto de cada frase a cada um dos 1.000 trechos; metade disso já é o dobro do caminho de hoje.
+    var same = 0
+    let rejoining = clock.measure { for _ in 0..<500 { same += lines.count { $0.words?.map(\.text).joined(separator: " ") == $0.text } } }
+    #expect(same == 500 * lines.count && reading < rejoining, "\(reading) contra \(rejoining)")
+    #expect(pieces.count { !$0.isPause } == lines.flatMap { $0.words ?? [] }.count { w in keep.contains { $0.contains(w.start) } })
+    let cuts = (0..<1000).map { range(Double($0) * 7.2 + 3, Double($0) * 7.2 + 4) }
+    let cutting = clock.measure { edits.cut(cuts) }
+    // O jeito antigo: cada trecho passava por todos os cortes.
+    var slow: [TimeRange] = []
+    let passing = clock.measure {
+        for clip in keep {
+            var parts = [clip]
+            for cut in cuts {
+                parts = parts.flatMap { part -> [TimeRange] in
+                    guard cut.start < part.end, part.start < cut.end else { return [part] }
+                    return [range(part.start, cut.start), range(cut.end, part.end)]
+                }
+            }
+            slow += parts
+        }
+    }
+    #expect(edits.keep == slow && cutting * 2 < passing, "\(cutting) contra \(passing)")
+    #expect(edits.keep.count == 2000 && abs(Timeline(keep: edits.keep).duration - 6000) < 1e-6)
+}

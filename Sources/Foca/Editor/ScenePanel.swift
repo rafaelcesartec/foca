@@ -150,11 +150,7 @@ struct ScenePanel: View {
 
     @concurrent
     private static func adopted(_ background: Background, in project: Project) async throws -> Background {
-        switch background {
-        case .image(let url): .image(try project.adopt(url))
-        case .video(let url): .video(try project.adopt(url))
-        default: background
-        }
+        try project.adopt(background)
     }
 
     private func apply(_ background: Background) {
@@ -167,18 +163,11 @@ struct ScenePanel: View {
         switch (frame.background, background) {
         case (.image(let a), .image(let b)):
             // Uma versão do dia ("Big Sur (Noite)") marca o card do papel de parede de onde saiu.
-            Self.sameFile(a, b) || MacWallpapers.isWallpaper(b)
+            BackgroundGallery.isSameFile(a, b) || MacWallpapers.isWallpaper(b)
                 && DayTime.split(variantName: a.deletingPathExtension().lastPathComponent)?.base == b.deletingPathExtension().lastPathComponent
-        case (.video(let a), .video(let b)): Self.sameFile(a, b)
+        case (.video(let a), .video(let b)): BackgroundGallery.isSameFile(a, b)
         default: frame.background == background
         }
-    }
-
-    private static func sameFile(_ a: URL, _ b: URL) -> Bool {
-        if a.standardizedFileURL == b.standardizedFileURL { return true }
-        guard a.lastPathComponent == b.lastPathComponent else { return false }
-        func size(_ url: URL) -> Int? { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize }
-        return size(a) == size(b)
     }
 
     /// Tira uma peça da galeria; se era a escolhida, o vídeo volta para o Papel de parede atual.

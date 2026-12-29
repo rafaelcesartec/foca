@@ -23,6 +23,12 @@ extension Edits {
     /// `Caption.kept(in:)`), as frases sem tempo das palavras que ainda aparecem e as pausas longas entre elas.
     func transcript() -> [TranscriptPiece] {
         guard let captions, let lines = captions.tracks[captions.language] else { return [] }
+        // Uma vez por frase, não a cada trecho: juntar o texto de horas de fala mil vezes travava a aba por segundos.
+        let timed = lines.map { line -> (words: [Word], from: Double, to: Double)? in
+            guard let words = line.words, let from = words.map(\.start).min(), let to = words.map(\.start).max(),
+                  words.map(\.text).joined(separator: " ") == line.text else { return nil }
+            return (words, from, to)
+        }
         var pieces: [TranscriptPiece] = []
         var at = 0.0
         for (c, clip) in Timeline(keep: keep).keep.enumerated() {
@@ -30,8 +36,9 @@ extension Edits {
             func edited(_ t: Double) -> Double { at + (max(t, clip.start) - clip.start) / clip.speed }
             var inClip: [TranscriptPiece] = []
             for (l, line) in lines.enumerated() {
-                if let words = line.words, words.map(\.text).joined(separator: " ") == line.text {
-                    for w in words where clip.contains(w.start) {
+                if let timed = timed[l] {
+                    guard timed.from < clip.end, timed.to >= clip.start else { continue }
+                    for w in timed.words where clip.contains(w.start) {
                         inClip.append(TranscriptPiece(text: w.text, start: w.start, end: w.end, at: edited(w.start), clip: c, line: l))
                     }
                 } else if line.start < clip.end, clip.start < line.end, !line.text.isEmpty {

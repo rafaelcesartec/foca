@@ -143,18 +143,23 @@ extension EditorModel {
     /// Aplica um estilo a este vídeo; o Desfazer volta.
     func applyStyle(_ style: Style) {
         guard let info else { return }
-        change(named: "Estilo") { $0.apply(style, hasCamera: info.hasCamera) }
+        do {
+            let own = try project.adopt(style)
+            change(named: "Estilo") { $0.apply(own, hasCamera: info.hasCamera) }
+        } catch {
+            report(String(localized: "Não foi possível usar este fundo: \(error.localizedDescription)"))
+        }
     }
 
     func saveStyle(named name: String) {
-        let style = Style(name: name, from: edits)
-        updateStyles { $0.styles.append(style) }
+        let current = edits
+        updateStyles { try $0.add(name, from: current) }
     }
 
     /// Troca o visual guardado num estilo pelo deste vídeo, mantendo o nome.
     func replaceStyle(_ id: UUID) {
         let current = edits
-        updateStyles { $0.replace(id, from: current) }
+        updateStyles { try $0.replace(id, from: current) }
     }
 
     func renameStyle(_ id: UUID, to name: String) {

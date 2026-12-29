@@ -288,16 +288,25 @@ extension Edits {
         return result.sorted { $0.time < $1.time }
     }
 
-    mutating func restoreSilence(_ pause: TimeRange) -> Double? {
-        guard let entry = restorableSilences.first(where: { $0.pause == pause }) else { return nil }
+    /// Como `pause` volta na emenda `index`: com as fontes ocultadas dos dois lados e, se eles mudaram de velocidade depois do
+    /// corte, na deles.
+    func restored(_ pause: TimeRange, at index: Int) -> TimeRange {
         var part = pause
-        // A pausa restaurada respeita as fontes ocultadas dos dois lados.
-        let neighbors = [keep[safe: entry.index - 1], keep[safe: entry.index]].compactMap { $0 }
+        let neighbors = [keep[safe: index - 1], keep[safe: index]].compactMap { $0 }
+        if let near = neighbors.first, !neighbors.contains(where: { $0.speed == pause.speed }) {
+            (part.speed, part.ownSpeed) = (near.speed, near.ownSpeed)
+        }
         for source in Source.allCases where neighbors.allSatisfy({ $0.sources[source] == false }) {
             part.sources[source] = false
             if source == .camera { part.sources[.screen] = true }
             if source == .screen { part.sources[.camera] = true }
         }
+        return part
+    }
+
+    mutating func restoreSilence(_ pause: TimeRange) -> Double? {
+        guard let entry = restorableSilences.first(where: { $0.pause == pause }) else { return nil }
+        let part = restored(pause, at: entry.index)
         keep.insert(part, at: entry.index)
         removedSilences.removeAll { $0 == pause }
         rippleMedia(at: entry.time, by: part.editedDuration)
@@ -311,7 +320,8 @@ extension Edits {
     mutating func cut(_ cuts: [TimeRange]) -> Bool {
         keepParts { _, range in
             var pieces = [range]
-            for cut in cuts {
+            // Só os que tocam o trecho: passar por todos pesava com horas de vídeo.
+            for cut in cuts where cut.start < range.end && range.start < cut.end {
                 pieces = pieces.flatMap { piece -> [TimeRange] in
                     guard cut.start < piece.end, piece.start < cut.end else { return [piece] }
                     return [TimeRange(start: piece.start, end: cut.start), TimeRange(start: cut.end, end: piece.end)]

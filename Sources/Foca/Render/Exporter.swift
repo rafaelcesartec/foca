@@ -245,12 +245,12 @@ enum Exporter {
     /// Bits por pixel por frame, como no Screen Studio: 0,1 deixa o texto de tela nítido (~12 Mbps em
     /// 1080p60 com H.264); HEVC chega na mesma qualidade com menos.
     static func bitrate(_ settings: ExportSettings, size: CGSize, fps: Int) -> Int {
-        let bpp = settings.codec == .hevc ? 0.07 : 0.1
+        let bpp = settings.codec(at: size) == .hevc ? 0.07 : 0.1
         return Int(size.width * size.height * Double(fps) * bpp) * (settings.maximumQuality ? 3 : 1)
     }
 
     private static func videoSettings(_ settings: ExportSettings, size: CGSize, fps: Int) -> [String: Any] {
-        let hevc = settings.codec == .hevc
+        let hevc = settings.codec(at: size) == .hevc
         return [
             AVVideoCodecKey: hevc ? AVVideoCodecType.hevc : AVVideoCodecType.h264,
             AVVideoWidthKey: Int(size.width),

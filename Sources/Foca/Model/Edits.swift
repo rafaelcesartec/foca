@@ -430,6 +430,22 @@ enum Background: Codable, Equatable, Hashable, Sendable {
     case wallpaper(String)  // nome de um papel de parede embutido
     case image(URL)         // imagem escolhida pela pessoa
     case video(URL)         // vídeo escolhido pela pessoa: em loop, sempre mudo, no tempo do vídeo editado
+
+    /// O arquivo de uma imagem ou de um vídeo.
+    var file: URL? {
+        switch self {
+        case .image(let url), .video(let url): url
+        default: nil
+        }
+    }
+
+    func replacingFile(_ file: URL) -> Background {
+        switch self {
+        case .image: .image(file)
+        case .video: .video(file)
+        default: self
+        }
+    }
 }
 
 struct CursorStyle: Codable, Equatable, Sendable {
@@ -791,6 +807,12 @@ struct ExportSettings: Codable, Equatable, Sendable {
     static let recommendedResolution = Resolution.original
     static let recommendedFPS = 60
     static let recommendedCodec = Codec.hevc
+
+    /// O maior quadro que o chip codifica em H.264. Acima, só o processador: 1 segundo de tela 5K levava 38, contra 1,5 em HEVC.
+    static func h264Fits(_ size: CGSize) -> Bool { max(size.width, size.height) <= 4096 && min(size.width, size.height) <= 2304 }
+
+    /// A codificação que sai num vídeo deste tamanho: a escolhida ou, onde o H.264 não cabe, HEVC.
+    func codec(at size: CGSize) -> Codec { codec == .h264 && !Self.h264Fits(size) ? .hevc : codec }
 
     /// Estas escolhas num vídeo novo: a resolução maior que a gravação vira o Original, para nunca aumentá-la sozinha.
     func fitting(originalShortSide: Double) -> ExportSettings {

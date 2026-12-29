@@ -75,7 +75,7 @@ struct EditorSilences: View {
                                 }
                                 .buttonStyle(.plain).clickable().tooltip("Ir até a emenda")
                                 Spacer()
-                                Text(TimeRange.durationLabel(entry.pause.editedDuration))
+                                Text(TimeRange.durationLabel(model.edits.restored(entry.pause, at: entry.index).editedDuration))
                                     .foregroundStyle(.secondary).monospacedDigit()
                                 Button("Restaurar") { model.restoreSilence(entry.pause) }.clickable()
                             }
