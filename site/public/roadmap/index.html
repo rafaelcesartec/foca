@@ -95,6 +95,42 @@
       <section class="coluna" id="shipped" aria-labelledby="h-shipped">
         <h2 id="h-shipped" data-i18n="roadmap.col.shipped">Shipped</h2>
         <label class="versoes" hidden><span data-i18n="changelog.jump">Jump to version</span><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select data-i18n-attr="aria-label:changelog.jump" aria-label="Jump to version"></select></label>
+        <section class="versao" id="v0.5.8">
+          <div class="quem">
+            <p class="num">v0.5.8</p>
+            <time class="data" datetime="2026-12-28" data-i18n="changelog.v0-5-8.date">December 28, 2026</time>
+          </div>
+          <div class="corpo">
+            <h2 data-i18n="changelog.v0-5-8.title">Safer recordings and exports</h2>
+            <p class="lead" data-i18n="changelog.v0-5-8.lead">Your voice is recorded with Bluetooth headsets, and Foca asks before it interrupts an export.</p>
+            <h3 data-i18n="changelog.new">New</h3>
+            <ul>
+              <li data-i18n="changelog.v0-5-8.new.1">The menu bar shows No camera when the chosen camera sends no image for 3 seconds while you record.</li>
+            </ul>
+            <h3 data-i18n="changelog.improved">Improved</h3>
+            <ul>
+              <li data-i18n="changelog.v0-5-8.improved.1">Cut Silences now keeps the pauses where sound is playing on the screen.</li>
+              <li data-i18n="changelog.v0-5-8.improved.2">Closing the window, switching projects or quitting during an export now asks before interrupting it.</li>
+              <li data-i18n="changelog.v0-5-8.improved.3">Cut by Text and Silences respond faster in long recordings.</li>
+              <li data-i18n="changelog.v0-5-8.improved.4">Videos larger than 4096 × 2304, such as a 5K screen at its original size, are exported to MP4 in HEVC, much faster.</li>
+              <li data-i18n="changelog.v0-5-8.improved.5">A style keeps its own copy of the background image or video, so deleting the project it came from no longer affects it.</li>
+              <li data-i18n="changelog.v0-5-8.improved.6">Opening Foca a second time brings the open one to the front.</li>
+              <li data-i18n="changelog.v0-5-8.improved.7">The foca command now rejects options it doesn’t know instead of ignoring them.</li>
+            </ul>
+            <h3 data-i18n="changelog.fixed">Fixed</h3>
+            <ul>
+              <li data-i18n="changelog.v0-5-8.fixed.1">With some Bluetooth headsets, the microphone voice was missing from the recording.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.2">Recording to an exFAT disk no longer fails with a false “not enough space” warning.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.3">Captions, audio and cuts that finished processing while you dragged something are no longer lost.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.4">Exporting right after opening a project now waits for face detection and uses the edits from the moment you clicked.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.5">Dissolve now keeps the blur of each clip.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.6">A background video recorded upright now appears upright, and it no longer disappears when its sound is longer than its image.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.7">Dragged audio lands on the right track, and audio clips placed side by side move together.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.8">A restored pause now follows the speed of the clips around it.</li>
+              <li data-i18n="changelog.v0-5-8.fixed.9">Foca now warns you when a project’s edits file was changed outside the app and can’t be read.</li>
+            </ul>
+          </div>
+        </section>
         <section class="versao" id="v0.5.7">
           <div class="quem">
             <p class="num">v0.5.7</p>
